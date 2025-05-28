@@ -1,11 +1,11 @@
 
-function DownCaretIcon() {
+function DownCaretIcon({padding = true}) {
   return (
     <svg
                   width="12"
                   height="12"
                   viewBox="0 0 10 6"
-                  className="ml-1"
+                  className={`${padding ? "ml-1" : "ml-0"}`}
                   fill="#09A0DC"
                   xmlns="http://www.w3.org/2000/svg"
                 >

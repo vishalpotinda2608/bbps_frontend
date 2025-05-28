@@ -1,5 +1,4 @@
-
-import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
 interface BusinessDetails {
   legalBusinessName: string;
@@ -8,6 +7,15 @@ interface BusinessDetails {
   businessType: string;
   lineOfBusiness: string;
   b2bId: string;
+}
+
+interface BusinessIdentifier {
+  priDocumentType: string;
+  priDocumentId: string;
+  priRegisteredName: string;
+  othDocumentType: string;
+  othDocumentId: string;
+  othRegisteredName: string;
 }
 
 interface Address {
@@ -20,44 +28,135 @@ interface Address {
   pincode: string;
 }
 
+interface BankAccountDetails {
+  businessVpa: string;
+  typeOfAccount: string;
+  ifsc: string;
+  accountNumber: string;
+  beneficiaryName: string;
+}
+
+interface OtherDetails {
+  alternateContNum: string;
+  priEmail: string;
+  cin: string;
+  din: string;
+}
+
+interface PanValidation {
+  buyerMobileNum: string;
+  panNumber: string;
+  nameOnCard: string;
+  mobileNumber: string;
+}
+
 interface OnboardingState {
   businessDetails: BusinessDetails;
+  businessIdentifier: BusinessIdentifier;
   address: Address;
+  bankAccountDetails: BankAccountDetails;
+  otherDetails: OtherDetails;
   isPanVerified: boolean;
   currentStep: number;
+  panNumber: string;
+  panValidation: PanValidation;
 }
 
 const initialState: OnboardingState = {
   businessDetails: {
-    legalBusinessName: '',
-    brandName: '',
-    contactNumber: '',
-    businessType: '',
-    lineOfBusiness: '',
-    b2bId: '',
+    legalBusinessName: "",
+    brandName: "",
+    contactNumber: "",
+    businessType: "",
+    lineOfBusiness: "",
+    b2bId: "",
+  },
+  businessIdentifier: {
+    priDocumentType: "",
+    priDocumentId: "",
+    priRegisteredName: "",
+    othDocumentType: "",
+    othDocumentId: "",
+    othRegisteredName: "",
   },
   address: {
-    addressType: '',
-    addressLine1: '',
-    addressLine2: '',
-    city: '',
-    state: '',
-    country: 'India',
-    pincode: '',
+    addressType: "",
+    addressLine1: "",
+    addressLine2: "",
+    city: "",
+    state: "",
+    country: "",
+    pincode: "",
+  },
+  bankAccountDetails: {
+    businessVpa: "",
+    typeOfAccount: "",
+    ifsc: "",
+    accountNumber: "",
+    beneficiaryName: "",
+  },
+  otherDetails: {
+    alternateContNum: "",
+    priEmail: "",
+    cin: "",
+    din: "",
+  },
+  panValidation: {
+    buyerMobileNum: "",
+    panNumber: "",
+    nameOnCard: "",
+    mobileNumber: ""
   },
   isPanVerified: false,
   currentStep: 0,
+  panNumber: "",
 };
 
 const onboardingSlice = createSlice({
-  name: 'onboarding',
+  name: "onboarding",
   initialState,
   reducers: {
-    updateBusinessDetails: (state, action: PayloadAction<Partial<BusinessDetails>>) => {
+    updateBusinessDetails: (
+      state,
+      action: PayloadAction<Partial<BusinessDetails>>
+    ) => {
       state.businessDetails = { ...state.businessDetails, ...action.payload };
+    },
+    updateBusinessIdentifier: (
+      state,
+      action: PayloadAction<Partial<BusinessIdentifier>>
+    ) => {
+      state.businessIdentifier = {
+        ...state.businessIdentifier,
+        ...action.payload,
+      };
     },
     updateAddress: (state, action: PayloadAction<Partial<Address>>) => {
       state.address = { ...state.address, ...action.payload };
+    },
+    updateBankAccountDetails: (
+      state,
+      action: PayloadAction<Partial<BankAccountDetails>>
+    ) => {
+      state.bankAccountDetails = {
+        ...state.bankAccountDetails,
+        ...action.payload,
+      };
+    },
+    updateOtherDetails: (
+      state,
+      action: PayloadAction<Partial<OtherDetails>>
+    ) => {
+      state.otherDetails = {
+        ...state.otherDetails,
+        ...action.payload,
+      };
+    },
+    updatePanValidation:(state, action: PayloadAction<Partial<PanValidation>>) => {
+      state.panValidation = {
+        ...state.panValidation,
+        ...action.payload
+      }
     },
     setPanVerified: (state, action: PayloadAction<boolean>) => {
       state.isPanVerified = action.payload;
@@ -65,9 +164,22 @@ const onboardingSlice = createSlice({
     setCurrentStep: (state, action: PayloadAction<number>) => {
       state.currentStep = action.payload;
     },
+    setPanNumber: (state, action: PayloadAction<string>) => {
+      state.panNumber = action.payload;
+    },
   },
 });
 
-export const { updateBusinessDetails, updateAddress, setPanVerified, setCurrentStep } = onboardingSlice.actions;
+export const {
+  updateBusinessDetails,
+  updateBusinessIdentifier,
+  updateAddress,
+  updateBankAccountDetails,
+  updateOtherDetails,
+  updatePanValidation,
+  setPanVerified,
+  setCurrentStep,
+  setPanNumber,
+} = onboardingSlice.actions;
 
 export default onboardingSlice.reducer;

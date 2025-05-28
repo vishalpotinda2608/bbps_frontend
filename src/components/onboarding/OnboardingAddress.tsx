@@ -10,6 +10,10 @@ import {
 import DownCaretIcon from "@/components/ui/down-caret";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { updateAddress, setCurrentStep } from "@/store/slices/onboardingSlice";
+import { ValidatedInput } from "../ui/validated-input";
+import { PIN_REGEX } from "@/constants/regex";
+import onBoardingService from "@/services/api/onBoardingService";
+import ErrorModal from "@/error/Error";
 
 const addressTypes = [
   { value: "REGISTERED ADDRESS", label: "REGISTERED ADDRESS" },
@@ -18,6 +22,9 @@ const addressTypes = [
   { value: "HEAD OFFICE", label: "HEAD OFFICE" },
   { value: "OTHER", label: "OTHER" },
 ];
+
+const requiredVals = ["addressLine1", "city", "pincode", "selectedAddressType", "selectedState"];
+
 const stateOptions = [
   {
     label: "Andaman And Nicobar Islands",
@@ -71,14 +78,23 @@ const getAddressLabel = (val: string) => {
   return found ? found.label : "";
 };
 
-const OnboardingAddress = ({ activeStep, setActiveStep }: { activeStep: number; setActiveStep: (step: number) => void }) => {
+const OnboardingAddress = ({
+  activeStep,
+  setActiveStep,
+}: {
+  activeStep: number;
+  setActiveStep: (step: number) => void;
+}) => {
   const dispatch = useAppDispatch();
-  const { address } = useAppSelector(state => state.onboarding);
-  
+  const { address } = useAppSelector((state) => state.onboarding);
+
   const [stateDrawer, setStateDrawer] = React.useState(false);
   const [selectedState, setSelectedState] = React.useState(address.state || "");
   const [addressTypeDrawer, setAddressTypeDrawer] = React.useState(false);
-  const [selectedAddressType, setSelectedAddressType] = React.useState(address.addressType || "");
+  const [selectedAddressType, setSelectedAddressType] = React.useState(
+    address.addressType || ""
+  );
+  const [notShowSubm, setNotShowSubm] = React.useState(true);
   const [formVals, setFormVals] = React.useState({
     addressType: address.addressType || "",
     addressLine1: address.addressLine1 || "",
@@ -89,22 +105,63 @@ const OnboardingAddress = ({ activeStep, setActiveStep }: { activeStep: number; 
     pincode: address.pincode || "",
   });
 
-  // Sync local state with Redux when component mounts
+  const [error, setError] = React.useState([]);
+  const [displayError, setDisplayError] = React.useState(null);
+
   useEffect(() => {
-    setFormVals({
-      addressType: address.addressType || "",
-      addressLine1: address.addressLine1 || "",
-      addressLine2: address.addressLine2 || "",
-      city: address.city || "",
-      state: address.state || "",
-      country: address.country || "India",
-      pincode: address.pincode || "",
-    });
-    setSelectedState(address.state || "");
-    setSelectedAddressType(address.addressType || "");
-  }, [address]);
+    if (
+      formVals.addressLine1 == "" ||
+      formVals.city == "" ||
+      formVals.pincode == "" ||
+      selectedAddressType == "" ||
+      selectedState == ""
+    ) {
+      setError(() => requiredVals.filter((valu) => formVals[valu] == "" ||
+      (valu == "selectedAddressType" && selectedAddressType == "") ||
+      (valu == "selectedState" && selectedState == "") ));
+    }
+  }, []);
+
+  // Sync local state with Redux when component mounts
+  // useEffect(() => {
+  //   setFormVals({
+  //     addressType: address.addressType || "",
+  //     addressLine1: address.addressLine1 || "",
+  //     addressLine2: address.addressLine2 || "",
+  //     city: address.city || "",
+  //     state: address.state || "",
+  //     country: address.country || "India",
+  //     pincode: address.pincode || "",
+  //   });
+  //   setSelectedState(address.state || "");
+  //   setSelectedAddressType(address.addressType || "");
+  // }, [address]);
+
+  // useEffect(() => {
+  //   async function getDetails() {
+  //     const deatils = await onBoardingService.getBusinessAddress();
+  //     if(deatils.addressLine1 !== ''){
+  //       console.log('---------------------------running')
+  //       setNotShowSubm(false)
+  //     }
+  //     // setData(data)
+  //     if (deatils) {
+  //       setFormVals({
+  //         addressType: deatils.addressType || "",
+  //         addressLine1: deatils.addressLine1 || "",
+  //         addressLine2: deatils.addressLine2 || "",
+  //         city: deatils.city || "",
+  //         state: deatils.state || "",
+  //         country: deatils.country || "India",
+  //         pincode: deatils.pincode || "",
+  //       });
+  //     }
+  //   }
+  //   getDetails();
+  // }, []);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setNotShowSubm(true);
     setFormVals((prev) => ({
       ...prev,
       [e.target.name]: e.target.value,
@@ -112,6 +169,8 @@ const OnboardingAddress = ({ activeStep, setActiveStep }: { activeStep: number; 
   };
 
   const handleClear = () => {
+    setError(requiredVals)
+    setNotShowSubm(true)
     setFormVals({
       addressType: "",
       addressLine1: "",
@@ -125,19 +184,88 @@ const OnboardingAddress = ({ activeStep, setActiveStep }: { activeStep: number; 
     setSelectedAddressType("");
   };
 
-  const handleContinue = (e: React.FormEvent) => {
-    e.preventDefault();
-    // Update Redux store with address information
-    dispatch(updateAddress({
-      ...formVals,
-      state: selectedState,
-      addressType: selectedAddressType,
-    }));
-    dispatch(setCurrentStep(3));
-    
-    // Update UI state
-    setActiveStep(3);
+  const isError = (fieldName: string) => {
+    if (!error.find((val) => val == fieldName)) {
+      setError((prevVal) => [...prevVal, fieldName]);
+    }
   };
+
+  const removError = (fileName: string) => {
+    if (error.find((val) => val == fileName)) {
+      setError((preVal) => preVal.filter((val) => val != fileName));
+    }
+  };
+
+  const handleContinue = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      // dispatch(
+      //   updateAddress({
+      //     ...formVals
+      //   })
+      // );
+      dispatch(
+        updateAddress({
+          ...formVals,
+          state: selectedState,
+          addressType: selectedAddressType,
+        })
+      );
+      setDisplayError(null);
+
+      const res = await onBoardingService.addAddressDetails({
+        // addressType: formVals.addressType,
+        addressType: selectedAddressType,
+        addressLine1: formVals.addressLine1,
+        addressLine2: formVals.addressLine2,
+        city: formVals.city,
+        // state: formVals.state,
+        state: selectedState,
+        country: formVals.country,
+        pincode: formVals.pincode,
+      });
+
+      // if(response){
+      //   throw(response)
+      // }
+      // setDisplayError(null);
+    } catch (error) {
+      console.log("---------------------%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%",error);
+      setDisplayError(error);
+      return;
+    }
+
+    // Update Redux store
+    // dispatch(
+    //   updateBusinessDetails({
+    //     ...formValues,
+    //     businessType,
+    //     lineOfBusiness,
+    //     b2bId,
+    //   })
+    // );
+    dispatch(setCurrentStep(3));
+    setActiveStep(3);
+    // Send Http Request
+    console.log("-----------------------------------------", formVals);
+    // Update Redux store with address information
+  };
+
+  const handleDrawerChange = (value: string) => {
+    if (value == "selectedAddressType") {
+      setError((preValu) =>
+        preValu.filter((valu) => valu != "selectedAddressType")
+      );
+    } else {
+      setError((preValu) =>
+        preValu.filter((valu) => valu != "selectedState")
+      );
+    }
+  };
+
+  const handleClearError = () => {
+    setDisplayError(null)
+  } 
 
   return (
     <form
@@ -145,15 +273,24 @@ const OnboardingAddress = ({ activeStep, setActiveStep }: { activeStep: number; 
       onSubmit={handleContinue}
     >
       {/* Address Type */}
+      <ErrorModal
+        title="Error"
+        errorMessage={displayError}
+        open={displayError ? true : false}
+        clearError={handleClearError}
+      ></ErrorModal>
       <div>
         <div className="flex justify-between">
           <label className="block mb-1 text-[15px] font-semibold">
             Address Type<span className="text-[#ea384c] ml-1">*</span>
           </label>
-          <button onClick={()=> {
-            dispatch(setCurrentStep(3));
-            setActiveStep(3);
-          }} className="text-[#09A0DC] underline font-medium hover:opacity-80">
+          <button
+            onClick={() => {
+              dispatch(setCurrentStep(3));
+              setActiveStep(3);
+            }}
+            className="text-[#09A0DC] underline font-medium hover:opacity-80"
+          >
             Skip
           </button>
         </div>
@@ -165,8 +302,7 @@ const OnboardingAddress = ({ activeStep, setActiveStep }: { activeStep: number; 
               onClick={() => setAddressTypeDrawer(true)}
             >
               <span className={selectedAddressType ? "" : "text-[#8E9196]"}>
-                {getAddressLabel(selectedAddressType) ||
-                  "Select Address Type"}
+                {getAddressLabel(selectedAddressType) || "Select Address Type"}
               </span>
               <DownCaretIcon />
             </button>
@@ -184,6 +320,7 @@ const OnboardingAddress = ({ activeStep, setActiveStep }: { activeStep: number; 
                     onClick={() => {
                       setSelectedAddressType(option.value);
                       setAddressTypeDrawer(false);
+                      handleDrawerChange("selectedAddressType");
                     }}
                   >
                     <span>{option.label}</span>
@@ -218,13 +355,19 @@ const OnboardingAddress = ({ activeStep, setActiveStep }: { activeStep: number; 
         <label className="block mb-1 text-[15px] font-semibold">
           Address Line 1<span className="text-[#ea384c] ml-1">*</span>
         </label>
-        <Input
+        <ValidatedInput
           className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
           placeholder="Enter Address Line 1"
           value={formVals.addressLine1}
           name="addressLine1"
           onChange={handleInputChange}
           required
+          errorMessages={{
+            required: "Address is required",
+          }}
+          errorClassName="border-red-500"
+          addError={isError}
+          removErr={removError}
         />
       </div>
       {/* Address Line 2 */}
@@ -232,12 +375,14 @@ const OnboardingAddress = ({ activeStep, setActiveStep }: { activeStep: number; 
         <label className="block mb-1 text-[15px] font-semibold">
           Address Line 2
         </label>
-        <Input
+        <ValidatedInput
           className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
           placeholder="Enter Address Line 2"
           value={formVals.addressLine2}
           name="addressLine2"
           onChange={handleInputChange}
+          addError={isError}
+          removErr={removError}
         />
       </div>
       {/* City */}
@@ -245,13 +390,19 @@ const OnboardingAddress = ({ activeStep, setActiveStep }: { activeStep: number; 
         <label className="block mb-1 text-[15px] font-semibold ">
           City<span className="text-[#ea384c] ml-1">*</span>
         </label>
-        <Input
+        <ValidatedInput
           className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
           placeholder="Enter City"
           value={formVals.city}
           name="city"
           onChange={handleInputChange}
           required
+          errorMessages={{
+            required: "City is required",
+          }}
+          errorClassName="border-red-500"
+          addError={isError}
+          removErr={removError}
         />
       </div>
       {/* State */}
@@ -285,6 +436,7 @@ const OnboardingAddress = ({ activeStep, setActiveStep }: { activeStep: number; 
                     onClick={() => {
                       setSelectedState(option.value);
                       setStateDrawer(false);
+                      handleDrawerChange("selectedState");
                     }}
                   >
                     <span>{option.label}</span>
@@ -316,15 +468,15 @@ const OnboardingAddress = ({ activeStep, setActiveStep }: { activeStep: number; 
       </div>
       {/* Country */}
       <div>
-        <label className="block mb-1 text-[15px] font-semibold ">
-          Country
-        </label>
-        <Input
+        <label className="block mb-1 text-[15px] font-semibold ">Country</label>
+        <ValidatedInput
           className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
           placeholder="Enter Country"
           value={formVals.country}
           name="country"
           onChange={handleInputChange}
+          addError={isError}
+          removErr={removError}
         />
       </div>
       {/* Pincode */}
@@ -332,7 +484,7 @@ const OnboardingAddress = ({ activeStep, setActiveStep }: { activeStep: number; 
         <label className="block mb-1 text-[15px] font-semibold ">
           Pincode<span className="text-[#ea384c] ml-1">*</span>
         </label>
-        <Input
+        <ValidatedInput
           className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
           placeholder="Enter Pincode"
           value={formVals.pincode}
@@ -340,6 +492,14 @@ const OnboardingAddress = ({ activeStep, setActiveStep }: { activeStep: number; 
           onChange={handleInputChange}
           required
           inputMode="numeric"
+          pattern={PIN_REGEX}
+          errorMessages={{
+            required: "Pincode is required",
+            pattern: "Please enter a valid pincode",
+          }}
+          errorClassName="border-red-500"
+          addError={isError}
+          removErr={removError}
         />
       </div>
       {/* Actions */}
@@ -357,8 +517,9 @@ const OnboardingAddress = ({ activeStep, setActiveStep }: { activeStep: number; 
           type="submit"
           size="lg"
           className="flex-1 bg-[#09A0DC] hover:bg-[#1eaedb] text-white font-semibold"
+          disabled={error.length > 0 && notShowSubm}
         >
-          Save & Continue
+          Save & Proceed
         </Button>
       </div>
     </form>

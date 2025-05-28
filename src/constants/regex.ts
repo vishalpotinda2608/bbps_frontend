@@ -8,10 +8,15 @@ const PASSWORD_REGEX = /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{8,}$/;
 const URL_REGEX = /^(https?:\/\/)?([\w\d-]+\.)+[\w-]{2,}(\/.+)*\/?$/;
 const DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 const IFSC_REGEX = /^[A-Z]{4}0[A-Z0-9]{6}$/;
-const GSTIN_REGEX =
-  /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}[Z]{1}[0-9A-Z]{1}$/;
+// const GSTIN_REGEX =
+//   /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}[Z]{1}[0-9A-Z]{1}$/;
+const GSTIN_REGEX = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/; 
 const VPA_REGEX = /^[\w.-]+@[\w]{2,}$/;
 const B2BID_REGEX=/^([^\\"]){1,100}$/;
+const PIN_REGEX =/^[1-9]{1}[0-9]{2}\s{0,1}[0-9]{3}$/;
+const ACCO_REGEX = /^[0-9]{9,18}$/
+const CIN_REGEX = /^([LUu]{1})([0-9]{5})([A-Za-z]{2})([0-9]{4})([A-Za-z]{3})([0-9]{6})$/
+const DIN_REGEX = /^[0-9]{8}$/
 
 export {
   PAN_REGEX,
@@ -26,5 +31,9 @@ export {
   IFSC_REGEX,
   GSTIN_REGEX,
   VPA_REGEX,
-  B2BID_REGEX
+  B2BID_REGEX,
+  PIN_REGEX,
+  ACCO_REGEX,
+  CIN_REGEX,
+  DIN_REGEX
 };

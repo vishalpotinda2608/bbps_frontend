@@ -1,17 +1,64 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import PageLayout from "../PageLayout";
+import { ValidatedInput } from "../ui/validated-input";
+import {
+  CIN_REGEX,
+  DIN_REGEX,
+  EMAIL_REGEX,
+  MOBILE_REGEX,
+} from "@/constants/regex";
+import onBoardingService from "@/services/api/onBoardingService";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import {
+  setCurrentStep,
+  updateOtherDetails,
+} from "@/store/slices/onboardingSlice";
+import ErrorModal from "@/error/Error";
 
-const OtherDetails = ({ activeStep, setActiveStep }: { activeStep: number; setActiveStep: (step: number) => void }) => {
+const OtherDetails = ({
+  activeStep,
+  setActiveStep,
+}: {
+  activeStep: number;
+  setActiveStep: (step: number) => void;
+}) => {
+  const {otherDetails} = useAppSelector((state) => state.onboarding)
   const [formVals, setFormVals] = React.useState({
-    contactNumber: "",
-    primaryEmail: "",
-    cin: "",
-    din: "",
+    contactNumber: otherDetails.alternateContNum || "",
+    primaryEmail: otherDetails.priEmail || "",
+    cin: otherDetails.cin || "",
+    din: otherDetails.din || "",
   });
 
+  const [error, setError] = React.useState([]);
+  const dispatch = useAppDispatch();
+  const [notShowSubm, setNotShowSubm] = React.useState(true);
+  const [displayError, setDisplayError] = React.useState(null);
+
+  // useEffect(() => {
+  //   async function getDetails() {
+  //     const deatils = await onBoardingService.getOtherDetails();
+  //     // if(deatils.IFSC !== ''){
+  //     //   console.log('---------------------------running')
+  //     //   setNotShowSubm(false)
+  //     // }
+  //     // setData(data)
+  //     if (deatils) {
+  //       setFormVals({
+  //         contactNumber: deatils.contactNumber || "",
+  //         primaryEmail: deatils.primaryEmail || "",
+  //         cin: deatils.cin || "",
+  //         din: deatils.din || "",
+  //       });
+  //     }
+  //   }
+  //   getDetails();
+  // }, []);
+
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setNotShowSubm(true);
     setFormVals((prev) => ({
       ...prev,
       [e.target.name]: e.target.value,
@@ -19,6 +66,7 @@ const OtherDetails = ({ activeStep, setActiveStep }: { activeStep: number; setAc
   };
 
   const handleClear = () => {
+    setNotShowSubm(true);
     setFormVals({
       contactNumber: "",
       primaryEmail: "",
@@ -27,90 +75,191 @@ const OtherDetails = ({ activeStep, setActiveStep }: { activeStep: number; setAc
     });
   };
 
-  const handleContinue = (e: React.FormEvent) => {
+  const isError = (fieldName: string) => {
+    if (!error.find((val) => val == fieldName)) {
+      setError((prevVal) => [...prevVal, fieldName]);
+    }
+  };
+
+  const removError = (fileName: string) => {
+    if (error.find((val) => val == fileName)) {
+      setError((preVal) => preVal.filter((val) => val != fileName));
+    }
+  };
+
+  const handleContinue = async (e: React.FormEvent) => {
     e.preventDefault();
+    try {
+      // dispatch(
+      //   updateAddress({
+      //     ...formVals
+      //   })
+      // );
+      dispatch(
+        updateOtherDetails({
+          alternateContNum: formVals.contactNumber,
+          priEmail: formVals.primaryEmail,
+          cin: formVals.cin,
+          din: formVals.din,
+        })
+      );
+      setDisplayError(null);
+
+      const res = await onBoardingService.addOtherDetails({
+        alternateMobile: formVals.contactNumber,
+        primaryEmail: formVals.primaryEmail,
+        cin: formVals.cin,
+        din: formVals.din,
+      });
+
+      // if(response){
+      //   throw(response)
+      // }
+      // setDisplayError(null);
+    } catch (error) {
+      console.log(
+        "---------------------%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%",
+        error
+      );
+      setDisplayError(error);
+      return;
+    }
+
+    // Update Redux store
+    // dispatch(
+    //   updateBusinessDetails({
+    //     ...formValues,
+    //     businessType,
+    //     lineOfBusiness,
+    //     b2bId,
+    //   })
+    // );
+    dispatch(setCurrentStep(5));
     setActiveStep(5);
+    // Send Http Request
+    console.log("-----------------------------------------", formVals);
+  };
+
+  const handleClearError = () => {
+    setDisplayError(null);
   };
 
   return (
-  
-      <form
-        className="flex flex-col gap-5 flex-1 mx-5 px-2 mt-5 self-center"
-        onSubmit={handleContinue}
-      >
-        {/* Alternate contact Number */}
-        <div>
-          <div className="flex items-center justify-between">
-            <label className="block text-[15px] font-semibold ">
-              Alternate Contact Number
-            </label>
-            <button onClick={()=>setActiveStep(5)} className="text-[#09A0DC] underline  font-medium hover:opacity-80">
-              Skip
-            </button>
-          </div>
-          <Input
-            className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
-            placeholder="Enter Alternate Contact Number"
-            value={formVals.contactNumber}
-            name="contactNumber"
-            onChange={handleInputChange}
-          />
-        </div>
-        {/* Primary Email ID */}
-        <div>
-          <label className="block mb-1 text-[15px] font-semibold">
-            Primary Email ID
+    <form
+      className="flex flex-col gap-5 flex-1 mx-5 px-2 mt-5 self-center"
+      onSubmit={handleContinue}
+    >
+      {/* Alternate contact Number */}
+      <ErrorModal
+        title="Error"
+        errorMessage={displayError}
+        open={displayError ? true : false}
+        clearError={handleClearError}
+      ></ErrorModal>
+      <div>
+        <div className="flex items-center justify-between">
+          <label className="block text-[15px] font-semibold ">
+            Alternate Contact Number
           </label>
-          <Input
-            className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
-            placeholder="Enter Primary Email ID"
-            value={formVals.primaryEmail}
-            name="primaryEmailID"
-            onChange={handleInputChange}
-          />
-        </div>
-        {/* CIN */}
-        <div>
-          <label className="block mb-1 text-[15px] font-semibold ">CIN</label>
-          <Input
-            className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
-            placeholder="Enter CIN"
-            value={formVals.cin}
-            name="cin"
-            onChange={handleInputChange}
-          />
-        </div>
-        {/* DIN */}
-        <div>
-          <label className="block mb-1 text-[15px] font-semibold ">DIN</label>
-          <Input
-            className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
-            placeholder="Enter DIN"
-            value={formVals.din}
-            name="din"
-            onChange={handleInputChange}
-          />
-        </div>
-        {/* Actions */}
-        <div className="flex gap-4 mt-2 mb-3">
-          <Button
-            type="button"
-            variant="outline"
-            size="lg"
-            className="flex-1 text-[#222] border-[#e1e1e1] bg-[#fff]"
-            onClick={handleClear}
+          <button
+            onClick={() => setActiveStep(5)}
+            className="text-[#09A0DC] underline  font-medium hover:opacity-80"
           >
-            Clear
-          </Button>
-          <Button
-            type="submit"
-            size="lg"
-            className="flex-1 bg-[#09A0DC] hover:bg-[#1eaedb] text-white font-semibold"
-          >
-            Save & Continue
-          </Button>
+            Skip
+          </button>
         </div>
-      </form>
+        <ValidatedInput
+          className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
+          placeholder="Enter Alternate Contact Number"
+          value={formVals.contactNumber}
+          name="contactNumber"
+          onChange={handleInputChange}
+          pattern={MOBILE_REGEX}
+          errorMessages={{
+            pattern: "Please enter a valid contact number",
+          }}
+          errorClassName="border-red-500"
+          addError={isError}
+          removErr={removError}
+        />
+      </div>
+      {/* Primary Email ID */}
+      <div>
+        <label className="block mb-1 text-[15px] font-semibold">
+          Primary Email ID
+        </label>
+        <ValidatedInput
+          className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
+          placeholder="Enter Primary Email ID"
+          value={formVals.primaryEmail}
+          name="primaryEmail"
+          onChange={handleInputChange}
+          pattern={EMAIL_REGEX}
+          errorMessages={{
+            pattern: "Please enter a valid email",
+          }}
+          errorClassName="border-red-500"
+          addError={isError}
+          removErr={removError}
+        />
+      </div>
+      {/* CIN */}
+      <div>
+        <label className="block mb-1 text-[15px] font-semibold ">CIN</label>
+        <ValidatedInput
+          className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
+          placeholder="Enter CIN"
+          value={formVals.cin}
+          name="cin"
+          onChange={handleInputChange}
+          pattern={CIN_REGEX}
+          errorMessages={{
+            pattern: "Please enter a valid CIN",
+          }}
+          errorClassName="border-red-500"
+          addError={isError}
+          removErr={removError}
+        />
+      </div>
+      {/* DIN */}
+      <div>
+        <label className="block mb-1 text-[15px] font-semibold ">DIN</label>
+        <ValidatedInput
+          className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
+          placeholder="Enter DIN"
+          value={formVals.din}
+          name="din"
+          onChange={handleInputChange}
+          pattern={DIN_REGEX}
+          errorMessages={{
+            pattern: "Please enter a valid DIN",
+          }}
+          errorClassName="border-red-500"
+          addError={isError}
+          removErr={removError}
+        />
+      </div>
+      {/* Actions */}
+      <div className="flex gap-4 mt-2 mb-3">
+        <Button
+          type="button"
+          variant="outline"
+          size="lg"
+          className="flex-1 text-[#222] border-[#e1e1e1] bg-[#fff]"
+          onClick={handleClear}
+        >
+          Clear
+        </Button>
+        <Button
+          type="submit"
+          size="lg"
+          disabled={error.length > 0 && notShowSubm}
+          className="flex-1 bg-[#09A0DC] hover:bg-[#1eaedb] text-white font-semibold"
+        >
+          Save & Proceed
+        </Button>
+      </div>
+    </form>
   );
 };
 

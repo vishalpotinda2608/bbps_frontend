@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -8,6 +8,12 @@ import {
   DrawerClose,
 } from "@/components/ui/drawer";
 import DownCaretIcon from "@/components/ui/down-caret";
+import onBoardingService from "@/services/api/onBoardingService";
+import { ALPHABET_REGEX, GSTIN_REGEX } from "@/constants/regex";
+import { ValidatedInput } from "../ui/validated-input";
+import ErrorModal from "@/error/Error";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import { setCurrentStep, updateBusinessIdentifier } from "@/store/slices/onboardingSlice";
 
 const businessIdentifierOptions = [
   { label: "GSTIN", value: "GSTIN" },
@@ -31,282 +37,468 @@ const businessIdentifierOptions = [
   {
     label: "BROADCASTING AND TELECOM LICENSE NUMBER",
     value: "BROADCASTING AND TELECOM LICENSE NUMBER",
-  }
-  
+  },
 ];
 
+const requiredVals = [
+  "priDocumentId",
+  "othDocumentId",
+  "priDocumentType",
+  "othDocumentType",
+];
 
 const getBusinessIdentifierLabel = (val: string) => {
   const found = businessIdentifierOptions.find((opt) => opt.value === val);
   return found ? found.label : "";
 };
 
-const OnboardingBusinessIdentifier = ({ activeStep, setActiveStep }: { activeStep: number; setActiveStep: (step: number) => void }) => {
+const OnboardingBusinessIdentifier = ({
+  activeStep,
+  setActiveStep,
+}: {
+  activeStep: number;
+  setActiveStep: (step: number) => void;
+}) => {
+  const dispatch = useAppDispatch();
+  const {businessIdentifier} = useAppSelector((state) => state.onboarding)
   const [identifierDrawer, setIdentifierDrawer] = React.useState(false);
-  const [identifier, setIdentifier] = React.useState("");
-  const [identifierValue, setIdentifierValue] = React.useState("");
+  const [priIentifierDrawer, setPriIdentifierDrawer] = React.useState(false);
+  const [notShowSubm, setNotShowSubm] = React.useState(true);
+  // const [data, setData] = React.useState("");
+  const [error, setError] = React.useState([]);
+  const [displayError, setDisplayError] = React.useState(null);
+  const [identifierValue, setIdentifierValue] = React.useState({
+    priDocumentType: businessIdentifier.priDocumentType || "",
+    priDocumentId: businessIdentifier.priDocumentId || "",
+    priRegisteredName: businessIdentifier.priRegisteredName || "",
+    othDocumentType: businessIdentifier.othDocumentType || "",
+    othDocumentId: businessIdentifier.othDocumentId || "",
+    othRegisteredName: businessIdentifier.othRegisteredName || "",
+  });
+  // useEffect(() => {
+  //   async function getDetails() {
+  //     const deatils = await onBoardingService.getBusinessIdentifier();
+  //     if (deatils.documentId !== "") {
+  //       console.log("---------------------------running");
+  //       setNotShowSubm(false);
+  //     }
+  //     // setData(data)
+  //     if (deatils) {
+  //       setIdentifierValue({
+  //         priDocumentType: deatils.pridocumentType,
+  //         priDocumentId: deatils.pridocumentId,
+  //         priRegisteredName: deatils.prinameOnDocument,
+  //         othDocumentType: deatils.documentType,
+  //         othDocumentId: deatils.documentId,
+  //         othRegisteredName: deatils.nameOnDocument,
+  //       });
+  //     }
+  //   }
+  //   getDetails();
+  // }, []);
+
+  useEffect(() => {
+    if (
+      identifierValue.priDocumentId == "" ||
+      identifierValue.othDocumentId == "" ||
+      identifierValue.priDocumentType == "" ||
+      identifierValue.othDocumentType == ""
+    ) {
+      setError(() =>
+        requiredVals.filter(
+          (valu) =>
+            identifierValue[valu] == "" ||
+            (valu == "priDocumentType" &&
+              identifierValue.priDocumentType == "") ||
+            (valu == "othDocumentType" && identifierValue.othDocumentType == "")
+        )
+      );
+    }
+  }, []);
 
   const handleClear = () => {
-    setIdentifier("");
-    setIdentifierValue("");
+    setError(requiredVals);
+    setNotShowSubm(true);
+    // setIdentifier("");
+    setIdentifierValue({
+      priDocumentType: "",
+      priDocumentId: "",
+      priRegisteredName: "",
+      othDocumentType: "",
+      othDocumentId: "",
+      othRegisteredName: "",
+    });
   };
 
-  const handleContinue = (e: React.FormEvent) => {
-    e.preventDefault();
-    setActiveStep(2);
+  const isError = (fieldName: string) => {
+    if (!error.find((val) => val == fieldName)) {
+      setError((prevVal) => [...prevVal, fieldName]);
+    }
   };
+
+  const removError = (fileName: string) => {
+    if (error.find((val) => val == fileName)) {
+      setError((preVal) => preVal.filter((val) => val != fileName));
+    }
+  };
+
+  const handleContinue = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      dispatch(
+        updateBusinessIdentifier({
+          ...identifierValue
+        })
+      );
+      setDisplayError(null);
+
+      const res = await onBoardingService.addBusinessIdentifier({
+        pridocumentType: identifierValue.priDocumentType,
+        pridocumentId: identifierValue.priDocumentId,
+        prinameOnDocument: identifierValue.priRegisteredName,
+        geoCode: window.localStorage.getItem("location"),
+        documentType: identifierValue.othDocumentType,
+        documentId: identifierValue.othDocumentId,
+        nameOnDocument: identifierValue.othRegisteredName,
+      });
+
+      // if(response){
+      //   throw(response)
+      // }
+      // setDisplayError(null);
+    } catch (error) {
+      console.log("---------------------%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%",error);
+      setDisplayError(error);
+      return;
+    }
+
+    // Update Redux store
+    // dispatch(
+    //   updateBusinessDetails({
+    //     ...formValues,
+    //     businessType,
+    //     lineOfBusiness,
+    //     b2bId,
+    //   })
+    // );
+    dispatch(setCurrentStep(2));
+    setActiveStep(2);
+    // Send Http Request
+    console.log("-----------------------------------------", identifierValue);
+  };
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setNotShowSubm(true);
+    setIdentifierValue((prev) => ({
+      ...prev,
+      [e.target.name]: e.target.value,
+    }));
+  };
+
+  const handleDrawerChange = (value: string) => {
+    if (value == "priDocumentType") {
+      setError((preValu) =>
+        preValu.filter((valu) => valu != "priDocumentType")
+      );
+    } else {
+      setError((preValu) =>
+        preValu.filter((valu) => valu != "othDocumentType")
+      );
+    }
+  };
+
+  const handleClearError = () => {
+    setDisplayError(null)
+  }
 
   return (
-    
-      <form
-        className="flex flex-col gap-5 flex-1 mx-5 px-2 mt-5 self-center"
-        onSubmit={handleContinue}
-      >
-        <div>
-          <label className="block mb-1 text-[15px] font-semibold ">
-            {identifier ? getBusinessIdentifierLabel(identifier) : "PAN"}
-            <span className="text-[#ea384c] ml-1">*</span>
-          </label>
-          <Input
-            className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
-            placeholder={`Please Enter ${
-              identifier ? getBusinessIdentifierLabel(identifier) : "PAN"
-            } No`}
-            value={identifierValue}
-            onChange={(e) => setIdentifierValue(e.target.value)}
-            required
-          />
-          <div className="flex justify-end">
-            <button className="text-[#09A0DC]  font-medium hover:opacity-80">
-              Verify PAN
+    <form
+      className="flex flex-col gap-5 flex-1 mx-5 px-2 mt-5 self-center"
+      onSubmit={handleContinue}
+    >
+      <ErrorModal
+        title="Error"
+        errorMessage={displayError}
+        open={displayError ? true : false}
+        clearError={handleClearError}
+      ></ErrorModal>
+      <label className="block text-[18px] font-semibold ">
+        Primary Business Identifier
+        <span className="text-[#ea384c] ml-1">*</span>
+      </label>
+      <div>
+        <label className="block mb-1 text-[15px] font-semibold">
+          Document Type<span className="text-[#ea384c] ml-1">*</span>
+        </label>
+        <Drawer open={priIentifierDrawer} onOpenChange={setPriIdentifierDrawer}>
+          <DrawerTrigger asChild>
+            <button
+              type="button"
+              className="bg-[#F3F3F3] w-full rounded-md text-[#222] text-base border-none px-3 py-3 flex justify-between items-center"
+              onClick={() => setPriIdentifierDrawer(true)}
+            >
+              {/* <span className={identifier ? "" : "text-[#8E9196]"}>
+                  {getBusinessIdentifierLabel(identifier) ||
+                    "Select Document Type"}
+                </span> */}
+              <span
+                className={
+                  identifierValue.priDocumentType ? "" : "text-[#8E9196]"
+                }
+              >
+                {getBusinessIdentifierLabel(identifierValue.priDocumentType) ||
+                  "Select Document Type"}
+              </span>
+              <DownCaretIcon />
             </button>
-          </div>
-        </div>
-
-        <div>
-          <label className="block mb-1 text-[15px] font-semibold ">
-            {identifier
-              ? getBusinessIdentifierLabel(identifier)
-              : "Name as per PAN"}
-            <span className="text-[#ea384c] ml-1">*</span>
-          </label>
-          <Input
-            className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
-            placeholder={`Please Enter ${
-              identifier ? getBusinessIdentifierLabel(identifier) : "Name"
-            } as PAN`}
-            value={identifierValue}
-            onChange={(e) => setIdentifierValue(e.target.value)}
-            required
-          />
-        </div>
-        <hr className="border-t-2 border-[#ccc]" />
-        <label className="block text-[18px] font-semibold ">
-          Primary Business Identifier
+          </DrawerTrigger>
+          <DrawerContent className="max-h-[90vh] pb-4">
+            <h3 className="text-lg text-[#222] font-semibold px-2">
+              Document Type
+            </h3>
+            <div className="flex flex-col divide-y max-h-[70vh]  overflow-y-auto">
+              {businessIdentifierOptions.map((option) => (
+                <DrawerClose asChild key={option.value}>
+                  <button
+                    type="button"
+                    className="w-full text-left px-5 py-3 text-base text-[#222] bg-transparent hover:bg-[#f3f3f3] flex items-center justify-between"
+                    onClick={() => {
+                      // setIdentifier(option.value);
+                      setIdentifierValue((prev) => ({
+                        ...prev,
+                        priDocumentType: option.value,
+                      }));
+                      setPriIdentifierDrawer(false);
+                      handleDrawerChange("priDocumentType");
+                    }}
+                  >
+                    <span>{option.label}</span>
+                    {identifierValue.priDocumentType === option.value && (
+                      <svg
+                        width="28"
+                        height="28"
+                        className="text-[#09A0DC]"
+                        viewBox="0 0 28 28"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        <circle cx="14" cy="14" r="9" fill="#09A0DC" />
+                        <path
+                          d="M11.5 14.5L13.3 16.3L16.5 13"
+                          stroke="white"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    )}
+                  </button>
+                </DrawerClose>
+              ))}
+            </div>
+          </DrawerContent>
+        </Drawer>
+      </div>
+      <div>
+        <label className="block mb-1 text-[15px] font-semibold ">
+          {identifierValue.priDocumentType
+            ? getBusinessIdentifierLabel(identifierValue.priDocumentType)
+            : "Document"}{" "}
+          ID
           <span className="text-[#ea384c] ml-1">*</span>
         </label>
-        <div>
-          <label className="block mb-1 text-[15px] font-semibold">
-            Document Type<span className="text-[#ea384c] ml-1">*</span>
-          </label>
-          <Drawer open={identifierDrawer} onOpenChange={setIdentifierDrawer}>
-            <DrawerTrigger asChild>
-              <button
-                type="button"
-                className="bg-[#F3F3F3] w-full rounded-md text-[#222] text-base border-none px-3 py-3 flex justify-between items-center"
-                onClick={() => setIdentifierDrawer(true)}
-              >
-                <span className={identifier ? "" : "text-[#8E9196]"}>
+        <ValidatedInput
+          className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
+          placeholder={`Please Enter ${
+            identifierValue.priDocumentType
+              ? getBusinessIdentifierLabel(identifierValue.priDocumentType)
+              : "Document"
+          } ID`}
+          value={identifierValue.priDocumentId}
+          name="priDocumentId"
+          // onChange={(e) => setIdentifierValue(e.target.value)}
+          onChange={handleChange}
+          required
+          pattern={GSTIN_REGEX}
+          errorMessages={{
+            required: "Document Id is required",
+            pattern: "Please enter a valid document Id",
+          }}
+          errorClassName="border-red-500"
+          addError={isError}
+          removErr={removError}
+        />
+      </div>
+      <div>
+        <label className="block mb-1 text-[15px] font-semibold ">
+          Registered Name
+        </label>
+        <ValidatedInput
+          className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
+          placeholder="Please Enter Name as per Document"
+          value={identifierValue.priRegisteredName}
+          // onChange={(e) => setIdentifierValue(e.target.value)}
+          onChange={handleChange}
+          name="priRegisteredName"
+          pattern={ALPHABET_REGEX}
+          errorMessages={{
+            required: "Registered name is required",
+            pattern: "Please enter a valid name",
+          }}
+          errorClassName="border-red-500"
+          addError={isError}
+          removErr={removError}
+        />
+      </div>
+
+      <hr className="border-t-2 border-[#ccc]" />
+      <label className="block text-[18px] font-semibold ">
+        Other Business Identifier
+        <span className="text-[#ea384c] ml-1">*</span>
+      </label>
+      <div>
+        <label className="block mb-1 text-[15px] font-semibold">
+          Document Type<span className="text-[#ea384c] ml-1">*</span>
+        </label>
+        <Drawer open={identifierDrawer} onOpenChange={setIdentifierDrawer}>
+          <DrawerTrigger asChild>
+            <button
+              type="button"
+              className="bg-[#F3F3F3] w-full rounded-md text-[#222] text-base border-none px-3 py-3 flex justify-between items-center"
+              onClick={() => setIdentifierDrawer(true)}
+            >
+              {/* <span className={identifier ? "" : "text-[#8E9196]"}>
                   {getBusinessIdentifierLabel(identifier) ||
                     "Select Document Type"}
-                </span>
-                <DownCaretIcon />
-              </button>
-            </DrawerTrigger>
-            <DrawerContent className="max-h-[90vh] pb-4">
-              <h3 className="text-lg text-[#222] font-semibold px-2">
-                Document Type
-              </h3>
-              <div className="flex flex-col divide-y max-h-[70vh]  overflow-y-auto">
-                {businessIdentifierOptions.map((option) => (
-                  <DrawerClose asChild key={option.value}>
-                    <button
-                      type="button"
-                      className="w-full text-left px-5 py-3 text-base text-[#222] bg-transparent hover:bg-[#f3f3f3] flex items-center justify-between"
-                      onClick={() => {
-                        setIdentifier(option.value);
-                        setIdentifierDrawer(false);
-                      }}
-                    >
-                      <span>{option.label}</span>
-                      {identifier === option.value && (
-                       <svg
-                       width="28"
-                       height="28"
-                       className="text-[#09A0DC]"
-                       viewBox="0 0 28 28"
-                       fill="none"
-                       xmlns="http://www.w3.org/2000/svg"
-                     >
-                       <circle cx="14" cy="14" r="9" fill="#09A0DC" />
-                       <path
-                         d="M11.5 14.5L13.3 16.3L16.5 13"
-                         stroke="white"
-                         strokeWidth="2"
-                         strokeLinecap="round"
-                         strokeLinejoin="round"
-                       />
-                     </svg>
-                      )}
-                    </button>
-                  </DrawerClose>
-                ))}
-              </div>
-            </DrawerContent>
-          </Drawer>
-        </div>
-        <div>
-          <label className="block mb-1 text-[15px] font-semibold ">
-            {identifier ? getBusinessIdentifierLabel(identifier) : "Document"}{" "}
-            ID
-            <span className="text-[#ea384c] ml-1">*</span>
-          </label>
-          <Input
-            className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
-            placeholder={`Please Enter ${
-              identifier ? getBusinessIdentifierLabel(identifier) : "Document"
-            } ID`}
-            value={identifierValue}
-            onChange={(e) => setIdentifierValue(e.target.value)}
-            required
-          />
-        </div>
-        <div>
-          <label className="block mb-1 text-[15px] font-semibold ">
-            Registered Name
-          </label>
-          <Input
-            className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
-            placeholder="Please Enter Name as per Document"
-            value={identifierValue}
-            onChange={(e) => setIdentifierValue(e.target.value)}
-            required
-          />
-        </div>
-
-        <hr className="border-t-2 border-[#ccc]" />
-        <label className="block text-[18px] font-semibold ">
-          Other Business Identifier
+                </span> */}
+              <span
+                className={
+                  identifierValue.othDocumentId ? "" : "text-[#8E9196]"
+                }
+              >
+                {identifierValue.othDocumentType || "Select Document Type"}
+              </span>
+              <DownCaretIcon />
+            </button>
+          </DrawerTrigger>
+          <DrawerContent className="max-h-[90vh] pb-4">
+            <h3 className="text-lg text-[#222] font-semibold px-2">
+              Document Type
+            </h3>
+            <div className="flex flex-col divide-y max-h-[70vh]  overflow-y-auto">
+              {businessIdentifierOptions.map((option) => (
+                <DrawerClose asChild key={option.value}>
+                  <button
+                    type="button"
+                    className="w-full text-left px-5 py-3 text-base text-[#222] bg-transparent hover:bg-[#f3f3f3] flex items-center justify-between"
+                    onClick={() => {
+                      // setIdentifier(option.value);
+                      setIdentifierValue((prev) => ({
+                        ...prev,
+                        othDocumentType: option.value,
+                      }));
+                      setIdentifierDrawer(false);
+                      handleDrawerChange("othDocumentType");
+                    }}
+                  >
+                    <span>{option.label}</span>
+                    {identifierValue.othDocumentType === option.value && (
+                      <svg
+                        width="28"
+                        height="28"
+                        className="text-[#09A0DC]"
+                        viewBox="0 0 28 28"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        <circle cx="14" cy="14" r="9" fill="#09A0DC" />
+                        <path
+                          d="M11.5 14.5L13.3 16.3L16.5 13"
+                          stroke="white"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    )}
+                  </button>
+                </DrawerClose>
+              ))}
+            </div>
+          </DrawerContent>
+        </Drawer>
+      </div>
+      <div>
+        <label className="block mb-1 text-[15px] font-semibold ">
+          {identifierValue.othDocumentType
+            ? getBusinessIdentifierLabel(identifierValue.othDocumentType)
+            : "Document"}{" "}
+          ID
           <span className="text-[#ea384c] ml-1">*</span>
         </label>
-        <div>
-          <label className="block mb-1 text-[15px] font-semibold">
-            Document Type<span className="text-[#ea384c] ml-1">*</span>
-          </label>
-          <Drawer open={identifierDrawer} onOpenChange={setIdentifierDrawer}>
-            <DrawerTrigger asChild>
-              <button
-                type="button"
-                className="bg-[#F3F3F3] w-full rounded-md text-[#222] text-base border-none px-3 py-3 flex justify-between items-center"
-                onClick={() => setIdentifierDrawer(true)}
-              >
-                <span className={identifier ? "" : "text-[#8E9196]"}>
-                  {getBusinessIdentifierLabel(identifier) ||
-                    "Select Document Type"}
-                </span>
-                <DownCaretIcon />
-              </button>
-            </DrawerTrigger>
-            <DrawerContent className="max-h-[90vh] pb-4">
-              <h3 className="text-lg text-[#222] font-semibold px-2">
-                Document Type
-              </h3>
-              <div className="flex flex-col divide-y max-h-[70vh]  overflow-y-auto">
-                {businessIdentifierOptions.map((option) => (
-                  <DrawerClose asChild key={option.value}>
-                    <button
-                      type="button"
-                      className="w-full text-left px-5 py-3 text-base text-[#222] bg-transparent hover:bg-[#f3f3f3] flex items-center justify-between"
-                      onClick={() => {
-                        setIdentifier(option.value);
-                        setIdentifierDrawer(false);
-                      }}
-                    >
-                      <span>{option.label}</span>
-                      {identifier === option.value && (
-                       <svg
-                       width="28"
-                       height="28"
-                       className="text-[#09A0DC]"
-                       viewBox="0 0 28 28"
-                       fill="none"
-                       xmlns="http://www.w3.org/2000/svg"
-                     >
-                       <circle cx="14" cy="14" r="9" fill="#09A0DC" />
-                       <path
-                         d="M11.5 14.5L13.3 16.3L16.5 13"
-                         stroke="white"
-                         strokeWidth="2"
-                         strokeLinecap="round"
-                         strokeLinejoin="round"
-                       />
-                     </svg>
-                      )}
-                    </button>
-                  </DrawerClose>
-                ))}
-              </div>
-            </DrawerContent>
-          </Drawer>
-        </div>
-        <div>
-          <label className="block mb-1 text-[15px] font-semibold ">
-            {identifier ? getBusinessIdentifierLabel(identifier) : "Document"}{" "}
-            ID
-            <span className="text-[#ea384c] ml-1">*</span>
-          </label>
-          <Input
-            className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
-            placeholder={`Please Enter ${
-              identifier ? getBusinessIdentifierLabel(identifier) : "Document"
-            } ID`}
-            value={identifierValue}
-            onChange={(e) => setIdentifierValue(e.target.value)}
-            required
-          />
-        </div>
-        <div>
-          <label className="block mb-1 text-[15px] font-semibold ">
-            Registered Name
-          </label>
-          <Input
-            className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
-            placeholder="Please Enter Name as per Document"
-            value={identifierValue}
-            onChange={(e) => setIdentifierValue(e.target.value)}
-            required
-          />
-        </div>
-        <div className="flex gap-4 mt-auto mb-3">
-          <Button
-            type="button"
-            variant="outline"
-            size="lg"
-            className="flex-1 text-[#222] border-[#e1e1e1] bg-[#fff]"
-            onClick={handleClear}
-          >
-            Clear
-          </Button>
-          <Button
-            type="submit"
-            size="lg"
-            className="flex-1 bg-[#09A0DC] hover:bg-[#1eaedb] text-white font-semibold"
-          >
-            Save & Continue
-          </Button>
-        </div>
-      </form>
-   
+        <ValidatedInput
+          className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
+          placeholder={`Please Enter ${
+            identifierValue.othDocumentType
+              ? getBusinessIdentifierLabel(identifierValue.othDocumentType)
+              : "Document"
+          } ID`}
+          value={identifierValue.othDocumentId}
+          // onChange={(e) => setIdentifierValue(e.target.value)}
+          onChange={handleChange}
+          name="othDocumentId"
+          required
+          pattern={GSTIN_REGEX}
+          errorMessages={{
+            required: "Document Id is required",
+            pattern: "Please enter a valid document Id",
+          }}
+          errorClassName="border-red-500"
+          addError={isError}
+          removErr={removError}
+        />
+      </div>
+      <div>
+        <label className="block mb-1 text-[15px] font-semibold ">
+          Registered Name
+        </label>
+        <ValidatedInput
+          className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
+          placeholder="Please Enter Name as per Document"
+          value={identifierValue.othRegisteredName}
+          // onChange={(e) => setIdentifierValue(e.target.value)}
+          onChange={handleChange}
+          name="othRegisteredName"
+          pattern={ALPHABET_REGEX}
+          errorMessages={{
+            required: "Registered name is required",
+            pattern: "Please enter a valid name",
+          }}
+          errorClassName="border-red-500"
+          addError={isError}
+          removErr={removError}
+        />
+      </div>
+      <div className="flex gap-4 mt-auto mb-3">
+        <Button
+          type="button"
+          variant="outline"
+          size="lg"
+          className="flex-1 text-[#222] border-[#e1e1e1] bg-[#fff]"
+          onClick={handleClear}
+        >
+          Clear
+        </Button>
+        <Button
+          type="submit"
+          size="lg"
+          disabled={error.length > 0 && notShowSubm}
+          className="flex-1 bg-[#09A0DC] hover:bg-[#1eaedb] text-white font-semibold"
+        >
+          Save & Proceed
+        </Button>
+      </div>
+    </form>
   );
 };
 

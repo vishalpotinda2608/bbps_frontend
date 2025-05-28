@@ -1,19 +1,36 @@
-const BUSINESS_TYPE_OPTIONS= [
-    { value: "sole_proprietorship", label: "Sole Proprietorship" },
-    { value: "body_of_individuals", label: "Body of Individuals" },
-    { value: "association_of_persons", label: "Association of Persons" },
-    { value: "hindu_undivided_family", label: "Hindu Undivided Family" },
-    { value: "pvt_ltd_company", label: "Pvt/Public Limited Company" },
-    { value: "llp", label: "Limited Liability Partnership" },
-    { value: "partnership_firm", label: "Partnership Firm" },
-    { value: "trust", label: "Trust" },
-    { value: "government_agency", label: "Government Agency" },
-    { value: "local_authority", label: "Local Authority" },
-    {
-      value: "artificial_juridical_person",
-      label: "Artificial Juridical Person",
-    },
-  ];
+// const BUSINESS_TYPE_OPTIONS = [
+//   { value: "sole_proprietorship", label: "Sole Proprietorship" },
+//   { value: "body_of_individuals", label: "Body of Individuals" },
+//   { value: "association_of_persons", label: "Association of Persons" },
+//   { value: "hindu_undivided_family", label: "Hindu Undivided Family" },
+//   { value: "pvt_ltd_company", label: "Pvt/Public Limited Company" },
+//   { value: "llp", label: "Limited Liability Partnership" },
+//   { value: "partnership_firm", label: "Partnership Firm" },
+//   { value: "trust", label: "Trust" },
+//   { value: "government_agency", label: "Government Agency" },
+//   { value: "local_authority", label: "Local Authority" },
+//   {
+//     value: "artificial_juridical_person",
+//     label: "Artificial Juridical Person",
+//   },
+// ];
+
+const BUSINESS_TYPE_OPTIONS = [
+  { value: "Sole Proprietorship", label: "Sole Proprietorship" },
+  { value: "Body of Individuals", label: "Body of Individuals" },
+  { value: "Association of Persons", label: "Association of Persons" },
+  { value: "Hindu Undivided Family", label: "Hindu Undivided Family" },
+  { value: "Pvt/Public Limited Company", label: "Pvt/Public Limited Company" },
+  { value: "Limited Liability Partnership", label: "Limited Liability Partnership" },
+  { value: "Partnership Firm", label: "Partnership Firm" },
+  { value: "Trust", label: "Trust" },
+  { value: "Government Agency", label: "Government Agency" },
+  { value: "Local Authority", label: "Local Authority" },
+  {
+    value: "Artificial Juridical Person",
+    label: "Artificial Juridical Person",
+  },
+];
 
 const LINE_OF_BUSINESS_OPTIONS = [
   { label: "GSTIN", value: "GSTIN" },
@@ -41,15 +58,16 @@ const LINE_OF_BUSINESS_OPTIONS = [
 ];
 
 const ONBOARDING_STEPS = [
-    { label: "Business Details" },
-    { label: "Business Identifier" },
-    { label: "Address" },
-    { label: "Bank Account" },
-    { label: "Other Details" },
-    { label: "Documents" },
-  ];
+  { label: "Business Details" },
+  { label: "Business Identifier" },
+  { label: "Address" },
+  { label: "Bank Account" },
+  { label: "Other Details" },
+  { label: "Documents" },
+  { label: "Review" },
+];
 
-  const PLACE_OF_SUPPLY = [
+const PLACE_OF_SUPPLY = [
     { label: "India", value:"India" },
     { label: "Out of India", value:"Out of India" }
   ];

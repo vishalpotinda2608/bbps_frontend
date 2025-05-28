@@ -1,0 +1,411 @@
+import onBoardingService from "@/services/api/onBoardingService";
+import { useAppSelector } from "@/store/hooks";
+import { setCurrentStep } from "@/store/slices/onboardingSlice";
+import { useEffect, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Document, Page } from "react-pdf";
+import ErrorModal from "@/error/Error";
+import ValidationErrorModal from "@/error/ValidationError";
+
+const ReviewDetails = ({
+  activeStep,
+  setActiveStep,
+}: {
+  activeStep: number;
+  setActiveStep: (step: number) => void;
+}) => {
+  const { mobileNumber, deviceId } = useAppSelector((state) => state.auth);
+  const [reviewDetails, setReviewDetails] = useState(null);
+  const [displayError, setDisplayError] = useState(null);
+
+  useEffect(() => {
+    async function getDetails() {
+      try{
+      const deatils = await onBoardingService.getReviewDetails({
+        mobileNumber: mobileNumber,
+        deviceId: deviceId,
+        appName: "TimePay",
+      });
+      //   if (deatils.addressLine1 !== "") {
+      //     console.log("---------------------------running");
+      //     setNotShowSubm(false);
+      //   }
+      // setData(data)
+      //   if (deatils) {
+      //     setFormVals({
+      //       addressType: deatils.addressType || "",
+      //       addressLine1: deatils.addressLine1 || "",
+      //       addressLine2: deatils.addressLine2 || "",
+      //       city: deatils.city || "",
+      //       state: deatils.state || "",
+      //       country: deatils.country || "India",
+      //       pincode: deatils.pincode || "",
+      //     });
+      //   }
+
+      setReviewDetails(deatils);
+      console.log(deatils);
+    } catch(error) {
+      setDisplayError(error)
+      return;
+    }
+    }
+    getDetails();
+  }, []);
+
+  const clickHandler = async () => {
+    try {
+      setDisplayError(null);
+      const res = await onBoardingService.SubmitReviewDetails();
+    } catch (error) {
+      console.log(
+        "---------------------%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%",
+        error
+      );
+      setDisplayError(error);
+      return;
+    }
+  };
+
+  const handleClearError = () => {
+    setDisplayError(null);
+  };
+
+  if (reviewDetails !== null) {
+    return (
+      <>
+        <div className="flex flex-col gap-0  flex-1 mx-5 px-2 mt-8 self-center">
+          <ValidationErrorModal
+            title="Error"
+            errorMessage={displayError}
+            open={displayError ? true : false}
+            clearError={handleClearError}
+            success={false}
+          ></ValidationErrorModal>
+          <h2 className="text-[20px] font-bold">Business Details*</h2>
+          <hr className="mb-2"></hr>
+          <p>
+            <span className="text-[15px] font-semibold">
+              Legal Business Name*:{" "}
+            </span>
+            <span className="text-[15px]">
+              {reviewDetails.data.pan.businesses[0].legalBusinessName}
+            </span>
+          </p>
+          <p>
+            <span className="text-[15px] font-semibold inline">
+              Brand Name*:{" "}
+            </span>
+            <span className="text-[15px] inline">
+              {reviewDetails.data.pan.businesses[0].brandName}
+            </span>
+          </p>
+          <p>
+            <span className="text-[15px] font-semibold inline">
+              Contact Number:{" "}
+            </span>
+            <span className="text-[15px] inline">
+              {reviewDetails.data.pan.businesses[0].contactNumber}
+            </span>
+          </p>
+          <p>
+            <span className="text-[15px] font-semibold inline">
+              Business Type*:{" "}
+            </span>
+            <span className="text-[15px] inline">
+              {reviewDetails.data.pan.businesses[0].businessType}
+            </span>
+          </p>
+          <p>
+            <span className="text-[15px] font-semibold inline">
+              Line of Business:{" "}
+            </span>
+            <span className="text-[15px] inline">
+              {reviewDetails.data.pan.businesses[0].lineOfBusiness}
+            </span>
+          </p>
+          <p>
+            <span className="text-[15px] font-semibold inline">B2B Id: </span>
+            <span className="text-[15px] inline">
+              {reviewDetails.data.pan.businesses[0].b2bId}
+            </span>
+          </p>
+          <h2 className="text-[20px] font-bold mt-4">
+            Legal Entity Identifier*
+          </h2>
+          <hr className="mb-2"></hr>
+          <p>
+            <span className="text-[15px] font-semibold">PAN: </span>
+            <span className="text-[15px]">
+              {reviewDetails.data.pan.panNumber}
+            </span>
+          </p>
+          <p>
+            <span className="text-[15px] font-semibold">Name as per PAN: </span>
+            <span className="text-[15px]">
+              {reviewDetails.data.pan.registeredName}
+            </span>
+          </p>
+          <h2 className="text-[20px] font-bold mt-4">
+            Primary Entity Identifier*
+          </h2>
+          <hr className="mb-2"></hr>
+          <p>
+            <span className="text-[15px] font-semibold">Document Type*: </span>
+            <span className="text-[15px]">
+              {reviewDetails.data.pan.businesses[0].identifiers[0].documentType}
+            </span>
+          </p>
+          <p>
+            <span className="text-[15px] font-semibold">Document Id*: </span>
+            <span className="text-[15px]">
+              {reviewDetails.data.pan.businesses[0].identifiers[0].documentId}
+            </span>
+          </p>
+          <p>
+            <span className="text-[15px] font-semibold">
+              Name as per Document:{" "}
+            </span>
+            <span className="text-[15px]">
+              {reviewDetails.data.pan.businesses[0].identifiers[0].documentName}
+            </span>
+          </p>
+          <h2 className="text-[20px] font-bold mt-4">
+            Other Entity Identifier
+          </h2>
+          <hr className="mb-2"></hr>
+          <p>
+            <span className="text-[15px] font-semibold">Document Type*: </span>
+            <span className="text-[15px]">
+              {reviewDetails.data.pan.businesses[0].identifiers[0].documentType}
+            </span>
+          </p>
+          <p>
+            <span className="text-[15px] font-semibold">Document Id*: </span>
+            <span className="text-[15px]">
+              {reviewDetails.data.pan.businesses[0].identifiers[0].documentId}
+            </span>
+          </p>
+          <p>
+            <span className="text-[15px] font-semibold">
+              Name as per Document:{" "}
+            </span>
+            <span className="text-[15px]">
+              {reviewDetails.data.pan.businesses[0].identifiers[0].documentName}
+            </span>
+          </p>
+          <h2 className="text-[20px] font-bold mt-4">Address</h2>
+          <hr className="mb-2"></hr>
+          <p>
+            <span className="text-[15px] font-semibold">Address Type*: </span>
+            <span className="text-[15px]">
+              {reviewDetails.data.pan.businesses[0].addresses.addressType}
+            </span>
+          </p>
+          <p>
+            <span className="text-[15px] font-semibold">Address Line 1*: </span>
+            <span className="text-[15px]">
+              {reviewDetails.data.pan.businesses[0].addresses.addressLine1}
+            </span>
+          </p>
+          <p>
+            <span className="text-[15px] font-semibold">Address Line 2: </span>
+            <span className="text-[15px]">
+              {reviewDetails.data.pan.businesses[0].addresses.addressLine2}
+            </span>
+          </p>
+          <p>
+            <span className="text-[15px] font-semibold">City*: </span>
+            <span className="text-[15px]">
+              {reviewDetails.data.pan.businesses[0].addresses.city}
+            </span>
+          </p>
+          <p>
+            <span className="text-[15px] font-semibold">State*: </span>
+            <span className="text-[15px]">
+              {reviewDetails.data.pan.businesses[0].addresses.state}
+            </span>
+          </p>
+          <p>
+            <span className="text-[15px] font-semibold">Country: </span>
+            <span className="text-[15px]">
+              {reviewDetails.data.pan.businesses[0].addresses.country}
+            </span>
+          </p>
+          <p>
+            <span className="text-[15px] font-semibold">Pin Code*: </span>
+            <span className="text-[15px]">
+              {reviewDetails.data.pan.businesses[0].addresses.pincode}
+            </span>
+          </p>
+          <h2 className="text-[20px] font-bold mt-4">Bank Account Details</h2>
+          <hr className="mb-2"></hr>
+          <p>
+            <span className="text-[15px] font-semibold">Business VPA*: </span>
+            <span className="text-[15px]">
+              {reviewDetails.data.pan.businesses[0].bankAccounts[0].businessVpa}
+            </span>
+          </p>
+          <p>
+            <span className="text-[15px] font-semibold">Account Type*: </span>
+            <span className="text-[15px]">
+              {reviewDetails.data.pan.businesses[0].bankAccounts[0].accountType}
+            </span>
+          </p>
+          <p>
+            <span className="text-[15px] font-semibold">IFSC*: </span>
+            <span className="text-[15px]">
+              {reviewDetails.data.pan.businesses[0].bankAccounts[0].ifsc}
+            </span>
+          </p>
+          <p>
+            <span className="text-[15px] font-semibold">Account Number*: </span>
+            <span className="text-[15px]">
+              {
+                reviewDetails.data.pan.businesses[0].bankAccounts[0]
+                  .accountNumber
+              }
+            </span>
+          </p>
+          <p>
+            <span className="text-[15px] font-semibold">
+              Beneficiary Name*:{" "}
+            </span>
+            <span className="text-[15px]">
+              {
+                reviewDetails.data.pan.businesses[0].bankAccounts[0]
+                  .beneficiaryName
+              }
+            </span>
+          </p>
+          <h2 className="text-[20px] font-bold mt-4">Other Details</h2>
+          <hr className="mb-2"></hr>
+          <p>
+            <span className="text-[15px] font-semibold">
+              Alternate Contact:{" "}
+            </span>
+            <span className="text-[15px]">
+              {reviewDetails.data.alternateMobile}
+            </span>
+          </p>
+          <p>
+            <span className="text-[15px] font-semibold">
+              Primary Email Id:{" "}
+            </span>
+            <span className="text-[15px]">
+              {reviewDetails.data.primaryEmail}
+            </span>
+          </p>
+          <p>
+            <span className="text-[15px] font-semibold">CIN: </span>
+            <span className="text-[15px]">
+              {reviewDetails.data.pan.businesses[0].cin}
+            </span>
+          </p>
+          <p>
+            <span className="text-[15px] font-semibold">DIN: </span>
+            <span className="text-[15px]">
+              {reviewDetails.data.pan.businesses[0].din}
+            </span>
+          </p>
+          <h2 className="text-[20px] font-bold mt-4">Documents</h2>
+          <hr className="mb-2"></hr>
+          <p>
+            <span className="block text-[15px] font-semibold">PAN Card* </span>
+            {reviewDetails.data.pan.businesses[0].documents[0].documentType ==
+              "png" ||
+            reviewDetails.data.pan.businesses[0].documents[0].documentType ==
+              "jpg" ? (
+              <img
+                src={
+                  reviewDetails.data.pan.businesses[0].documents[0].documentFile
+                }
+              />
+            ) : (
+              // <p className="text-[15px]">{}</p>
+              // <iframe
+              //   src={
+              //     reviewDetails.data.pan.businesses[0].documents[0].documentFile
+              //   }
+              //   width="600"
+              //   height="400"
+              //   title="PDF Viewer"
+              // />
+              <p>Pdf file uploaded</p>
+            )}
+          </p>
+          <p>
+            <span className="block text-[15px] font-semibold">Document 1 </span>
+            {reviewDetails.data.pan.businesses[0].documents[1] &&
+              (reviewDetails.data.pan.businesses[0].documents[1].documentType ==
+                "png" ||
+              reviewDetails.data.pan.businesses[0].documents[1].documentType ==
+                "jpg" ? (
+                <img
+                  src={
+                    reviewDetails.data.pan.businesses[0].documents[1]
+                      .documentFile
+                  }
+                />
+              ) : (
+                // <p className="text-[15px]">{}</p>
+                // <Document file={reviewDetails.data.pan.businesses[0].documents[1].documentFile}>
+                //   <Page pageNumber={1} />
+                // </Document>
+                <p>Pdf file uploaded</p>
+              ))}
+            {reviewDetails.data.pan.businesses[0].documents[1] == undefined && (
+              <p>No file uploaded</p>
+            )}
+          </p>
+          <p>
+            <span className="block text-[15px] font-semibold">Document 2 </span>
+            {reviewDetails.data.pan.businesses[0].documents[2] &&
+              (reviewDetails.data.pan.businesses[0].documents[2].documentType ==
+                "png" ||
+              reviewDetails.data.pan.businesses[0].documents[2].documentType ==
+                "jpg" ? (
+                <img
+                  src={
+                    reviewDetails.data.pan.businesses[0].documents[2]
+                      .documentFile
+                  }
+                />
+              ) : (
+                // <p className="text-[15px]">{}</p>
+                // <Document file={reviewDetails.data.pan.businesses[0].documents[2].documentFile}>
+                //   <Page pageNumber={1} />
+                // </Document>
+                <p>Pdf file uploaded</p>
+              ))}
+            {reviewDetails.data.pan.businesses[0].documents[2] == undefined && (
+              <p>No file uploaded</p>
+            )}
+          </p>
+          <div className="flex justify-end">
+            <Button
+              type="submit"
+              size="lg"
+              className="bg-[#09A0DC] hover:bg-[#1eaedb] text-white font-semibold"
+              onClick={clickHandler}
+            >
+              Submit
+            </Button>
+          </div>
+        </div>
+      </>
+    );
+  } else {
+    return (
+      <ValidationErrorModal
+        title="Error"
+        errorMessage={displayError}
+        open={displayError ? true : false}
+        clearError={handleClearError}
+        success={false}
+      ></ValidationErrorModal>
+    );
+  }
+};
+
+export default ReviewDetails;

@@ -5,6 +5,8 @@ type ValidatedInputProps = React.ComponentProps<typeof InputWithValidation> & {
   required?: boolean;
   pattern?: any;
   customValidate?: (value: string) => string | null;
+  addError?: any;
+  removErr? : any;
   errorMessages?: {
     required?: string;
     pattern?: string;
@@ -22,6 +24,8 @@ const ValidatedInput = React.forwardRef<HTMLInputElement, ValidatedInputProps>(
       pattern,
       customValidate,
       errorMessages = {},
+      addError,
+      removErr,
       ...props
     },
     ref
@@ -39,6 +43,7 @@ const ValidatedInput = React.forwardRef<HTMLInputElement, ValidatedInputProps>(
     const validate = (val: string) => {
       if (required && !val) {
         setError(defaultErrorMessages.required);
+        addError(props.name)
         return false;
       }
 
@@ -46,6 +51,7 @@ const ValidatedInput = React.forwardRef<HTMLInputElement, ValidatedInputProps>(
         const regex = new RegExp(pattern);
         if (!regex.test(val)) {
           setError(defaultErrorMessages.pattern);
+          addError(props.name)
           return false;
         }
       }
@@ -54,17 +60,20 @@ const ValidatedInput = React.forwardRef<HTMLInputElement, ValidatedInputProps>(
         const customError = customValidate(val);
         if (customError) {
           setError(customError || defaultErrorMessages.custom);
+          addError(props.name)
           return false;
         }
       }
 
       setError(null);
+      removErr(props.name)
       return true;
     };
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
       onChange?.(e);
-      if (touched) validate(e.target.value);
+      // if (touched) validate(e.target.value);
+      validate(e.target.value)
     };
 
     const handleBlur = (e: React.FocusEvent<HTMLInputElement>) => {

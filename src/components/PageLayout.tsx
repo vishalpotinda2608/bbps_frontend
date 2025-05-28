@@ -9,7 +9,6 @@ interface PageLayoutProps {
   title?: string;
   onBack?: () => void;
   isHeader?: boolean;
-  isBottom?:boolean
 }
 
 const PageLayout: React.FC<PageLayoutProps> = ({
@@ -17,7 +16,6 @@ const PageLayout: React.FC<PageLayoutProps> = ({
   title = "Sign Up",
   onBack,
   isHeader = true,
-  isBottom=true
 }) => {
   const { isNewUser } = useAppSelector((state) => state.auth);
 
@@ -26,11 +24,11 @@ const PageLayout: React.FC<PageLayoutProps> = ({
       {/* Fixed header */}
       {isHeader && (
         <div
-          className="flex items-center px-4 py-3 border-b justify-between fixed top-0 left-0 w-full bg-white z-30"
+          className="flex items-center px-4 py-3 border-b justify-between fixed top-0 left-0 w-full bg-pink-500 z-30"
           style={{
             height: 56,
-            boxShadow: "0px 4px 5px rgba(0, 0, 0, 0.2)",
-            marginTop: -2,
+            // boxShadow: "0px 4px 5px rgba(0, 0, 0, 0.2)",
+            // marginTop: -2,
           }}
         >
           <button className="flex items-center" onClick={onBack}>
@@ -48,8 +46,8 @@ const PageLayout: React.FC<PageLayoutProps> = ({
       {/* Spacer to prevent content under header */}
       {isHeader && <div style={{ height: 56 }} />}
       {/* Page content */}
-      <div className="flex-1 mt-4">{children}</div>
-      {!isNewUser && isBottom && <BottomNav />}
+      <div className="flex-1">{children}</div>
+      {!isNewUser && <BottomNav />}
     </div>
   );
 };

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import PageLayout from "../components/PageLayout";
 import OnboardingBusinessIdentifier from "../components/onboarding/OnboardingBusinessIdentifier";
 import OnboardingAddress from "../components/onboarding/OnboardingAddress";
@@ -8,8 +8,175 @@ import OnboardingDocumentDetails from "../components/onboarding/OnboardingDocume
 import OnboardingStepper from "@/components/onboarding/OnBoardinSteper";
 import BusinessDetails from "@/components/onboarding/BusinessDetails";
 import CalenderModel from "@/components/ui/CalenderModel";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import ReviewDetails from "@/components/onboarding/ReviewDetails";
+import onBoardingService from "@/services/api/onBoardingService";
+import {
+  setCurrentStep,
+  setPanNumber,
+  setPanVerified,
+  updateAddress,
+  updateBankAccountDetails,
+  updateBusinessDetails,
+  updateBusinessIdentifier,
+  updateOtherDetails,
+  updatePanValidation,
+} from "@/store/slices/onboardingSlice";
+import PanValidaionScreen from "@/components/onboarding/PanValidationScreen";
+
+// const STEP = [
+//   "STAGE_PAN",
+//   "STAGE_BUSINESS_DETAILS",
+//   "STAGE_BUSINESS_IDENTIFIER",
+//   "STAGE_BUSINESS_ADDRESS",
+//   "STAGE_BANK_ACCOUNT",
+//   "STAGE_OTHER_DETAILS",
+//   "STAGE_DOCUMENTS",
+//   "STAGE_NEW",
+// ];
+
 const Onboarding = () => {
+  const { mobileNumber, deviceId } = useAppSelector((state) => state.auth);
+  const dispatch = useAppDispatch();
   const [activeStep, setActiveStep] = React.useState(0);
+  const [isStagePanVerification, setIsStagePanVerification] = useState(false);
+
+  console.log(
+    "-----------------------------------------------------------------",
+    "***************************"
+  );
+
+  const handleGoToOnboarding = () => {
+    setIsStagePanVerification(false);
+    dispatch(setCurrentStep(0));
+    setActiveStep(0);
+    console.log('------------------------------------hey Running---------------------------')
+  };
+
+  useEffect(() => {
+    async function getDetails() {
+      const previousDetails = await onBoardingService.getCuurentProgress({
+        mobileNumber: mobileNumber,
+        deviceId: deviceId,
+        appName: "TimePay",
+      });
+      if (
+        previousDetails.data.stage == "STAGE_PAN" ||
+        previousDetails.data.stage == "STAGE_NEW"
+      ) {
+        setIsStagePanVerification(true);
+      } else if (previousDetails.data.stage == "STAGE_BUSINESS_DETAILS") {
+        setActiveStep(0);
+      } else if (previousDetails.data.stage == "STAGE_BUSINESS_IDENTIFIER") {
+        setActiveStep(1);
+      } else if (previousDetails.data.stage == "STAGE_BUSINESS_ADDRESS") {
+        setActiveStep(2);
+      } else if (previousDetails.data.stage == "STAGE_BANK_ACCOUNT") {
+        setActiveStep(3);
+      } else if (previousDetails.data.stage == "STAGE_OTHER_DETAILS") {
+        setActiveStep(4);
+      } else if (previousDetails.data.stage == "STAGE_DOCUMENTS") {
+        setActiveStep(5);
+      } else if (previousDetails.data.stage == "REVIEW_DOCUMENTS") {
+        setActiveStep(6);
+      }
+      if (previousDetails.data.newUser == "false") {
+        dispatch(setPanVerified(true));
+        dispatch(
+          updateBusinessDetails({
+            legalBusinessName:
+              previousDetails.data.pan.businesses[0].legalBusinessName,
+            brandName: previousDetails.data.pan.businesses[0].brandName,
+            contactNumber: previousDetails.data.pan.businesses[0].contactNumber,
+            businessType: previousDetails.data.pan.businesses[0].businessType,
+            lineOfBusiness:
+              previousDetails.data.pan.businesses[0].lineOfBusiness,
+            b2bId: previousDetails.data.pan.businesses[0].b2bId,
+          })
+        );
+        dispatch(
+          updateBusinessIdentifier({
+            priDocumentType:
+              previousDetails.data.pan.businesses[0].identifiers[0]
+                .documentType,
+            priDocumentId:
+              previousDetails.data.pan.businesses[0].identifiers[0].documentId,
+            priRegisteredName:
+              previousDetails.data.pan.businesses[0].identifiers[0]
+                .documentName,
+            othDocumentType:
+              previousDetails.data.pan.businesses[0].identifiers[0]
+                .othDocumentType,
+            othDocumentId:
+              previousDetails.data.pan.businesses[0].identifiers[0]
+                .othDocumentId,
+            othRegisteredName:
+              previousDetails.data.pan.businesses[0].identifiers[0]
+                .othDocumentName,
+          })
+        );
+        dispatch(
+          updateAddress({
+            addressType:
+              previousDetails.data.pan.businesses[0].addresses.addressType,
+            addressLine1:
+              previousDetails.data.pan.businesses[0].addresses.addressLine1,
+            addressLine2:
+              previousDetails.data.pan.businesses[0].addresses.addressLine2,
+            city: previousDetails.data.pan.businesses[0].addresses.city,
+            state: previousDetails.data.pan.businesses[0].addresses.state,
+            country: previousDetails.data.pan.businesses[0].addresses.country,
+            pincode: previousDetails.data.pan.businesses[0].addresses.pincode,
+          })
+        );
+        dispatch(
+          updateBankAccountDetails({
+            businessVpa:
+              previousDetails.data.pan.businesses[0].bankAccounts[0]
+                .businessVpa,
+            typeOfAccount:
+              previousDetails.data.pan.businesses[0].bankAccounts[0]
+                .accountType,
+            ifsc: previousDetails.data.pan.businesses[0].bankAccounts[0].ifsc,
+            accountNumber:
+              previousDetails.data.pan.businesses[0].bankAccounts[0]
+                .accountNumber,
+            beneficiaryName:
+              previousDetails.data.pan.businesses[0].bankAccounts[0]
+                .beneficiaryName,
+          })
+        );
+        dispatch(
+          updateOtherDetails({
+            alternateContNum: previousDetails.data.alternateMobile,
+            priEmail: previousDetails.data.primaryEmail,
+            cin: previousDetails.data.pan.businesses[0].cin,
+            din: previousDetails.data.pan.businesses[0].din,
+          })
+        );
+        dispatch(setPanVerified(previousDetails.data.pan.panVerified));
+        dispatch(
+          updatePanValidation({
+            buyerMobileNum: previousDetails.data.mobile,
+            panNumber: previousDetails.data.pan.panNumber,
+            nameOnCard: previousDetails.data.pan.registeredName,
+            mobileNumber: previousDetails.data.mobile,
+          })
+        );
+      } else {
+        dispatch(
+          updatePanValidation({
+            buyerMobileNum: previousDetails.data.mobile,
+            panNumber: previousDetails.data.pan.panNumber,
+            nameOnCard: previousDetails.data.pan.registeredName,
+            mobileNumber: previousDetails.data.mobile,
+          })
+        );
+      }
+    }
+    getDetails();
+  }, []);
+
   const handleBack = () => {
     if (activeStep > 0) setActiveStep(activeStep - 1);
   };
@@ -55,16 +222,31 @@ const Onboarding = () => {
             setActiveStep={setActiveStep}
           />
         );
+      case 6:
+        return (
+          <ReviewDetails
+            activeStep={activeStep}
+            setActiveStep={setActiveStep}
+          />
+        );
       default:
         return null;
     }
   };
-  return (
-    <PageLayout title="Sign Up" onBack={handleBack}>
-      <OnboardingStepper activeStep={activeStep} />
-      {renderStep()}
-    </PageLayout>
-  );
+  if (isStagePanVerification) {
+    return (
+      <PageLayout title="PAN Validation" onBack={handleBack}>
+        <PanValidaionScreen goToOnboarding={handleGoToOnboarding} />
+      </PageLayout>
+    );
+  } else {
+    return (
+      <PageLayout title="Sign Up" onBack={handleBack}>
+        <OnboardingStepper activeStep={activeStep} />
+        {renderStep()}
+      </PageLayout>
+    );
+  }
 };
 
 export default Onboarding;

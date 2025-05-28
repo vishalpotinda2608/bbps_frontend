@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import PageLayout from "../PageLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,6 +11,12 @@ import {
   DrawerClose,
 } from "@/components/ui/drawer";
 import DownCaretIcon from "@/components/ui/down-caret";
+import { ACCO_REGEX, ALPHABET_REGEX, IFSC_REGEX } from "@/constants/regex";
+import { ValidatedInput } from "../ui/validated-input";
+import onBoardingService from "@/services/api/onBoardingService";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import { setCurrentStep, updateBankAccountDetails } from "@/store/slices/onboardingSlice";
+import ErrorModal from "@/error/Error";
 
 const accountTypeOptions = [
   { label: "SAVINGS", value: "SAVINGS" },
@@ -25,31 +31,79 @@ const accountTypeOptions = [
   { label: "PPI WALLET", value: "PPI WALLET" },
 ];
 
+const requiredVals = ["accNumber", "ifsc", "beneficiary", 'typeOfAccount'];
+
 const getAccountTypeLabel = (val: string) => {
   const found = accountTypeOptions.find((opt) => opt.value === val);
   return found ? found.label : "";
 };
 
-const OnboardingBankAccount = ({ activeStep, setActiveStep }: { activeStep: number; setActiveStep: (step: number) => void }) => {
+const OnboardingBankAccount = ({
+  activeStep,
+  setActiveStep,
+}: {
+  activeStep: number;
+  setActiveStep: (step: number) => void;
+}) => {
   const [accountTypeDrawer, setAccountTypeDrawer] = React.useState(false);
-  const [accountType, setAccountType] = React.useState("");
+  const{bankAccountDetails} = useAppSelector((state) => state.onboarding)
+  const [accountType,   setAccountType] = React.useState(bankAccountDetails.typeOfAccount || "");
+  const dispatch = useAppDispatch();
   const [formVals, setFormVals] = React.useState({
-    bankNick: "",
-    ifsc: "",
-    accNumber: "",
-    beneficiary: "",
+    busVpa: bankAccountDetails.businessVpa || "",
+    ifsc: bankAccountDetails.ifsc || "",
+    accNumber: bankAccountDetails.accountNumber || "",
+    beneficiary: bankAccountDetails.beneficiaryName || "",
   });
+  const [error, setError] = React.useState([]);
+  const [notShowSubm, setNotShowSubm] = React.useState(true);
+  const [displayError, setDisplayError] = React.useState(null);
+
+  // useEffect(() => {
+  //   async function getDetails() {
+  //     const deatils = await onBoardingService.getAccoDetails();
+  //     if(deatils.ifsc !== ''){
+  //       console.log('---------------------------running')
+  //       setNotShowSubm(false)
+  //     }
+  //     // setData(data)
+  //     if (deatils) {
+  //       setFormVals({
+  //         busVpa: deatils.busVpa || "",
+  //         ifsc: deatils.ifsc || "",
+  //         accNumber: deatils.accNumber || "",
+  //         beneficiary: deatils.beneficiary || "",
+  //       });
+  //     }
+  //   }
+  //   getDetails();
+  // }, []);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setNotShowSubm(true);
     setFormVals((prev) => ({
       ...prev,
       [e.target.name]: e.target.value,
     }));
   };
 
+  const isError = (fieldName: string) => {
+    if (!error.find((val) => val == fieldName)) {
+      setError((prevVal) => [...prevVal, fieldName]);
+    }
+  };
+
+  const removError = (fileName: string) => {
+    if (error.find((val) => val == fileName)) {
+      setError((preVal) => preVal.filter((val) => val != fileName));
+    }
+  };
+
   const handleClear = () => {
+    setError(requiredVals)
+    setNotShowSubm(true)
     setFormVals({
-      bankNick: "",
+      busVpa: "",
       ifsc: "",
       accNumber: "",
       beneficiary: "",
@@ -57,159 +111,265 @@ const OnboardingBankAccount = ({ activeStep, setActiveStep }: { activeStep: numb
     setAccountType("");
   };
 
-  const handleContinue = (e: React.FormEvent) => {
+  useEffect(() => {
+    if (
+      formVals.accNumber == "" ||
+      formVals.ifsc == "" ||
+      formVals.beneficiary == "" ||
+      accountType == ""
+    ) {
+      setError(() => requiredVals.filter((valu) => formVals[valu] == "" || (valu=='typeOfAccount' && accountType == '')));
+    }
+  }, []);
+
+  const handleContinue = async (e: React.FormEvent) => {
     e.preventDefault();
-    // Submit logic can be customized here
+    try {
+      // dispatch(
+      //   updateAddress({
+      //     ...formVals
+      //   })
+      // );
+      dispatch(
+        updateBankAccountDetails({
+          businessVpa: formVals.busVpa,
+          typeOfAccount: accountType,
+          ifsc: formVals.ifsc,
+          accountNumber: formVals.accNumber,
+          beneficiaryName: formVals.beneficiary
+        })
+      );
+      setDisplayError(null);
+
+      const res = await onBoardingService.addBankDetails({
+        businessVpa: formVals.busVpa,
+        accountType: accountType,
+        ifsc: formVals.ifsc,
+        accountNumber: formVals.accNumber,
+        beneficiaryName: formVals.beneficiary,
+      });
+
+      // if(response){
+      //   throw(response)
+      // }
+      // setDisplayError(null);
+    } catch (error) {
+      console.log("---------------------%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%",error);
+      setDisplayError(error);
+      return;
+    }
+
+    // Update Redux store
+    // dispatch(
+    //   updateBusinessDetails({
+    //     ...formValues,
+    //     businessType,
+    //     lineOfBusiness,
+    //     b2bId,
+    //   })
+    // );
+    dispatch(setCurrentStep(4));
     setActiveStep(4);
+    // Send Http Request
+    console.log("-----------------------------------------", formVals);
+    // Update Redux store with address information
   };
 
+  const handleDrawerChange = () => {
+    // console.log('---------------------------------changing')
+    // console.log(event.target)
+    // if(event.target.value != '' && event.target.value != null){
+      // if(!error.find((val) => val == 'typeOfAccount')){
+      //   setError((preValu) => [...preValu, 'typeOfAccount'])
+      // }
+    // }else{
+      setError((preValu) => preValu.filter((valu) => valu != 'typeOfAccount'))
+    // }
+  }
+
+  const handleClearError = () => {
+    setDisplayError(null)
+  } 
+
   return (
-   
-      <form
-        className="flex flex-col gap-3 flex-1 mx-5 px-2 mt-5  self-center"
-        onSubmit={handleContinue}
-      >
-        {/* Bank Nick Name and Skip */}
-        <div className="flex items-center justify-between">
-          <label className="block text-[15px] font-semibold ">
-            Bank Nick Name
-          </label>
-          <button
-            onClick={() => setActiveStep(4)}
-            className="text-[#09A0DC] underline  font-medium hover:opacity-80"
-          >
-            Skip
-          </button>
-        </div>
-        <Input
+    <form
+      className="flex flex-col gap-3 flex-1 mx-5 px-2 mt-5  self-center"
+      onSubmit={handleContinue}
+    >
+      <ErrorModal
+        title="Error"
+        errorMessage={displayError}
+        open={displayError ? true : false}
+        clearError={handleClearError}
+      ></ErrorModal>
+      {/* Bank Nick Name and Skip */}
+      <div className="flex items-center justify-between">
+        <label className="block text-[15px] font-semibold ">Business VPA</label>
+        <button
+          onClick={() => setActiveStep(4)}
+          className="text-[#09A0DC] underline  font-medium hover:opacity-80"
+        >
+          Skip
+        </button>
+      </div>
+      <ValidatedInput
+        className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
+        placeholder="Enter Business VPA"
+        value={formVals.busVpa}
+        name="busVpa"
+        onChange={handleInputChange}
+        addError={isError}
+        removErr={removError}
+      />
+      {/* Type of Account */}
+      <div>
+        <label className="block mb-1 text-[15px] font-semibold">
+          Type of Account<span className="text-[#ea384c] ml-1">*</span>
+        </label>
+        <Drawer open={accountTypeDrawer} onOpenChange={setAccountTypeDrawer}>
+          <DrawerTrigger asChild>
+            <button
+              type="button"
+              className="bg-[#F3F3F3] w-full rounded-md text-[#222] text-base border-none px-3 py-3 flex justify-between items-center"
+              onClick={() => setAccountTypeDrawer(true)}
+            >
+              <span className={accountType ? "" : "text-[#8E9196]"}>
+                {getAccountTypeLabel(accountType) || "Select Account Type"}
+              </span>
+              <DownCaretIcon />
+            </button>
+          </DrawerTrigger>
+          <DrawerContent className="max-h-[90vh] pb-4">
+            <h3 className="text-lg text-[#222] font-semibold px-2">
+              Select Account Type
+            </h3>
+            <div className="flex flex-col divide-y max-h-[70vh]  overflow-y-auto">
+              {accountTypeOptions.map((option) => (
+                <DrawerClose asChild key={option.value}>
+                  <button
+                    type="button"
+                    className="w-full text-left px-5 py-3 text-base text-[#222] bg-transparent hover:bg-[#f3f3f3] flex items-center justify-between"
+                    onClick={() => {
+                      setAccountType(option.value);
+                      setAccountTypeDrawer(false);
+                      handleDrawerChange()
+                    }}
+                    // onChange={handleDrawerChange}
+                  >
+                    <span>{option.label}</span>
+                    {accountType === option.value && (
+                      <svg
+                        width="28"
+                        height="28"
+                        className="text-[#09A0DC]"
+                        viewBox="0 0 28 28"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        <circle cx="14" cy="14" r="9" fill="#09A0DC" />
+                        <path
+                          d="M11.5 14.5L13.3 16.3L16.5 13"
+                          stroke="white"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    )}
+                  </button>
+                </DrawerClose>
+              ))}
+            </div>
+          </DrawerContent>
+        </Drawer>
+      </div>
+      {/* IFSC */}
+      <div>
+        <label className="block mb-1 text-[15px] font-semibold">
+          IFSC<span className="text-[#ea384c] ml-1">*</span>
+        </label>
+        <ValidatedInput
           className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
-          placeholder="Enter Bank Nick Name"
-          value={formVals.bankNick}
-          name="bankNick"
+          placeholder="Please Enter IFSC"
+          value={formVals.ifsc}
+          name="ifsc"
           onChange={handleInputChange}
+          required
+          pattern={IFSC_REGEX}
+          errorMessages={{
+            required: "IFSC code is required",
+            pattern: "Please enter a valid IFSC code",
+          }}
+          errorClassName="border-red-500"
+          addError={isError}
+          removErr={removError}
         />
-        {/* Type of Account */}
-        <div>
-          <label className="block mb-1 text-[15px] font-semibold">
-            Type of Account<span className="text-[#ea384c] ml-1">*</span>
-          </label>
-          <Drawer open={accountTypeDrawer} onOpenChange={setAccountTypeDrawer}>
-            <DrawerTrigger asChild>
-              <button
-                type="button"
-                className="bg-[#F3F3F3] w-full rounded-md text-[#222] text-base border-none px-3 py-3 flex justify-between items-center"
-                onClick={() => setAccountTypeDrawer(true)}
-              >
-                <span className={accountType ? "" : "text-[#8E9196]"}>
-                  {getAccountTypeLabel(accountType) || "Select Account Type"}
-                </span>
-                <DownCaretIcon />
-              </button>
-            </DrawerTrigger>
-            <DrawerContent className="max-h-[90vh] pb-4">
-              <h3 className="text-lg text-[#222] font-semibold px-2">
-                Select Account Type
-              </h3>
-              <div className="flex flex-col divide-y max-h-[70vh]  overflow-y-auto">
-                {accountTypeOptions.map((option) => (
-                  <DrawerClose asChild key={option.value}>
-                    <button
-                      type="button"
-                      className="w-full text-left px-5 py-3 text-base text-[#222] bg-transparent hover:bg-[#f3f3f3] flex items-center justify-between"
-                      onClick={() => {
-                        setAccountType(option.value);
-                        setAccountTypeDrawer(false);
-                      }}
-                    >
-                      <span>{option.label}</span>
-                      {accountType === option.value && (
-                        <svg
-                          width="28"
-                          height="28"
-                          className="text-[#09A0DC]"
-                          viewBox="0 0 28 28"
-                          fill="none"
-                          xmlns="http://www.w3.org/2000/svg"
-                        >
-                          <circle cx="14" cy="14" r="9" fill="#09A0DC" />
-                          <path
-                            d="M11.5 14.5L13.3 16.3L16.5 13"
-                            stroke="white"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          />
-                        </svg>
-                      )}
-                    </button>
-                  </DrawerClose>
-                ))}
-              </div>
-            </DrawerContent>
-          </Drawer>
-        </div>
-        {/* IFSC */}
-        <div>
-          <label className="block mb-1 text-[15px] font-semibold">
-            IFSC<span className="text-[#ea384c] ml-1">*</span>
-          </label>
-          <Input
-            className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
-            placeholder="Please Enter IFSC"
-            value={formVals.ifsc}
-            name="ifsc"
-            onChange={handleInputChange}
-            required
-          />
-        </div>
-        {/* Account Number */}
-        <div>
-          <label className="block mb-1 text-[15px] font-semibold ">
-            Account Number<span className="text-[#ea384c] ml-1">*</span>
-          </label>
-          <Input
-            className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
-            placeholder="Please Enter Account Number"
-            value={formVals.accNumber}
-            name="accNumber"
-            onChange={handleInputChange}
-            required
-          />
-        </div>
-        {/* Beneficiary Name */}
-        <div>
-          <label className="block mb-1 text-[15px] font-semibold ">
-            Beneficiary Name<span className="text-[#ea384c] ml-1">*</span>
-          </label>
-          <Input
-            className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
-            placeholder="Please Enter Beneficiary Name"
-            value={formVals.beneficiary}
-            name="beneficiary"
-            onChange={handleInputChange}
-            required
-          />
-        </div>
-        {/* Actions */}
-        <div className="flex gap-4 mt-2 mb-3">
-          <Button
-            type="button"
-            variant="outline"
-            size="lg"
-            className="flex-1 text-[#8E9196] border-[#e1e1e1] bg-[#fff]"
-            onClick={handleClear}
-          >
-            Clear
-          </Button>
-          <Button
-            type="submit"
-            size="lg"
-            className="flex-1 bg-[#09A0DC] hover:bg-[#1eaedb] text-white font-semibold"
-          >
-            Save & Continue
-          </Button>
-        </div>
-      </form>
+      </div>
+      {/* Account Number */}
+      <div>
+        <label className="block mb-1 text-[15px] font-semibold ">
+          Account Number<span className="text-[#ea384c] ml-1">*</span>
+        </label>
+        <ValidatedInput
+          className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
+          placeholder="Please Enter Account Number"
+          value={formVals.accNumber}
+          name="accNumber"
+          onChange={handleInputChange}
+          required
+          pattern={ACCO_REGEX}
+          errorMessages={{
+            required: "Account number is required",
+            pattern: "Please enter a valid account number",
+          }}
+          errorClassName="border-red-500"
+          addError={isError}
+          removErr={removError}
+        />
+      </div>
+      {/* Beneficiary Name */}
+      <div>
+        <label className="block mb-1 text-[15px] font-semibold ">
+          Beneficiary Name<span className="text-[#ea384c] ml-1">*</span>
+        </label>
+        <ValidatedInput
+          className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
+          placeholder="Please Enter Beneficiary Name"
+          value={formVals.beneficiary}
+          name="beneficiary"
+          onChange={handleInputChange}
+          required
+          pattern={ALPHABET_REGEX}
+          errorMessages={{
+            required: "Beneficiary Name name is required",
+            pattern: "Please enter a valid beneficiary name",
+          }}
+          errorClassName="border-red-500"
+          addError={isError}
+          removErr={removError}
+        />
+      </div>
+      {/* Actions */}
+      <div className="flex gap-4 mt-2 mb-3">
+        <Button
+          type="button"
+          variant="outline"
+          size="lg"
+          className="flex-1 text-[#8E9196] border-[#e1e1e1] bg-[#fff]"
+          onClick={handleClear}
+        >
+          Clear
+        </Button>
+        <Button
+          type="submit"
+          size="lg"
+          disabled={error.length > 0 && notShowSubm}
+          className="flex-1 bg-[#09A0DC] hover:bg-[#1eaedb] text-white font-semibold"
+        >
+          Save & Proceed
+        </Button>
+      </div>
+    </form>
   );
 };
 

@@ -24,6 +24,12 @@ import {
   setCurrentStep,
 } from "@/store/slices/onboardingSlice";
 import onBoardingService from "@/services/api/onBoardingService";
+import React from "react";
+import ErrorModal from "@/error/Error";
+import ValidationErrorModal from "@/error/ValidationError";
+
+// const requiredVals = ["legalBusinessName", "businessType", "b2bId"];
+const requiredVals = ["legalBusinessName", "businessType",]
 
 const BusinessDetails = ({
   activeStep,
@@ -39,10 +45,15 @@ const BusinessDetails = ({
 
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [lobDrawerOpen, setLobDrawerOpen] = useState(false);
+  // const [formValues, setFormValues] = useState({
+  //   legalBusinessName: businessDetails.legalBusinessName || "",
+  //   brandName: businessDetails.brandName || "",
+  //   contactNumber: businessDetails.contactNumber || "",
+  // });
   const [formValues, setFormValues] = useState({
-    legalBusinessName: businessDetails.legalBusinessName || "",
-    brandName: businessDetails.brandName || "",
-    contactNumber: businessDetails.contactNumber || "",
+    legalBusinessName: businessDetails.legalBusinessName,
+    brandName: businessDetails.brandName,
+    contactNumber: businessDetails.contactNumber,
   });
   const [businessType, setBusinessType] = useState(
     businessDetails.businessType || ""
@@ -52,32 +63,155 @@ const BusinessDetails = ({
   );
   const [b2bId, setB2bId] = useState(businessDetails.b2bId || "");
   const [isPanVerified, setIsPanVerified] = useState(reduxPanVerified);
+  const [error, setError] = React.useState([]);
+  // let permDefault = false;
+  const [permDefault, setPremDefault] = React.useState(false);
+  // const [notShowSubm, setNotShowSubm] = React.useState(true);
+  const [isVerified, setIsVerified] = React.useState(false);
+  const [isCustomise, setIsCustomise] = React.useState(false);
+  const [displayError, setDisplayError] = React.useState(null);
+  const [isEdit, setIsEdit] = useState(false);
+  const [customB2bIdError, setCustomB2bIdError] = useState([])
+
+  console.log(displayError);
+  console.log(permDefault);
+  console.log(error);
+  console.log(businessDetails.legalBusinessName);
+
+  useEffect(() => {
+    navigator.geolocation.getCurrentPosition((location) => {
+      window.localStorage.setItem("location", JSON.stringify(location.coords));
+      // setPremDefault(true)
+    });
+  }, []);
+
+  const isError = (fieldName: string) => {
+    if (!error.find((val) => val == fieldName)) {
+      setError((prevVal) => [...prevVal, fieldName]);
+    }
+  };
+
+  const removError = (fileName: string) => {
+    if (error.find((val) => val == fileName)) {
+      setError((preVal) => preVal.filter((val) => val != fileName));
+    }
+  };
+
+  useEffect(() => {
+    if (
+      formValues.legalBusinessName == "" ||
+      businessType == "" ||
+      b2bId == ""
+    ) {
+      setError(() =>
+        requiredVals.filter(
+          (valu) =>
+            formValues[valu] == "" ||
+            (valu == "businessType" && businessType == "") ||
+            (valu == "b2bId" && b2bId == "")
+        )
+      );
+    }
+    if (businessDetails.b2bId) {
+      setIsEdit(true);
+    }
+  }, []);
 
   // Sync local state with Redux when component mounts
-  useEffect(() => {
-    setFormValues({
-      legalBusinessName: businessDetails.legalBusinessName || "",
-      brandName: businessDetails.brandName || "",
-      contactNumber: businessDetails.contactNumber || "",
-    });
-    setBusinessType(businessDetails.businessType || "");
-    setLineOfBusiness(businessDetails.lineOfBusiness || "");
-    setB2bId(businessDetails.b2bId || "");
-    setIsPanVerified(reduxPanVerified);
-  }, [businessDetails, reduxPanVerified]);
+  // useEffect(() => {
+  //   setFormValues({
+  //     legalBusinessName: businessDetails.legalBusinessName || "",
+  //     brandName: businessDetails.brandName || "",
+  //     contactNumber: businessDetails.contactNumber || "",
+  //   });
+  //   setBusinessType(businessDetails.businessType || "");
+  //   setLineOfBusiness(businessDetails.lineOfBusiness || "");
+  //   setB2bId(businessDetails.b2bId || "");
+  //   setIsPanVerified(reduxPanVerified);
+  // }, [businessDetails, reduxPanVerified]);
 
-  const handleSaveContinue = (e: React.FormEvent) => {
-    e.preventDefault();
+  // useEffect(() => {
+  //   if (businessDetails.legalBusinessName !== "") {
+  //     console.log("---------------------------running");
+  //     setNotShowSubm(false);
+  //   }
+  //   setFormValues({
+  //     legalBusinessName: businessDetails.legalBusinessName || "",
+  //     brandName: businessDetails.brandName || "",
+  //     contactNumber: businessDetails.contactNumber || "",
+  //   });
+  //   setBusinessType(businessDetails.businessType || "");
+  //   setLineOfBusiness(businessDetails.lineOfBusiness || "");
+  //   setB2bId(businessDetails.b2bId || "");
+  //   setIsPanVerified(reduxPanVerified);
+  // }, []);
+
+  const handleSaveContinue = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (
+      !window.localStorage.getItem("location") ||
+      window.localStorage.getItem("location") == ""
+      // && notShowSubm
+    ) {
+      event.preventDefault();
+      setPremDefault(true);
+      return;
+    }
+
+    try {
+      dispatch(
+        updateBusinessDetails({
+          ...formValues,
+          businessType: businessType,
+          lineOfBusiness: lineOfBusiness,
+          b2bId: b2bId,
+        })
+      );
+      setDisplayError(null);
+      if (isEdit) {
+        // const response = await onBoardingService.editBusinessDetails({
+        //   legalBusinessName: formValues.legalBusinessName,
+        //   brandName: formValues.brandName,
+        //   contactNumber: formValues.contactNumber,
+        //   businessType: businessType,
+        //   lineOfBusiness: lineOfBusiness,
+        //   b2bId: b2bId,
+        //   geoCode: window.localStorage.getItem("location"),
+        // });
+      } else {
+        const response = await onBoardingService.addBusinessDetails({
+          legalBusinessName: formValues.legalBusinessName,
+          brandName: formValues.brandName,
+          contactNumber: formValues.contactNumber,
+          businessType: businessType,
+          lineOfBusiness: lineOfBusiness,
+          b2bId: b2bId,
+          geoCode: window.localStorage.getItem("location"),
+        });
+      }
+
+      // if(response){
+      //   throw(response)
+      // }
+      // setDisplayError(null);
+    } catch (error) {
+      console.log(
+        "---------------------%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%",
+        error
+      );
+      setDisplayError(error);
+      return;
+    }
 
     // Update Redux store
-    dispatch(
-      updateBusinessDetails({
-        ...formValues,
-        businessType,
-        lineOfBusiness,
-        b2bId,
-      })
-    );
+    // dispatch(
+    //   updateBusinessDetails({
+    //     ...formValues,
+    //     businessType,
+    //     lineOfBusiness,
+    //     b2bId,
+    //   })
+    // );
     dispatch(setCurrentStep(1));
 
     console.log({ ...formValues, businessType, lineOfBusiness, b2bId });
@@ -85,10 +219,13 @@ const BusinessDetails = ({
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    // setNotShowSubm(true);
     setFormValues((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
   const handleClear = () => {
+    setError(requiredVals);
+    // setNotShowSubm(true);
     setFormValues({
       legalBusinessName: "",
       brandName: "",
@@ -96,11 +233,13 @@ const BusinessDetails = ({
     });
     setBusinessType("");
     setLineOfBusiness("");
-    setB2bId("sample1");
+    setB2bId("");
   };
 
   const handleB2bIdChange = (newValue: string) => {
+    // console.log('---------------------------------,b2bId')
     setB2bId(newValue);
+    setError((preValu) => preValu.filter((valu) => valu != "b2bId"));
   };
 
   //API
@@ -112,6 +251,7 @@ const BusinessDetails = ({
         registeredName: "Vishal PVD LTD",
         type: "SOLO",
         geoCode: "10 98 923",
+        mobileNumber:"some"
       })
       .then((response) => {
         console.log(response);
@@ -123,23 +263,75 @@ const BusinessDetails = ({
 
   const enquireBusinessApi = (requestId: string) => {
     onBoardingService.enquireBusiness(requestId).then((response) => {
+      // FIXME:
+      // if(response.data.NameOfBusiness !== ''){
+      //   console.log('---------------------------running')
+      //   setNotShowSubm(false)
+      // }
       !response.data.isNew &&
         setFormValues({
           legalBusinessName: response.data.NameOfBusiness || "",
-          brandName: "",
+          brandName: response.data.brandName,
           contactNumber: "",
         });
     });
   };
+
+  const handleDrawerChange = () => {
+    setError((preValu) => preValu.filter((valu) => valu != "businessType"));
+  };
+
+  const handleClearError = () => {
+    setDisplayError(null);
+  };
+
+  // const onSubmit = async (event) => {
+  //   if((!window.localStorage.getItem('location') || window.localStorage.getItem('location') == '') && notShowSubm){
+  //     event.preventDefault()
+  //     setPremDefault(true)
+  //     return
+  //   }
+
+  //   try{
+  //     const res = await onBoardingService.addBusinessDetails({legalBusinessName: formValues.legalBusinessName,
+  //       brandName: formValues.brandName,
+  //       contactNumber: formValues.contactNumber,
+  //       businessType: businessType,
+  //       lineOfBusiness: lineOfBusiness,
+  //       b2bId: b2bId,
+  //       geoCode: window.localStorage.getItem('location'),})
+  //       setDisplayError(null)
+  //   } catch(error){
+  //       console.log("---------------------%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%")
+  //       setDisplayError(error.message)
+  //   }
+  // }
+
+  const verifyHandler = (idIsVerified: boolean) => {
+    setIsVerified(idIsVerified);
+  };
+
+  // return(
+  //   <ErrorModal open={true} errorMessage="some" />
+  // )
 
   return (
     <form
       className="flex flex-col gap-5  flex-1 mx-5 px-2 mt-8 self-center"
       onSubmit={handleSaveContinue}
     >
-      <PanVerification onPanVerified={onVerifiedAPIHandler} />
+      <ValidationErrorModal
+        title="Error"
+        errorMessage={displayError}
+        open={displayError ? true : false}
+        clearError={handleClearError}
+        success= {false}
+      ></ValidationErrorModal>
+      {/* // FIXME: */}
+      {/* <PanVerification onPanVerified={onVerifiedAPIHandler} /> */}
 
-      {isPanVerified && (
+      {/* FIXME: */}
+      {/* {isPanVerified && ( */}
         <>
           <div>
             <label className="block mb-1 text-[15px] font-semibold text">
@@ -158,6 +350,8 @@ const BusinessDetails = ({
                 pattern: "Only alphabets and spaces are allowed",
               }}
               errorClassName="border-red-500"
+              addError={isError}
+              removErr={removError}
             />
           </div>
           <div>
@@ -176,6 +370,8 @@ const BusinessDetails = ({
                 pattern: "Only alphabets and spaces are allowed",
               }}
               errorClassName="border-red-500"
+              addError={isError}
+              removErr={removError}
             />
           </div>
           <div>
@@ -196,8 +392,10 @@ const BusinessDetails = ({
               }}
               errorClassName="border-red-500"
               inputMode="tel"
+              addError={isError}
+              removErr={removError}
             />
-          </div>LINE_OF_BUSINESS_OPTIONS
+          </div>
           <div>
             <label className="block mb-1 text-[15px] font-semibold text">
               Business Type<span className="text-[#ea384c] ml-1">*</span>
@@ -229,6 +427,7 @@ const BusinessDetails = ({
                         onClick={() => {
                           setBusinessType(option.value);
                           setDrawerOpen(false);
+                          handleDrawerChange();
                         }}
                       >
                         <span>{option.label}</span>
@@ -318,7 +517,12 @@ const BusinessDetails = ({
               </DrawerContent>
             </Drawer>
           </div>
-          <B2bIdSection value={b2bId} onChange={handleB2bIdChange} />
+          {/* <B2bIdSection
+            value={b2bId}
+            onChange={handleB2bIdChange}
+            onVerify={verifyHandler}
+            onCustomise={setIsCustomise}
+          /> */}
           <div className="flex gap-4 mt-2 mb-3">
             <Button
               type="button"
@@ -333,12 +537,23 @@ const BusinessDetails = ({
               type="submit"
               size="lg"
               className="flex-1 bg-[#09A0DC] hover:bg-[#1eaedb] text-white font-semibold"
+              disabled={
+                // error.length > 0 || permDefault || (isCustomise && !isVerified)
+                error.length > 0 || permDefault
+                // && notShowSubm
+              }
+              // onClick={onSubmit}
             >
-              Save & Continue
+              Save & Proceed
             </Button>
           </div>
+          {permDefault && (
+            <div className="text-center">
+              <p className="block ">Location Is Required To Prooced Further</p>
+            </div>
+          )}
         </>
-      )}
+       {/* )} */}
     </form>
   );
 };

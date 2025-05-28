@@ -1,13 +1,46 @@
 import { ValidatedInput } from "../ui/validated-input";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CircleCheckBig, Loader2 } from "lucide-react";
 import { PAN_REGEX } from "@/constants/regex";
 import onBoardingService from "@/services/api/onBoardingService";
+import React from "react";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import { setPanNumber, setPanVerified } from "@/store/slices/onboardingSlice";
+
+const requiredVals = ["pan"];
 
 const PanVerification = ({ onPanVerified }) => {
-  const [pan, setPan] = useState("");
-  const [isVerified, setIsVerified] = useState(false);
+  const {isPanVerified} = useAppSelector((state) => state.onboarding)
+  const {panValidation} = useAppSelector((state) => state.onboarding)
+  const dispatch = useAppDispatch();
+  const [pan, setPan] = useState(panValidation.panNumber);
+  const [isVerified, setIsVerified] = useState(isPanVerified);
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = React.useState([]);
+
+  const isError = (fieldName: string) => {
+    if (!error.find((val) => val == fieldName)) {
+      setError((prevVal) => [...prevVal, fieldName]);
+    }
+  };
+
+  const removError = (fileName: string) => {
+    if (error.find((val) => val == fileName)) {
+      setError((preVal) => preVal.filter((val) => val != fileName));
+    }
+  };
+
+  useEffect(() => {
+    if (pan == "") {
+      setError(() => requiredVals.filter((valu) => pan == ""));
+    }
+  }, []);
+  
+  const onEnter = (event) => {
+    if(event.key == 'Enter'){
+      event.preventDefault();
+    }
+  }
 
   const handlePanChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value.toUpperCase();
@@ -20,7 +53,9 @@ const PanVerification = ({ onPanVerified }) => {
         setTimeout(() => {
           setIsVerified(true);
           setIsLoading(false);
-          onPanVerified(value);
+          onPanVerified(isValid,value);
+          dispatch(setPanNumber(value))
+          dispatch(setPanVerified(true))
           console.log("PAN Verified:", value);
         }, 1500);
       } else {
@@ -28,6 +63,7 @@ const PanVerification = ({ onPanVerified }) => {
       }
     } else {
       setIsVerified(false);
+      dispatch(setPanVerified(false))
     }
   };
 
@@ -41,6 +77,7 @@ const PanVerification = ({ onPanVerified }) => {
         <ValidatedInput
           className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
           placeholder="Please Enter PAN"
+          id="panElement"
           value={pan}
           onChange={handlePanChange}
           required
@@ -51,6 +88,9 @@ const PanVerification = ({ onPanVerified }) => {
             pattern: "Please enter a valid PAN (e.g., AAAAA9999A)",
           }}
           maxLength={10}
+          onKeyDown={onEnter}
+          addError={isError}
+          removErr={removError}
         />
         {isLoading && (
           <div className="absolute right-3 top-1/2 transform -translate-y-1/2">

@@ -10,7 +10,7 @@ const httpClient: AxiosInstance = axios.create({
   headers: {
     'Content-Type': 'application/json',
   },
-  timeout: 30000, // 30 seconds
+  timeout: 60000, // 60 seconds
 });
 
 // Request interceptor
@@ -30,59 +30,59 @@ httpClient.interceptors.request.use(
 );
 
 // Response interceptor
-httpClient.interceptors.response.use(
-  (response: AxiosResponse) => {
-    return response;
-  },
-  (error: AxiosError) => {
-    const status = error.response?.status;
+// httpClient.interceptors.response.use(
+//   (response: AxiosResponse) => {
+//     return response;
+//   },
+//   (error: AxiosError) => {
+//     const status = error.response?.status;
 
-    switch (status) {
-      case 401:
-        toast({
-          title: "Session Expired",
-          description: "Please login again to continue.",
-          variant: "destructive",
-        });
-        break;
+//     switch (status) {
+//       case 401:
+//         toast({
+//           title: "Session Expired",
+//           description: "Please login again to continue.",
+//           variant: "destructive",
+//         });
+//         break;
       
-      case 403:
-        toast({
-          title: "Access Denied",
-          description: "You don't have permission to access this resource.",
-          variant: "destructive",
-        });
-        break;
+//       case 403:
+//         toast({
+//           title: "Access Denied",
+//           description: "You don't have permission to access this resource.",
+//           variant: "destructive",
+//         });
+//         break;
         
-      case 404:
-        toast({
-          title: "Not Found",
-          description: "The requested resource was not found.",
-          variant: "destructive",
-        });
-        break;
+//       case 404:
+//         toast({
+//           title: "Not Found",
+//           description: "The requested resource was not found.",
+//           variant: "destructive",
+//         });
+//         break;
         
-      case 500:
-      case 502:
-      case 503:
-      case 504:
-        toast({
-          title: "Server Error",
-          description: "Something went wrong. Please try again later.",
-          variant: "destructive",
-        });
-        break;
+//       case 500:
+//       case 502:
+//       case 503:
+//       case 504:
+//         toast({
+//           title: "Server Error",
+//           description: "Something went wrong. Please try again later.",
+//           variant: "destructive",
+//         });
+//         break;
         
-      default:
-        toast({
-          title: "Error",
-          description: error.message || "An unexpected error occurred.",
-          variant: "destructive",
-        });
-    }
+//       default:
+//         toast({
+//           title: "Error",
+//           description: error.message || "An unexpected error occurred.",
+//           variant: "destructive",
+//         });
+//     }
     
-    return Promise.reject(error);
-  }
-);
+//     return Promise.reject(error);
+//   }
+// );
 
 export default httpClient;
