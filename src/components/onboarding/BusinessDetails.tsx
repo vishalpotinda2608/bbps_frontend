@@ -1,0 +1,346 @@
+import { getTypeLabel } from "@/utils/utils";
+import {
+  Drawer,
+  DrawerClose,
+  DrawerContent,
+  DrawerTrigger,
+} from "../ui/drawer";
+import { Input } from "../ui/input";
+import { useState, useEffect } from "react";
+import {
+  BUSINESS_TYPE_OPTIONS,
+  LINE_OF_BUSINESS_OPTIONS,
+} from "@/constants/onboarding";
+import DownCaretIcon from "../ui/down-caret";
+import B2bIdSection from "./B2bIdSection";
+import { Button } from "../ui/button";
+import { ValidatedInput } from "../ui/validated-input";
+import { ALPHABET_REGEX, MOBILE_REGEX } from "@/constants/regex";
+import PanVerification from "./PanVerification";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import {
+  updateBusinessDetails,
+  setPanVerified,
+  setCurrentStep,
+} from "@/store/slices/onboardingSlice";
+import onBoardingService from "@/services/api/onBoardingService";
+
+const BusinessDetails = ({
+  activeStep,
+  setActiveStep,
+}: {
+  activeStep: number;
+  setActiveStep: (step: number) => void;
+}) => {
+  const dispatch = useAppDispatch();
+  const { businessDetails, isPanVerified: reduxPanVerified } = useAppSelector(
+    (state) => state.onboarding
+  );
+
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [lobDrawerOpen, setLobDrawerOpen] = useState(false);
+  const [formValues, setFormValues] = useState({
+    legalBusinessName: businessDetails.legalBusinessName || "",
+    brandName: businessDetails.brandName || "",
+    contactNumber: businessDetails.contactNumber || "",
+  });
+  const [businessType, setBusinessType] = useState(
+    businessDetails.businessType || ""
+  );
+  const [lineOfBusiness, setLineOfBusiness] = useState(
+    businessDetails.lineOfBusiness || ""
+  );
+  const [b2bId, setB2bId] = useState(businessDetails.b2bId || "");
+  const [isPanVerified, setIsPanVerified] = useState(reduxPanVerified);
+
+  // Sync local state with Redux when component mounts
+  useEffect(() => {
+    setFormValues({
+      legalBusinessName: businessDetails.legalBusinessName || "",
+      brandName: businessDetails.brandName || "",
+      contactNumber: businessDetails.contactNumber || "",
+    });
+    setBusinessType(businessDetails.businessType || "");
+    setLineOfBusiness(businessDetails.lineOfBusiness || "");
+    setB2bId(businessDetails.b2bId || "");
+    setIsPanVerified(reduxPanVerified);
+  }, [businessDetails, reduxPanVerified]);
+
+  const handleSaveContinue = (e: React.FormEvent) => {
+    e.preventDefault();
+
+    // Update Redux store
+    dispatch(
+      updateBusinessDetails({
+        ...formValues,
+        businessType,
+        lineOfBusiness,
+        b2bId,
+      })
+    );
+    dispatch(setCurrentStep(1));
+
+    console.log({ ...formValues, businessType, lineOfBusiness, b2bId });
+    setActiveStep(1);
+  };
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setFormValues((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+  };
+
+  const handleClear = () => {
+    setFormValues({
+      legalBusinessName: "",
+      brandName: "",
+      contactNumber: "",
+    });
+    setBusinessType("");
+    setLineOfBusiness("");
+    setB2bId("sample1");
+  };
+
+  const handleB2bIdChange = (newValue: string) => {
+    setB2bId(newValue);
+  };
+
+  //API
+
+  const onVerifiedAPIHandler = (value) => {
+    onBoardingService
+      .panVerify({
+        pan: value,
+        registeredName: "Vishal PVD LTD",
+        type: "SOLO",
+        geoCode: "10 98 923",
+      })
+      .then((response) => {
+        console.log(response);
+        enquireBusinessApi(response.requestId);
+      });
+    setIsPanVerified(true);
+    dispatch(setPanVerified(true));
+  };
+
+  const enquireBusinessApi = (requestId: string) => {
+    onBoardingService.enquireBusiness(requestId).then((response) => {
+      !response.data.isNew &&
+        setFormValues({
+          legalBusinessName: response.data.NameOfBusiness || "",
+          brandName: "",
+          contactNumber: "",
+        });
+    });
+  };
+
+  return (
+    <form
+      className="flex flex-col gap-5  flex-1 mx-5 px-2 mt-8 self-center"
+      onSubmit={handleSaveContinue}
+    >
+      <PanVerification onPanVerified={onVerifiedAPIHandler} />
+
+      {isPanVerified && (
+        <>
+          <div>
+            <label className="block mb-1 text-[15px] font-semibold text">
+              Legal Business Name<span className="text-[#ea384c] ml-1">*</span>
+            </label>
+            <ValidatedInput
+              className="bg-[#F3F3F3] text-[#222]  placeholder:text"
+              placeholder="Enter Legal Business Name"
+              name="legalBusinessName"
+              value={formValues.legalBusinessName}
+              onChange={handleInputChange}
+              required
+              pattern={ALPHABET_REGEX}
+              errorMessages={{
+                required: "Legal business name is required",
+                pattern: "Only alphabets and spaces are allowed",
+              }}
+              errorClassName="border-red-500"
+            />
+          </div>
+          <div>
+            <label className="block mb-1 text-[15px] font-semibold text">
+              Brand Name
+            </label>
+            <ValidatedInput
+              className="bg-[#F3F3F3] text-[#222] text-base  placeholder:text"
+              placeholder="Enter Brand Name"
+              value={formValues.brandName}
+              name="brandName"
+              pattern={ALPHABET_REGEX}
+              onChange={handleInputChange}
+              errorMessages={{
+                required: "Please enter Brand",
+                pattern: "Only alphabets and spaces are allowed",
+              }}
+              errorClassName="border-red-500"
+            />
+          </div>
+          <div>
+            <label className="block mb-1 text-[15px] font-semibold text">
+              Contact Number
+            </label>
+            <ValidatedInput
+              className="bg-[#F3F3F3] text-[#222] text-base placeholder:text"
+              placeholder="Enter Contact Number"
+              value={formValues.contactNumber}
+              pattern={MOBILE_REGEX}
+              name="contactNumber"
+              onChange={handleInputChange}
+              maxLength={10}
+              errorMessages={{
+                required: "Please Contact Number",
+                pattern: "Enter Valid Contact Number",
+              }}
+              errorClassName="border-red-500"
+              inputMode="tel"
+            />
+          </div>LINE_OF_BUSINESS_OPTIONS
+          <div>
+            <label className="block mb-1 text-[15px] font-semibold text">
+              Business Type<span className="text-[#ea384c] ml-1">*</span>
+            </label>
+            <Drawer open={drawerOpen} onOpenChange={setDrawerOpen}>
+              <DrawerTrigger asChild>
+                <button
+                  type="button"
+                  className="bg-[#F3F3F3] w-full rounded-md text-[#222] text-base border-none px-3 py-3 flex justify-between items-center"
+                  onClick={() => setDrawerOpen(true)}
+                >
+                  <span className={businessType ? "" : "text"}>
+                    {getTypeLabel(businessType, BUSINESS_TYPE_OPTIONS) ||
+                      "Select Type of Business"}
+                  </span>
+                  <DownCaretIcon />
+                </button>
+              </DrawerTrigger>
+              <DrawerContent className="max-h-[90vh] pb-4">
+                <h3 className="text-lg text-[#222] font-semibold px-2">
+                  Business Type
+                </h3>
+                <div className="flex flex-col divide-y max-h-[70vh]  overflow-y-auto">
+                  {BUSINESS_TYPE_OPTIONS.map((option) => (
+                    <DrawerClose asChild key={option.value}>
+                      <button
+                        type="button"
+                        className="w-full text-left px-5 py-3 text-base text-[#222] bg-transparent hover:bg-[#f3f3f3] flex items-center justify-between"
+                        onClick={() => {
+                          setBusinessType(option.value);
+                          setDrawerOpen(false);
+                        }}
+                      >
+                        <span>{option.label}</span>
+                        {businessType === option.value && (
+                          <svg
+                            width="28"
+                            height="28"
+                            className="text-[#09A0DC]"
+                            viewBox="0 0 28 28"
+                            fill="none"
+                            xmlns="http://www.w3.org/2000/svg"
+                          >
+                            <circle cx="14" cy="14" r="9" fill="#09A0DC" />
+                            <path
+                              d="M11.5 14.5L13.3 16.3L16.5 13"
+                              stroke="white"
+                              strokeWidth="2"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            />
+                          </svg>
+                        )}
+                      </button>
+                    </DrawerClose>
+                  ))}
+                </div>
+              </DrawerContent>
+            </Drawer>
+          </div>
+          <div>
+            <label className="block mb-1 text-[15px] font-semibold text">
+              Line of Business
+            </label>
+            <Drawer open={lobDrawerOpen} onOpenChange={setLobDrawerOpen}>
+              <DrawerTrigger asChild>
+                <button
+                  type="button"
+                  className="bg-[#F3F3F3] w-full rounded-md text-[#222] text-base border-none px-3 py-3 flex justify-between items-center"
+                  onClick={() => setLobDrawerOpen(true)}
+                >
+                  <span className={lineOfBusiness ? "" : "text"}>
+                    {getTypeLabel(lineOfBusiness, LINE_OF_BUSINESS_OPTIONS) ||
+                      "Select Line of Business"}
+                  </span>
+                  <DownCaretIcon />
+                </button>
+              </DrawerTrigger>
+              <DrawerContent className="max-h-[90vh] pb-4">
+                <h3 className="text-lg text-[#222] font-semibold px-2">
+                  Line of Business
+                </h3>
+                <div className="flex flex-col divide-y max-h-[70vh]  overflow-y-auto">
+                  {LINE_OF_BUSINESS_OPTIONS.map((option) => (
+                    <DrawerClose asChild key={option.value}>
+                      <button
+                        type="button"
+                        className="w-full text-left px-5 py-3 text-base text-[#222] bg-transparent hover:bg-[#f3f3f3] flex items-center justify-between"
+                        onClick={() => {
+                          setLineOfBusiness(option.value);
+                          setLobDrawerOpen(false);
+                        }}
+                      >
+                        <span>{option.label}</span>
+                        {lineOfBusiness === option.value && (
+                          <svg
+                            width="28"
+                            height="28"
+                            className="text-[#09A0DC]"
+                            viewBox="0 0 28 28"
+                            fill="none"
+                            xmlns="http://www.w3.org/2000/svg"
+                          >
+                            <circle cx="14" cy="14" r="9" fill="#09A0DC" />
+                            <path
+                              d="M11.5 14.5L13.3 16.3L16.5 13"
+                              stroke="white"
+                              strokeWidth="2"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            />
+                          </svg>
+                        )}
+                      </button>
+                    </DrawerClose>
+                  ))}
+                </div>
+              </DrawerContent>
+            </Drawer>
+          </div>
+          <B2bIdSection value={b2bId} onChange={handleB2bIdChange} />
+          <div className="flex gap-4 mt-2 mb-3">
+            <Button
+              type="button"
+              variant="outline"
+              size="lg"
+              className="flex-1 text-[#8E9196] border-[#e1e1e1] bg-[#fff]"
+              onClick={handleClear}
+            >
+              Clear
+            </Button>
+            <Button
+              type="submit"
+              size="lg"
+              className="flex-1 bg-[#09A0DC] hover:bg-[#1eaedb] text-white font-semibold"
+            >
+              Save & Continue
+            </Button>
+          </div>
+        </>
+      )}
+    </form>
+  );
+};
+
+export default BusinessDetails;

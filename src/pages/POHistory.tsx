@@ -1,0 +1,375 @@
+import React, { useState, useRef } from "react";
+import PageLayout from "../components/PageLayout";
+import { Button } from "../components/ui/button";
+import { Input } from "../components/ui/input";
+import {
+  Search,
+  RefreshCw,
+  CalendarDays,
+  CircleAlert,
+  CircleCheck,
+  SquarePen,
+} from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import CalendarModal from "@/components/ui/CalenderModel";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { CALENDER, EDIT, RELOAD_ICON, SEARCH_ICON } from "@/constants/images";
+
+interface PurchaseOrder {
+  id: string;
+  date: string;
+  value: number;
+  status: string;
+}
+
+const MOCK_POS: PurchaseOrder[] = [
+  {
+    id: "PO2024003",
+    date: "26 - 01 - 2025",
+    value: 3000.0,
+    status: "Under Review",
+  },
+  {
+    id: "PO2024002",
+    date: "26 - 01 - 2025",
+    value: 2800.0,
+    status: "PO Accepted",
+  },
+  {
+    id: "PO2024001",
+    date: "26 - 01 - 2025",
+    value: 2600.0,
+    status: "PO Accepted",
+  },
+  {
+    id: "PO2024000",
+    date: "26 - 01 - 2025",
+    value: 2000.0,
+    status: "PO Accepted",
+  },
+];
+
+const POHistory = () => {
+  const navigate = useNavigate();
+
+  const [selectedPO, setSelectedPO] = useState<string | null>(null);
+  const [isCalender, setIsCalender] = useState(false);
+  const [activeTab, setActiveTab] = useState("active");
+  const tabsRef = useRef<HTMLDivElement>(null);
+  const [touchStart, setTouchStart] = useState<number | null>(null);
+  const [touchEnd, setTouchEnd] = useState<number | null>(null);
+
+  const openCalender = () => setIsCalender(true);
+  const closeCalender = () => setIsCalender(false);
+
+  const handleCreatePO = () => {
+    navigate("/create-po");
+  };
+
+  const handleEditPO = (id: string) => {
+    navigate("/po-details");
+  };
+
+  // Handle touch events for swipe functionality
+  const onTouchStart = (e: React.TouchEvent) => {
+    setTouchEnd(null);
+    setTouchStart(e.targetTouches[0].clientX);
+  };
+
+  const onTouchMove = (e: React.TouchEvent) => {
+    setTouchEnd(e.targetTouches[0].clientX);
+  };
+
+  const onTouchEnd = () => {
+    if (!touchStart || !touchEnd) return;
+
+    const distance = touchStart - touchEnd;
+    const isLeftSwipe = distance > 50;
+    const isRightSwipe = distance < -50;
+
+    if (isLeftSwipe && activeTab === "active") {
+      setActiveTab("completed");
+    }
+    if (isRightSwipe && activeTab === "completed") {
+      setActiveTab("active");
+    }
+  };
+
+  // Handle mouse events for desktop scroll functionality
+  const onMouseDown = (e: React.MouseEvent) => {
+    setTouchEnd(null);
+    setTouchStart(e.clientX);
+  };
+
+  const onMouseMove = (e: React.MouseEvent) => {
+    if (touchStart === null) return;
+    setTouchEnd(e.clientX);
+  };
+
+  const onMouseUp = () => {
+    if (!touchStart || !touchEnd) return;
+
+    const distance = touchStart - touchEnd;
+    const isLeftSwipe = distance > 50;
+    const isRightSwipe = distance < -50;
+
+    if (isLeftSwipe && activeTab === "active") {
+      setActiveTab("completed");
+    } else if (isRightSwipe && activeTab === "completed") {
+      setActiveTab("active");
+    }
+
+    setTouchStart(null);
+    setTouchEnd(null);
+  };
+
+  const backHandler = () => {
+    navigate(-1);
+  };
+  // Handle wheel events for horizontal scroll
+  const onWheel = (e: React.WheelEvent) => {
+    if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
+      e.preventDefault();
+      if (e.deltaX > 0 && activeTab === "active") {
+        setActiveTab("completed");
+      } else if (e.deltaX < 0 && activeTab === "completed") {
+        setActiveTab("active");
+      }
+    }
+  };
+
+  return (
+    <PageLayout
+      isBottom={false}
+      title="PO History"
+      onBack={() => backHandler()}
+    >
+      <div className="flex flex-col p-4 pt-0">
+        <div className="flex justify-between items-center mb-4">
+          <h2 className="text-lg font-medium">History</h2>
+          <Button
+            onClick={handleCreatePO}
+            style={{ borderRadius: "30px" }}
+            variant="outline"
+            className="bg-[#09A0DC] text-white hover:bg-[#09A0DC]/90"
+          >
+            + Create PO
+          </Button>
+        </div>
+
+        <div
+          ref={tabsRef}
+          onTouchStart={onTouchStart}
+          onTouchMove={onTouchMove}
+          onTouchEnd={onTouchEnd}
+          onMouseDown={onMouseDown}
+          onMouseMove={onMouseMove}
+          onMouseUp={onMouseUp}
+          onWheel={onWheel}
+          className="select-none"
+        >
+          <Tabs
+            value={activeTab}
+            onValueChange={setActiveTab}
+            className="w-full"
+          >
+            <TabsList className="w-full grid grid-cols-2 h-10 mb-4 p-0 bg-transparent">
+              <TabsTrigger
+                value="active"
+                className="data-[state=active]:border-b-4 border-b-2 data-[state=active]:border-[#09A0DC] data-[state=active]:text-[#09A0DC] data-[state=active]:font-bold data-[state=active]:bg-transparent data-[state=active]:shadow-none rounded-none"
+              >
+                Active
+              </TabsTrigger>
+              <TabsTrigger
+                value="completed"
+                className="data-[state=active]:border-b-4 border-b-2 data-[state=active]:border-[#09A0DC] data-[state=active]:text-[#09A0DC] data-[state=active]:font-bold data-[state=active]:bg-transparent data-[state=active]:shadow-none rounded-none"
+              >
+                Completed
+              </TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="active" className="mt-0 animate-slide-in-right">
+              <div className="relative flex justify-between mb-4 gap- 2">
+                <div
+                  className="relative flex-1 "
+                  style={{
+                    border: "1px solid #9A9CB2",
+                    borderRadius: "10px",
+                    overflow: "hidden",
+                  }}
+                >
+                  <img
+                    src={SEARCH_ICON}
+                    className="absolute left-3 top-1/2 transform -translate-y-1/2  w-5 h-5"
+                  />
+                  <Input
+                    className="pl-10 bg-gray-50"
+                    placeholder="Search PO Number"
+                  />
+                </div>
+                <div className="ml-1">
+                  <Button variant="link" onClick={openCalender} size="icon">
+                    <img src={CALENDER} className="h-5 w-5 text-[#09A0DC]" />
+                  </Button>
+                  <Button variant="link" size="icon">
+                    <img src={RELOAD_ICON} className="h-5 w-5 text-[#09A0DC]" />
+                  </Button>
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                {MOCK_POS.map((po) => (
+                  <div
+                    key={po.id}
+                    onClick={() => handleEditPO(po.id)}
+                    className={`rounded-[15px] p-4 shadow cursor-pointer relative`}
+                  >
+                    <div>
+                      <div className="cursor-pointer flex justify-between">
+                        <div className="flex justify-between">
+                          <div className="font-medium">{po.id}</div>
+                        </div>
+
+                        <div className="flex justify-between ">
+                          <p className="font-sm mr-1">{po.date}</p>
+                          <img
+                            src={EDIT}
+                            className=" ml-1 h-5 w-5 text-[#09A0DC]"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex justify-between items-start mt-2">
+                      <div>
+                        <div className="text-sm text-gray-600">
+                          Total PO Value
+                        </div>
+                        <div className="font-medium mt-1">
+                          ₹ {po.value.toFixed(2)}
+                        </div>
+                      </div>
+                      <div className="">
+                        <div className="text-sm text-gray-600">Status</div>
+                        {po.status == "PO Accepted" && (
+                          <div className=" flex items-center font-medium mt-1 ">
+                            <CircleCheck
+                              fill="#02AE47"
+                              className="text-[#fff] w-5 h-5"
+                            />
+                            <p className="ml-1 text-[#02AE47]">{po.status}</p>
+                          </div>
+                        )}
+                        {po.status == "Under Review" && (
+                          <div className="flex items-center font-medium mt-1 text-[#fff]">
+                            <CircleAlert
+                              fill="#F6DD00"
+                              className="text-[##fff] w-5 h-5"
+                            />
+                            <p className="ml-1 text-[#F6DD00]">{po.status}</p>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </TabsContent>
+
+            <TabsContent
+              value="completed"
+              className="mt-0 animate-slide-in-right"
+            >
+              <div className="relative flex justify-between mb-4 gap- 2">
+                <div
+                  className="relative flex-1 "
+                  style={{
+                    border: "1px solid #9A9CB2",
+                    borderRadius: "10px",
+                    overflow: "hidden",
+                  }}
+                >
+                  <img
+                    src={SEARCH_ICON}
+                    className="absolute left-3 top-1/2 transform -translate-y-1/2  w-5 h-5"
+                  />
+                  <Input
+                    className="pl-10 bg-gray-50"
+                    placeholder="Search PO Number"
+                  />
+                </div>
+                <div className="ml-1">
+                  <Button variant="link" onClick={openCalender} size="icon">
+                    <img src={CALENDER} className="h-5 w-5 text-[#09A0DC]" />
+                  </Button>
+                  <Button variant="link" size="icon">
+                    <img src={RELOAD_ICON} className="h-5 w-5 text-[#09A0DC]" />
+                  </Button>
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                {MOCK_POS.map((po) => (
+                  <div
+                    key={po.id}
+                    onClick={() => handleEditPO(po.id)}
+                    className={`rounded-[15px] p-4 shadow cursor-pointer relative`}
+                  >
+                    <div>
+                      <div className="cursor-pointer flex justify-between">
+                        <div className="flex justify-between">
+                          <div className="font-medium">{po.id}</div>
+                        </div>
+
+                        <div className="flex justify-between ">
+                          <p className="font-sm mr-1">{po.date}</p>
+                          <img
+                            src={EDIT}
+                            className=" ml-1 h-5 w-5 text-[#09A0DC]"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex justify-between items-start mt-2">
+                      <div>
+                        <div className="text-sm text-gray-600">
+                          Total PO Value
+                        </div>
+                        <div className="font-medium mt-1">
+                          ₹ {po.value.toFixed(2)}
+                        </div>
+                      </div>
+                      <div className="">
+                        <div className="text-sm text-gray-600">Status</div>
+                        {po.status == "PO Accepted" && (
+                          <div className=" flex items-center font-medium mt-1 ">
+                            <CircleCheck
+                              fill="#02AE47"
+                              className="text-[#fff] w-5 h-5"
+                            />
+                            <p className="ml-1 text-[#02AE47]">{po.status}</p>
+                          </div>
+                        )}
+                        {po.status == "Under Review" && (
+                          <div className="flex items-center font-medium mt-1 text-[#fff]">
+                            <CircleAlert
+                              fill="#F6DD00"
+                              className="text-[##fff] w-5 h-5"
+                            />
+                            <p className="ml-1 text-[#F6DD00]">{po.status}</p>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </TabsContent>
+          </Tabs>
+        </div>
+      </div>
+      <CalendarModal isOpenModel={isCalender} closeModal={closeCalender} />
+    </PageLayout>
+  );
+};
+
+export default POHistory;

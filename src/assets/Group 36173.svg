@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="46" height="46" viewBox="0 0 46 46">
+  <g id="Group_36173" data-name="Group 36173" transform="translate(-3283.848 -845.848)">
+    <g id="Rectangle_23431" data-name="Rectangle 23431" transform="translate(3283.848 845.848)" fill="#fff" stroke="#707070" stroke-width="1" opacity="0">
+      <rect width="46" height="46" stroke="none"/>
+      <rect x="0.5" y="0.5" width="45" height="45" fill="none"/>
+    </g>
+    <g id="headphones" transform="translate(3293.169 853.284)">
+      <g id="Group_36174" data-name="Group 36174" transform="translate(3.648 12.767)">
+        <g id="Group_36173-2" data-name="Group 36173">
+          <path id="Path_47933" data-name="Path 47933" d="M93.736,210A2.739,2.739,0,0,0,91,212.736v7.417a2.736,2.736,0,0,0,5.472,0v-7.417A2.739,2.739,0,0,0,93.736,210Z" transform="translate(-91 -210)" fill="#fff"/>
+        </g>
+      </g>
+      <g id="Group_36176" data-name="Group 36176" transform="translate(0 14.735)">
+        <g id="Group_36175" data-name="Group 36175">
+          <path id="Path_47934" data-name="Path 47934" d="M32.824,243.134a4.524,4.524,0,0,1,.078-.768,2.73,2.73,0,0,0-1.9,2.592v3.769a2.73,2.73,0,0,0,1.9,2.592,4.524,4.524,0,0,1-.078-.768Z" transform="translate(-31 -242.366)" fill="#fff"/>
+        </g>
+      </g>
+      <g id="Group_36178" data-name="Group 36178" transform="translate(10.943 12.767)">
+        <g id="Group_36177" data-name="Group 36177">
+          <path id="Path_47935" data-name="Path 47935" d="M221.031,210a2.739,2.739,0,0,0-2.736,2.736v7.417a2.739,2.739,0,0,0,2.736,2.736,2.7,2.7,0,0,0,.784-.128,2.73,2.73,0,0,1-2.608,1.952h-2.9a2.736,2.736,0,1,0,0,1.824h2.9a4.565,4.565,0,0,0,4.56-4.56v-9.241A2.739,2.739,0,0,0,221.031,210Z" transform="translate(-211 -210)" fill="#fff"/>
+        </g>
+      </g>
+      <g id="Group_36180" data-name="Group 36180" transform="translate(25.456 14.735)">
+        <g id="Group_36179" data-name="Group 36179">
+          <path id="Path_47936" data-name="Path 47936" d="M449.722,242.366a4.532,4.532,0,0,1,.078.768v7.417a4.532,4.532,0,0,1-.078.768,2.73,2.73,0,0,0,1.9-2.592v-3.769A2.73,2.73,0,0,0,449.722,242.366Z" transform="translate(-449.722 -242.366)" fill="#fff"/>
+        </g>
+      </g>
+      <g id="Group_36182" data-name="Group 36182" transform="translate(0)">
+        <g id="Group_36181" data-name="Group 36181">
+          <path id="Path_47937" data-name="Path 47937" d="M44.679,0A13.694,13.694,0,0,0,31,13.679V13.7a4.516,4.516,0,0,1,1.866-.847,11.841,11.841,0,0,1,23.627,0,4.517,4.517,0,0,1,1.866.847v-.023A13.694,13.694,0,0,0,44.679,0Z" transform="translate(-31)" fill="#fff"/>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

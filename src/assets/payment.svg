@@ -1,0 +1,20 @@
+<svg id="payment" xmlns="http://www.w3.org/2000/svg" width="16.984" height="16" viewBox="0 0 16.984 16">
+  <rect id="Rectangle_84490" data-name="Rectangle 84490" width="16" height="16" transform="translate(0.984)" fill="#00aeff" opacity="0"/>
+  <g id="credit-card" transform="translate(0 1)">
+    <g id="Group_42078" data-name="Group 42078" transform="translate(0 3)">
+      <g id="Group_42077" data-name="Group 42077">
+        <path id="Path_64502" data-name="Path 64502" d="M7,128.992v-1H1a1,1,0,0,0-1,1v2H7.211A8.953,8.953,0,0,1,7,128.992Z" transform="translate(0 -127.992)" fill="#00aeff"/>
+      </g>
+    </g>
+    <g id="Group_42080" data-name="Group 42080" transform="translate(0 8)">
+      <g id="Group_42079" data-name="Group 42079" transform="translate(0 0)">
+        <path id="Path_64503" data-name="Path 64503" d="M15.959,287.992a8.994,8.994,0,0,1-3.212,2.8,1.5,1.5,0,0,1-1.491,0,9.039,9.039,0,0,1-3.213-2.8H0v5a1,1,0,0,0,1,1H15a1,1,0,0,0,1-1v-5Zm-11.459,3h-2a.5.5,0,1,1,0-1h2a.5.5,0,1,1,0,1Z" transform="translate(0 -287.992)" fill="#00aeff"/>
+      </g>
+    </g>
+    <g id="Group_42082" data-name="Group 42082" transform="translate(8 0)">
+      <g id="Group_42081" data-name="Group 42081">
+        <path id="Path_64504" data-name="Path 64504" d="M263.7,33.549l-3.5-1.5a.5.5,0,0,0-.4,0l-3.5,1.5a.5.5,0,0,0-.3.459v2c0,2.751,1.017,4.359,3.751,5.934a.5.5,0,0,0,.5,0c2.734-1.571,3.751-3.179,3.751-5.934v-2A.5.5,0,0,0,263.7,33.549Zm-1.806,2.272-2,2.5a.505.505,0,0,1-.391.187h-.021a.5.5,0,0,1-.4-.222l-1-1.5a.5.5,0,0,1,.832-.554l.621.931,1.572-1.966a.5.5,0,0,1,.782.624Z" transform="translate(-256 -32.008)" fill="#00aeff"/>
+      </g>
+    </g>
+  </g>
+</svg>

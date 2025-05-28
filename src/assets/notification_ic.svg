@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <g id="notification_ic" transform="translate(-7824 18139)">
+    <rect id="Rectangle_84498" data-name="Rectangle 84498" width="24" height="24" transform="translate(7824 -18139)" fill="#fff" opacity="0"/>
+    <g id="notification_1_" data-name="notification (1)" transform="translate(7826.001 -18138)">
+      <path id="Path_64521" data-name="Path 64521" d="M138.313,450.733A3.422,3.422,0,0,0,141.66,448h-6.7a3.423,3.423,0,0,0,3.348,2.734Zm0,0" transform="translate(-129.201 -428.865)" fill="#00aeff"/>
+      <path id="Path_64522" data-name="Path 64522" d="M15.5,51.778h-.011A6.386,6.386,0,0,1,9.111,45.4a6.321,6.321,0,0,1,.61-2.7c-.2-.019-.4-.031-.61-.031a6.378,6.378,0,0,0-6.378,6.378v2.54A6.11,6.11,0,0,1,.557,56.263a1.594,1.594,0,0,0-.5,1.637,1.672,1.672,0,0,0,1.638,1.169H16.524a1.67,1.67,0,0,0,1.666-1.264,1.6,1.6,0,0,0-.544-1.56A6.063,6.063,0,0,1,15.5,51.779Zm0,0" transform="translate(0 -40.845)" fill="#00aeff"/>
+      <path id="Path_64523" data-name="Path 64523" d="M265.124,4.556A4.556,4.556,0,1,1,260.568,0,4.556,4.556,0,0,1,265.124,4.556Zm0,0" transform="translate(-245.078)" fill="#ff6868"/>
+    </g>
+  </g>
+</svg>

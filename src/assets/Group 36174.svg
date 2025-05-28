@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="46" height="46" viewBox="0 0 46 46">
+  <g id="Group_36174" data-name="Group 36174" transform="translate(-3389 -892)">
+    <g id="Rectangle_23432" data-name="Rectangle 23432" transform="translate(3389 892)" fill="#fff" stroke="#707070" stroke-width="1" opacity="0">
+      <rect width="46" height="46" rx="23" stroke="none"/>
+      <rect x="0.5" y="0.5" width="45" height="45" rx="22.5" fill="none"/>
+    </g>
+    <g id="tabs" transform="translate(3397.896 900.896)">
+      <path id="Path_65047" data-name="Path 65047" d="M5.31,22.686H17.877a4.807,4.807,0,0,0,4.81-4.81V5.31A4.813,4.813,0,0,0,17.877.5H5.31A4.818,4.818,0,0,0,.5,5.31V17.877a4.813,4.813,0,0,0,4.81,4.81Zm2.361-12.4h2.615V7.671a1.312,1.312,0,1,1,2.624,0v2.615h2.606a1.312,1.312,0,0,1,0,2.624H12.909v2.606a1.312,1.312,0,0,1-2.624,0V12.909H7.671a1.312,1.312,0,1,1,0-2.624Z" transform="translate(0)" fill="#fff"/>
+      <path id="Path_65048" data-name="Path 65048" d="M27.7,11.686A1.312,1.312,0,0,0,26.39,13v9.457a3.94,3.94,0,0,1-3.935,3.935H13a1.312,1.312,0,1,0,0,2.624h9.457a6.566,6.566,0,0,0,6.559-6.559V13A1.312,1.312,0,0,0,27.7,11.686Z" transform="translate(-1.404 -1.404)" fill="#fff"/>
+    </g>
+  </g>
+</svg>

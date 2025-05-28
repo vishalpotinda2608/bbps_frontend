@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="46" height="46" viewBox="0 0 46 46">
+  <g id="Group_36175" data-name="Group 36175" transform="translate(-3245 -874)">
+    <g id="Rectangle_23433" data-name="Rectangle 23433" transform="translate(3245 874)" fill="#fff" stroke="#707070" stroke-width="1" opacity="0">
+      <rect width="46" height="46" rx="23" stroke="none"/>
+      <rect x="0.5" y="0.5" width="45" height="45" rx="22.5" fill="none"/>
+    </g>
+    <g id="bill_2_" data-name="bill (2)" transform="translate(3104.345 733.47)">
+      <g id="solid" transform="translate(153 150.003)">
+        <path id="Path_47948" data-name="Path 47948" d="M165.584,150H155.9a2.9,2.9,0,0,0-2.9,2.9V172.6a2.9,2.9,0,0,0,4.722,2.264l.48-.385a.969.969,0,0,1,1.212,0l2.418,1.942a2.9,2.9,0,0,0,3.633,0l2.42-1.936a.967.967,0,0,1,1.208,0l.5.4a2.9,2.9,0,0,0,4.715-2.27v-13.9h-5.822a2.905,2.905,0,0,1-2.9-2.9Zm.717,20.977,2.871-2.871a.968.968,0,0,0-.684-1.652h-9.68a.968.968,0,0,0,0,1.936h7.343l-1.219,1.219a.968.968,0,0,0,1.369,1.369ZM160.995,160l-2.871,2.871a.968.968,0,0,0,.684,1.652h9.68a.968.968,0,0,0,0-1.936h-7.343l1.219-1.219A.968.968,0,0,0,160.995,160Zm6.525-9.878v5.689a.968.968,0,0,0,.968.968H174.2a2.893,2.893,0,0,0-.742-1.254l-4.7-4.674A2.9,2.9,0,0,0,167.52,150.119Z" transform="translate(-153 -150.003)" fill="#fff" fill-rule="evenodd"/>
+      </g>
+    </g>
+  </g>
+</svg>

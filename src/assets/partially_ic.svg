@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="14.005" height="14.07" viewBox="0 0 14.005 14.07">
+  <g id="partially_ic" transform="translate(-13835 20864)">
+    <g id="partially_paid" data-name="partially paid" transform="translate(-79.687 0.001)">
+      <path id="semicircle" d="M14,5.98v.011c0-3.86-3.177-6.419-7.037-6.419S0,2.131,0,5.994V5.983H14Z" transform="translate(13928.264 -20864) rotate(90)" fill="#b9b9b9"/>
+      <path id="semicircle-2" data-name="semicircle" d="M14.07.4V.392c0,3.86-3.21,6.6-7.07,6.6A6.619,6.619,0,0,1,.07.389V.4h14Z" transform="translate(13921.681 -20864) rotate(90)" fill="#02ae47"/>
+    </g>
+  </g>
+</svg>

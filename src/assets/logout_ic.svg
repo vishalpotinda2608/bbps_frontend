@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <g id="logout_ic" transform="translate(-800 127)">
+    <g id="Rectangle_17458" data-name="Rectangle 17458" transform="translate(800 -127)" stroke="#707070" stroke-width="1" opacity="0">
+      <rect width="24" height="24" stroke="none"/>
+      <rect x="0.5" y="0.5" width="23" height="23" fill="none"/>
+    </g>
+    <path id="power-button" d="M12.2,2a10.2,10.2,0,1,0,10.2,10.2A10.214,10.214,0,0,0,12.2,2Zm-.729,5.1a.729.729,0,0,1,1.458,0v5.1a.729.729,0,0,1-1.458,0ZM12.2,18.033a5.829,5.829,0,0,1-4.074-10A.729.729,0,0,1,9.142,9.084a4.373,4.373,0,1,0,6.107,0,.729.729,0,0,1,1.013-1.049,5.829,5.829,0,0,1-4.074,10Z" transform="translate(799.797 -127.203)" fill="#00aeff"/>
+  </g>
+</svg>
