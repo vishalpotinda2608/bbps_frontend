@@ -1,7 +1,7 @@
 import { ONBOARDING_STEPS } from "@/constants/onboarding";
 
 const OnboardingStepper = ({ activeStep }: { activeStep: number }) => (
-  <div className="relative flex items-center justify-center py-3 bg-green-500 z-1 pb-4">
+  <div className="fixed flex items-center justify-center w-full py-3 bg-green-500 z-1 pb-4">
     <div className="flex items-center justify-center">
       {ONBOARDING_STEPS.map((step, idx) => (
         <div key={idx} className="flex items-center">
@@ -15,7 +15,7 @@ const OnboardingStepper = ({ activeStep }: { activeStep: number }) => (
                   ? { background: "#ffff00" }
                   : { background: "red" }
               }
-            >
+            > 
               {/* {idx <= activeStep && (
                   <div className="w-3 h-3 rounded-full bg-yellow-500" />
                 )} */}

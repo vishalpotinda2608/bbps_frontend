@@ -74,7 +74,7 @@ const ReviewDetails = ({
   if (reviewDetails !== null) {
     return (
       <>
-        <div className="flex flex-col gap-0  flex-1 mx-5 px-2 mt-8 self-center">
+        <div className="flex flex-col gap-0  flex-1 mx-5 px-2 mt-20 self-center">
           <ValidationErrorModal
             title="Error"
             errorMessage={displayError}
@@ -82,11 +82,11 @@ const ReviewDetails = ({
             clearError={handleClearError}
             success={false}
           ></ValidationErrorModal>
-          <h2 className="text-[20px] font-bold">Business Details*</h2>
+          <h2 className="text-[20px] font-bold">Business Details</h2>
           <hr className="mb-2"></hr>
           <p>
             <span className="text-[15px] font-semibold">
-              Legal Business Name*:{" "}
+              Legal Business Name:{" "}
             </span>
             <span className="text-[15px]">
               {reviewDetails.data.pan.businesses[0].legalBusinessName}
@@ -94,7 +94,7 @@ const ReviewDetails = ({
           </p>
           <p>
             <span className="text-[15px] font-semibold inline">
-              Brand Name*:{" "}
+              Brand Name:{" "}
             </span>
             <span className="text-[15px] inline">
               {reviewDetails.data.pan.businesses[0].brandName}
@@ -110,7 +110,7 @@ const ReviewDetails = ({
           </p>
           <p>
             <span className="text-[15px] font-semibold inline">
-              Business Type*:{" "}
+              Business Type:{" "}
             </span>
             <span className="text-[15px] inline">
               {reviewDetails.data.pan.businesses[0].businessType}
@@ -131,7 +131,7 @@ const ReviewDetails = ({
             </span>
           </p>
           <h2 className="text-[20px] font-bold mt-4">
-            Legal Entity Identifier*
+            Legal Entity Identifier
           </h2>
           <hr className="mb-2"></hr>
           <p>
@@ -147,17 +147,17 @@ const ReviewDetails = ({
             </span>
           </p>
           <h2 className="text-[20px] font-bold mt-4">
-            Primary Entity Identifier*
+            Primary Entity Identifier
           </h2>
           <hr className="mb-2"></hr>
           <p>
-            <span className="text-[15px] font-semibold">Document Type*: </span>
+            <span className="text-[15px] font-semibold">Document Type: </span>
             <span className="text-[15px]">
               {reviewDetails.data.pan.businesses[0].identifiers[0].documentType}
             </span>
           </p>
           <p>
-            <span className="text-[15px] font-semibold">Document Id*: </span>
+            <span className="text-[15px] font-semibold">Document Id: </span>
             <span className="text-[15px]">
               {reviewDetails.data.pan.businesses[0].identifiers[0].documentId}
             </span>
@@ -175,13 +175,13 @@ const ReviewDetails = ({
           </h2>
           <hr className="mb-2"></hr>
           <p>
-            <span className="text-[15px] font-semibold">Document Type*: </span>
+            <span className="text-[15px] font-semibold">Document Type: </span>
             <span className="text-[15px]">
               {reviewDetails.data.pan.businesses[0].identifiers[0].documentType}
             </span>
           </p>
           <p>
-            <span className="text-[15px] font-semibold">Document Id*: </span>
+            <span className="text-[15px] font-semibold">Document Id: </span>
             <span className="text-[15px]">
               {reviewDetails.data.pan.businesses[0].identifiers[0].documentId}
             </span>
@@ -197,13 +197,13 @@ const ReviewDetails = ({
           <h2 className="text-[20px] font-bold mt-4">Address</h2>
           <hr className="mb-2"></hr>
           <p>
-            <span className="text-[15px] font-semibold">Address Type*: </span>
+            <span className="text-[15px] font-semibold">Address Type: </span>
             <span className="text-[15px]">
               {reviewDetails.data.pan.businesses[0].addresses.addressType}
             </span>
           </p>
           <p>
-            <span className="text-[15px] font-semibold">Address Line 1*: </span>
+            <span className="text-[15px] font-semibold">Address Line 1: </span>
             <span className="text-[15px]">
               {reviewDetails.data.pan.businesses[0].addresses.addressLine1}
             </span>
@@ -215,13 +215,13 @@ const ReviewDetails = ({
             </span>
           </p>
           <p>
-            <span className="text-[15px] font-semibold">City*: </span>
+            <span className="text-[15px] font-semibold">City: </span>
             <span className="text-[15px]">
               {reviewDetails.data.pan.businesses[0].addresses.city}
             </span>
           </p>
           <p>
-            <span className="text-[15px] font-semibold">State*: </span>
+            <span className="text-[15px] font-semibold">State: </span>
             <span className="text-[15px]">
               {reviewDetails.data.pan.businesses[0].addresses.state}
             </span>
@@ -233,7 +233,7 @@ const ReviewDetails = ({
             </span>
           </p>
           <p>
-            <span className="text-[15px] font-semibold">Pin Code*: </span>
+            <span className="text-[15px] font-semibold">Pin Code: </span>
             <span className="text-[15px]">
               {reviewDetails.data.pan.businesses[0].addresses.pincode}
             </span>
@@ -241,25 +241,25 @@ const ReviewDetails = ({
           <h2 className="text-[20px] font-bold mt-4">Bank Account Details</h2>
           <hr className="mb-2"></hr>
           <p>
-            <span className="text-[15px] font-semibold">Business VPA*: </span>
+            <span className="text-[15px] font-semibold">Business VPA: </span>
             <span className="text-[15px]">
               {reviewDetails.data.pan.businesses[0].bankAccounts[0].businessVpa}
             </span>
           </p>
           <p>
-            <span className="text-[15px] font-semibold">Account Type*: </span>
+            <span className="text-[15px] font-semibold">Account Type: </span>
             <span className="text-[15px]">
               {reviewDetails.data.pan.businesses[0].bankAccounts[0].accountType}
             </span>
           </p>
           <p>
-            <span className="text-[15px] font-semibold">IFSC*: </span>
+            <span className="text-[15px] font-semibold">IFSC: </span>
             <span className="text-[15px]">
               {reviewDetails.data.pan.businesses[0].bankAccounts[0].ifsc}
             </span>
           </p>
           <p>
-            <span className="text-[15px] font-semibold">Account Number*: </span>
+            <span className="text-[15px] font-semibold">Account Number: </span>
             <span className="text-[15px]">
               {
                 reviewDetails.data.pan.businesses[0].bankAccounts[0]
@@ -269,7 +269,7 @@ const ReviewDetails = ({
           </p>
           <p>
             <span className="text-[15px] font-semibold">
-              Beneficiary Name*:{" "}
+              Beneficiary Name:{" "}
             </span>
             <span className="text-[15px]">
               {
@@ -311,7 +311,7 @@ const ReviewDetails = ({
           <h2 className="text-[20px] font-bold mt-4">Documents</h2>
           <hr className="mb-2"></hr>
           <p>
-            <span className="block text-[15px] font-semibold">PAN Card* </span>
+            <span className="block text-[15px] font-semibold">PAN Card</span>
             {reviewDetails.data.pan.businesses[0].documents[0].documentType ==
               "png" ||
             reviewDetails.data.pan.businesses[0].documents[0].documentType ==
@@ -382,11 +382,10 @@ const ReviewDetails = ({
               <p>No file uploaded</p>
             )}
           </p>
-          <div className="flex justify-end">
+          <div className="flex z-4 pb-2 fixed bottom-0 self-center bg-white border border-white justify-center w-full">
             <Button
               type="submit"
-              size="lg"
-              className="bg-[#09A0DC] hover:bg-[#1eaedb] text-white font-semibold"
+              className="bg-[#09A0DC] hover:bg-[#1eaedb] text-white w-[90%] mt-4 py-6 rounded-[8px]"
               onClick={clickHandler}
             >
               Submit

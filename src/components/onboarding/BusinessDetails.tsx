@@ -317,7 +317,7 @@ const BusinessDetails = ({
 
   return (
     <form
-      className="flex flex-col gap-5  flex-1 mx-5 px-2 mt-8 self-center"
+      className="flex flex-col gap-5  flex-1 mx-5 px-2 mt-20 self-center"
       onSubmit={handleSaveContinue}
     >
       <ValidationErrorModal
@@ -404,7 +404,7 @@ const BusinessDetails = ({
               <DrawerTrigger asChild>
                 <button
                   type="button"
-                  className="bg-[#F3F3F3] w-full rounded-md text-[#222] text-base border-none px-3 py-3 flex justify-between items-center"
+                  className="bg-[#F3F3F3] w-full rounded-[12px] text-[#222] text-base border-none px-3 py-3 flex justify-between items-center"
                   onClick={() => setDrawerOpen(true)}
                 >
                   <span className={businessType ? "" : "text"}>
@@ -418,7 +418,7 @@ const BusinessDetails = ({
                 <h3 className="text-lg text-[#222] font-semibold px-2">
                   Business Type
                 </h3>
-                <div className="flex flex-col divide-y max-h-[70vh]  overflow-y-auto">
+                <div className="flex flex-col divide-y max-h-[70vh] overflow-y-auto">
                   {BUSINESS_TYPE_OPTIONS.map((option) => (
                     <DrawerClose asChild key={option.value}>
                       <button
@@ -465,7 +465,7 @@ const BusinessDetails = ({
               <DrawerTrigger asChild>
                 <button
                   type="button"
-                  className="bg-[#F3F3F3] w-full rounded-md text-[#222] text-base border-none px-3 py-3 flex justify-between items-center"
+                  className="bg-[#F3F3F3] w-full rounded-[12px] text-[#222] text-base border-none px-3 py-3 flex justify-between items-center"
                   onClick={() => setLobDrawerOpen(true)}
                 >
                   <span className={lineOfBusiness ? "" : "text"}>
@@ -523,7 +523,8 @@ const BusinessDetails = ({
             onVerify={verifyHandler}
             onCustomise={setIsCustomise}
           /> */}
-          <div className="flex gap-4 mt-2 mb-3">
+          {/* <div className="flex gap-4 mt-2 mb-3"> */}
+          <div className="flex z-4 fixed bottom-0 gap-4 px-5 py-2 self-center bg-white border border-white justify-center w-full">
             <Button
               type="button"
               variant="outline"

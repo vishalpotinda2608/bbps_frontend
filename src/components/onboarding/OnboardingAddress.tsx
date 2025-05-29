@@ -269,7 +269,7 @@ const OnboardingAddress = ({
 
   return (
     <form
-      className="flex flex-col gap-5 flex-1 mx-5 px-2 mt-5 self-center"
+      className="flex flex-col gap-5 flex-1 mx-5 px-2 mt-20 self-center"
       onSubmit={handleContinue}
     >
       {/* Address Type */}
@@ -284,7 +284,7 @@ const OnboardingAddress = ({
           <label className="block mb-1 text-[15px] font-semibold">
             Address Type<span className="text-[#ea384c] ml-1">*</span>
           </label>
-          <button
+          {/* <button
             onClick={() => {
               dispatch(setCurrentStep(3));
               setActiveStep(3);
@@ -292,13 +292,13 @@ const OnboardingAddress = ({
             className="text-[#09A0DC] underline font-medium hover:opacity-80"
           >
             Skip
-          </button>
+          </button> */}
         </div>
         <Drawer open={addressTypeDrawer} onOpenChange={setAddressTypeDrawer}>
           <DrawerTrigger asChild>
             <button
               type="button"
-              className="bg-[#F3F3F3] w-full rounded-md text-[#222] text-base border-none px-3 py-3 flex justify-between items-center"
+              className="bg-[#F3F3F3] w-full rounded-[12px] text-[#222] text-base border-none px-3 py-3 flex justify-between items-center"
               onClick={() => setAddressTypeDrawer(true)}
             >
               <span className={selectedAddressType ? "" : "text-[#8E9196]"}>
@@ -414,7 +414,7 @@ const OnboardingAddress = ({
           <DrawerTrigger asChild>
             <button
               type="button"
-              className="bg-[#F3F3F3] w-full rounded-md text-[#222] text-base border-none px-3 py-3 flex justify-between items-center"
+              className="bg-[#F3F3F3] w-full rounded-[12px] text-[#222] text-base border-none px-3 py-3 flex justify-between items-center"
               onClick={() => setStateDrawer(true)}
             >
               <span className={selectedState ? "" : "text-[#8E9196]"}>
@@ -503,7 +503,8 @@ const OnboardingAddress = ({
         />
       </div>
       {/* Actions */}
-      <div className="flex gap-4 mt-2 mb-3">
+      {/* <div className="flex gap-4 mt-2 mb-3"> */}
+      <div className="flex z-4 fixed bottom-0 gap-4 px-5 py-2 self-center bg-white border border-white justify-center w-full">
         <Button
           type="button"
           variant="outline"

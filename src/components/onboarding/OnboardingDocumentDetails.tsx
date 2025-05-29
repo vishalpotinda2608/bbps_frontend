@@ -89,7 +89,7 @@ const OnboardingDocumentDetails = ({
   };
 
   return (
-    <form onSubmit={submitHandler}>
+    <form onSubmit={submitHandler} className="mt-20">
       <ErrorModal
         title="Error"
         errorMessage={displayError}
@@ -98,7 +98,7 @@ const OnboardingDocumentDetails = ({
       ></ErrorModal>
       <div className="flex-1 flex flex-col px-4 mt-3 self-center w-full">
         <div className="mb-3">
-          <span className="block text-base font-semibold ">Note</span>
+          <span className="block text-base font-semibold">Note</span>
           <span className="block text-sm text-[#8E9196]">
             Please attach all supporting documents below to complete the
             onboarding.
@@ -114,7 +114,7 @@ const OnboardingDocumentDetails = ({
               <input
                 type="file"
                 name={doc.fieldName}
-                className="w-full flex items-center py-4 px-4 rounded-md bg-[#F3F3F3] text-[#09A0DC] font-semibold justify-center gap-2 hover:bg-[#e1f5fc] border-none outline-none transition-colors"
+                className="w-full flex items-center py-4 px-4 rounded-[12px] bg-[#F3F3F3] text-[#09A0DC] font-semibold justify-center gap-2 hover:bg-[#e1f5fc] border-none outline-none transition-colors"
                 style={{ border: "none" }}
                 onChange={handleFileChange}
                 accept="image/*,.pdf"
@@ -136,7 +136,8 @@ const OnboardingDocumentDetails = ({
         </form>
       </div>
       {/* Actions */}
-      <div className="flex gap-4 mt-10 px-4 mb-6 max-w-md self-center w-full">
+      {/* <div className="flex gap-4 mt-10 px-4 mb-6 max-w-md self-center w-full"> */}
+      <div className="flex z-4 fixed bottom-0 gap-4 px-5 py-2 self-center bg-white border border-white justify-center w-full">
         <Button
           type="button"
           variant="outline"

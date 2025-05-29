@@ -193,7 +193,7 @@ const OnboardingBankAccount = ({
 
   return (
     <form
-      className="flex flex-col gap-3 flex-1 mx-5 px-2 mt-5  self-center"
+      className="flex flex-col gap-3 flex-1 mx-5 px-2 mt-20 self-center"
       onSubmit={handleContinue}
     >
       <ErrorModal
@@ -230,7 +230,7 @@ const OnboardingBankAccount = ({
           <DrawerTrigger asChild>
             <button
               type="button"
-              className="bg-[#F3F3F3] w-full rounded-md text-[#222] text-base border-none px-3 py-3 flex justify-between items-center"
+              className="bg-[#F3F3F3] w-full rounded-[12px] text-[#222] text-base border-none px-3 py-3 flex justify-between items-center"
               onClick={() => setAccountTypeDrawer(true)}
             >
               <span className={accountType ? "" : "text-[#8E9196]"}>
@@ -350,7 +350,8 @@ const OnboardingBankAccount = ({
         />
       </div>
       {/* Actions */}
-      <div className="flex gap-4 mt-2 mb-3">
+      {/* <div className="flex gap-4 mt-2 mb-3"> */}
+      <div className="flex z-4 fixed bottom-0 gap-4 px-5 py-2 self-center bg-white border border-white justify-center w-full">
         <Button
           type="button"
           variant="outline"
