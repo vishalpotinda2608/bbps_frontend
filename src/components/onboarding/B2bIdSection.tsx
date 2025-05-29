@@ -21,6 +21,8 @@ const defaultB2bIdOptions = [
   { value: "customise", label: "Customise" },
 ];
 
+// const fetchedB2bId = []
+
 const dummy_li = ["-", "x", "o"];
 
 const dropDownInitialState = {
@@ -47,6 +49,7 @@ const B2bIdSection = ({
   isCustomise: boolean
 }) => {
   const { businessDetails } = useAppSelector((state) => state.onboarding);
+  const [fetchedB2bId, setFetchedB2bId] = useState([])
   const [customB2bId, setCustomB2bId] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
   const [isVerified, setIsVerified] = useState(false)
@@ -62,6 +65,14 @@ const B2bIdSection = ({
     text2: "",
   });
   // const [dropDown1, setDropDown1]
+
+  useEffect(() => {
+    async function getB2bId(){
+      const response = await onBoardingService.generateB2bId()
+      setFetchedB2bId([...response.data])
+    }
+    getB2bId()
+  },[])
 
   const handleCustomB2bIdChange = (
     e: React.ChangeEvent<HTMLInputElement>,
@@ -235,7 +246,7 @@ const B2bIdSection = ({
         onValueChange={handleRadioChange}
         className="flex flex-wrap gap-x-5 gap-y-2 items-center"
       >
-        {defaultB2bIdOptions.map((option) => (
+        {fetchedB2bId.map((option) => (
           <div key={option.value} className="flex items-center space-x-1">
             <RadioGroupItem
               id={`b2b-${option.value}`}

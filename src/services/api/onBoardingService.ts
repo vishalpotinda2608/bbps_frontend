@@ -1,6 +1,7 @@
 import { CloudCog } from "lucide-react";
 import httpClient from "./httpClient";
 import { error } from "console";
+import { BASE_URL, ONBOARDING_END_POINTS } from "../endpoint";
 
 export interface OnBoarding {
   id?: string;
@@ -102,10 +103,10 @@ const dummyReviewDetails = {
     deviceId: "device-001",
     stage: "STAGE_NEW", //"STAGE_NEW", // STAGE_PAN, STAGE_BUSINESS_DETAILS, STAGE_BUSINESS_IDENTIFIER, STAGE_BUSINESS_ADDRESS, STAGE_BANK_ACCOUNT, STAGE_OTHER_DETAILS, STAGE_DOCUMENTS, REVIEW_DOCUMENTS
     pan: {
-      panNumber: "", // "ABCDE1234F",
+      panNumber: "ABCDE1234F", // "ABCDE1234F",
       panType: "INDIVIDUAL",
-      registeredName: "", // "John Doe",
-      panVerified: false,
+      registeredName: "some", // "John Doe",
+      panVerified: true,
       created: "2024-04-01T09:00:00",
       updated: "2024-05-01T10:00:00",
       businesses: [
@@ -196,7 +197,7 @@ const onBoardingService = {
         pan: "ABCDE1234F",
         registeredName: "John Doe",
         type: "Individual",
-        b2bId: 'B2BIDSOME'
+        b2bId: "B2BIDSOME",
       },
       requestId: "req-7890",
     };
@@ -214,6 +215,21 @@ const onBoardingService = {
       mobileNumber: "",
       b2bId: "",
     };
+  },
+
+  generateB2bId: async () => {
+    const response = await httpClient.get(
+      ONBOARDING_END_POINTS.generateB2bId
+      // {
+      //   headers: {
+      //     B2B_TOKEN: "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiI5OTg4NzY1NDMyIiwiY2xhaW1zIjp7fSwiaWF0IjoxNzQ4NDk5MzgwLCJleHAiOjE3NDg1MDI5ODB9.5oRGA2tICve-tYe-iSPlKQQvsNatCQcOFWOcjTXGA1dCpCU185TIc-dAJ2Ozq92m8dDCPoOn9uPM5jrn425EQg",
+      //     Authorization:
+      //       "Bearer eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiI5OTg4NzY1NDMyIiwiY2xhaW1zIjp7fSwiaWF0IjoxNzQ4NDk5MzgwLCJleHAiOjE3NDg1MDI5ODB9.5oRGA2tICve-tYe-iSPlKQQvsNatCQcOFWOcjTXGA1dCpCU185TIc-dAJ2Ozq92m8dDCPoOn9uPM5jrn425EQg",
+      //     GEO_CODE: "37.4220656,-122.0840897",
+      //   },
+      // }
+    );
+    return response;
   },
 
   enquireBusiness: async (requestId: string) => {
@@ -307,7 +323,7 @@ const onBoardingService = {
   getReviewDetails: async (reviewDetailsPayload: ReviewDetailsPayload) => {
     // try {
     //   const response = await httpClient.post(
-    //   "https://<domain-name>/api/users/register-or-fetch",
+    //   ONBOARDING_END_POINTS.fetchUserData,
     //   reviewDetailsPayload
     // );
 
@@ -324,12 +340,33 @@ const onBoardingService = {
     //     throw "Unable to Save data in backend";
     //   }
     // }
-        return dummyReviewDetails;
+    return dummyReviewDetails;
   },
 
   getCuurentProgress: async (reviewDetailsPayload: ReviewDetailsPayload) => {
-    // const response = Continueawait httpClient.post(
-    //   "https://<domain-name>/api/users/register-or-fetch",
+    // try {
+    //   const response = await httpClient.post(
+    //   ONBOARDING_END_POINTS.fetchUserData,
+    //   reviewDetailsPayload
+    // );
+
+    //   return null;
+    //   // return response;
+    // } catch (error) {
+    //   if (error.message) {
+    //     console.log(
+    //       "-----------------------------------############################  "
+    //     );
+    //     throw error.message;
+    //     // return null
+    //   } else {
+    //     throw "Unable to fetch data from backend";
+    //   }
+    // }
+    
+    // FIXME:
+    // const response = await httpClient.post(
+    //   ONBOARDING_END_POINTS.fetchUserData,
     //   reviewDetailsPayload
     // );
 

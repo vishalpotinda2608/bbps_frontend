@@ -17,9 +17,14 @@ const httpClient: AxiosInstance = axios.create({
 httpClient.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
     const token = localStorage.getItem('auth_token');
+    const location = JSON.parse(localStorage.getItem('location'));
     
     if (token && config.headers) {
       config.headers.Authorization = `Bearer ${token}`;
+    }
+
+    if (!location || location == ""){
+      config.headers.GEO_CODE = `${location.latitude},${location.longitude}`  
     }
     
     return config;
