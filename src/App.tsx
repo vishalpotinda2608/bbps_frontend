@@ -4,8 +4,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import React from "react";
-import { Provider } from "react-redux";
+import React, { useEffect } from "react";
 import Index from "./pages/Index";
 import Dashboard from "./pages/Dashboard";
 import NotFound from "./pages/NotFound";
@@ -15,14 +14,13 @@ import Profile from "./pages/Profile";
 import POHistory from "./pages/POHistory";
 import PODetails from "./pages/PODetails";
 import CreatePO from "./pages/CreatePO";
-import PanValidation from "./pages/PanValidation";
 import 'react-calendar/dist/Calendar.css';
 import Modal from "react-modal";
-import { useSelector } from 'react-redux';
-import SavedSupplier from "./pages/SavedSupplier";
-import Invoice from "./pages/Invoice";
-import InvoiceDetails from "./pages/InvoiceDetails";
-import { RootState, store } from "./store";
+import { Provider } from 'react-redux';
+import { store } from './store';
+import { useAppSelector } from "./store/hooks";
+import { httpClient } from "./services";
+import { AUTH_TOKEN } from "./services/endpoint";
 
 Modal.setAppElement('#root');
 
@@ -36,42 +34,57 @@ const queryClient = new QueryClient({
   },
 });
 
-const AppContent = () => {
-  const { isNewUser } = useSelector((state: RootState) => state.auth);
+const App = () => {
+  const { isNewUser } = useAppSelector((state) => state.auth);
+
+  useEffect(() => {
+      console.log("--------------------------running--------------------------")
+      const getToken = async () => {
+        const response = await httpClient.post(
+          AUTH_TOKEN,
+          {
+            mobileNumber: "9876453212",
+            requestToken: "sample-token-123",
+            deviceId: "device-abc-123",
+          },
+          {
+            headers: {
+              "X-Parent-App": "phone_pe",
+            },
+          }
+        );
+        console.log(
+          "---------------------------------------- response",
+          response
+        );
+        window.localStorage.setItem("auth_token", response.data.data.accessToken);
+      };
+      getToken();
+    }, []);
   
   return (
     <React.StrictMode>
-      <TooltipProvider>
-        <BrowserRouter>
-          <Toaster />
-          <Sonner />
-          <Routes>
-            {isNewUser ? <Route path="/" element={<Onboarding />} /> : <Route path="/" element={<Dashboard />} />}
-            <Route path="/dashboard" element={<Dashboard />} />
-            <Route path="/search" element={<Search />} />
-            <Route path="/saved-supplier" element={<SavedSupplier />} />
-            <Route path="/profile" element={<Profile />} />
-            <Route path="/po-history" element={<POHistory />} />
-            <Route path="/po-details" element={<PODetails />} />
-            <Route path="/create-po" element={<CreatePO />} />
-            <Route path="/invoice" element={<Invoice />} />
-            <Route path="/invoice-details" element={<InvoiceDetails />} />
-            <Route path="/pan-validation" element={<PanValidation />} />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </BrowserRouter>
-      </TooltipProvider>
+      <Provider store={store}>
+        <QueryClientProvider client={queryClient}>
+          <TooltipProvider>
+            <BrowserRouter>
+              <Toaster />
+              <Sonner />
+              <Routes>
+                {isNewUser ? <Route path="/" element={<Onboarding />} /> : <Route path="/" element={<Dashboard />} />}
+                <Route path="/dashboard" element={<Dashboard />} />
+                <Route path="/search" element={<Search />} />
+                <Route path="/profile" element={<Profile />} />
+                <Route path="/po-history" element={<POHistory />} />
+                <Route path="/po-details" element={<PODetails />} />
+                <Route path="/create-po" element={<CreatePO />} />
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </BrowserRouter>
+          </TooltipProvider>
+        </QueryClientProvider>
+      </Provider>
     </React.StrictMode>
-  );
-};
-
-const App = () => {
-  return (
-    <Provider store={store}>
-      <QueryClientProvider client={queryClient}>
-        <AppContent />
-      </QueryClientProvider>
-    </Provider>
   );
 };
 

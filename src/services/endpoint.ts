@@ -1,7 +1,9 @@
 const BASE_URL = "http://10.103.31.43:8080/v1/";
 
+const AUTH_TOKEN = "http://10.103.31.43:8080/api/auth/login"
+
 const ONBOARDING_END_POINTS = {
-    generateB2bId: BASE_URL+ "onboard/b2bid/verify",
+    generateB2bId: BASE_URL+ "onboard/generate/b2bids",
     fetchUserData: BASE_URL + "onboard/register-or-fetch",
     verifyPan: BASE_URL + "onboard/verify/pan",
     verifyB2bId: BASE_URL + "onboard/b2bid/verify",
@@ -17,4 +19,4 @@ const ONBOARDING_END_POINTS = {
     registerEntity: BASE_URL + "onboard/regEntity"
 }
 
-export{ BASE_URL, ONBOARDING_END_POINTS}
+export{ BASE_URL, ONBOARDING_END_POINTS, AUTH_TOKEN}

@@ -24,6 +24,9 @@ import {
 } from "@/store/slices/onboardingSlice";
 import PanValidaionScreen from "@/components/onboarding/PanValidationScreen";
 
+import { AUTH_TOKEN } from "@/services/endpoint";
+import httpClient from "@/services/api/httpClient";
+
 // const STEP = [
 //   "STAGE_PAN",
 //   "STAGE_BUSINESS_DETAILS",
@@ -46,20 +49,58 @@ const Onboarding = () => {
     "***************************"
   );
 
-  const handleGoToOnboarding = () => {
+  // useEffect(() => {
+  //   console.log("--------------------------running--------------------------")
+  //   const getToken = async () => {
+  //     const response = await httpClient.post(
+  //       AUTH_TOKEN,
+  //       {
+  //         mobileNumber: "9876453212",
+  //         requestToken: "sample-token-123",
+  //         deviceId: "device-abc-123",
+  //       },
+  //       {
+  //         headers: {
+  //           "X-Parent-App": "phone_pe",
+  //         },
+  //       }
+  //     );
+  //     console.log(
+  //       "---------------------------------------- response",
+  //       response
+  //     );
+  //     window.localStorage.setItem("auth_token", response.data.data.accessToken);
+  //   };
+  //   getToken();
+  // }, []);
+
+  const handleGoToOnboarding = (b2bId: string) => {
     setIsStagePanVerification(false);
     dispatch(setCurrentStep(0));
+    dispatch(updateBusinessDetails({ b2bId: b2bId }));
     setActiveStep(0);
-    console.log('------------------------------------hey Running---------------------------')
+    console.log(
+      "------------------------------------hey Running---------------------------"
+    );
   };
 
   useEffect(() => {
     async function getDetails() {
       const previousDetails = await onBoardingService.getCuurentProgress({
-        mobileNumber: mobileNumber,
-        deviceId: deviceId,
-        appName: "TimePay",
+        mobileNumber: "9876453212",
+        deviceId: "device456",
+        appName: "App",
+        contactDetails: [
+          {
+            contactType: "MOBILE",
+            countryCode: "+91",
+            phoneNumber: "9876453212",
+            email: "anmol@example.com",
+            primaryContact: true,
+          },
+        ],
       });
+      console.log(previousDetails);
       if (
         previousDetails.data.stage == "STAGE_PAN" ||
         previousDetails.data.stage == "STAGE_NEW"
@@ -91,7 +132,6 @@ const Onboarding = () => {
             businessType: previousDetails.data.pan.businesses[0].businessType,
             lineOfBusiness:
               previousDetails.data.pan.businesses[0].lineOfBusiness,
-            b2bId: previousDetails.data.pan.businesses[0].b2bId,
           })
         );
         dispatch(

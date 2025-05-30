@@ -1,5 +1,5 @@
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
-import PanVerification from "./PanVerification";
+// import PanVerification from "./PanVerification";
 import onBoardingService from "@/services/api/onBoardingService";
 import { useEffect, useState } from "react";
 import { ValidatedInput } from "../ui/validated-input";
@@ -16,7 +16,7 @@ const requiredVals = ["panNumber", "nameOnCard", "b2bId"];
 const PanValidaionScreen = ({
   goToOnboarding,
 }: {
-  goToOnboarding: () => void;
+  goToOnboarding: (b2bId: string) => void;
 }) => {
   const { panValidation, isPanVerified: reduxPanVerified } = useAppSelector(
     (state) => state.onboarding
@@ -100,7 +100,7 @@ const PanValidaionScreen = ({
       pan: formValu.panNumber,
       registeredName: formValu.nameOnCard,
       type: "some type",
-      geoCode: window.localStorage.getItem("location"),
+      // geoCode: window.localStorage.getItem("location"),
       mobileNumber: formValu.mobileNumber,
     });
     if (response.status == "Verified") {
@@ -175,7 +175,7 @@ const PanValidaionScreen = ({
     <div className="min-h-screen">
       <form
         className="flex flex-col gap-5 flex-1 mx-5 px-2 mt-8 self-center"
-        onSubmit={goToOnboarding}
+        onSubmit={() => goToOnboarding(formValu.b2bId)}
       >
         <ValidationErrorModal
           title={displayError.title}

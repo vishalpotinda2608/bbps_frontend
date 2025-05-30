@@ -13,7 +13,10 @@ import { ALPHABET_REGEX, GSTIN_REGEX } from "@/constants/regex";
 import { ValidatedInput } from "../ui/validated-input";
 import ErrorModal from "@/error/Error";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
-import { setCurrentStep, updateBusinessIdentifier } from "@/store/slices/onboardingSlice";
+import {
+  setCurrentStep,
+  updateBusinessIdentifier,
+} from "@/store/slices/onboardingSlice";
 
 const businessIdentifierOptions = [
   { label: "GSTIN", value: "GSTIN" },
@@ -60,7 +63,8 @@ const OnboardingBusinessIdentifier = ({
   setActiveStep: (step: number) => void;
 }) => {
   const dispatch = useAppDispatch();
-  const {businessIdentifier} = useAppSelector((state) => state.onboarding)
+  const { businessIdentifier } = useAppSelector((state) => state.onboarding);
+  const { businessDetails } = useAppSelector((state) => state.onboarding);
   const [identifierDrawer, setIdentifierDrawer] = React.useState(false);
   const [priIentifierDrawer, setPriIdentifierDrawer] = React.useState(false);
   const [notShowSubm, setNotShowSubm] = React.useState(true);
@@ -147,27 +151,36 @@ const OnboardingBusinessIdentifier = ({
     try {
       dispatch(
         updateBusinessIdentifier({
-          ...identifierValue
+          ...identifierValue,
         })
       );
       setDisplayError(null);
 
-      const res = await onBoardingService.addBusinessIdentifier({
-        pridocumentType: identifierValue.priDocumentType,
-        pridocumentId: identifierValue.priDocumentId,
-        prinameOnDocument: identifierValue.priRegisteredName,
-        geoCode: window.localStorage.getItem("location"),
-        documentType: identifierValue.othDocumentType,
-        documentId: identifierValue.othDocumentId,
-        nameOnDocument: identifierValue.othRegisteredName,
-      });
+      const res = await onBoardingService.addBusinessIdentifier([
+        {
+          businessId: businessDetails.b2bId,
+          documentId: businessIdentifier.priDocumentId,
+          documentName: businessIdentifier.priDocumentType,
+          primaryBusinessIdentifier: true,
+        },
+        {
+          businessId: businessDetails.b2bId,
+          documentId: businessIdentifier.othDocumentId,
+          documentName: businessIdentifier.othRegisteredName,
+          primaryBusinessIdentifier: false,
+        },
+      ]);
 
       // if(response){
       //   throw(response)
       // }
       // setDisplayError(null);
+      console.log(res)
     } catch (error) {
-      console.log("---------------------%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%",error);
+      console.log(
+        "---------------------%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%",
+        error
+      );
       setDisplayError(error);
       return;
     }
@@ -208,8 +221,8 @@ const OnboardingBusinessIdentifier = ({
   };
 
   const handleClearError = () => {
-    setDisplayError(null)
-  }
+    setDisplayError(null);
+  };
 
   return (
     <form

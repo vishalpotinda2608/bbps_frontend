@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "@/hooks/use-toast";
 import { ValidatedInput } from "../ui/validated-input";
 import { B2BID_REGEX } from "@/constants/regex";
-import onBoardingService from "@/services/api/onBoardingService";
+// import onBoardingService, { generateB2bId } from "@/services/api/onBoardingService";
 import { useSelector } from "react-redux";
 import { useAppSelector } from "@/store/hooks";
 import arrowSvg from "../../assets/arrow-down-filled-triangle-svgrepo-com.svg";
@@ -13,6 +13,8 @@ import CustomDropDown from "../ui/customDropDown";
 import { relative } from "path";
 import CustomToolTip from "../ui/customToolTip";
 import DownCaretIcon from "../ui/down-caret";
+import { CloudCog } from "lucide-react";
+import onBoardingService from "@/services/api/onBoardingService";
 
 const defaultB2bIdOptions = [
   { value: "BBPSZAPP234", label: "BBPSZAPP234" },
@@ -38,7 +40,7 @@ const B2bIdSection = ({
   onCustomise,
   errorInfo,
   onVerifyComplete,
-  isCustomise
+  isCustomise,
 }: {
   value: string;
   onChange: (value: string) => void;
@@ -46,13 +48,13 @@ const B2bIdSection = ({
   onCustomise: any;
   errorInfo: (errorMessage: { title: string; errorMessage: string }) => void;
   onVerifyComplete: (value: boolean) => void;
-  isCustomise: boolean
+  isCustomise: boolean;
 }) => {
   const { businessDetails } = useAppSelector((state) => state.onboarding);
-  const [fetchedB2bId, setFetchedB2bId] = useState([])
+  const [fetchedB2bId, setFetchedB2bId] = useState([]);
   const [customB2bId, setCustomB2bId] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
-  const [isVerified, setIsVerified] = useState(false)
+  const [isVerified, setIsVerified] = useState(false);
   const { mobileNumber } = useAppSelector((state) => state.auth);
   const [error, setError] = React.useState([]);
   const [permaDisable, setPremaDisable] = React.useState(false);
@@ -67,18 +69,33 @@ const B2bIdSection = ({
   // const [dropDown1, setDropDown1]
 
   useEffect(() => {
-    async function getB2bId(){
-      const response = await onBoardingService.generateB2bId()
-      setFetchedB2bId([...response.data])
-    }
-    getB2bId()
-  },[])
+    const getB2bId = async () => {
+      const res = await onBoardingService.generateB2bId();
+      res.data.push("customise");
+      setFetchedB2bId(res.data);
+      console.log(
+        "-------------------------",
+        res.data,
+        "############################"
+      );
+    };
+    getB2bId();
+  }, []);
+
+  //  function getB2bId(){
+  //     generateB2bId().then((res)=>{
+  //       console.log(res)
+  //     })
+
+  //     // const parsedResponse = JSON.parse(response);
+
+  //   }
 
   const handleCustomB2bIdChange = (
     e: React.ChangeEvent<HTMLInputElement>,
     key: string
   ) => {
-    setIsVerified(false)
+    setIsVerified(false);
     setDropDownValue((preValu) => ({ ...preValu, [key]: e.target.value }));
   };
 
@@ -135,7 +152,7 @@ const B2bIdSection = ({
     setIsVerifying(true);
     const verifyResp = await onBoardingService.verifyCustomId({
       b2bId: finalCustB2BId,
-      geoCode: window.localStorage.getItem("location"),
+      // geoCode: window.localStorage.getItem("location"),
     });
     await new Promise((resolve) => setTimeout(resolve, 5000));
 
@@ -151,17 +168,17 @@ const B2bIdSection = ({
         "------------------------------------,verifyResp.statusCode == 200"
       );
       onVerify(true);
-      onVerifyComplete(true)
-      setIsVerified(true)
+      onVerifyComplete(true);
+      setIsVerified(true);
 
       const res = await onBoardingService.generateCustomId({
         mobileNumber: mobileNumber,
         customB2BId: finalCustB2BId,
-        geoCode: window.localStorage.getItem("location"),
+        // geoCode: window.localStorage.getItem("location"),
       });
     } else {
       onVerify(false);
-      setIsVerified(false)
+      setIsVerified(false);
     }
     setIsVerifying(false);
     // setIsVerifying(true);
@@ -201,7 +218,7 @@ const B2bIdSection = ({
       // Wait until they verify a custom ID
       // // FIXME:
       onChange("customise");
-      setCustomB2bId(true)
+      setCustomB2bId(true);
       onCustomise(true);
     } else {
       // For predefined options, update the value directly
@@ -210,7 +227,7 @@ const B2bIdSection = ({
       );
       onChange(newValue);
       onCustomise(false);
-      setCustomB2bId(false)
+      setCustomB2bId(false);
     }
   };
 
@@ -242,22 +259,22 @@ const B2bIdSection = ({
         B2B ID<span className="text-[var(--color-error)] ml-1">*</span>
       </label>
       <RadioGroup
-        value={( customB2bId && "customise" ) || value}
+        value={(customB2bId && "customise") || value}
         onValueChange={handleRadioChange}
         className="flex flex-wrap gap-x-5 gap-y-2 items-center"
       >
         {fetchedB2bId.map((option) => (
-          <div key={option.value} className="flex items-center space-x-1">
+          <div key={option} className="flex items-center space-x-1">
             <RadioGroupItem
-              id={`b2b-${option.value}`}
-              value={option.value}
+              id={`b2b-${option}`}
+              value={option}
               className="mr-1"
             />
             <label
-              htmlFor={`b2b-${option.value}`}
+              htmlFor={`b2b-${option}`}
               className="text-base text-[var(--color-text)] font-medium cursor-pointer"
             >
-              {option.label}
+              {option}
             </label>
           </div>
         ))}
@@ -465,7 +482,8 @@ const B2bIdSection = ({
               className="bg-transparent border-none p-0 m-0 text-blue-600 underline underline-offset-4 hover:text-blue-800 min-w-[120px] mt-[20px]"
             >
               {/* {isVerifying ? "Verifying..." : "Verify B2B ID"} */}
-              {(isVerified && "Verified") || (isVerifying ? "Verifying..." : "Verify B2B ID")}
+              {(isVerified && "Verified") ||
+                (isVerifying ? "Verifying..." : "Verify B2B ID")}
             </button>
           </div>
         </div>

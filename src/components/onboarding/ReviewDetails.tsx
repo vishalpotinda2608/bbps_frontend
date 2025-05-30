@@ -3,7 +3,7 @@ import { useAppSelector } from "@/store/hooks";
 import { setCurrentStep } from "@/store/slices/onboardingSlice";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Document, Page } from "react-pdf";
+// import { Document, Page } from "react-pdf";
 import ErrorModal from "@/error/Error";
 import ValidationErrorModal from "@/error/ValidationError";
 
@@ -20,35 +20,44 @@ const ReviewDetails = ({
 
   useEffect(() => {
     async function getDetails() {
-      try{
-      const deatils = await onBoardingService.getReviewDetails({
-        mobileNumber: mobileNumber,
-        deviceId: deviceId,
-        appName: "TimePay",
-      });
-      //   if (deatils.addressLine1 !== "") {
-      //     console.log("---------------------------running");
-      //     setNotShowSubm(false);
-      //   }
-      // setData(data)
-      //   if (deatils) {
-      //     setFormVals({
-      //       addressType: deatils.addressType || "",
-      //       addressLine1: deatils.addressLine1 || "",
-      //       addressLine2: deatils.addressLine2 || "",
-      //       city: deatils.city || "",
-      //       state: deatils.state || "",
-      //       country: deatils.country || "India",
-      //       pincode: deatils.pincode || "",
-      //     });
-      //   }
+      try {
+        const deatils = await onBoardingService.getReviewDetails({
+          mobileNumber: "9876453212",
+          deviceId: "device456",
+          appName: "App",
+          contactDetails: [
+            {
+              contactType: "MOBILE",
+              countryCode: "+91",
+              phoneNumber: "9876453212",
+              email: "anmol@example.com",
+              primaryContact: true,
+            },
+          ],
+        });
+        //   if (deatils.addressLine1 !== "") {
+        //     console.log("---------------------------running");
+        //     setNotShowSubm(false);
+        //   }
+        // setData(data)
+        //   if (deatils) {
+        //     setFormVals({
+        //       addressType: deatils.addressType || "",
+        //       addressLine1: deatils.addressLine1 || "",
+        //       addressLine2: deatils.addressLine2 || "",
+        //       city: deatils.city || "",
+        //       state: deatils.state || "",
+        //       country: deatils.country || "India",
+        //       pincode: deatils.pincode || "",
+        //     });
+        //   }
 
-      setReviewDetails(deatils);
-      console.log(deatils);
-    } catch(error) {
-      setDisplayError(error)
-      return;
-    }
+        setReviewDetails(deatils);
+        console.log(deatils);
+      } catch (error) {
+        setDisplayError(error);
+        return;
+      }
     }
     getDetails();
   }, []);

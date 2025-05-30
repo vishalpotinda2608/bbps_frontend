@@ -2,6 +2,7 @@ import { CloudCog } from "lucide-react";
 import httpClient from "./httpClient";
 import { error } from "console";
 import { BASE_URL, ONBOARDING_END_POINTS } from "../endpoint";
+import { AxiosResponse } from "axios";
 
 export interface OnBoarding {
   id?: string;
@@ -15,14 +16,14 @@ export interface PanPayload {
   pan: string;
   registeredName: string;
   type: string;
-  geoCode: string;
+  // geoCode: string;
   mobileNumber: string;
 }
 
 export interface CustIdPayload {
   mobileNumber: string;
   customB2BId: string;
-  geoCode: string;
+  // geoCode: string;
 }
 
 export interface BusiDetapayload {
@@ -31,21 +32,33 @@ export interface BusiDetapayload {
   contactNumber: string;
   businessType: string;
   lineOfBusiness: string;
-  b2bId: string;
-  geoCode: string;
+  b2BIds: {
+    b2bId: string;
+    b2bIdType: string;
+    defaultB2bId: boolean;
+  }[];
+  // geoCode: string;
 }
 
+// export interface BusIdentifier {
+//   pridocumentType: string;
+//   pridocumentId: string;
+//   prinameOnDocument: string;
+//   // geoCode: string;
+//   documentType: string;
+//   documentId: string;
+//   nameOnDocument: string;
+// }
+
 export interface BusIdentifier {
-  pridocumentType: string;
-  pridocumentId: string;
-  prinameOnDocument: string;
-  geoCode: string;
-  documentType: string;
+  businessId: string;
   documentId: string;
-  nameOnDocument: string;
+  documentName: string;
+  primaryBusinessIdentifier: boolean;
 }
 
 export interface AddressDetails {
+  businessId: string;
   addressType: string;
   addressLine1: string;
   addressLine2: string;
@@ -56,11 +69,13 @@ export interface AddressDetails {
 }
 
 export interface BankDetails {
+  businessId: string;
   businessVpa: string;
   accountType: string;
   ifsc: string;
   accountNumber: string;
   beneficiaryName: string;
+  defaultAccount: boolean;
 }
 
 export interface otheDetails {
@@ -72,7 +87,7 @@ export interface otheDetails {
 
 export interface VerifyCustomId {
   b2bId: string;
-  geoCode: string;
+  // geoCode: string;
 }
 
 export interface DocumentsPayload {
@@ -86,6 +101,15 @@ export interface ReviewDetailsPayload {
   mobileNumber: string;
   deviceId: string;
   appName: string;
+  contactDetails: [
+    {
+      contactType: string;
+      countryCode: string;
+      phoneNumber: string;
+      email: string;
+      primaryContact: boolean;
+    }
+  ];
 }
 
 const dummyReviewDetails = {
@@ -178,6 +202,25 @@ const dummyReviewDetails = {
   requestId: "",
 };
 
+// export const generateB2bId = async () => {
+//   // return new Promise((resolve, reject) => {
+//   //  const response= httpClient.get(
+//   //     ONBOARDING_END_POINTS.generateB2bId
+//   //     // {
+//   //     //   headers: {
+//   //     //     B2B_TOKEN: "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiI5OTg4NzY1NDMyIiwiY2xhaW1zIjp7fSwiaWF0IjoxNzQ4NDk5MzgwLCJleHAiOjE3NDg1MDI5ODB9.5oRGA2tICve-tYe-iSPlKQQvsNatCQcOFWOcjTXGA1dCpCU185TIc-dAJ2Ozq92m8dDCPoOn9uPM5jrn425EQg",
+//   //     //     Authorization:
+//   //     //       "Bearer eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiI5OTg4NzY1NDMyIiwiY2xhaW1zIjp7fSwiaWF0IjoxNzQ4NDk5MzgwLCJleHAiOjE3NDg1MDI5ODB9.5oRGA2tICve-tYe-iSPlKQQvsNatCQcOFWOcjTXGA1dCpCU185TIc-dAJ2Ozq92m8dDCPoOn9uPM5jrn425EQg",
+//   //     //     GEO_CODE: "37.4220656,-122.0840897",
+//   //     //   },
+//   //     // }
+//   //   );
+
+//   //   resolve(response)
+//   // });
+//   return await httpClient.get(ONBOARDING_END_POINTS.generateB2bId)
+// };
+
 const onBoardingService = {
   //PAN verification
   panVerify: async (panPayload: PanPayload) => {
@@ -217,19 +260,25 @@ const onBoardingService = {
     };
   },
 
-  generateB2bId: async () => {
-    const response = await httpClient.get(
-      ONBOARDING_END_POINTS.generateB2bId
-      // {
-      //   headers: {
-      //     B2B_TOKEN: "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiI5OTg4NzY1NDMyIiwiY2xhaW1zIjp7fSwiaWF0IjoxNzQ4NDk5MzgwLCJleHAiOjE3NDg1MDI5ODB9.5oRGA2tICve-tYe-iSPlKQQvsNatCQcOFWOcjTXGA1dCpCU185TIc-dAJ2Ozq92m8dDCPoOn9uPM5jrn425EQg",
-      //     Authorization:
-      //       "Bearer eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiI5OTg4NzY1NDMyIiwiY2xhaW1zIjp7fSwiaWF0IjoxNzQ4NDk5MzgwLCJleHAiOjE3NDg1MDI5ODB9.5oRGA2tICve-tYe-iSPlKQQvsNatCQcOFWOcjTXGA1dCpCU185TIc-dAJ2Ozq92m8dDCPoOn9uPM5jrn425EQg",
-      //     GEO_CODE: "37.4220656,-122.0840897",
-      //   },
-      // }
-    );
-    return response;
+  generateB2bId: async (): Promise<AxiosResponse<any, any>> => {
+    // return new Promise((resolve, reject) => {
+    //  const response= httpClient.get(
+    //     ONBOARDING_END_POINTS.generateB2bId
+    //     // {
+    //     //   headers: {
+    //     //     B2B_TOKEN: "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiI5OTg4NzY1NDMyIiwiY2xhaW1zIjp7fSwiaWF0IjoxNzQ4NDk5MzgwLCJleHAiOjE3NDg1MDI5ODB9.5oRGA2tICve-tYe-iSPlKQQvsNatCQcOFWOcjTXGA1dCpCU185TIc-dAJ2Ozq92m8dDCPoOn9uPM5jrn425EQg",
+    //     //     Authorization:
+    //     //       "Bearer eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiI5OTg4NzY1NDMyIiwiY2xhaW1zIjp7fSwiaWF0IjoxNzQ4NDk5MzgwLCJleHAiOjE3NDg1MDI5ODB9.5oRGA2tICve-tYe-iSPlKQQvsNatCQcOFWOcjTXGA1dCpCU185TIc-dAJ2Ozq92m8dDCPoOn9uPM5jrn425EQg",
+    //     //     GEO_CODE: "37.4220656,-122.0840897",
+    //     //   },
+    //     // }
+    //   );
+
+    //   resolve(response)
+    // });
+    const response = await httpClient.get(ONBOARDING_END_POINTS.generateB2bId);
+    console.log("-------------------its runnung", response, 'the response--------------------------')
+    return response.data;
   },
 
   enquireBusiness: async (requestId: string) => {
@@ -346,12 +395,12 @@ const onBoardingService = {
   getCuurentProgress: async (reviewDetailsPayload: ReviewDetailsPayload) => {
     // try {
     //   const response = await httpClient.post(
-    //   ONBOARDING_END_POINTS.fetchUserData,
-    //   reviewDetailsPayload
-    // );
+    //     ONBOARDING_END_POINTS.fetchUserData,
+    //     reviewDetailsPayload
+    //   );
 
-    //   return null;
-    //   // return response;
+    //   // return null;
+    //   return response;
     // } catch (error) {
     //   if (error.message) {
     //     console.log(
@@ -363,7 +412,7 @@ const onBoardingService = {
     //     throw "Unable to fetch data from backend";
     //   }
     // }
-    
+
     // FIXME:
     // const response = await httpClient.post(
     //   ONBOARDING_END_POINTS.fetchUserData,
@@ -396,10 +445,10 @@ const onBoardingService = {
 
   addBusinessDetails: async (busiDetapayload: BusiDetapayload) => {
     try {
-      // const response = await httpClient.post(
-      //   "/api/v1/onboard/add-business-details",
-      //   busiDetapayload
-      // );
+      const response = await httpClient.post(
+        ONBOARDING_END_POINTS.addNewBusinessDetails,
+        busiDetapayload
+      );
 
       return null;
       // return response;
@@ -416,15 +465,15 @@ const onBoardingService = {
     }
   },
 
-  addBusinessIdentifier: async (busIdentifier: BusIdentifier) => {
+  addBusinessIdentifier: async (busIdentifier: BusIdentifier[]) => {
     try {
-      // const response = await httpClient.post(
-      //   "/api/v1/onboard/add-entity-identifier",
-      //   busIdentifier
-      // );
+      const response = await httpClient.post(
+        ONBOARDING_END_POINTS.addBusinessIdentifier,
+        busIdentifier
+      );
 
-      return null;
-      // return response;
+      // return null;
+      return response;
     } catch (error) {
       if (error.message) {
         console.log(
@@ -440,13 +489,13 @@ const onBoardingService = {
 
   addAddressDetails: async (addressDetails: AddressDetails) => {
     try {
-      // const response = await httpClient.post(
-      //   "/api/v1/onboard/add-address",
-      //   addressDetails
-      // );
-      return null;
+      const response = await httpClient.post(
+        ONBOARDING_END_POINTS.addBusinessAddress,
+        addressDetails
+      );
+      // return null;
 
-      // return response;
+      return response;
     } catch (error) {
       if (error.message) {
         console.log(
@@ -460,16 +509,16 @@ const onBoardingService = {
     }
   },
 
-  addBankDetails: async (bankDetails: BankDetails) => {
+  addBankDetails: async (bankDetails: BankDetails[]) => {
     try {
-      // const response = await httpClient.post(
-      //   "/api/v1/onboard/add-account-info",
-      //   bankDetails
-      // );
+      const response = await httpClient.post(
+        ONBOARDING_END_POINTS.addAccountInfo,
+        bankDetails
+      );
 
-      return null;
+      // return null;
 
-      // return response;
+      return response;
     } catch (error) {
       console.log(error);
       if (error.message) {

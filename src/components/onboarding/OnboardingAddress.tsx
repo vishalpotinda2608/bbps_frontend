@@ -87,6 +87,7 @@ const OnboardingAddress = ({
 }) => {
   const dispatch = useAppDispatch();
   const { address } = useAppSelector((state) => state.onboarding);
+  const {businessDetails} = useAppSelector((state) => state.onboarding)
 
   const [stateDrawer, setStateDrawer] = React.useState(false);
   const [selectedState, setSelectedState] = React.useState(address.state || "");
@@ -215,6 +216,7 @@ const OnboardingAddress = ({
 
       const res = await onBoardingService.addAddressDetails({
         // addressType: formVals.addressType,
+        businessId: businessDetails.b2bId,
         addressType: selectedAddressType,
         addressLine1: formVals.addressLine1,
         addressLine2: formVals.addressLine2,

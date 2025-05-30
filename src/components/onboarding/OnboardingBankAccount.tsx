@@ -47,6 +47,7 @@ const OnboardingBankAccount = ({
 }) => {
   const [accountTypeDrawer, setAccountTypeDrawer] = React.useState(false);
   const{bankAccountDetails} = useAppSelector((state) => state.onboarding)
+  const {businessDetails} = useAppSelector((state) => state.onboarding)
   const [accountType,   setAccountType] = React.useState(bankAccountDetails.typeOfAccount || "");
   const dispatch = useAppDispatch();
   const [formVals, setFormVals] = React.useState({
@@ -141,13 +142,15 @@ const OnboardingBankAccount = ({
       );
       setDisplayError(null);
 
-      const res = await onBoardingService.addBankDetails({
+      const res = await onBoardingService.addBankDetails([{
+        businessId: businessDetails.b2bId,
         businessVpa: formVals.busVpa,
         accountType: accountType,
         ifsc: formVals.ifsc,
         accountNumber: formVals.accNumber,
         beneficiaryName: formVals.beneficiary,
-      });
+        defaultAccount: true
+      }]);
 
       // if(response){
       //   throw(response)

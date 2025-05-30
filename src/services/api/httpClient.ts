@@ -23,7 +23,7 @@ httpClient.interceptors.request.use(
       config.headers.Authorization = `Bearer ${token}`;
     }
 
-    if (!location || location == ""){
+    if (location || location !== ""){
       config.headers.GEO_CODE = `${location.latitude},${location.longitude}`  
     }
     
