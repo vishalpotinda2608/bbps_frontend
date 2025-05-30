@@ -19,6 +19,7 @@ import {
   updateBankAccountDetails,
   updateBusinessDetails,
   updateBusinessIdentifier,
+  updateLocation,
   updateOtherDetails,
   updatePanValidation,
 } from "@/store/slices/onboardingSlice";
@@ -43,11 +44,20 @@ const Onboarding = () => {
   const dispatch = useAppDispatch();
   const [activeStep, setActiveStep] = React.useState(0);
   const [isStagePanVerification, setIsStagePanVerification] = useState(false);
+  // const [isLoactionSet, setIsLocationSet] = useState(false) 
 
   console.log(
     "-----------------------------------------------------------------",
     "***************************"
   );
+
+  useEffect(() => {
+    navigator.geolocation.getCurrentPosition((location) => {
+      window.localStorage.setItem("location", JSON.stringify(location.coords));
+      // setPremDefault(true)
+      dispatch(updateLocation((window.localStorage.getItem("location") != null || window.localStorage.getItem("location") != "") ? true: false))
+    });
+  },[])
 
   // useEffect(() => {
   //   console.log("--------------------------running--------------------------")

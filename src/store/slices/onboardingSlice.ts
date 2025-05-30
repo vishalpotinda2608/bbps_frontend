@@ -1,5 +1,9 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
+interface Location{
+  isLocationSet: boolean 
+}
+
 interface BusinessDetails {
   legalBusinessName: string;
   brandName: string;
@@ -60,6 +64,7 @@ interface OnboardingState {
   currentStep: number;
   panNumber: string;
   panValidation: PanValidation;
+  location : Location
 }
 
 const initialState: OnboardingState = {
@@ -106,6 +111,9 @@ const initialState: OnboardingState = {
     panNumber: "",
     nameOnCard: "",
     mobileNumber: ""
+  },
+  location:{
+    isLocationSet: false
   },
   isPanVerified: false,
   currentStep: 0,
@@ -167,6 +175,9 @@ const onboardingSlice = createSlice({
     setPanNumber: (state, action: PayloadAction<string>) => {
       state.panNumber = action.payload;
     },
+    updateLocation: (state, action:PayloadAction<boolean>) => {
+      state.location.isLocationSet = action.payload
+    }
   },
 });
 
@@ -180,6 +191,7 @@ export const {
   setPanVerified,
   setCurrentStep,
   setPanNumber,
+  updateLocation
 } = onboardingSlice.actions;
 
 export default onboardingSlice.reducer;

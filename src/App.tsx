@@ -36,6 +36,7 @@ const queryClient = new QueryClient({
 
 const App = () => {
   const { isNewUser } = useAppSelector((state) => state.auth);
+  const {location} = useAppSelector((state) => state.onboarding)
 
   useEffect(() => {
       console.log("--------------------------running--------------------------")
@@ -60,7 +61,7 @@ const App = () => {
         window.localStorage.setItem("auth_token", response.data.data.accessToken);
       };
       getToken();
-    }, []);
+    }, [location.isLocationSet]);
   
   return (
     <React.StrictMode>
