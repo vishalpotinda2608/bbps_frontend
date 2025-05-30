@@ -4,7 +4,7 @@ const AUTH_TOKEN = "http://10.103.31.43:8080/api/auth/login"
 
 const ONBOARDING_END_POINTS = {
     generateB2bId: BASE_URL+ "onboard/generate/b2bids",
-    fetchUserData: BASE_URL + "onboard/register-or-fetch",
+    fetchUserData: BASE_URL + "onboard/fetch-user",
     verifyPan: BASE_URL + "onboard/verify/pan",
     verifyB2bId: BASE_URL + "onboard/b2bid/verify",
     addNewBusinessDetails: BASE_URL + "onboard/add-business-details",

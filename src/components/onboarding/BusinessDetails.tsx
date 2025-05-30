@@ -243,22 +243,22 @@ const BusinessDetails = ({
 
   //API
 
-  const onVerifiedAPIHandler = (value) => {
-    onBoardingService
-      .panVerify({
-        pan: value,
-        registeredName: "Vishal PVD LTD",
-        type: "SOLO",
-        // geoCode: "10 98 923",
-        mobileNumber: "some",
-      })
-      .then((response) => {
-        console.log(response);
-        enquireBusinessApi(response.requestId);
-      });
-    setIsPanVerified(true);
-    dispatch(setPanVerified(true));
-  };
+  // const onVerifiedAPIHandler = (value) => {
+  //   onBoardingService
+  //     .panVerify({
+  //       pan: value,
+  //       registeredName: "Vishal PVD LTD",
+  //       type: "SOLO",
+  //       // geoCode: "10 98 923",
+  //       mobileNumber: "some",
+  //     })
+  //     .then((response) => {
+  //       console.log(response);
+  //       enquireBusinessApi(response.requestId);
+  //     });
+  //   setIsPanVerified(true);
+  //   dispatch(setPanVerified(true));
+  // };
 
   const enquireBusinessApi = (requestId: string) => {
     onBoardingService.enquireBusiness(requestId).then((response) => {

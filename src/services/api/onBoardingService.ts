@@ -17,7 +17,7 @@ export interface PanPayload {
   registeredName: string;
   type: string;
   // geoCode: string;
-  mobileNumber: string;
+  // mobileNumber: string;
 }
 
 export interface CustIdPayload {
@@ -224,10 +224,10 @@ const dummyReviewDetails = {
 const onBoardingService = {
   //PAN verification
   panVerify: async (panPayload: PanPayload) => {
-    // const response = await httpClient.post(
-    //   "https://<domain-name>/v1/onboard/verify/pan",
-    //   panPayload
-    // );
+    const response = await httpClient.post(
+      ONBOARDING_END_POINTS.verifyPan,
+      panPayload
+    );
     // return response.data
     return {
       statusCode: 201,
@@ -370,29 +370,46 @@ const onBoardingService = {
   },
 
   getReviewDetails: async (reviewDetailsPayload: ReviewDetailsPayload) => {
-    // try {
-    //   const response = await httpClient.post(
-    //   ONBOARDING_END_POINTS.fetchUserData,
-    //   reviewDetailsPayload
-    // );
+    try {
+      const response = await httpClient.get(
+      ONBOARDING_END_POINTS.fetchUserData,
+    );
 
-    //   return null;
-    //   // return response;
-    // } catch (error) {
-    //   if (error.message) {
-    //     console.log(
-    //       "-----------------------------------############################  "
-    //     );
-    //     throw error.message;
-    //     // return null
-    //   } else {
-    //     throw "Unable to Save data in backend";
-    //   }
-    // }
+      // return null;
+      // return response;
+    } catch (error) {
+      if (error.message) {
+        console.log(
+          "-----------------------------------############################  "
+        );
+        throw error.message;
+        // return null
+      } else {
+        throw "Unable to Save data in backend";
+      }
+    }
     return dummyReviewDetails;
   },
 
   getCuurentProgress: async (reviewDetailsPayload: ReviewDetailsPayload) => {
+    try {
+      const response = await httpClient.get(
+      ONBOARDING_END_POINTS.fetchUserData,
+    );
+
+      // return null;
+      // return response;
+    } catch (error) {
+      if (error.message) {
+        console.log(
+          "-----------------------------------############################  "
+        );
+        throw error.message;
+        // return null
+      } else {
+        throw "Unable to Save data in backend";
+      }
+    }
     // try {
     //   const response = await httpClient.post(
     //     ONBOARDING_END_POINTS.fetchUserData,
@@ -425,10 +442,10 @@ const onBoardingService = {
   },
 
   verifyCustomId: async (verifyCustomIdPayload: VerifyCustomId) => {
-    // const response = await httpClient.post(
-    //   "/api/v1/onboard/b2bid/verify",
-    //   verifyCustomIdPayload
-    // );
+    const response = await httpClient.post(
+      ONBOARDING_END_POINTS.verifyB2bId,
+      verifyCustomIdPayload
+    );
 
     return {
       statusCode: 200,

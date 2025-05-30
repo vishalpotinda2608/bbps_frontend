@@ -101,7 +101,7 @@ const PanValidaionScreen = ({
       registeredName: formValu.nameOnCard,
       type: "some type",
       // geoCode: window.localStorage.getItem("location"),
-      mobileNumber: formValu.mobileNumber,
+      // mobileNumber: formValu.mobileNumber,
     });
     if (response.status == "Verified") {
       setForrmValu((preValu) => ({ ...preValu, b2bId: response.data.b2bId }));
@@ -260,7 +260,8 @@ const PanValidaionScreen = ({
             isCustomise = {isCustomise}
           />
         )}
-        <div className="flex fixed bottom-0 self-center justify-center w-full">
+        {/* <div className="flex fixed bottom-0 self-center justify-center w-full"> */}
+         <div className="flex z-4 pb-2 fixed bottom-0 self-center bg-white border border-white justify-center w-full">
           {isPanVerified ? (
             <Button
               type="submit"
