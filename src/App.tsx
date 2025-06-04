@@ -25,6 +25,8 @@ import Invoice from "./pages/Invoice";
 import InvoiceDetails from "./pages/InvoiceDetails";
 import SavedSuppliers from "./components/search/SavedSuppliers";
 import SavedSupplier from "./pages/SavedSupplier";
+import StepperDemo from "./components/ui/stepers/animated-onboarding-stepper";
+import StepperDemo2 from "./components/ui/stepers/animated-onboardin-steeper2";
 
 Modal.setAppElement('#root');
 
@@ -86,6 +88,7 @@ const App = () => {
                 <Route path="/po-history" element={<POHistory />} />
                 <Route path="/po-details" element={<PODetails />} />
                 <Route path="/create-po" element={<CreatePO />} />
+                <Route path="/stepper" element={<StepperDemo2 />} />
                 <Route path="*" element={<NotFound />} />
                 
               </Routes>
