@@ -17,6 +17,7 @@ const PageLayout: React.FC<PageLayoutProps> = ({
   title = "Sign Up",
   onBack,
   isHeader = true,
+  isBottom=true
   
 }) => {
   const { isNewUser } = useAppSelector((state) => state.auth);
@@ -49,7 +50,7 @@ const PageLayout: React.FC<PageLayoutProps> = ({
       {isHeader && <div style={{ height: 56 }} />}
       {/* Page content */}
       <div className="flex-1">{children}</div>
-      {!isNewUser && <BottomNav />}
+      {!isNewUser && isBottom && <BottomNav />}
     </div>
   );
 };
