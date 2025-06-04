@@ -5,9 +5,10 @@ import Calendar from "react-calendar";
 interface CalendarModalProps {
   isOpenModel: boolean;
   closeModal: () => void;
+  onDateSelect?: (date: Date) => void;
 }
 
-const CalendarModal: React.FC<CalendarModalProps> = ({ isOpenModel, closeModal }) => {
+const CalendarModal: React.FC<CalendarModalProps> = ({ isOpenModel, closeModal, onDateSelect }) => {
   const [selectedDate, setSelectedDate] = React.useState(new Date());
 
   const onDateChange = (date: Date) => {
