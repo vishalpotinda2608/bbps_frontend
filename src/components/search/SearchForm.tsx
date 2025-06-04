@@ -17,6 +17,7 @@ import {
   PAN_REGEX,
 } from "@/constants/regex";
 import { Card } from "../ui/card";
+import { InputWithValidation } from "../ui/InputWithValidation";
 
 const IDENTIFIER_OPTIONS = [
   { label: "PAN", value: "PAN", regex: PAN_REGEX },
@@ -157,16 +158,13 @@ const SearchForm: React.FC<SearchFormProps> = ({ onSearch }) => {
           </label>
         )}
         {identifier !== null && (
-          <ValidatedInput
+          <InputWithValidation
             className="bg-[#F6F6F7] h-12 text-base placeholder:text-gray-400"
             placeholder={`Please Enter ${identifier}`}
             value={supplierId}
+            name={supplierId}
             onChange={(e) => setSupplierId(e.target.value)}
             pattern={regex}
-            errorMessages={{
-              required: `${identifier} is required`,
-              pattern: `Please enter valid ${identifier}`,
-            }}
             errorClassName="border-red-500"
           />
         )}
@@ -214,18 +212,18 @@ const SearchForm: React.FC<SearchFormProps> = ({ onSearch }) => {
         </Card>
       )}
 
-      <div className="flex w-full justify-between gap-4 pb-4 mt-4">
+      <div className="flex z-4 p-4 mt-4 gap-4 fixed bottom-0 self-center bg-white border border-white justify-center w-full">
         <button
           type="button"
           onClick={handleClear}
-          className="flex-1 h-12 rounded-lg border border-[#C8C8C9] text-[#8E9196] bg-white text-base font-medium"
+          className="flex-1 h-12 rounded-[12px] border border-[#C8C8C9] text-[#8E9196] bg-white text-base font-medium"
         >
           Clear
         </button>
         <button
           type="button"
           onClick={handleSubmit}
-          className="flex-1 h-12 rounded-lg bg-[#09A0DC] text-white text-base font-medium"
+          className="flex-1 h-12 rounded-[12px] bg-[#09A0DC] text-white text-base font-medium"
           disabled={!identifier || !supplierId}
         >
           {!isSearch ? "Search" : "Save & Continue"}
