@@ -10,6 +10,7 @@ import PurchaseOthersDetails from "@/components/createPO/PurchaseOtherDetails";
 import ReviewPO from "@/components/createPO/ReviewPO";
 import { FormProvider } from "@/hooks/formContext";
 import { toast } from "@/hooks/use-toast";
+import POStepper2 from "@/components/createPO/POStepper2";
 
 const CreatePO = () => {
   const navigate = useNavigate();
@@ -64,7 +65,7 @@ const CreatePO = () => {
   return (
     <PageLayout isBottom={false} title="Purchase Order" onBack={handleBack}>
       <FormProvider>
-        <POStepper activeStep={activeStep} />
+        <POStepper2 activeStep={activeStep} />
         {renderStep()}
       </FormProvider>
     </PageLayout>

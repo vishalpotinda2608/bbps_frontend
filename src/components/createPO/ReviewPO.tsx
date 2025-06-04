@@ -10,7 +10,7 @@ const ReviewPO = ({
   
 
   return (
-    <div className="flex flex-col p-4 space-y-4">
+    <div className="flex flex-col p-4 space-y-4 mt-20">
     {/* Purchase Information */}
     <div>
       <div className="flex justify-between items-center mb-4">

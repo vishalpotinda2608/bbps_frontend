@@ -127,7 +127,7 @@ const ItemPricing: React.FC<ItemPricingProps> = ({
   };
 
   return (
-    <div className="flex flex-col p-4 space-y-6 mt-4">
+    <div className="flex flex-col p-4 space-y-6 mt-20">
       <div className="space-y-4">
         <div>
           <label className="block text-sm font-medium text-[#222] mb-1">
