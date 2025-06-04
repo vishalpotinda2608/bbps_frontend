@@ -1,7 +1,7 @@
 import onBoardingService from "@/services/api/onBoardingService";
 import { useAppSelector } from "@/store/hooks";
 import { setCurrentStep } from "@/store/slices/onboardingSlice";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 // import { Document, Page } from "react-pdf";
 import ErrorModal from "@/error/Error";
@@ -17,6 +17,15 @@ const ReviewDetails = ({
   const { mobileNumber, deviceId } = useAppSelector((state) => state.auth);
   const [reviewDetails, setReviewDetails] = useState(null);
   const [displayError, setDisplayError] = useState(null);
+  const intervelRef = useRef(null);
+  const [displayErrorModal, setDisplayErrorModal] = useState(null);
+  const [count, setCount] = useState(0);
+
+  if (count >= 10) {
+    setCount(0);
+    clearInterval(intervelRef.current);
+    setDisplayErrorModal("error");
+  }
 
   useEffect(() => {
     async function getDetails() {
@@ -66,6 +75,23 @@ const ReviewDetails = ({
     try {
       setDisplayError(null);
       const res = await onBoardingService.SubmitReviewDetails();
+      const requestId = res.requestId;
+      // let isSuccessReceived = false;
+      intervelRef.current = setInterval(async () => {
+        try{
+          const response = await onBoardingService.equiryStatus(requestId);
+          if (response.message == "SUCCESS") {
+            setDisplayErrorModal("success");
+            clearInterval(intervelRef.current);
+            setCount(0);
+          }
+        } catch(error){
+          console.log(error)
+        } finally{
+          console.log('----------------------running-------------------------running--------------------------')
+          setCount((preValu) => preValu + 1);
+        }
+      }, 2000);
     } catch (error) {
       console.log(
         "---------------------%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%",
@@ -79,11 +105,22 @@ const ReviewDetails = ({
   const handleClearError = () => {
     setDisplayError(null);
   };
+  
+  const handleClearModalError = () => {
+    setDisplayErrorModal(null)
+  }
 
   if (reviewDetails !== null) {
     return (
       <>
         <div className="flex flex-col gap-0  flex-1 mx-5 px-2 mt-20 self-center">
+          <ValidationErrorModal
+            title={displayErrorModal == "success" ? "Success" : "Error"}
+            errorMessage={displayErrorModal == "success" ? 'Onboarding process completed' : 'Sorry unable to save your data'}
+            open={displayErrorModal ? true : false}
+            clearError={handleClearModalError}
+            success={displayErrorModal == "success" ? true : false}
+          />
           <ValidationErrorModal
             title="Error"
             errorMessage={displayError}

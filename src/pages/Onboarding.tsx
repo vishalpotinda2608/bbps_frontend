@@ -27,6 +27,7 @@ import PanValidaionScreen from "@/components/onboarding/PanValidationScreen";
 
 import { AUTH_TOKEN } from "@/services/endpoint";
 import httpClient from "@/services/api/httpClient";
+import { useNavigate } from "react-router-dom";
 
 // const STEP = [
 //   "STAGE_PAN",
@@ -41,10 +42,13 @@ import httpClient from "@/services/api/httpClient";
 
 const Onboarding = () => {
   const { mobileNumber, deviceId } = useAppSelector((state) => state.auth);
+  const {panValidation} = useAppSelector((state) => state.onboarding)
   const dispatch = useAppDispatch();
   const [activeStep, setActiveStep] = React.useState(0);
   const [isStagePanVerification, setIsStagePanVerification] = useState(false);
-  // const [isLoactionSet, setIsLocationSet] = useState(false) 
+  // const [isLoactionSet, setIsLocationSet] = useState(false)
+  // const [isUserExist, setIsUserExist] = useState();
+  const navigate = useNavigate()
 
   console.log(
     "-----------------------------------------------------------------",
@@ -55,9 +59,16 @@ const Onboarding = () => {
     navigator.geolocation.getCurrentPosition((location) => {
       window.localStorage.setItem("location", JSON.stringify(location.coords));
       // setPremDefault(true)
-      dispatch(updateLocation((window.localStorage.getItem("location") != null || window.localStorage.getItem("location") != "") ? true: false))
+      dispatch(
+        updateLocation(
+          window.localStorage.getItem("location") != null ||
+            window.localStorage.getItem("location") != ""
+            ? true
+            : false
+        )
+      );
     });
-  },[])
+  }, []);
 
   // useEffect(() => {
   //   console.log("--------------------------running--------------------------")
@@ -85,6 +96,9 @@ const Onboarding = () => {
   // }, []);
 
   const handleGoToOnboarding = (b2bId: string) => {
+    if(panValidation.doesUserExist) {
+      navigate("/dashboard")
+    }
     setIsStagePanVerification(false);
     dispatch(setCurrentStep(0));
     dispatch(updateBusinessDetails({ b2bId: b2bId }));
@@ -95,7 +109,14 @@ const Onboarding = () => {
   };
 
   useEffect(() => {
+    // async function checkUser() {
+    //   const doesUserExist = await onBoardingService.checkUser()
+    //   setIsUserExist(doesUserExist.data.isUser)
+    // }
+
     async function getDetails() {
+      const userExistResponse = await onBoardingService.checkUser();
+
       const previousDetails = await onBoardingService.getCuurentProgress({
         mobileNumber: "9876453212",
         deviceId: "device456",
@@ -110,116 +131,136 @@ const Onboarding = () => {
           },
         ],
       });
-      console.log(previousDetails);
-      if (
-        previousDetails.data.stage == "STAGE_PAN" ||
-        previousDetails.data.stage == "STAGE_NEW"
-      ) {
-        setIsStagePanVerification(true);
-      } else if (previousDetails.data.stage == "STAGE_BUSINESS_DETAILS") {
-        setActiveStep(0);
-      } else if (previousDetails.data.stage == "STAGE_BUSINESS_IDENTIFIER") {
-        setActiveStep(1);
-      } else if (previousDetails.data.stage == "STAGE_BUSINESS_ADDRESS") {
-        setActiveStep(2);
-      } else if (previousDetails.data.stage == "STAGE_BANK_ACCOUNT") {
-        setActiveStep(3);
-      } else if (previousDetails.data.stage == "STAGE_OTHER_DETAILS") {
-        setActiveStep(4);
-      } else if (previousDetails.data.stage == "STAGE_DOCUMENTS") {
-        setActiveStep(5);
-      } else if (previousDetails.data.stage == "REVIEW_DOCUMENTS") {
-        setActiveStep(6);
-      }
-      if (previousDetails.data.newUser == "false") {
-        dispatch(setPanVerified(true));
-        dispatch(
-          updateBusinessDetails({
-            legalBusinessName:
-              previousDetails.data.pan.businesses[0].legalBusinessName,
-            brandName: previousDetails.data.pan.businesses[0].brandName,
-            contactNumber: previousDetails.data.pan.businesses[0].contactNumber,
-            businessType: previousDetails.data.pan.businesses[0].businessType,
-            lineOfBusiness:
-              previousDetails.data.pan.businesses[0].lineOfBusiness,
-          })
-        );
-        dispatch(
-          updateBusinessIdentifier({
-            priDocumentType:
-              previousDetails.data.pan.businesses[0].identifiers[0]
-                .documentType,
-            priDocumentId:
-              previousDetails.data.pan.businesses[0].identifiers[0].documentId,
-            priRegisteredName:
-              previousDetails.data.pan.businesses[0].identifiers[0]
-                .documentName,
-            othDocumentType:
-              previousDetails.data.pan.businesses[0].identifiers[0]
-                .othDocumentType,
-            othDocumentId:
-              previousDetails.data.pan.businesses[0].identifiers[0]
-                .othDocumentId,
-            othRegisteredName:
-              previousDetails.data.pan.businesses[0].identifiers[0]
-                .othDocumentName,
-          })
-        );
-        dispatch(
-          updateAddress({
-            addressType:
-              previousDetails.data.pan.businesses[0].addresses.addressType,
-            addressLine1:
-              previousDetails.data.pan.businesses[0].addresses.addressLine1,
-            addressLine2:
-              previousDetails.data.pan.businesses[0].addresses.addressLine2,
-            city: previousDetails.data.pan.businesses[0].addresses.city,
-            state: previousDetails.data.pan.businesses[0].addresses.state,
-            country: previousDetails.data.pan.businesses[0].addresses.country,
-            pincode: previousDetails.data.pan.businesses[0].addresses.pincode,
-          })
-        );
-        dispatch(
-          updateBankAccountDetails({
-            businessVpa:
-              previousDetails.data.pan.businesses[0].bankAccounts[0]
-                .businessVpa,
-            typeOfAccount:
-              previousDetails.data.pan.businesses[0].bankAccounts[0]
-                .accountType,
-            ifsc: previousDetails.data.pan.businesses[0].bankAccounts[0].ifsc,
-            accountNumber:
-              previousDetails.data.pan.businesses[0].bankAccounts[0]
-                .accountNumber,
-            beneficiaryName:
-              previousDetails.data.pan.businesses[0].bankAccounts[0]
-                .beneficiaryName,
-          })
-        );
-        dispatch(
-          updateOtherDetails({
-            alternateContNum: previousDetails.data.alternateMobile,
-            priEmail: previousDetails.data.primaryEmail,
-            cin: previousDetails.data.pan.businesses[0].cin,
-            din: previousDetails.data.pan.businesses[0].din,
-          })
-        );
-        dispatch(setPanVerified(previousDetails.data.pan.panVerified));
-        dispatch(
-          updatePanValidation({
-            buyerMobileNum: previousDetails.data.mobile,
-            panNumber: previousDetails.data.pan.panNumber,
-            nameOnCard: previousDetails.data.pan.registeredName,
-            mobileNumber: previousDetails.data.mobile,
-          })
-        );
+      if (!userExistResponse.data.userExists) {
+        console.log("-----------------------running---------checkUser", userExistResponse.data.userExists)
+        console.log(previousDetails);
+        if (
+          previousDetails.data.stage == "STAGE_PAN" ||
+          previousDetails.data.stage == "STAGE_NEW" 
+          // // FIXME:
+          // || true
+        ) {
+          setIsStagePanVerification(true);
+        } else if (previousDetails.data.stage == "STAGE_BUSINESS_DETAILS") {
+          setActiveStep(0);
+        } else if (previousDetails.data.stage == "STAGE_BUSINESS_IDENTIFIER") {
+          setActiveStep(1);
+        } else if (previousDetails.data.stage == "STAGE_BUSINESS_ADDRESS") {
+          setActiveStep(2);
+        } else if (previousDetails.data.stage == "STAGE_BANK_ACCOUNT") {
+          setActiveStep(3);
+        } else if (previousDetails.data.stage == "STAGE_OTHER_DETAILS") {
+          setActiveStep(4);
+        } else if (previousDetails.data.stage == "STAGE_DOCUMENTS") {
+          setActiveStep(5);
+        } else if (previousDetails.data.stage == "REVIEW_DOCUMENTS") {
+          setActiveStep(6);
+        }
+        // // FIXME:
+        // if (previousDetails.data.newUser == "false") {
+        if (true) {
+          dispatch(setPanVerified(true));
+          dispatch(
+            updateBusinessDetails({
+              legalBusinessName:
+                previousDetails.data.pan.businesses[0].legalBusinessName,
+              brandName: previousDetails.data.pan.businesses[0].brandName,
+              contactNumber:
+                previousDetails.data.pan.businesses[0].contactNumber,
+              businessType: previousDetails.data.pan.businesses[0].businessType,
+              lineOfBusiness:
+                previousDetails.data.pan.businesses[0].lineOfBusiness,
+            })
+          );
+          dispatch(
+            updateBusinessIdentifier({
+              priDocumentType:
+                previousDetails.data.pan.businesses[0].identifiers[0]
+                  .documentType,
+              priDocumentId:
+                previousDetails.data.pan.businesses[0].identifiers[0]
+                  .documentId,
+              priRegisteredName:
+                previousDetails.data.pan.businesses[0].identifiers[0]
+                  .documentName,
+              othDocumentType:
+                previousDetails.data.pan.businesses[0].identifiers[0]
+                  .othDocumentType,
+              othDocumentId:
+                previousDetails.data.pan.businesses[0].identifiers[0]
+                  .othDocumentId,
+              othRegisteredName:
+                previousDetails.data.pan.businesses[0].identifiers[0]
+                  .othDocumentName,
+            })
+          );
+          dispatch(
+            updateAddress({
+              addressType:
+                previousDetails.data.pan.businesses[0].addresses.addressType,
+              addressLine1:
+                previousDetails.data.pan.businesses[0].addresses.addressLine1,
+              addressLine2:
+                previousDetails.data.pan.businesses[0].addresses.addressLine2,
+              city: previousDetails.data.pan.businesses[0].addresses.city,
+              state: previousDetails.data.pan.businesses[0].addresses.state,
+              country: previousDetails.data.pan.businesses[0].addresses.country,
+              pincode: previousDetails.data.pan.businesses[0].addresses.pincode,
+            })
+          );
+          dispatch(
+            updateBankAccountDetails({
+              businessVpa:
+                previousDetails.data.pan.businesses[0].bankAccounts[0]
+                  .businessVpa,
+              typeOfAccount:
+                previousDetails.data.pan.businesses[0].bankAccounts[0]
+                  .accountType,
+              ifsc: previousDetails.data.pan.businesses[0].bankAccounts[0].ifsc,
+              accountNumber:
+                previousDetails.data.pan.businesses[0].bankAccounts[0]
+                  .accountNumber,
+              beneficiaryName:
+                previousDetails.data.pan.businesses[0].bankAccounts[0]
+                  .beneficiaryName,
+            })
+          );
+          dispatch(
+            updateOtherDetails({
+              alternateContNum: previousDetails.data.alternateMobile,
+              priEmail: previousDetails.data.primaryEmail,
+              cin: previousDetails.data.pan.businesses[0].cin,
+              din: previousDetails.data.pan.businesses[0].din,
+            })
+          );
+          dispatch(setPanVerified(previousDetails.data.pan.panVerified));
+          dispatch(
+            updatePanValidation({
+              buyerMobileNum: previousDetails.data.mobile,
+              panNumber: previousDetails.data.pan.panNumber,
+              nameOnCard: previousDetails.data.pan.registeredName,
+              mobileNumber: previousDetails.data.mobile,
+            })
+          );
+        } else {
+          dispatch(
+            updatePanValidation({
+              buyerMobileNum: previousDetails.data.mobile,
+              panNumber: previousDetails.data.pan.panNumber,
+              nameOnCard: previousDetails.data.pan.registeredName,
+              mobileNumber: previousDetails.data.mobile,
+            })
+          );
+        }
       } else {
+        setIsStagePanVerification(true);
         dispatch(
           updatePanValidation({
             buyerMobileNum: previousDetails.data.mobile,
             panNumber: previousDetails.data.pan.panNumber,
             nameOnCard: previousDetails.data.pan.registeredName,
             mobileNumber: previousDetails.data.mobile,
+            doesUserExist: true
           })
         );
       }

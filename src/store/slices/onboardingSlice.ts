@@ -52,6 +52,7 @@ interface PanValidation {
   panNumber: string;
   nameOnCard: string;
   mobileNumber: string;
+  doesUserExist: boolean
 }
 
 interface OnboardingState {
@@ -110,7 +111,8 @@ const initialState: OnboardingState = {
     buyerMobileNum: "",
     panNumber: "",
     nameOnCard: "",
-    mobileNumber: ""
+    mobileNumber: "",
+    doesUserExist: false
   },
   location:{
     isLocationSet: false

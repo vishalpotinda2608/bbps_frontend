@@ -63,8 +63,8 @@ const B2bIdSection = ({
     text1: "",
     dropDown1: "",
     dropDown2: "",
-    dropDown3: "",
     text2: "",
+    text3: "",
   });
   // const [dropDown1, setDropDown1]
 
@@ -126,7 +126,7 @@ const B2bIdSection = ({
       dropDownValue.text1 == "" ||
       dropDownValue.dropDown1 == "" ||
       dropDownValue.dropDown2 == "" ||
-      dropDownValue.dropDown3 == ""
+      dropDownValue.text2 == ""
     ) {
       // // FIXME:
       // toast({
@@ -144,9 +144,9 @@ const B2bIdSection = ({
     const finalCustB2BId =
       dropDownValue.text1 +
       dropDownValue.dropDown1 +
+      dropDownValue.text2 +
       dropDownValue.dropDown2 +
-      dropDownValue.dropDown3 +
-      dropDownValue.text2;
+      dropDownValue.text3;
     console.log(finalCustB2BId);
 
     setIsVerifying(true);
@@ -376,7 +376,7 @@ const B2bIdSection = ({
               dropDownName="dropDown1"
             />
             {/* // FIXME: */}
-            <div
+            {/* <div
               id="elementChange"
               style={{
                 position: "relative",
@@ -441,21 +441,41 @@ const B2bIdSection = ({
                   ))}
                 </ul>
               )}
-            </div>
-            <CustomDropDown
-              dropDownDisplay={dropDownDisplay.dropDown3}
-              handleDropDown={handleDropDown}
-              dropDownValue={dropDownValue.dropDown3}
-              dummy_li={dummy_li}
-              handleClcik={handleClcik}
-              dropDownName="dropDown3"
-            />
-            <div className="w-[74px]">
+            </div> */}
+             <div className="w-[74px]">
               <ValidatedInput
                 className="bg-[var(--color-neutral-100)] text-[var(--color-text)] text-base border-none placeholder:text-[var(--color-neutral-500)] w-[74px] h-[48px] rounded-[9px] inline-block"
                 placeholder="Enter custom B2B ID"
                 value={dropDownValue.text2}
                 onChange={(event) => handleCustomB2bIdChange(event, "text2")}
+                pattern={B2BID_REGEX}
+                // required
+                errorMessages={{}}
+                // {{
+                //   required: " B2BID is required",
+                //   pattern: "B2BID must be 1–100 characters without \\ or \\.",
+                // }}
+                errorClassName="border-[var(--color-error)]"
+                addError={isError}
+                removErr={removError}
+              />
+              <p className="text-center">Main Identifier</p>
+            </div>
+
+            <CustomDropDown
+              dropDownDisplay={dropDownDisplay.dropDown2}
+              handleDropDown={handleDropDown}
+              dropDownValue={dropDownValue.dropDown2}
+              dummy_li={dummy_li}
+              handleClcik={handleClcik}
+              dropDownName="dropDown2"
+            />
+            <div className="w-[74px]">
+              <ValidatedInput
+                className="bg-[var(--color-neutral-100)] text-[var(--color-text)] text-base border-none placeholder:text-[var(--color-neutral-500)] w-[74px] h-[48px] rounded-[9px] inline-block"
+                placeholder="Enter custom B2B ID"
+                value={dropDownValue.text3}
+                onChange={(event) => handleCustomB2bIdChange(event, "text3")}
                 pattern={B2BID_REGEX}
                 // required
                 errorMessages={{}}

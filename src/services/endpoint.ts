@@ -16,7 +16,9 @@ const ONBOARDING_END_POINTS = {
     addAccountInfo: BASE_URL + "onboard/add-account-info",
     editAccountInfo: BASE_URL + "onboard/edit-account-info",
     uploadDocuments: BASE_URL + "onboard/upload-document",
-    registerEntity: BASE_URL + "onboard/regEntity"
+    registerEntity: BASE_URL + "onboard/regEntity",
+    checkUser: BASE_URL + 'onboard/check-user',
+    enquiryStatus: BASE_URL + '/api/enquiry'
 }
 
 export{ BASE_URL, ONBOARDING_END_POINTS, AUTH_TOKEN}

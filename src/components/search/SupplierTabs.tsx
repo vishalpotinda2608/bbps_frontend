@@ -94,13 +94,13 @@ const SupplierTabs: React.FC<SupplierTabsProps> = ({
             value="saved" 
             className="flex-1 data-[state=active]:bg-white data-[state=active]:text-gray-900 data-[state=active]:shadow-sm"
           >
-            Saved Supplier
+            Saved
           </TabsTrigger>
           <TabsTrigger 
             value="invited"
             className="flex-1 data-[state=active]:bg-white data-[state=active]:text-gray-900 data-[state=active]:shadow-sm"
           >
-            Invited Supplier
+            Invited
           </TabsTrigger>
         </TabsList>
 

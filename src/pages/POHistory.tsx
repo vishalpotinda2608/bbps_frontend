@@ -141,7 +141,7 @@ const POHistory = () => {
   return (
     <PageLayout
       isBottom={false}
-      title="PO History"
+      title="Purchase Order"
       onBack={() => backHandler()}
     >
       <div className="flex flex-col p-4 pt-0">
@@ -184,7 +184,7 @@ const POHistory = () => {
                 value="completed"
                 className="data-[state=active]:border-b-4 border-b-2 data-[state=active]:border-[#09A0DC] data-[state=active]:text-[#09A0DC] data-[state=active]:font-bold data-[state=active]:bg-transparent data-[state=active]:shadow-none rounded-none"
               >
-                Completed
+                All
               </TabsTrigger>
             </TabsList>
 

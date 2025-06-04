@@ -301,7 +301,7 @@ const Invoice = () => {
                 value="history"
                 className="flex-1 h-full data-[state=active]:border-b-4 border-b-2 data-[state=active]:border-[#09A0DC] data-[state=active]:font-semibold rounded-none data-[state=active]:bg-transparent bg-transparent"
               >
-                History
+                All
               </TabsTrigger>
             </TabsList>
             <TabsContent

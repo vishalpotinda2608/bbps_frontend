@@ -9,6 +9,7 @@ interface PageLayoutProps {
   title?: string;
   onBack?: () => void;
   isHeader?: boolean;
+  isBottom?: boolean
 }
 
 const PageLayout: React.FC<PageLayoutProps> = ({
@@ -16,6 +17,7 @@ const PageLayout: React.FC<PageLayoutProps> = ({
   title = "Sign Up",
   onBack,
   isHeader = true,
+  
 }) => {
   const { isNewUser } = useAppSelector((state) => state.auth);
 

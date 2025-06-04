@@ -3,6 +3,7 @@ import httpClient from "./httpClient";
 import { error } from "console";
 import { BASE_URL, ONBOARDING_END_POINTS } from "../endpoint";
 import { AxiosResponse } from "axios";
+import { message } from "antd";
 
 export interface OnBoarding {
   id?: string;
@@ -222,6 +223,21 @@ const dummyReviewDetails = {
 // };
 
 const onBoardingService = {
+  // Check User
+  checkUser: async () => {
+    const response = await httpClient.get(ONBOARDING_END_POINTS.checkUser)
+    return response.data
+  },
+
+  equiryStatus: async (requestId: string) => {
+    console.log('-----------------------------------------reqID',requestId)
+    // const response = await httpClient.get(`${ONBOARDING_END_POINTS.enquiryStatus}/${requestId}`)
+    // return response.data
+    return {
+      message : "SUCCESS"
+    }
+  },
+
   //PAN verification
   panVerify: async (panPayload: PanPayload) => {
     const response = await httpClient.post(
@@ -602,10 +618,10 @@ const onBoardingService = {
 
   SubmitReviewDetails: async () => {
     try {
-      // const response = await httpClient.post("/someLink", { confirm: true });
-      // return response;
+      const response = await httpClient.post(ONBOARDING_END_POINTS.registerEntity);
+      return response.data;
 
-      return null;
+      // return null;
     } catch (error) {
       if (error.message) {
         console.log(
