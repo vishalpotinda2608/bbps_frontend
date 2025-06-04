@@ -243,7 +243,7 @@ const Invoice = () => {
       isBottom={false}
       title="Invoices"
     >
-      <div className="min-h-[calc(100vh-120px)] p-4 pt-0">
+      <div className="min-h-[calc(100vh-120px)] p-4 pt-4">
         {/* Search Bar */}
         <div className="relative flex justify-between mb-4 gap- 2">
           <div

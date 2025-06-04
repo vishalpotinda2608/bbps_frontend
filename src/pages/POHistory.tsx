@@ -144,8 +144,8 @@ const POHistory = () => {
       title="Purchase Order"
       onBack={() => backHandler()}
     >
-      <div className="flex flex-col p-4 pt-0">
-        <div className="flex justify-between items-center mb-4">
+      <div className="flex flex-col p-4 pt-2 ">
+        <div className="flex justify-between items-center mb-2">
           <h2 className="text-lg font-medium">History</h2>
           <Button
             onClick={handleCreatePO}
@@ -204,7 +204,7 @@ const POHistory = () => {
                   />
                   <Input
                     className="pl-10 bg-gray-50"
-                    placeholder="Search PO Number"
+                    placeholder="Search Purchase Order No."
                   />
                 </div>
                 <div className="ml-1">

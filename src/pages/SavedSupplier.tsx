@@ -261,18 +261,18 @@ const SavedSupplier = () => {
       isBottom={false}
       title="Supplier List"
     >
-      <div className="flex flex-col h-full min-h-[calc(100vh-120px)]">
+      <div className="flex flex-col h-full min-h-[calc(100vh-120px)] relative">
         <div className="px-4 pt-4">
-          <div className="flex justify-between items-center mb-4">
-            <h2 className="text-lg font-medium">Supplier</h2>
-            <Button
+          {/* <div className="flex justify-between items-center mb-4"> */}
+            {/* <h2 className="text-lg font-medium"></h2> */}
+            {/* <Button
               onClick={handleSearchSupplier}
               className="bg-[#09A0DC] hover:bg-[#0882B3] text-white rounded-full px-4 py-2 flex items-center gap-2"
             >
               <Search size={16} />
               Search Supplier
-            </Button>
-          </div>
+            </Button> */}
+          {/* </div> */}
 
           <div
             ref={tabsRef}
@@ -295,13 +295,13 @@ const SavedSupplier = () => {
                   value="saved"
                   className="flex-1 h-full data-[state=active]:border-b-4 border-b-2 data-[state=active]:border-[#09A0DC] data-[state=active]:font-semibold rounded-none data-[state=active]:bg-transparent bg-transparent"
                 >
-                  Saved Supplier
+                  Saved
                 </TabsTrigger>
                 <TabsTrigger
                   value="invited"
                   className="flex-1 h-full data-[state=active]:border-b-4 border-b-2 data-[state=active]:border-[#09A0DC] data-[state=active]:font-semibold rounded-none data-[state=active]:bg-transparent bg-transparent"
                 >
-                  Invited Supplier
+                  Invited
                 </TabsTrigger>
               </TabsList>
 
@@ -325,6 +325,12 @@ const SavedSupplier = () => {
             </Tabs>
           </div>
         </div>
+         <Button
+              onClick={handleSearchSupplier}
+              className="bg-[#09A0DC] w-12 h-12 fixed bottom-6 right-6 hover:bg-[#0882B3] text-white rounded-full px-4 py-2 flex items-center gap-2"
+            >
+              <Search size={16} />
+            </Button>
       </div>
     </PageLayout>
   );
