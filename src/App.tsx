@@ -21,6 +21,10 @@ import { store } from './store';
 import { useAppSelector } from "./store/hooks";
 import { httpClient } from "./services";
 import { AUTH_TOKEN } from "./services/endpoint";
+import Invoice from "./pages/Invoice";
+import InvoiceDetails from "./pages/InvoiceDetails";
+import SavedSuppliers from "./components/search/SavedSuppliers";
+import SavedSupplier from "./pages/SavedSupplier";
 
 Modal.setAppElement('#root');
 
@@ -75,11 +79,15 @@ const App = () => {
                 {isNewUser ? <Route path="/" element={<Onboarding />} /> : <Route path="/" element={<Dashboard />} />}
                 <Route path="/dashboard" element={<Dashboard />} />
                 <Route path="/search" element={<Search />} />
+                <Route path="/saved-supplier" element={<SavedSupplier />} />
+                <Route path="/invoice" element={<Invoice />} />
+                <Route path="/invoice-details" element={<InvoiceDetails />} />
                 <Route path="/profile" element={<Profile />} />
                 <Route path="/po-history" element={<POHistory />} />
                 <Route path="/po-details" element={<PODetails />} />
                 <Route path="/create-po" element={<CreatePO />} />
                 <Route path="*" element={<NotFound />} />
+                
               </Routes>
             </BrowserRouter>
           </TooltipProvider>
