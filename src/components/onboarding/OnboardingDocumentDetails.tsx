@@ -89,7 +89,7 @@ const OnboardingDocumentDetails = ({
   };
 
   return (
-    <form onSubmit={submitHandler} className="mt-20">
+    <form onSubmit={submitHandler} className="mt-24">
       <ErrorModal
         title="Error"
         errorMessage={displayError}

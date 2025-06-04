@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 // import { Document, Page } from "react-pdf";
 import ErrorModal from "@/error/Error";
 import ValidationErrorModal from "@/error/ValidationError";
+import { useNavigate } from "react-router-dom";
 
 const ReviewDetails = ({
   activeStep,
@@ -20,11 +21,21 @@ const ReviewDetails = ({
   const intervelRef = useRef(null);
   const [displayErrorModal, setDisplayErrorModal] = useState(null);
   const [count, setCount] = useState(0);
+  const navigate = useNavigate();
 
   if (count >= 10) {
     setCount(0);
     clearInterval(intervelRef.current);
     setDisplayErrorModal("error");
+  }
+
+  if(displayErrorModal){
+    setTimeout(() => {
+      if(displayErrorModal == 'success'){
+        navigate('/dashboard')
+      }
+      setDisplayErrorModal(null)
+    },5000)
   }
 
   useEffect(() => {
@@ -113,7 +124,7 @@ const ReviewDetails = ({
   if (reviewDetails !== null) {
     return (
       <>
-        <div className="flex flex-col gap-0  flex-1 mx-5 px-2 mt-20 self-center">
+        <div className="flex flex-col gap-0  flex-1 mx-5 px-2 mt-24 self-center">
           <ValidationErrorModal
             title={displayErrorModal == "success" ? "Success" : "Error"}
             errorMessage={displayErrorModal == "success" ? 'Onboarding process completed' : 'Sorry unable to save your data'}

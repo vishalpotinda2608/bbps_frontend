@@ -26,17 +26,17 @@ const PageLayout: React.FC<PageLayoutProps> = ({
       {/* Fixed header */}
       {isHeader && (
         <div
-          className="flex items-center px-4 py-3 border-b justify-between fixed top-0 left-0 w-full bg-pink-500 z-30"
+          className="flex items-center px-4 py-3 justify-between fixed top-0 left-0 w-full bg-gradient-to-b from-blue-100 to-blue-300 z-30"
           style={{
             height: 56,
             // boxShadow: "0px 4px 5px rgba(0, 0, 0, 0.2)",
-            // marginTop: -2,
+            // marginTop: 16,
           }}
         >
           <button className="flex items-center" onClick={onBack}>
             <ArrowLeft className="mr-2 text-[#222] w-6 h-6" />
           </button>
-          <h1 className="text-lg font-semibold  tracking-tight">{title}</h1>
+          <h1 className="text-lg font-semibold tracking-tight">{title}</h1>
           <img
             src={BHARAT_CONNECT}
             alt="Bharat Connect Logo"

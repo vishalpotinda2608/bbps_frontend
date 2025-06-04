@@ -28,6 +28,7 @@ import PanValidaionScreen from "@/components/onboarding/PanValidationScreen";
 import { AUTH_TOKEN } from "@/services/endpoint";
 import httpClient from "@/services/api/httpClient";
 import { useNavigate } from "react-router-dom";
+import OnboardingStepper2 from "@/components/onboarding/OnboardingStepper2";
 
 // const STEP = [
 //   "STAGE_PAN",
@@ -42,13 +43,13 @@ import { useNavigate } from "react-router-dom";
 
 const Onboarding = () => {
   const { mobileNumber, deviceId } = useAppSelector((state) => state.auth);
-  const {panValidation} = useAppSelector((state) => state.onboarding)
+  const { panValidation, currentStep } = useAppSelector((state) => state.onboarding);
   const dispatch = useAppDispatch();
   const [activeStep, setActiveStep] = React.useState(0);
   const [isStagePanVerification, setIsStagePanVerification] = useState(false);
   // const [isLoactionSet, setIsLocationSet] = useState(false)
   // const [isUserExist, setIsUserExist] = useState();
-  const navigate = useNavigate()
+  const navigate = useNavigate();
 
   console.log(
     "-----------------------------------------------------------------",
@@ -96,8 +97,8 @@ const Onboarding = () => {
   // }, []);
 
   const handleGoToOnboarding = (b2bId: string) => {
-    if(panValidation.doesUserExist) {
-      navigate("/dashboard")
+    if (panValidation.doesUserExist) {
+      navigate("/dashboard");
     }
     setIsStagePanVerification(false);
     dispatch(setCurrentStep(0));
@@ -132,11 +133,14 @@ const Onboarding = () => {
         ],
       });
       if (!userExistResponse.data.userExists) {
-        console.log("-----------------------running---------checkUser", userExistResponse.data.userExists)
+        console.log(
+          "-----------------------running---------checkUser",
+          userExistResponse.data.userExists
+        );
         console.log(previousDetails);
         if (
           previousDetails.data.stage == "STAGE_PAN" ||
-          previousDetails.data.stage == "STAGE_NEW" 
+          previousDetails.data.stage == "STAGE_NEW"
           // // FIXME:
           // || true
         ) {
@@ -253,14 +257,14 @@ const Onboarding = () => {
           );
         }
       } else {
-        setIsStagePanVerification(true);
+        // setIsStagePanVerification(true);
         dispatch(
           updatePanValidation({
             buyerMobileNum: previousDetails.data.mobile,
             panNumber: previousDetails.data.pan.panNumber,
             nameOnCard: previousDetails.data.pan.registeredName,
             mobileNumber: previousDetails.data.mobile,
-            doesUserExist: true
+            doesUserExist: true,
           })
         );
       }
@@ -269,7 +273,10 @@ const Onboarding = () => {
   }, []);
 
   const handleBack = () => {
-    if (activeStep > 0) setActiveStep(activeStep - 1);
+    if (activeStep > 0) {
+      setActiveStep(activeStep - 1);
+      dispatch(setCurrentStep(currentStep-1));
+    }
   };
 
   const renderStep = () => {
@@ -333,7 +340,7 @@ const Onboarding = () => {
   } else {
     return (
       <PageLayout title="Sign Up" onBack={handleBack}>
-        <OnboardingStepper activeStep={activeStep} />
+        <OnboardingStepper2 activeStep={activeStep} />
         {renderStep()}
       </PageLayout>
     );

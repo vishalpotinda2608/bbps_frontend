@@ -144,9 +144,14 @@ const OtherDetails = ({
     setDisplayError(null);
   };
 
+  const skipHandler = () => {
+    setActiveStep(5)
+    dispatch(setCurrentStep(5))
+  }
+
   return (
     <form
-      className="flex flex-col gap-5 flex-1 mx-5 px-2 mt-20 self-center"
+      className="flex flex-col gap-5 flex-1 mx-5 px-2 mt-24 self-center"
       onSubmit={handleContinue}
     >
       {/* Alternate contact Number */}
@@ -162,7 +167,7 @@ const OtherDetails = ({
             Alternate Contact Number
           </label>
           <button
-            onClick={() => setActiveStep(5)}
+            onClick={skipHandler}
             className="text-[#09A0DC] underline  font-medium hover:opacity-80"
           >
             Skip

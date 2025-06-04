@@ -78,6 +78,12 @@ const BusinessDetails = ({
   console.log(error);
   console.log(businessDetails.legalBusinessName);
 
+  if(displayError){
+    setTimeout(() => {
+      setDisplayError(null)
+    },4000)
+  }
+
   useEffect(() => {
     navigator.geolocation.getCurrentPosition((location) => {
       window.localStorage.setItem("location", JSON.stringify(location.coords));
@@ -316,7 +322,7 @@ const BusinessDetails = ({
 
   return (
     <form
-      className="flex flex-col gap-5  flex-1 mx-5 px-2 mt-20 self-center"
+      className="flex flex-col gap-5  flex-1 mx-5 px-2 mt-24 self-center"
       onSubmit={handleSaveContinue}
     >
       <ValidationErrorModal

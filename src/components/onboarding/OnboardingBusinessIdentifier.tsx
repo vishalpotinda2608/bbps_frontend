@@ -226,7 +226,7 @@ const OnboardingBusinessIdentifier = ({
 
   return (
     <form
-      className="flex flex-col gap-5 flex-1 mx-5 px-2 mt-20 self-center"
+      className="flex flex-col gap-5 flex-1 mx-5 px-2 mt-24 self-center"
       onSubmit={handleContinue}
     >
       <ErrorModal

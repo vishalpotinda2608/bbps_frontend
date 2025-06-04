@@ -192,11 +192,16 @@ const OnboardingBankAccount = ({
 
   const handleClearError = () => {
     setDisplayError(null)
-  } 
+  }
+  
+  const skipHandler = () => {
+      setActiveStep(4)
+      dispatch(setCurrentStep(4))
+    }
 
   return (
     <form
-      className="flex flex-col gap-3 flex-1 mx-5 px-2 mt-20 self-center"
+      className="flex flex-col gap-3 flex-1 mx-5 px-2 mt-24 self-center"
       onSubmit={handleContinue}
     >
       <ErrorModal
@@ -209,7 +214,7 @@ const OnboardingBankAccount = ({
       <div className="flex items-center justify-between">
         <label className="block text-[15px] font-semibold ">Business VPA</label>
         <button
-          onClick={() => setActiveStep(4)}
+          onClick={skipHandler}
           className="text-[#09A0DC] underline  font-medium hover:opacity-80"
         >
           Skip
