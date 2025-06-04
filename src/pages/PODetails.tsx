@@ -30,12 +30,12 @@ const PODetails = () => {
   };
 
   return (
-    <PageLayout isBottom={false} title="View PO History" onBack={() => navigate(-1)}>
+    <PageLayout isBottom={false} title="View Purchase Order" onBack={() => navigate(-1)}>
       <div className="flex flex-col p-4 space-y-4">
         {/* Purchase Information */}
         <div>
           <div className="flex justify-between items-center mb-4">
-            <h2 className="text-lg font-medium underline">
+            <h2 className="text-lg font-medium text-[var(--color-bharat-connect)]">
               Purchase Information
             </h2>
             <div className="flex justify-between items-center">
@@ -136,7 +136,7 @@ const PODetails = () => {
 
         {/* Item Details-1 */}
         <div className="">
-          <h3 className=" text-lg font-medium mb-2 underline">Item Details</h3>
+          <h3 className=" text-lg font-medium mb-2 text-[var(--color-bharat-connect)]">Item Details</h3>
           <div className="grid grid-cols-2 gap-4">
             <div>
               <p className="text-sm text-gray-600">Order Line Reference</p>
@@ -167,7 +167,7 @@ const PODetails = () => {
 
         {/* Batch Details-1 */}
         <div className="">
-          <h3 className=" text-lg font-medium mb-2 underline">Batch Details</h3>
+          <h3 className=" text-lg font-medium mb-2 text-[var(--color-bharat-connect)]">Batch Details</h3>
           <div className="grid grid-cols-2 gap-4">
             <div>
               <p className="text-sm text-gray-600">Batch Number</p>
@@ -186,7 +186,7 @@ const PODetails = () => {
 
         {/* Item Details-2 */}
         <div className="">
-          <h3 className=" text-lg font-medium mb-2 underline">Item Details</h3>
+          <h3 className=" text-lg font-medium mb-2 text-[var(--color-bharat-connect)]">Item Details</h3>
           <div className="grid grid-cols-2 gap-4">
             <div>
               <p className="text-sm text-gray-600">Quantity</p>
@@ -205,7 +205,7 @@ const PODetails = () => {
 
         {/* Additional Charges */}
         <div className="">
-          <h3 className=" text-lg font-medium mb-2 underline">
+          <h3 className=" text-lg font-medium mb-2 text-[var(--color-bharat-connect)]">
             Additional Charges
           </h3>
           <div className="grid grid-cols-2 gap-4">
@@ -256,7 +256,7 @@ const PODetails = () => {
 
         {/* Other Taxes */}
         <div className="">
-          <h3 className=" text-lg font-medium mb-2 underline">Other Taxes</h3>
+          <h3 className=" text-lg font-medium mb-2 text-[var(--color-bharat-connect)]">Other Taxes</h3>
           <div className="grid grid-cols-2 gap-4">
             <div>
               <p className="text-sm text-gray-600">Tax Name</p>
@@ -279,7 +279,7 @@ const PODetails = () => {
 
         {/* Other Details */}
         <div className="">
-          <h3 className=" text-lg font-medium mb-2 underline">Other Details</h3>
+          <h3 className=" text-lg font-medium mb-2 text-[var(--color-bharat-connect)]">Other Details</h3>
           <div className="grid grid-cols-2 gap-4">
             <div>
               <p className="text-sm text-gray-600">Team Description</p>
@@ -310,7 +310,7 @@ const PODetails = () => {
 
         {/* Payment Milestone */}
         <div className="">
-          <h3 className=" text-lg font-medium mb-2">Payment Milestone</h3>
+          <h3 className=" text-lg font-medium mb-2 text-[var(--color-bharat-connect)]">Payment Milestone</h3>
           <div className="grid grid-cols-2 gap-4">
             <div>
               <p className="text-sm text-gray-600">Payment Date</p>
@@ -329,7 +329,7 @@ const PODetails = () => {
 
         {/* Shipping Terms */}
         <div className="">
-          <h3 className=" text-lg font-medium mb-2">Shipping Terms</h3>
+          <h3 className=" text-lg font-medium mb-2 text-[var(--color-bharat-connect)]">Shipping Terms</h3>
           <div className="grid grid-cols-2 gap-4">
             <div>
               <p className="text-sm text-gray-600">Description</p>
@@ -348,7 +348,7 @@ const PODetails = () => {
 
         {/* Contract Reference Details */}
         <div className="">
-          <h3 className=" text-lg font-medium mb-2">
+          <h3 className=" text-lg font-medium mb-2 text-[var(--color-bharat-connect)]">
             Contract Reference Details
           </h3>
           <div className="grid grid-cols-2 gap-4">

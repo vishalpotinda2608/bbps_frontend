@@ -77,7 +77,7 @@ const Dashboard = () => {
 
   return (
     <PageLayout isHeader={false} title="" onBack={() => navigate(-1)}>
-      <div className="px-4 py-2">
+      <div className="px-4 py-2 pt-6">
         <DashboardHeader />
         <div style={{ height: 56 }} />
 

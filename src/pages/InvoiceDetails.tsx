@@ -184,14 +184,14 @@ const InvoiceDetails = () => {
 
   return (
     <PageLayout onBack={() => navigate(-1)} isBottom={false} title="Invoice">
-      <div className="flex flex-col min-h-[calc(100vh-120px)]">
+      <div className="flex flex-col min-h-[calc(100vh-120px)] pt-2">
         <Accordion type="multiple" defaultValue={["invoice-information"]}>
           <AccordionItem
             value="invoice-information"
             className="border-b border-gray-200"
           >
             <AccordionTrigger className="py-3 px-4">
-              <span className="font-medium text-[15px]">
+              <span className="font-medium text-[15px] text-[var(--color-bharat-connect)]">
                 Invoice Information
               </span>
             </AccordionTrigger>
@@ -283,7 +283,7 @@ const InvoiceDetails = () => {
             className="border-b border-gray-200"
           >
             <AccordionTrigger className="py-3 px-4">
-              <span className="font-medium text-[15px]">
+              <span className="font-medium text-[15px] text-[var(--color-bharat-connect)]">
                 Invoice Reference Details
               </span>
             </AccordionTrigger>
@@ -316,7 +316,7 @@ const InvoiceDetails = () => {
             className="border-b border-gray-200"
           >
             <AccordionTrigger className="py-3 px-4">
-              <span className="font-medium text-[15px]">
+              <span className="font-medium text-[15px] text-[var(--color-bharat-connect)]">
                 Linked Invoice History
               </span>
             </AccordionTrigger>
@@ -351,7 +351,7 @@ const InvoiceDetails = () => {
             className="border-b border-gray-200"
           >
             <AccordionTrigger className="py-3 px-4">
-              <span className="font-medium text-[15px]">
+              <span className="font-medium text-[15px] text-[var(--color-bharat-connect)]">
                 Purchase Order Details
               </span>
             </AccordionTrigger>
@@ -378,7 +378,7 @@ const InvoiceDetails = () => {
             className="border-b border-gray-200"
           >
             <AccordionTrigger className="py-3 px-4">
-              <span className="font-medium text-[15px]">Supplier Details</span>
+              <span className="font-medium text-[15px] text-[var(--color-bharat-connect)]">Supplier Details</span>
             </AccordionTrigger>
             <AccordionContent className="px-4 pb-4">
               <div className="space-y-6">
@@ -514,7 +514,7 @@ const InvoiceDetails = () => {
             className="border-b border-gray-200"
           >
             <AccordionTrigger className="py-3 px-4">
-              <span className="font-medium text-[15px]">Item Details</span>
+              <span className="font-medium text-[15px] text-[var(--color-bharat-connect)]">Item Details</span>
             </AccordionTrigger>
             <AccordionContent className="px-4 pb-4">
               <div className="grid grid-cols-3 gap-y-4">
@@ -584,7 +584,7 @@ const InvoiceDetails = () => {
             className="border-b border-gray-200"
           >
             <AccordionTrigger className="py-3 px-4">
-              <span className="font-medium text-[15px]">Quantity Details</span>
+              <span className="font-medium text-[15px] text-[var(--color-bharat-connect)]">Quantity Details</span>
             </AccordionTrigger>
             <AccordionContent className="px-4 pb-4">
               <div className="grid grid-cols-3 gap-y-4">
@@ -615,7 +615,7 @@ const InvoiceDetails = () => {
             className="border-b border-gray-200"
           >
             <AccordionTrigger className="py-3 px-4">
-              <span className="font-medium text-[15px]">Item Pricing</span>
+              <span className="font-medium text-[15px] text-[var(--color-bharat-connect)]">Item Pricing</span>
             </AccordionTrigger>
             <AccordionContent className="px-4 pb-4">
               <div className="grid grid-cols-3 gap-y-4">
@@ -640,7 +640,7 @@ const InvoiceDetails = () => {
             className="border-b border-gray-200"
           >
             <AccordionTrigger className="py-3 px-4">
-              <span className="font-medium text-[15px]">Other Charges</span>
+              <span className="font-medium text-[15px] text-[var(--color-bharat-connect)]">Other Charges</span>
             </AccordionTrigger>
             <AccordionContent className="px-4 pb-4">
               <div>
@@ -745,7 +745,7 @@ const InvoiceDetails = () => {
             className="border-b border-gray-200"
           >
             <AccordionTrigger className="py-3 px-4">
-              <span className="font-medium text-[15px]">
+              <span className="font-medium text-[15px] text-[var(--color-bharat-connect)]">
                 Advance Payment Details
               </span>
             </AccordionTrigger>
@@ -814,7 +814,7 @@ const InvoiceDetails = () => {
             className="border-b border-gray-200"
           >
             <AccordionTrigger className="py-3 px-4">
-              <span className="font-medium text-[15px]">
+              <span className="font-medium text-[15px] text-[var(--color-bharat-connect)]">
                 Contract Reference Details
               </span>
             </AccordionTrigger>
@@ -871,7 +871,7 @@ const InvoiceDetails = () => {
             className="border-b border-gray-200"
           >
             <AccordionTrigger className="py-3 px-4">
-              <span className="font-medium text-[15px]">Export details</span>
+              <span className="font-medium text-[15px] text-[var(--color-bharat-connect)]">Export details</span>
             </AccordionTrigger>
             <AccordionContent className="px-4 pb-4">
               <div className="grid grid-cols-3 gap-y-4">
@@ -923,7 +923,7 @@ const InvoiceDetails = () => {
 
           <AccordionItem value="eway-bill" className="border-b border-gray-200">
             <AccordionTrigger className="py-3 px-4">
-              <span className="font-medium text-[15px]">
+              <span className="font-medium text-[15px] text-[var(--color-bharat-connect)]">
                 E-way bill details
               </span>
             </AccordionTrigger>
@@ -980,7 +980,7 @@ const InvoiceDetails = () => {
             className="border-b border-gray-200"
           >
             <AccordionTrigger className="py-3 px-4">
-              <span className="font-medium text-[15px]">
+              <span className="font-medium text-[15px] text-[var(--color-bharat-connect)]">
                 Recurring Payment Details
               </span>
             </AccordionTrigger>
@@ -1039,7 +1039,7 @@ const InvoiceDetails = () => {
             className="border-b border-gray-200"
           >
             <AccordionTrigger className="py-3 px-4">
-              <span className="font-medium text-[15px]">
+              <span className="font-medium text-[15px] text-[var(--color-bharat-connect)]">
                 Payment Milestones
               </span>
             </AccordionTrigger>
@@ -1066,7 +1066,7 @@ const InvoiceDetails = () => {
             className="border-b border-gray-200"
           >
             <AccordionTrigger className="py-3 px-4">
-              <span className="font-medium text-[15px]">
+              <span className="font-medium text-[15px] text-[var(--color-bharat-connect)]">
                 Shipping Term Details
               </span>
             </AccordionTrigger>
@@ -1099,7 +1099,7 @@ const InvoiceDetails = () => {
             className="border-b border-gray-200"
           >
             <AccordionTrigger className="py-3 px-4">
-              <span className="font-medium text-[15px]">
+              <span className="font-medium text-[15px] text-[var(--color-bharat-connect)]">
                 Details for invoice payment
               </span>
             </AccordionTrigger>
