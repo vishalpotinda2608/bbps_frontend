@@ -29,9 +29,8 @@ const PageLayout: React.FC<PageLayoutProps> = ({
         <div
           className="flex items-center px-4 py-3 justify-between fixed top-0 left-0 w-full bg-gradient-to-b from-blue-100 to-blue-300 z-30"
           style={{
-            height: 56,
-            // boxShadow: "0px 4px 5px rgba(0, 0, 0, 0.2)",
-            // marginTop: 16,
+            height: 58,
+            marginTop:-1
           }}
         >
           <button className="flex items-center" onClick={onBack}>
