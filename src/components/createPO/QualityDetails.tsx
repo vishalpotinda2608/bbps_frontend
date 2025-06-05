@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { Button } from "../ui/button";
 import {
@@ -13,6 +12,7 @@ import { useFormContext } from "@/hooks/formContext";
 import { toast } from "@/hooks/use-toast";
 import { useAppDispatch } from "@/store/hooks";
 import { updateQualityDetails } from "@/store/slices/purchaseOrderSlice";
+import { updateErrorDetails } from "@/store/slices/errorSlice";
 
 const QualityDetails = ({
   activeStep,
@@ -22,13 +22,19 @@ const QualityDetails = ({
   setActiveStep: (step: number) => void;
 }) => {
   const dispatch = useAppDispatch();
-  const { formValues, formErrors, setFieldValue, setFieldError, clearFieldError } = useFormContext();
-  
+  const {
+    formValues,
+    formErrors,
+    setFieldValue,
+    setFieldError,
+    clearFieldError,
+  } = useFormContext();
+
   const [formData, setFormData] = useState({
     quantity: formValues.quantity || "",
     freeQuantity: formValues.freeQuantity || "",
   });
-  
+
   const [unitsDrawer, setUnitsDrawer] = useState(false);
   const [selectedUnits, setSelectedUnits] = useState(formValues.units || "");
 
@@ -44,7 +50,7 @@ const QualityDetails = ({
     Object.entries(formData).forEach(([key, value]) => {
       setFieldValue(key, value.toString());
     });
-    
+
     if (selectedUnits) {
       setFieldValue("units", selectedUnits);
     }
@@ -56,7 +62,7 @@ const QualityDetails = ({
       ...formData,
       [name]: value,
     });
-    
+
     setFieldValue(name, value);
     clearFieldError(name);
   };
@@ -91,34 +97,41 @@ const QualityDetails = ({
       const qualityDetailsData = {
         quality: formData.quantity,
         specifications: "",
-        certifications: []
+        certifications: [],
       };
-      
+
       // Update redux store
       dispatch(updateQualityDetails(qualityDetailsData));
-      
+
       // Update item details with unit information
       const itemDetailsData = {
-        items: [{
-          id: "1",
-          itemName: formValues.productDescription || "",
-          quantity: parseFloat(formData.quantity) || 0,
-          unit: selectedUnits,
-          deliveryDate: formValues.deliveryDate || "",
-        }]
+        items: [
+          {
+            id: "1",
+            itemName: formValues.productDescription || "",
+            quantity: parseFloat(formData.quantity) || 0,
+            unit: selectedUnits,
+            deliveryDate: formValues.deliveryDate || "",
+          },
+        ],
       };
-      
-      toast({
-        description: "Quality details saved successfully",
-      });
-      
+      dispatch(
+        updateErrorDetails({
+          title: "Success",
+          displayError: "Quality details saved successfully",
+          success: true,
+        })
+      );
+
       setActiveStep(activeStep + 1);
     } else {
-      toast({
-        variant: "destructive",
-        title: "Validation Error",
-        description: "Please fill in all required fields.",
-      });
+      dispatch(
+        updateErrorDetails({
+          title: "Validation Error",
+          displayError: "Please fill in all required fields.",
+          success: false,
+        })
+      );
     }
   };
 
@@ -127,9 +140,9 @@ const QualityDetails = ({
       quantity: "",
       freeQuantity: "",
     });
-    
+
     setSelectedUnits("");
-    
+
     // Clear form context
     setFieldValue("quantity", "");
     setFieldValue("freeQuantity", "");
@@ -193,9 +206,7 @@ const QualityDetails = ({
             </DrawerTrigger>
             <DrawerContent className="max-h-[90vh] pb-4 bg-white">
               <div className="pt-4 px-4">
-                <h3 className="text-lg text-[#222] font-semibold">
-                  Units
-                </h3>
+                <h3 className="text-lg text-[#222] font-semibold">Units</h3>
               </div>
               <div className="flex flex-col divide-y max-h-[70vh] overflow-y-auto mt-4">
                 {units.map((option) => (
@@ -239,7 +250,7 @@ const QualityDetails = ({
           )}
         </div>
 
-      <div className="flex z-4 p-4 mt-4 gap-4 fixed bottom-0 self-center bg-white border border-white justify-center w-[95%]">
+        <div className="flex z-4 p-4 mt-4 gap-4 fixed bottom-0 self-center bg-white border border-white justify-center w-[95%]">
           <Button
             variant="outline"
             className="w-full border border-[#e1e1e1] text-[#222] hover:bg-[#f3f3f3] rounded-[8px] h-12"

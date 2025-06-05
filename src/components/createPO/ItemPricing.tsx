@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { Button } from "../ui/button";
 import { IndianRupee } from "lucide-react";
@@ -7,6 +6,7 @@ import { useFormContext } from "@/hooks/formContext";
 import { toast } from "@/hooks/use-toast";
 import { useAppDispatch } from "@/store/hooks";
 import { updateItemPricing } from "@/store/slices/purchaseOrderSlice";
+import { updateErrorDetails } from "@/store/slices/errorSlice";
 
 interface ItemPricingProps {
   activeStep: number;
@@ -18,8 +18,14 @@ const ItemPricing: React.FC<ItemPricingProps> = ({
   setActiveStep,
 }) => {
   const dispatch = useAppDispatch();
-  const { formValues, formErrors, setFieldValue, setFieldError, clearFieldError } = useFormContext();
-  
+  const {
+    formValues,
+    formErrors,
+    setFieldValue,
+    setFieldError,
+    clearFieldError,
+  } = useFormContext();
+
   const [formData, setFormData] = useState({
     pricePerUnit: formValues.pricePerUnit || "",
     totalAmount: formValues.totalAmount || "1000.00", // Default value for display
@@ -53,7 +59,7 @@ const ItemPricing: React.FC<ItemPricingProps> = ({
       ...formData,
       [name]: value,
     });
-    
+
     setFieldValue(name, value);
     clearFieldError(name);
   };
@@ -79,21 +85,26 @@ const ItemPricing: React.FC<ItemPricingProps> = ({
         currency: "INR",
         paymentTerms: "",
       };
-      
+
       // Update redux store
       dispatch(updateItemPricing(itemPricingData));
-      
-      toast({
-        description: "Item pricing saved successfully",
-      });
-      
+      dispatch(
+        updateErrorDetails({
+          title: "Success",
+          displayError: "Item pricing saved successfully",
+          success: true,
+        })
+      );
+
       setActiveStep(activeStep + 1);
     } else {
-      toast({
-        variant: "destructive",
-        title: "Validation Error",
-        description: "Please fill in all required fields.",
-      });
+      dispatch(
+        updateErrorDetails({
+          title: "Validation Error",
+          displayError: "Please fill in all required fields.",
+          success: false,
+        })
+      );
     }
   };
 
@@ -117,9 +128,9 @@ const ItemPricing: React.FC<ItemPricingProps> = ({
       taxAmount: "",
       sumOtherAmount: "1100",
     };
-    
+
     setFormData(defaultFormData);
-    
+
     // Clear form context except for default display values
     Object.entries(defaultFormData).forEach(([key, value]) => {
       setFieldValue(key, value);
@@ -378,7 +389,7 @@ const ItemPricing: React.FC<ItemPricingProps> = ({
           </div>
         </div>
 
-      <div className="flex z-4 p-4 mt-4 gap-4 fixed bottom-0 self-center bg-white border border-white justify-center w-[95%]">
+        <div className="flex z-4 p-4 mt-4 gap-4 fixed bottom-0 self-center bg-white border border-white justify-center w-[95%]">
           <Button
             variant="outline"
             className="w-full border border-[#e1e1e1] text-[#222] hover:bg-[#f3f3f3] rounded-[8px] h-12"
@@ -390,7 +401,7 @@ const ItemPricing: React.FC<ItemPricingProps> = ({
             className="w-full bg-[#09A0DC] hover:bg-[#0890c4] text-white rounded-[8px] h-12"
             onClick={handleNext}
           >
-           Save & Proceed
+            Save & Proceed
           </Button>
         </div>
       </div>

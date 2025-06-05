@@ -1,5 +1,4 @@
 import React, { useState } from "react";
-import { Input } from "../ui/input";
 import DownCaretIcon from "../ui/down-caret";
 import {
   Drawer,
@@ -8,10 +7,7 @@ import {
   DrawerHeader,
 } from "../ui/drawer";
 import { Check } from "lucide-react";
-import { useToast } from "@/hooks/use-toast";
-import { ValidatedInput } from "../ui/validated-input";
 import {
-  ALPHABET_REGEX,
   B2BID_REGEX,
   GSTIN_REGEX,
   PAN_REGEX,
@@ -77,8 +73,8 @@ const SearchForm: React.FC<SearchFormProps> = ({ onSearch }) => {
   const [isSearch, setIsSearch] = useState(false);
   const [isSkeleton, setIsSkeleton] = useState(false);
 
+  const navigate=useNavigate();
   const dispatch = useAppDispatch();
-  const navigate=useNavigate()
 
   const handleOptionClick = (option) => {
     setIdentifier(option.value);
@@ -99,6 +95,13 @@ const SearchForm: React.FC<SearchFormProps> = ({ onSearch }) => {
 
     console.log(buttonType == "Save & Continue")
     if (buttonType == "Save & Continue") {
+      dispatch(
+        updateErrorDetails({
+          title: "Success",
+          displayError: "Supplier saved sucessfully",
+          success: true,
+        })
+      );
       navigate('/saved-supplier')
     }
 

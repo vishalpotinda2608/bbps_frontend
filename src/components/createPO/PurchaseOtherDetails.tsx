@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { Button } from "../ui/button";
 import {
@@ -22,6 +21,7 @@ import { useFormContext } from "@/hooks/formContext";
 import { toast } from "@/hooks/use-toast";
 import { useAppDispatch } from "@/store/hooks";
 import { updateOtherDetails } from "@/store/slices/purchaseOrderSlice";
+import { updateErrorDetails } from "@/store/slices/errorSlice";
 
 const PurchaseOthersDetails = ({
   activeStep,
@@ -31,17 +31,27 @@ const PurchaseOthersDetails = ({
   setActiveStep: (step: number) => void;
 }) => {
   const dispatch = useAppDispatch();
-  const { formValues, formErrors, setFieldValue, setFieldError, clearFieldError } = useFormContext();
-  
+  const {
+    formValues,
+    formErrors,
+    setFieldValue,
+    setFieldError,
+    clearFieldError,
+  } = useFormContext();
+
   const [unitsDrawer, setUnitsDrawer] = useState(false);
-  const [selectedUnits, setSelectedUnits] = useState(formValues.paymentUnits || "");
+  const [selectedUnits, setSelectedUnits] = useState(
+    formValues.paymentUnits || ""
+  );
   const [orderDate, setOrderDate] = useState<Date | undefined>(
     formValues.paymentDate ? new Date(formValues.paymentDate) : undefined
   );
   const [receiptAdviceDate, setReceiptAdviceDate] = useState<Date | undefined>(
-    formValues.receiptAdviceDate ? new Date(formValues.receiptAdviceDate) : undefined
+    formValues.receiptAdviceDate
+      ? new Date(formValues.receiptAdviceDate)
+      : undefined
   );
-  
+
   const [formData, setFormData] = useState({
     termDescription: formValues.termDescription || "",
     taxDescription: formValues.taxDescription || "",
@@ -69,18 +79,18 @@ const PurchaseOthersDetails = ({
     Object.entries(formData).forEach(([key, value]) => {
       setFieldValue(key, value.toString());
     });
-    
+
     // Set dates and units in form context
     if (orderDate) {
-      setFieldValue('paymentDate', orderDate.toISOString());
+      setFieldValue("paymentDate", orderDate.toISOString());
     }
-    
+
     if (receiptAdviceDate) {
-      setFieldValue('receiptAdviceDate', receiptAdviceDate.toISOString());
+      setFieldValue("receiptAdviceDate", receiptAdviceDate.toISOString());
     }
-    
+
     if (selectedUnits) {
-      setFieldValue('paymentUnits', selectedUnits);
+      setFieldValue("paymentUnits", selectedUnits);
     }
   }, [formData, orderDate, receiptAdviceDate, selectedUnits]);
 
@@ -90,7 +100,7 @@ const PurchaseOthersDetails = ({
       ...formData,
       [name]: value,
     });
-    
+
     setFieldValue(name, value);
     clearFieldError(name);
   };
@@ -102,29 +112,29 @@ const PurchaseOthersDetails = ({
     const found = optionsArray.find((opt) => opt.value === val);
     return found ? found.label : "";
   };
-  
+
   const handlePaymentDateChange = (date: Date | undefined) => {
     setOrderDate(date);
     if (date) {
-      setFieldValue('paymentDate', date.toISOString());
-      clearFieldError('paymentDate');
+      setFieldValue("paymentDate", date.toISOString());
+      clearFieldError("paymentDate");
     } else {
-      setFieldValue('paymentDate', '');
+      setFieldValue("paymentDate", "");
     }
   };
 
   const handleReceiptAdviceDateChange = (date: Date | undefined) => {
     setReceiptAdviceDate(date);
     if (date) {
-      setFieldValue('receiptAdviceDate', date.toISOString());
-      clearFieldError('receiptAdviceDate');
+      setFieldValue("receiptAdviceDate", date.toISOString());
+      clearFieldError("receiptAdviceDate");
     } else {
-      setFieldValue('receiptAdviceDate', '');
+      setFieldValue("receiptAdviceDate", "");
     }
   };
 
   const handleSkip = () => {
-       setActiveStep(activeStep + 1);
+    setActiveStep(activeStep + 1);
   };
 
   const handleNext = () => {
@@ -135,14 +145,17 @@ const PurchaseOthersDetails = ({
       attachments: [],
       terms: formData.termDescription || "",
     };
-    
+
     // Update redux store
     dispatch(updateOtherDetails(otherDetailsData));
-    
-    toast({
-      description: "Other details saved successfully",
-    });
-    
+    dispatch(
+      updateErrorDetails({
+        title: "Success",
+        displayError: "Other details saved successfully",
+        success: true,
+      })
+    );
+
     setActiveStep(activeStep + 1);
   };
 
@@ -167,18 +180,18 @@ const PurchaseOthersDetails = ({
       otherRefNo: "",
       projectReferenceNo: "",
     });
-    
+
     setOrderDate(undefined);
     setReceiptAdviceDate(undefined);
     setSelectedUnits("");
-    
+
     // Clear form context
-    Object.keys(formData).forEach(key => {
+    Object.keys(formData).forEach((key) => {
       setFieldValue(key, "");
     });
-    setFieldValue('paymentDate', '');
-    setFieldValue('receiptAdviceDate', '');
-    setFieldValue('paymentUnits', '');
+    setFieldValue("paymentDate", "");
+    setFieldValue("receiptAdviceDate", "");
+    setFieldValue("paymentUnits", "");
   };
 
   return (
@@ -191,7 +204,7 @@ const PurchaseOthersDetails = ({
           >
             <div className="flex items-center justify-between">
               Term Description
-              <button 
+              <button
                 className="text-[#09A0DC] underline text-sm"
                 onClick={handleSkip}
               >
@@ -262,7 +275,9 @@ const PurchaseOthersDetails = ({
             </PopoverContent>
           </Popover>
           {formErrors.paymentDate && (
-            <p className="text-red-500 text-xs mt-1">{formErrors.paymentDate}</p>
+            <p className="text-red-500 text-xs mt-1">
+              {formErrors.paymentDate}
+            </p>
           )}
         </div>
 
@@ -302,7 +317,7 @@ const PurchaseOthersDetails = ({
           />
         </div>
 
-        <button 
+        <button
           className="text-[#09A0DC] font-bold text-sm"
           onClick={handleAddMilestone}
         >
@@ -416,7 +431,9 @@ const PurchaseOthersDetails = ({
             </PopoverContent>
           </Popover>
           {formErrors.receiptAdviceDate && (
-            <p className="text-red-500 text-xs mt-1">{formErrors.receiptAdviceDate}</p>
+            <p className="text-red-500 text-xs mt-1">
+              {formErrors.receiptAdviceDate}
+            </p>
           )}
         </div>
 
@@ -491,7 +508,7 @@ const PurchaseOthersDetails = ({
           />
         </div>
 
-      <div className="flex z-4 p-4 mt-4 gap-4 fixed bottom-0 self-center bg-white border border-white justify-center w-[95%]">
+        <div className="flex z-4 p-4 mt-4 gap-4 fixed bottom-0 self-center bg-white border border-white justify-center w-[95%]">
           <Button
             variant="outline"
             className="w-full border border-[#e1e1e1] text-[#222] hover:bg-[#f3f3f3] rounded-[8px] h-12"

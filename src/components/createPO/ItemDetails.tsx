@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { format } from "date-fns";
 import { Calendar as CalendarIcon } from "lucide-react";
@@ -11,6 +10,7 @@ import { useFormContext } from "@/hooks/formContext";
 import { toast } from "@/hooks/use-toast";
 import { useAppDispatch } from "@/store/hooks";
 import { updateItemDetails } from "@/store/slices/purchaseOrderSlice";
+import { updateErrorDetails } from "@/store/slices/errorSlice";
 
 const ItemDetails = ({
   activeStep,
@@ -20,8 +20,14 @@ const ItemDetails = ({
   setActiveStep: (step: number) => void;
 }) => {
   const dispatch = useAppDispatch();
-  const { formValues, formErrors, setFieldValue, setFieldError, clearFieldError } = useFormContext();
-  
+  const {
+    formValues,
+    formErrors,
+    setFieldValue,
+    setFieldError,
+    clearFieldError,
+  } = useFormContext();
+
   const [formData, setFormData] = useState({
     orderLineRef: formValues.orderLineRef || "",
     serialNumber: formValues.serialNumber || "",
@@ -31,28 +37,28 @@ const ItemDetails = ({
     barCode: formValues.barCode || "",
     batchNumber: formValues.batchNumber || "",
   });
-  
+
   const [expiryDate, setExpiryDate] = useState<Date | undefined>(
     formValues.expiryDate ? new Date(formValues.expiryDate) : undefined
   );
-  
+
   const [warrantyDate, setWarrantyDate] = useState<Date | undefined>(
     formValues.warrantyDate ? new Date(formValues.warrantyDate) : undefined
   );
-  
+
   // Update form context when form data changes
   useEffect(() => {
     Object.entries(formData).forEach(([key, value]) => {
       setFieldValue(key, value.toString());
     });
-    
+
     // Set dates in form context
     if (expiryDate) {
-      setFieldValue('expiryDate', expiryDate.toISOString());
+      setFieldValue("expiryDate", expiryDate.toISOString());
     }
-    
+
     if (warrantyDate) {
-      setFieldValue('warrantyDate', warrantyDate.toISOString());
+      setFieldValue("warrantyDate", warrantyDate.toISOString());
     }
   }, [formData, expiryDate, warrantyDate]);
 
@@ -62,7 +68,7 @@ const ItemDetails = ({
       ...formData,
       [name]: value,
     });
-    
+
     setFieldValue(name, value);
     clearFieldError(name);
   };
@@ -70,27 +76,24 @@ const ItemDetails = ({
   const handleExpiryDateChange = (date: Date | undefined) => {
     setExpiryDate(date);
     if (date) {
-      setFieldValue('expiryDate', date.toISOString());
-      clearFieldError('expiryDate');
+      setFieldValue("expiryDate", date.toISOString());
+      clearFieldError("expiryDate");
     } else {
-      setFieldValue('expiryDate', '');
+      setFieldValue("expiryDate", "");
     }
   };
 
   const handleWarrantyDateChange = (date: Date | undefined) => {
     setWarrantyDate(date);
     if (date) {
-      setFieldValue('warrantyDate', date.toISOString());
-      clearFieldError('warrantyDate');
+      setFieldValue("warrantyDate", date.toISOString());
+      clearFieldError("warrantyDate");
     } else {
-      setFieldValue('warrantyDate', '');
+      setFieldValue("warrantyDate", "");
     }
   };
 
   const handleSkip = () => {
-    toast({
-      description: "Skipped order line reference section",
-    });
     setActiveStep(activeStep + 1);
   };
 
@@ -117,24 +120,30 @@ const ItemDetails = ({
             quantity: 1, // Default value
             unit: "", // Will be set in Quality Details
             deliveryDate: formValues.deliveryDate || "",
-          }
-        ]
+          },
+        ],
       };
-      
+
       // Update redux store
       dispatch(updateItemDetails(itemDetailsData));
-      
-      toast({
-        description: "Item details saved successfully",
-      });
-      
+
+      dispatch(
+        updateErrorDetails({
+          title: "Success",
+          displayError: "Item details saved successfully",
+          success: true,
+        })
+      );
+
       setActiveStep(activeStep + 1);
     } else {
-      toast({
-        variant: "destructive",
-        title: "Validation Error",
-        description: "Item Code is required",
-      });
+      dispatch(
+        updateErrorDetails({
+          title: "Validation Error",
+          displayError: "Please fill in all required fields.",
+          success: false,
+        })
+      );
     }
   };
 
@@ -148,16 +157,16 @@ const ItemDetails = ({
       barCode: "",
       batchNumber: "",
     });
-    
+
     setExpiryDate(undefined);
     setWarrantyDate(undefined);
-    
+
     // Clear form context
-    Object.keys(formData).forEach(key => {
+    Object.keys(formData).forEach((key) => {
       setFieldValue(key, "");
     });
-    setFieldValue('expiryDate', '');
-    setFieldValue('warrantyDate', '');
+    setFieldValue("expiryDate", "");
+    setFieldValue("warrantyDate", "");
   };
 
   return (
@@ -167,7 +176,7 @@ const ItemDetails = ({
           <h2 className="text-base font-medium text-[#222]">
             Order Line Reference
           </h2>
-          <button 
+          <button
             className="text-[#09A0DC] underline text-sm"
             onClick={handleSkip}
           >
@@ -305,7 +314,9 @@ const ItemDetails = ({
                 </PopoverContent>
               </Popover>
               {formErrors.expiryDate && (
-                <p className="text-red-500 text-xs mt-1">{formErrors.expiryDate}</p>
+                <p className="text-red-500 text-xs mt-1">
+                  {formErrors.expiryDate}
+                </p>
               )}
             </div>
 
@@ -341,14 +352,16 @@ const ItemDetails = ({
                 </PopoverContent>
               </Popover>
               {formErrors.warrantyDate && (
-                <p className="text-red-500 text-xs mt-1">{formErrors.warrantyDate}</p>
+                <p className="text-red-500 text-xs mt-1">
+                  {formErrors.warrantyDate}
+                </p>
               )}
             </div>
           </div>
         </div>
 
         {/* Buttons */}
-      <div className="flex z-4 p-4 mt-4 gap-4 fixed bottom-0 self-center bg-white border border-white justify-center w-[95%]">
+        <div className="flex z-4 p-4 mt-4 gap-4 fixed bottom-0 self-center bg-white border border-white justify-center w-[95%]">
           <Button
             variant="outline"
             className="w-full border border-[#e1e1e1] text-[#222] hover:bg-[#f3f3f3] rounded-[8px] h-12"

@@ -17,7 +17,12 @@ import {
   DrawerTrigger,
 } from "../ui/drawer";
 import DownCaretIcon from "../ui/down-caret";
-import { ADDRESS_TYPE, PLACE_OF_SUPPLY, STATE_OPTIONS } from "@/constants/onboarding";
+import {
+  ADDRESS_TYPE,
+  PLACE_OF_SUPPLY,
+  STATE_OPTIONS,
+} from "@/constants/onboarding";
+import { updateErrorDetails } from "@/store/slices/errorSlice";
 
 const PurchaseInformation = ({
   activeStep,
@@ -27,14 +32,24 @@ const PurchaseInformation = ({
   setActiveStep: React.Dispatch<React.SetStateAction<number>>;
 }) => {
   const dispatch = useAppDispatch();
-  const { formValues, formErrors, setFieldValue, setFieldError, clearFieldError } = useFormContext();
-  
+  const {
+    formValues,
+    formErrors,
+    setFieldValue,
+    setFieldError,
+    clearFieldError,
+  } = useFormContext();
+
   const [placeOfSupply, setPlaceOfSupply] = useState(false);
-  const [selectedPlaceOfSupply, setSelectedPlaceOfSupply] = useState(formValues.placeOfSupply || "");
+  const [selectedPlaceOfSupply, setSelectedPlaceOfSupply] = useState(
+    formValues.placeOfSupply || ""
+  );
   const [stateDrawer, setStateDrawer] = useState(false);
   const [selectedState, setSelectedState] = useState(formValues.state || "");
   const [addressTypeDrawer, setAddressTypeDrawer] = useState(false);
-  const [selectedAddressType, setSelectedAddressType] = useState(formValues.addressType || "");
+  const [selectedAddressType, setSelectedAddressType] = useState(
+    formValues.addressType || ""
+  );
 
   const purchaseInfo = useAppSelector(
     (state) => state.purchaseOrder.purchaseInformation
@@ -48,7 +63,10 @@ const PurchaseInformation = ({
     supplierCode: formValues.supplierCode || purchaseInfo.supplierCode || "",
     contactPerson: formValues.contactPerson || purchaseInfo.contactPerson || "",
     contactNumber: formValues.contactNumber || purchaseInfo.contactNumber || "",
-    productAsService: formValues.productAsService === "true" || purchaseInfo.productAsService || false,
+    productAsService:
+      formValues.productAsService === "true" ||
+      purchaseInfo.productAsService ||
+      false,
     placeOfSupply: selectedPlaceOfSupply || purchaseInfo.placeOfSupply || "",
     addressType: selectedAddressType || purchaseInfo.addressType || "",
     addressType1: formValues.addressType1 || purchaseInfo.addressType1 || "",
@@ -73,19 +91,22 @@ const PurchaseInformation = ({
   // Update local state when dropdowns change
   useEffect(() => {
     if (selectedPlaceOfSupply) {
-      setFormData(prev => ({ ...prev, placeOfSupply: selectedPlaceOfSupply }));
+      setFormData((prev) => ({
+        ...prev,
+        placeOfSupply: selectedPlaceOfSupply,
+      }));
       setFieldValue("placeOfSupply", selectedPlaceOfSupply);
       clearFieldError("placeOfSupply");
     }
-    
+
     if (selectedAddressType) {
-      setFormData(prev => ({ ...prev, addressType: selectedAddressType }));
+      setFormData((prev) => ({ ...prev, addressType: selectedAddressType }));
       setFieldValue("addressType", selectedAddressType);
       clearFieldError("addressType");
     }
-    
+
     if (selectedState) {
-      setFormData(prev => ({ ...prev, state: selectedState }));
+      setFormData((prev) => ({ ...prev, state: selectedState }));
       setFieldValue("state", selectedState);
       clearFieldError("state");
     }
@@ -112,7 +133,7 @@ const PurchaseInformation = ({
       ...formData,
       [name]: value,
     });
-    
+
     setFieldValue(name, value);
     clearFieldError(name);
   };
@@ -192,16 +213,22 @@ const PurchaseInformation = ({
   const handleNext = () => {
     if (validateForm()) {
       dispatch(updatePurchaseInfo(formData));
-      toast({
-        description: "Purchase information saved successfully",
-      });
+      dispatch(
+        updateErrorDetails({
+          title: "Success",
+          displayError: "Purchase information saved successfully",
+          success: true,
+        })
+      );
       setActiveStep(activeStep + 1);
     } else {
-      toast({
-        variant: "destructive",
-        title: "Validation Error",
-        description: "Please fill in all required fields.",
-      });
+      dispatch(
+        updateErrorDetails({
+          title: "Validation Error",
+          displayError: "Please fill in all required fields.",
+          success: false,
+        })
+      );
     }
   };
 
@@ -224,12 +251,12 @@ const PurchaseInformation = ({
       country: "India",
       pinCode: "",
     });
-    
+
     // Clear form context as well
-    Object.keys(formData).forEach(key => {
+    Object.keys(formData).forEach((key) => {
       setFieldValue(key, "");
     });
-    
+
     setSelectedPlaceOfSupply("");
     setSelectedAddressType("");
     setSelectedState("");
@@ -384,10 +411,12 @@ const PurchaseInformation = ({
             </DrawerContent>
           </Drawer>
           {formErrors.placeOfSupply && (
-            <p className="text-red-500 text-xs mt-1">{formErrors.placeOfSupply}</p>
+            <p className="text-red-500 text-xs mt-1">
+              {formErrors.placeOfSupply}
+            </p>
           )}
         </div>
-        
+
         {/* Address Type */}
         <div>
           <div className="flex justify-between">
@@ -451,7 +480,9 @@ const PurchaseInformation = ({
             </DrawerContent>
           </Drawer>
           {formErrors.addressType && (
-            <p className="text-red-500 text-xs mt-1">{formErrors.addressType}</p>
+            <p className="text-red-500 text-xs mt-1">
+              {formErrors.addressType}
+            </p>
           )}
         </div>
 
