@@ -39,6 +39,12 @@ const PageLayout: React.FC<PageLayoutProps> = ({
     );
   };
 
+  if(errorDetails.displayError){
+    setTimeout(() => {
+      dispatch(updateErrorDetails({title: null, displayError: null, success: null}))
+    },5000)
+  }
+
   return (
     <div className="min-h-[calc(100vh-56px)] bg-white flex flex-col pb-20">
       <ValidationErrorModal

@@ -51,11 +51,11 @@ const PanValidaionScreen = ({
     "---------------------"
   );
 
-  if(errorDetails.displayError){
-      setTimeout(() => {
-        dispatch(updateErrorDetails({title: null, displayError: null, success: null}))
-      },5000)
-    }
+  // if(errorDetails.displayError){
+  //     setTimeout(() => {
+  //       dispatch(updateErrorDetails({title: null, displayError: null, success: null}))
+  //     },5000)
+  //   }
 
   useEffect(() => {
     setError(requiredVals.filter((valu) => panValidation[valu] == ""));

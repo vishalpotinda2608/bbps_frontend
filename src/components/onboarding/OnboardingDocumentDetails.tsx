@@ -36,13 +36,13 @@ const OnboardingDocumentDetails = ({
   // const [base64FileData, setBase64FileData] = React.useState(null);
   const { errorDetails } = useAppSelector((state) => state.error);
 
-  if (errorDetails.displayError) {
-      setTimeout(() => {
-        dispatch(
-          updateErrorDetails({ title: null, displayError: null, success: null })
-        );
-      }, 5000);
-    }
+  // if (errorDetails.displayError) {
+  //     setTimeout(() => {
+  //       dispatch(
+  //         updateErrorDetails({ title: null, displayError: null, success: null })
+  //       );
+  //     }, 5000);
+  //   }
 
   const handleFileChange = (event) => {
     const file = event.target.files[0];
