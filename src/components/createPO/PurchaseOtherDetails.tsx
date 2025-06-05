@@ -493,7 +493,7 @@ const PurchaseOthersDetails = ({
           />
         </div>
 
-        <div className="flex justify-between gap-4 pt-4">
+      <div className="flex z-4 p-4 mt-4 gap-4 fixed bottom-0 self-center bg-white border border-white justify-center w-[95%]">
           <Button
             variant="outline"
             className="w-full border border-[#e1e1e1] text-[#222] hover:bg-[#f3f3f3] rounded-[8px] h-12"

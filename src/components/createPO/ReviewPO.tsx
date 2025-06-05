@@ -1,3 +1,4 @@
+import { useNavigate } from "react-router-dom";
 import { Button } from "../ui/button";
 
 const ReviewPO = ({
@@ -8,13 +9,14 @@ const ReviewPO = ({
   setActiveStep: (step: number) => void;
 }) => {
   
+  const navigate = useNavigate();
 
   return (
     <div className="flex flex-col p-4 space-y-4 mt-20">
     {/* Purchase Information */}
     <div>
       <div className="flex justify-between items-center mb-4">
-        <h2 className="text-lg font-medium underline">Purchase Information</h2>
+        <h2 className="text-lg font-medium text-[var(--color-bharat-connect)]">Purchase Information</h2>
       </div>
 
       <div className="grid grid-cols-2 gap-4">
@@ -77,7 +79,7 @@ const ReviewPO = ({
 
     {/* Item Details-1 */}
     <div className="">
-      <h3 className=" text-lg font-medium mb-2 underline">Item Details</h3>
+      <h3 className=" text-lg font-medium mb-2 text-[var(--color-bharat-connect)]">Item Details</h3>
       <div className="grid grid-cols-2 gap-4">
         <div>
           <p className="text-sm text-gray-600">Order Line Reference</p>
@@ -108,7 +110,7 @@ const ReviewPO = ({
 
      {/* Batch Details-1 */}
      <div className="">
-      <h3 className=" text-lg font-medium mb-2 underline">Batch Details</h3>
+      <h3 className=" text-lg font-medium mb-2 text-[var(--color-bharat-connect)]">Batch Details</h3>
       <div className="grid grid-cols-2 gap-4">
         <div>
           <p className="text-sm text-gray-600">Batch Number</p>
@@ -127,7 +129,7 @@ const ReviewPO = ({
 
     {/* Item Details-2 */}
     <div className="">
-      <h3 className=" text-lg font-medium mb-2 underline">Item Details</h3>
+      <h3 className=" text-lg font-medium mb-2 text-[var(--color-bharat-connect)]">Item Details</h3>
       <div className="grid grid-cols-2 gap-4">
         <div>
           <p className="text-sm text-gray-600">Quantity</p>
@@ -146,7 +148,7 @@ const ReviewPO = ({
 
      {/* Additional Charges */}
      <div className="">
-      <h3 className=" text-lg font-medium mb-2 underline">Additional Charges</h3>
+      <h3 className=" text-lg font-medium mb-2 text-[var(--color-bharat-connect)]">Additional Charges</h3>
       <div className="grid grid-cols-2 gap-4">
         <div>
           <p className="text-sm text-gray-600">Discount</p>
@@ -193,7 +195,7 @@ const ReviewPO = ({
 
       {/* Other Taxes */}
       <div className="">
-      <h3 className=" text-lg font-medium mb-2 underline">Other Taxes</h3>
+      <h3 className=" text-lg font-medium mb-2 text-[var(--color-bharat-connect)]">Other Taxes</h3>
       <div className="grid grid-cols-2 gap-4">
       <div>
           <p className="text-sm text-gray-600">Tax Name</p>
@@ -209,14 +211,14 @@ const ReviewPO = ({
         </div>
         <div>
           <p className="text-sm text-gray-600">Sum of Other Amount</p>
-          <p className="font-medium">₹ 1100</p>
+          <p className="font-medium text-lg pt-2 rounded-[5px] p-1 bg-[var(--color-bg-bharat-connect)]">₹ 1100</p>
         </div>
       </div>
     </div>
 
     {/* Other Details */}
     <div className="">
-      <h3 className=" text-lg font-medium mb-2 underline">Other Details</h3>
+      <h3 className=" text-lg font-medium mb-2 text-[var(--color-bharat-connect)]">Other Details</h3>
       <div className="grid grid-cols-2 gap-4">
         <div>
           <p className="text-sm text-gray-600">Team Description</p>
@@ -318,11 +320,11 @@ const ReviewPO = ({
     <div className="mt-4  pt-4">
       <div className="">
         <p className="font-medium text-lg">Total Purchase Order Value</p>
-        <p className="font-medium text-lg">₹ 3000.00</p>
+        <p className="font-medium text-lg pt-2 rounded-[5px] p-1 bg-[var(--color-bg-bharat-connect)]">₹ 3000.00</p>
       </div>
     </div>
 
-    <div className="flex justify-between gap-4 pt-4">
+      <div className="flex z-4 p-4 mt-4 gap-4 fixed bottom-0 self-center bg-white border border-white justify-center w-[95%]">
           <Button
             variant="outline"
             className="w-full border border-[#e1e1e1] text-[#222] hover:bg-[#f3f3f3] rounded-[8px] h-12"
@@ -331,7 +333,7 @@ const ReviewPO = ({
           </Button>
           <Button
             className="w-full bg-[#09A0DC] hover:bg-[#0890c4] text-white rounded-[8px] h-12"
-            onClick={() => setActiveStep(activeStep + 1)}
+            onClick={() => navigate('/po-history')}
           >
             Send PO to Supplier
           </Button>
