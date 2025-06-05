@@ -20,6 +20,8 @@ import { Card } from "../ui/card";
 import { InputWithValidation } from "../ui/InputWithValidation";
 import SupplierSkeleton from "../ui/skeleton/supplierDetails";
 import { useNavigate } from "react-router-dom";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import { updateErrorDetails } from "@/store/slices/errorSlice";
 
 const IDENTIFIER_OPTIONS = [
   { label: "PAN", value: "PAN", regex: PAN_REGEX },
@@ -75,6 +77,7 @@ const SearchForm: React.FC<SearchFormProps> = ({ onSearch }) => {
   const [isSearch, setIsSearch] = useState(false);
   const [isSkeleton, setIsSkeleton] = useState(false);
 
+  const dispatch = useAppDispatch();
   const navigate=useNavigate()
 
   const handleOptionClick = (option) => {
@@ -94,7 +97,8 @@ const SearchForm: React.FC<SearchFormProps> = ({ onSearch }) => {
 
     const buttonType = !isSearch ? "Search" : "Save & Continue";
 
-    if(buttonType=="Save & Continue"){
+    console.log(buttonType == "Save & Continue")
+    if (buttonType == "Save & Continue") {
       navigate('/saved-supplier')
     }
 
