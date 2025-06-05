@@ -18,6 +18,8 @@ import {
 } from "@/constants/regex";
 import { Card } from "../ui/card";
 import { InputWithValidation } from "../ui/InputWithValidation";
+import SupplierSkeleton from "../ui/skeleton/supplierDetails";
+import { useNavigate } from "react-router-dom";
 
 const IDENTIFIER_OPTIONS = [
   { label: "PAN", value: "PAN", regex: PAN_REGEX },
@@ -71,6 +73,9 @@ const SearchForm: React.FC<SearchFormProps> = ({ onSearch }) => {
   const [supplierId, setSupplierId] = useState("");
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [isSearch, setIsSearch] = useState(false);
+  const [isSkeleton, setIsSkeleton] = useState(false);
+
+  const navigate=useNavigate()
 
   const handleOptionClick = (option) => {
     setIdentifier(option.value);
@@ -86,9 +91,20 @@ const SearchForm: React.FC<SearchFormProps> = ({ onSearch }) => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+
+    const buttonType = !isSearch ? "Search" : "Save & Continue";
+
+    if(buttonType=="Save & Continue"){
+      navigate('/saved-supplier')
+    }
+
     if (identifier && supplierId) {
       onSearch(identifier, supplierId);
+      setIsSkeleton(true);
       setIsSearch(true);
+      setTimeout(() => {
+        setIsSkeleton(false);
+      }, 1000);
     }
   };
 
@@ -171,45 +187,51 @@ const SearchForm: React.FC<SearchFormProps> = ({ onSearch }) => {
       </div>
 
       {isSearch && (
-        <Card className="rounded-[10px]">
-          <div className="w-full bg-[var(--color-primary)] rounded-[10px] p-3">
-            <h1 className="text-[#fff] font-bold">Supplier Details</h1>
-          </div>
-          <div className="p-4 space-y-2 text-sm">
-            <div className="flex justify-between">
-              <span>Legal Business Name:</span>
-              <strong>Proct & Gamb Industries</strong>
+        <>
+          <Card className="rounded-[10px]">
+            <div className="w-full bg-[var(--color-primary)] rounded-[10px] p-3">
+              <h1 className="text-[#fff] font-bold">Supplier Details</h1>
             </div>
-            <div className="flex justify-between">
-              <span>Brand Name:</span>
-              <strong>P&G Industries</strong>
-            </div>
-            <div className="flex justify-between">
-              <span>Contact Number:</span>
-              <strong>+91-9123456789</strong>
-            </div>
-            <div className="flex justify-between">
-              <span>Email-ID:</span>
-              <strong>aboutus@pgindia.com</strong>
-            </div>
-            <div className="flex justify-between">
-              <span>Line of Business:</span>
-              <strong>FMCG</strong>
-            </div>
-            <div className="flex justify-between">
-              <span>State:</span>
-              <strong>Maharashtra</strong>
-            </div>
-            <div className="flex justify-between">
-              <span>Pin Code:</span>
-              <strong>201014</strong>
-            </div>
-            <div className="flex justify-between">
-              <span>Status:</span>
-              <strong className="text-green-600 text-left">Active</strong>
-            </div>
-          </div>
-        </Card>
+            {!isSkeleton ? (
+              <div className="p-4 space-y-2 text-sm">
+                <div className="flex justify-between">
+                  <span>Legal Business Name:</span>
+                  <strong>Proct & Gamb Industries</strong>
+                </div>
+                <div className="flex justify-between">
+                  <span>Brand Name:</span>
+                  <strong>P&G Industries</strong>
+                </div>
+                <div className="flex justify-between">
+                  <span>Contact Number:</span>
+                  <strong>+91-9123456789</strong>
+                </div>
+                <div className="flex justify-between">
+                  <span>Email-ID:</span>
+                  <strong>aboutus@pgindia.com</strong>
+                </div>
+                <div className="flex justify-between">
+                  <span>Line of Business:</span>
+                  <strong>FMCG</strong>
+                </div>
+                <div className="flex justify-between">
+                  <span>State:</span>
+                  <strong>Maharashtra</strong>
+                </div>
+                <div className="flex justify-between">
+                  <span>Pin Code:</span>
+                  <strong>201014</strong>
+                </div>
+                <div className="flex justify-between">
+                  <span>Status:</span>
+                  <strong className="text-green-600 text-left">Active</strong>
+                </div>
+              </div>
+            ) : (
+              <SupplierSkeleton />
+            )}
+          </Card>
+        </>
       )}
 
       <div className="flex z-4 p-4 mt-4 gap-4 fixed bottom-0 self-center bg-white border border-white justify-center w-full">
