@@ -21,4 +21,19 @@ const ONBOARDING_END_POINTS = {
     enquiryStatus: BASE_URL + '/api/enquiry'
 }
 
-export{ BASE_URL, ONBOARDING_END_POINTS, AUTH_TOKEN}
+const SERACH_ENDPOINTS={
+    searchBusiness:BASE_URL+'search/entity/search',
+    mapBusiness:BASE_URL+'search/entity/map',
+    mappedList:BASE_URL+'search/entity/map/list?supplierId='
+}
+
+const INVOICE_ENDPOINTS={
+    confirmInvoice:BASE_URL+'invoice/confirm-invoice',
+    invoiceDetails:BASE_URL+'invoice/details/',
+    getAllInvoices:BASE_URL+'invoice/list/',
+    getAllDueInvoces:BASE_URL+'invoice/list/due-invoices/',
+    getInvoiceByPaymentStatus:BASE_URL+'invoice/payment-status/'
+
+}
+
+export{ BASE_URL, ONBOARDING_END_POINTS,SERACH_ENDPOINTS,INVOICE_ENDPOINTS,AUTH_TOKEN}
