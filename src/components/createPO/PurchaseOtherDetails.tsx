@@ -124,9 +124,7 @@ const PurchaseOthersDetails = ({
   };
 
   const handleSkip = () => {
-    toast({
-      description: "Skipped term description section",
-    });
+       setActiveStep(activeStep + 1);
   };
 
   const handleNext = () => {

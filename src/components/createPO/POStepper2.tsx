@@ -1,27 +1,13 @@
-import React, { useState, useEffect } from "react";
-import { ONBOARDING_STEPS } from "@/constants/onboarding";
-import { useAppSelector } from "@/store/hooks";
-
-// Mock data for demonstration
-// const ONBOARDING_STEPS = [
-//   { label: "Step 1" },
-//   { label: "Step 2" },
-//   { label: "Step 3" },
-//   { label: "Step 4" },
-//   { label: "Step 5" },
-// ];
-
 const STEP_ARRAY = [
   "Purchase Information",
   "Item Details",
   "Quality Details",
   "Item Pricing",
   "Other Details",
-  "Review" 
+  "Review",
 ];
 
 const OnboardingStepper2 = ({ activeStep }: { activeStep: number }) => {
-//   const { currentStep } = useAppSelector((state) => state.onboarding);
   return (
     <div className="fixed flex items-center justify-center w-full py-3 bg-gradient-to-b from-blue-300 to-blue-500 z-30 pb-8">
       <div className="flex items-center justify-center relative">
@@ -166,72 +152,21 @@ const OnboardingStepper2 = ({ activeStep }: { activeStep: number }) => {
                   />
                 )}
               </div>
-              {/* FIXME: */}
-              {/* Step label with enhanced animation */}
-              {/* <div
-                className={`mt-3 transition-all duration-500 transform ${
-                  idx === activeStep
-                    ? "opacity-100 scale-100 translate-y-0"
-                    : "opacity-0 scale-90 translate-y-2"
-                }`}
-                style={{
-                  position: "absolute",
-                  top: "45px",
-                  left: "50%",
-                  transform: `translateX(-50%) ${
-                    idx === activeStep
-                      ? "translateY(0) scale(1)"
-                      : "translateY(8px) scale(0.9)"
-                  }`,
-                  whiteSpace: "nowrap",
-                }}
-              >
-                <div
-                  className={`px-2 py-1 rounded-md text-xs font-semibold ${
-                    idx === activeStep
-                      ? "bg-white text-gray-800 shadow-lg"
-                      : "text-gray-600"
-                  }`}
-                  style={{
-                    animation:
-                      idx === activeStep
-                        ? "labelGlow 2s ease-in-out infinite"
-                        : "none",
-                  }}
-                >
-                  {step.label}
-                </div>
-              </div> */}
             </div>
-            {/* <p className="text-color-black">some</p> */}
-            {/* <div
-              style={{
-                marginTop: 10,
-                position: "absolute",
-                // maxWidth: "16px",
-                // marginLeft: -10,
-              }}
-              className="flex justify-center w-full left-0 top-9"
-            >
-              <p className="text-[13px]"> {step.label}</p>
-            </div> */}
           </div>
         ))}
       </div>
-        {/* <p>{STEP_ARRAY[currentStep]}</p> */}
-        <div style={{
-                      marginTop: 10,
-                      position: "absolute",
-                      // maxWidth: "16px",
-                      // marginLeft: -10,
-                    }} className="flex justify-center w-full left-0 top-8 py-2 text-white font-bold">
-                  <p
-                    className="text-[15px]"
-                  >
-                    {" "}
-                    Purchase Order
-                  </p>
-                </div>
+      {/* <p>{STEP_ARRAY[currentStep]}</p> */}
+      <div
+        style={{
+          marginTop: 10,
+          position: "absolute",
+          
+        }}
+        className="flex justify-center w-full left-0 top-8 py-2 text-white font-bold"
+      >
+        <p className="text-[15px]">{STEP_ARRAY[activeStep]}</p>
+      </div>
 
       {/* Custom styles */}
       <style>{`
@@ -313,57 +248,5 @@ const OnboardingStepper2 = ({ activeStep }: { activeStep: number }) => {
     </div>
   );
 };
-
-// Demo component to test the stepper
-// const StepperDemo = () => {
-//   const [currentStep, setCurrentStep] = useState(0);
-
-//   useEffect(() => {
-//     const interval = setInterval(() => {
-//       setCurrentStep((prev) => (prev + 1) % (ONBOARDING_STEPS.length + 1));
-//     }, 2000);
-
-//     return () => clearInterval(interval);
-//   }, []);
-
-//   return (
-//     <div className="min-h-screen bg-gray-100">
-//       <OnboardingStepper2 activeStep={currentStep} />
-
-//       <div className="pt-20 px-8 text-center">
-//         <h1 className="text-2xl font-bold mb-4">Animated Stepper Demo</h1>
-//         <p className="text-gray-600 mb-8">
-//           Current Step: {currentStep + 1} / {ONBOARDING_STEPS.length}
-//         </p>
-
-//         <div className="flex justify-center gap-4 flex-wrap">
-//           {ONBOARDING_STEPS.map((_, idx) => (
-//             <button
-//               key={idx}
-//               onClick={() => setCurrentStep(idx)}
-//               className={`px-4 py-2 rounded-lg font-medium transition-all duration-200 ${
-//                 currentStep === idx
-//                   ? "bg-yellow-400 text-gray-800 shadow-lg"
-//                   : "bg-white text-gray-600 hover:bg-gray-50 shadow-md"
-//               }`}
-//             >
-//               Step {idx + 1}
-//             </button>
-//           ))}
-//           <button
-//             onClick={() => setCurrentStep(-1)}
-//             className={`px-4 py-2 rounded-lg font-medium transition-all duration-200 ${
-//               currentStep === -1
-//                 ? "bg-red-400 text-white shadow-lg"
-//                 : "bg-white text-gray-600 hover:bg-gray-50 shadow-md"
-//             }`}
-//           >
-//             Reset
-//           </button>
-//         </div>
-//       </div>
-//     </div>
-//   );
-// };
 
 export default OnboardingStepper2;
