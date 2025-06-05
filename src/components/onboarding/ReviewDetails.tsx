@@ -38,9 +38,6 @@ const ReviewDetails = ({
     if(errorDetails.title == 'Success'){
         navigate('/dashboard')
       }
-    setTimeout(() => {
-      dispatch(updateErrorDetails({title: null, displayError: null, success: null}))
-    },5000)
   }
 
   useEffect(() => {
