@@ -7,6 +7,7 @@ import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { setCurrentStep } from "@/store/slices/onboardingSlice";
 import ErrorModal from "@/error/Error";
 import { updateErrorDetails } from "@/store/slices/errorSlice";
+import { updateLoadingDetails } from "@/store/slices/LoadingSlice";
 
 const docList = [
   { label: "PAN Card", required: true, fieldName: "panCard" },
@@ -69,6 +70,7 @@ const OnboardingDocumentDetails = ({
     e.preventDefault();
     try {
       // setDisplayError(null);
+      dispatch(updateLoadingDetails({isLoading: true}))
       updateErrorDetails({ title: null, displayError: null, success: null })
       const res = await onBoardingService.addDocuments({
         documentInfoReqList: Object.keys(docs).map((key) => ({
@@ -90,6 +92,8 @@ const OnboardingDocumentDetails = ({
       // setDisplayError(error);
       updateErrorDetails({ title: 'Error', displayError: error, success: false })
       return;
+    } finally{
+      dispatch(updateLoadingDetails({isLoading: false}))
     }
 
     dispatch(setCurrentStep(6));

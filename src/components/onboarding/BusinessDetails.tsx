@@ -28,6 +28,7 @@ import React from "react";
 import ErrorModal from "@/error/Error";
 import ValidationErrorModal from "@/error/ValidationError";
 import { updateErrorDetails } from "@/store/slices/errorSlice";
+import { updateLoadingDetails } from "@/store/slices/LoadingSlice";
 
 // const requiredVals = ["legalBusinessName", "businessType", "b2bId"];
 const requiredVals = ["legalBusinessName", "businessType"];
@@ -164,6 +165,7 @@ const BusinessDetails = ({
     }
 
     try {
+      dispatch(updateLoadingDetails({isLoading: true}))
       dispatch(
         updateBusinessDetails({
           ...formValues,
@@ -217,6 +219,8 @@ const BusinessDetails = ({
         updateErrorDetails({ title: "Error", displayError: error, success: false })
       );
       return;
+    } finally{
+      dispatch(updateLoadingDetails({isLoading: false}))
     }
 
     // Update Redux store

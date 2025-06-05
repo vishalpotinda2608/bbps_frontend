@@ -15,6 +15,7 @@ import { PIN_REGEX } from "@/constants/regex";
 import onBoardingService from "@/services/api/onBoardingService";
 import ErrorModal from "@/error/Error";
 import { updateErrorDetails } from "@/store/slices/errorSlice";
+import { updateLoadingDetails } from "@/store/slices/LoadingSlice";
 
 const addressTypes = [
   { value: "REGISTERED ADDRESS", label: "REGISTERED ADDRESS" },
@@ -216,6 +217,7 @@ const OnboardingAddress = ({
       //     ...formVals
       //   })
       // );
+      dispatch(updateLoadingDetails({isLoading: true}))
       dispatch(
         updateAddress({
           ...formVals,
@@ -248,6 +250,8 @@ const OnboardingAddress = ({
       // setDisplayError(error);
       updateErrorDetails({ title: "Error", displayError: error, success: false })
       return;
+    } finally {
+      dispatch(updateLoadingDetails({isLoading: false}))
     }
 
     // Update Redux store

@@ -9,6 +9,7 @@ import ValidationErrorModal from "@/error/ValidationError";
 import { useNavigate } from "react-router-dom";
 import { updateErrorDetails } from "@/store/slices/errorSlice";
 import { title } from "process";
+import { updateLoadingDetails } from "@/store/slices/LoadingSlice";
 
 const ReviewDetails = ({
   activeStep,
@@ -30,12 +31,14 @@ const ReviewDetails = ({
   if (count >= 10) {
     setCount(0);
     clearInterval(intervelRef.current);
+    dispatch(updateLoadingDetails({isLoading: false}))
     // setDisplayErrorModal("error");
     dispatch(updateErrorDetails({title: 'Error', displayError: 'Sorry unable to save your data', success: false}))
   }
 
   if(errorDetails.displayError){
     if(errorDetails.title == 'Success'){
+      dispatch(updateLoadingDetails({isLoading: false}))
         navigate('/dashboard')
       }
   }
@@ -43,6 +46,7 @@ const ReviewDetails = ({
   useEffect(() => {
     async function getDetails() {
       try {
+        dispatch(updateLoadingDetails({isLoading: true}))
         const deatils = await onBoardingService.getReviewDetails({
           mobileNumber: "9876453212",
           deviceId: "device456",
@@ -80,6 +84,8 @@ const ReviewDetails = ({
         // setDisplayError(error);
         dispatch(updateErrorDetails({title: "Error", displayError: error, success: false}))
         return;
+      } finally{
+        dispatch(updateLoadingDetails({isLoading: false}))
       }
     }
     getDetails();
@@ -88,6 +94,7 @@ const ReviewDetails = ({
   const clickHandler = async () => {
     try {
       // setDisplayError(null);
+      dispatch(updateLoadingDetails({isLoading: true}))
       dispatch(updateErrorDetails({title: null, displayError: null, success: null}))
       const res = await onBoardingService.SubmitReviewDetails();
       const requestId = res.requestId;
@@ -100,12 +107,14 @@ const ReviewDetails = ({
             dispatch(updateErrorDetails({title: "Success", displayError: 'Onboarding process completed', success: true}))
             clearInterval(intervelRef.current);
             setCount(0);
+            // dispatch(updateLoadingDetails({isLoading: false}))
           }
         } catch(error){
           console.log(error)
         } finally{
           console.log('----------------------running-------------------------running--------------------------')
           setCount((preValu) => preValu + 1);
+          // dispatch(updateLoadingDetails({isLoading: false}))
         }
       }, 2000);
     } catch (error) {
@@ -116,6 +125,8 @@ const ReviewDetails = ({
       // setDisplayError(error);
       dispatch(updateErrorDetails({title: "Error", displayError: error, success: false}))
       return;
+    } finally{
+      // dispatch(updateLoadingDetails({isLoading: false}))
     }
   };
 

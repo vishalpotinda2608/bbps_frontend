@@ -18,6 +18,7 @@ import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { setCurrentStep, updateBankAccountDetails } from "@/store/slices/onboardingSlice";
 import ErrorModal from "@/error/Error";
 import { updateErrorDetails } from "@/store/slices/errorSlice";
+import { updateLoadingDetails } from "@/store/slices/LoadingSlice";
 
 const accountTypeOptions = [
   { label: "SAVINGS", value: "SAVINGS" },
@@ -141,6 +142,7 @@ const OnboardingBankAccount = ({
       //     ...formVals
       //   })
       // );
+      dispatch(updateLoadingDetails({isLoading: true}))
       dispatch(
         updateBankAccountDetails({
           businessVpa: formVals.busVpa,
@@ -172,6 +174,8 @@ const OnboardingBankAccount = ({
       // setDisplayError(error);
       updateErrorDetails({ title: 'Error', displayError: error, success: false })
       return;
+    } finally{
+      dispatch(updateLoadingDetails({isLoading: false}))
     }
 
     // Update Redux store

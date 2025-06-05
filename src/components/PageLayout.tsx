@@ -5,6 +5,11 @@ import { BHARAT_CONNECT } from "@/constants/images";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import ValidationErrorModal from "@/error/ValidationError";
 import { updateErrorDetails } from "@/store/slices/errorSlice";
+import CircularIndeterminate from "./LoadingSpinner";
+import LoadingSpinner from "./LoadingSpinner";
+// import * as React from 'react';
+// import CircularProgress from "@mui/material/CircularProgress";
+// import Box from "@mui/material/Box";
 
 interface PageLayoutProps {
   children: React.ReactNode;
@@ -24,6 +29,7 @@ const PageLayout: React.FC<PageLayoutProps> = ({
   const { isNewUser } = useAppSelector((state) => state.auth);
   const { errorDetails } = useAppSelector((state) => state.error);
   const dispatch = useAppDispatch();
+  const {loadingDetails} = useAppSelector((state) => state.loading)
 
   if (errorDetails.displayError) {
     setTimeout(() => {
@@ -39,14 +45,21 @@ const PageLayout: React.FC<PageLayoutProps> = ({
     );
   };
 
-  if(errorDetails.displayError){
+  if (errorDetails.displayError) {
     setTimeout(() => {
-      dispatch(updateErrorDetails({title: null, displayError: null, success: null}))
-    },5000)
+      dispatch(
+        updateErrorDetails({ title: null, displayError: null, success: null })
+      );
+    }, 5000);
   }
 
   return (
     <div className="min-h-[calc(100vh-56px)] bg-white flex flex-col pb-20">
+      {/* <Box sx={{ display: "flex" }}>
+        <CircularProgress />
+      </Box> */}
+      {/* <CircularIndeterminate />  */}
+      {loadingDetails.isLoading && <LoadingSpinner/>}
       <ValidationErrorModal
         // title="Error"
         title={errorDetails.title}

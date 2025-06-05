@@ -11,6 +11,7 @@ import ValidationErrorModal from "@/error/ValidationError";
 // import { title } from "process";
 import ErrorModal from "@/error/Error";
 import { updateErrorDetails } from "@/store/slices/errorSlice";
+import { updateLoadingDetails } from "@/store/slices/LoadingSlice";
 
 const requiredVals = ["panNumber", "nameOnCard", "b2bId"];
 
@@ -104,6 +105,7 @@ const PanValidaionScreen = ({
 
   const handleCheckEligibility = async (event) => {
     event.preventDefault();
+    dispatch(updateLoadingDetails({isLoading: true}))
     const response = await onBoardingService.panVerify({
       pan: formValu.panNumber,
       registeredName: formValu.nameOnCard,
@@ -143,6 +145,7 @@ const PanValidaionScreen = ({
         "--------------------------------------Setting Error--------------------------"
       );
     }
+    dispatch(updateLoadingDetails({isLoading: false}))
     console.log("-----------------------------------",error,"-------------------------------")
   };
 

@@ -6,7 +6,7 @@ import { ValidatedInput } from "../ui/validated-input";
 import { B2BID_REGEX } from "@/constants/regex";
 // import onBoardingService, { generateB2bId } from "@/services/api/onBoardingService";
 import { useSelector } from "react-redux";
-import { useAppSelector } from "@/store/hooks";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import arrowSvg from "../../assets/arrow-down-filled-triangle-svgrepo-com.svg";
 import { optional } from "zod";
 import CustomDropDown from "../ui/customDropDown";
@@ -15,6 +15,7 @@ import CustomToolTip from "../ui/customToolTip";
 import DownCaretIcon from "../ui/down-caret";
 import { CloudCog } from "lucide-react";
 import onBoardingService from "@/services/api/onBoardingService";
+import { updateLoadingDetails } from "@/store/slices/LoadingSlice";
 
 const defaultB2bIdOptions = [
   { value: "BBPSZAPP234", label: "BBPSZAPP234" },
@@ -70,6 +71,7 @@ const B2bIdSection = ({
     text2: "",
     text3: "",
   });
+  const dispatch = useAppDispatch()
   // const [dropDown1, setDropDown1]
 
   useEffect(() => {
@@ -155,6 +157,7 @@ const B2bIdSection = ({
     console.log(finalCustB2BId);
 
     setIsVerifying(true);
+    dispatch(updateLoadingDetails({isLoading: true}))
     const verifyResp = await onBoardingService.verifyCustomId({
       b2bId: finalCustB2BId,
       // geoCode: window.localStorage.getItem("location"),
@@ -186,6 +189,7 @@ const B2bIdSection = ({
       setIsVerified(false);
     }
     setIsVerifying(false);
+    dispatch(updateLoadingDetails({isLoading: false}))
     // setIsVerifying(true);
     // Simulate API call to verify B2B ID
     // await new Promise((resolve) => setTimeout(resolve, 5000));

@@ -27,6 +27,7 @@ import SavedSuppliers from "./components/search/SavedSuppliers";
 import SavedSupplier from "./pages/SavedSupplier";
 import StepperDemo from "./components/ui/stepers/animated-onboarding-stepper";
 import StepperDemo2 from "./components/ui/stepers/animated-onboardin-steeper2";
+import CircularIndeterminate from "./components/LoadingSpinner";
 
 Modal.setAppElement('#root');
 
@@ -77,6 +78,7 @@ const App = () => {
             <BrowserRouter>
               <Toaster />
               <Sonner />
+              {/* <CircularIndeterminate /> */}
               <Routes>
                 {isNewUser ? <Route path="/" element={<Onboarding />} /> : <Route path="/" element={<Dashboard />} />}
                 <Route path="/dashboard" element={<Dashboard />} />
