@@ -18,6 +18,7 @@ import {
   updateBusinessIdentifier,
 } from "@/store/slices/onboardingSlice";
 import { updateErrorDetails } from "@/store/slices/errorSlice";
+import { updateLoadingDetails } from "@/store/slices/LoadingSlice";
 
 const businessIdentifierOptions = [
   { label: "GSTIN", value: "GSTIN" },
@@ -159,12 +160,14 @@ const OnboardingBusinessIdentifier = ({
   const handleContinue = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
+      dispatch(updateLoadingDetails({isLoading: true}))
       dispatch(
         updateBusinessIdentifier({
           ...identifierValue,
         })
       );
       // setDisplayError(null);
+      // dispatch(updateLoadingDetails({isLoading: true}))
       updateErrorDetails({ title: null, displayError: null, success: null })
 
       const res = await onBoardingService.addBusinessIdentifier([
@@ -195,6 +198,8 @@ const OnboardingBusinessIdentifier = ({
       // setDisplayError(error);
       updateErrorDetails({ title: "Error", displayError: error, success: false })
       return;
+    } finally{
+      dispatch(updateLoadingDetails({isLoading: false}))
     }
 
     // Update Redux store

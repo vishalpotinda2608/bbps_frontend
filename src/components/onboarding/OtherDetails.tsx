@@ -17,6 +17,7 @@ import {
 } from "@/store/slices/onboardingSlice";
 import ErrorModal from "@/error/Error";
 import { updateErrorDetails } from "@/store/slices/errorSlice";
+import { updateLoadingDetails } from "@/store/slices/LoadingSlice";
 
 const OtherDetails = ({
   activeStep,
@@ -105,6 +106,7 @@ const OtherDetails = ({
       //     ...formVals
       //   })
       // );
+      dispatch(updateLoadingDetails({isLoading: true}))
       dispatch(
         updateOtherDetails({
           alternateContNum: formVals.contactNumber,
@@ -135,6 +137,8 @@ const OtherDetails = ({
       // setDisplayError(error);
       updateErrorDetails({ title: "Error", displayError: error, success: false })
       return;
+    } finally{
+      dispatch(updateLoadingDetails({isLoading: false}))
     }
 
     // Update Redux store
