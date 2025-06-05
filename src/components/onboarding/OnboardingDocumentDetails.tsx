@@ -3,9 +3,10 @@ import PageLayout from "../PageLayout";
 import { Paperclip } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import onBoardingService from "@/services/api/onBoardingService";
-import { useAppDispatch } from "@/store/hooks";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { setCurrentStep } from "@/store/slices/onboardingSlice";
 import ErrorModal from "@/error/Error";
+import { updateErrorDetails } from "@/store/slices/errorSlice";
 
 const docList = [
   { label: "PAN Card", required: true, fieldName: "panCard" },
@@ -33,6 +34,15 @@ const OnboardingDocumentDetails = ({
   const dispatch = useAppDispatch();
   const [displayError, setDisplayError] = React.useState(null);
   // const [base64FileData, setBase64FileData] = React.useState(null);
+  const { errorDetails } = useAppSelector((state) => state.error);
+
+  if (errorDetails.displayError) {
+      setTimeout(() => {
+        dispatch(
+          updateErrorDetails({ title: null, displayError: null, success: null })
+        );
+      }, 5000);
+    }
 
   const handleFileChange = (event) => {
     const file = event.target.files[0];
@@ -58,7 +68,8 @@ const OnboardingDocumentDetails = ({
   const submitHandler = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      setDisplayError(null);
+      // setDisplayError(null);
+      updateErrorDetails({ title: null, displayError: null, success: null })
       const res = await onBoardingService.addDocuments({
         documentInfoReqList: Object.keys(docs).map((key) => ({
           // if(docs[key]){
@@ -76,7 +87,8 @@ const OnboardingDocumentDetails = ({
         "---------------------%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%",
         error
       );
-      setDisplayError(error);
+      // setDisplayError(error);
+      updateErrorDetails({ title: 'Error', displayError: error, success: false })
       return;
     }
 
@@ -84,18 +96,18 @@ const OnboardingDocumentDetails = ({
     setActiveStep(6);
   };
 
-  const handleClearError = () => {
-    setDisplayError(null);
-  };
+  // const handleClearError = () => {
+  //   setDisplayError(null);
+  // };
 
   return (
     <form onSubmit={submitHandler} className="mt-24">
-      <ErrorModal
+      {/* <ErrorModal
         title="Error"
         errorMessage={displayError}
         open={displayError ? true : false}
         clearError={handleClearError}
-      ></ErrorModal>
+      ></ErrorModal> */}
       <div className="flex-1 flex flex-col px-4 mt-3 self-center w-full">
         <div className="mb-3">
           <span className="block text-base font-semibold">Note</span>

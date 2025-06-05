@@ -8,8 +8,9 @@ import B2bIdSection from "./B2bIdSection";
 import { Button } from "../ui/button";
 import { updatePanValidation } from "@/store/slices/onboardingSlice";
 import ValidationErrorModal from "@/error/ValidationError";
-import { title } from "process";
+// import { title } from "process";
 import ErrorModal from "@/error/Error";
+import { updateErrorDetails } from "@/store/slices/errorSlice";
 
 const requiredVals = ["panNumber", "nameOnCard", "b2bId"];
 
@@ -40,6 +41,7 @@ const PanValidaionScreen = ({
   });
   const dispatch = useAppDispatch();
   const [permaDisable, setPermaDisable] = useState(false);
+  const {errorDetails} = useAppSelector((state) => state.error)
   //   const onVerifiedAPIHandler = (isVerified, panNumber) => {
   //     dispatch;
   //   };
@@ -48,6 +50,12 @@ const PanValidaionScreen = ({
     formValu.b2bId,
     "---------------------"
   );
+
+  if(errorDetails.displayError){
+      setTimeout(() => {
+        dispatch(updateErrorDetails({title: null, displayError: null, success: null}))
+      },5000)
+    }
 
   useEffect(() => {
     setError(requiredVals.filter((valu) => panValidation[valu] == ""));
@@ -107,11 +115,12 @@ const PanValidaionScreen = ({
       setForrmValu((preValu) => ({ ...preValu, b2bId: response.data.b2bId }));
       setPermaDisable(false);
       setIsPanVerified(true);
-      setDisplayError({
-        title: "PAN Validation Successful!",
-        errorMessage:
-          "Please proceed with creating unique B2B ID for your account.",
-      });
+      // setDisplayError({
+      //   title: "PAN Validation Successful!",
+      //   errorMessage:
+      //     "Please proceed with creating unique B2B ID for your account.",
+      // });
+      dispatch(updateErrorDetails({title: "PAN Validation Successful!", displayError: 'Please proceed with creating unique B2B ID for your account.', success: true}))
       dispatch(
         updatePanValidation({
           panNumber: formValu.panNumber,
@@ -124,11 +133,12 @@ const PanValidaionScreen = ({
         setPermaDisable(true);
       }
       setIsPanVerified(false);
-      setDisplayError({
-        title: "Duplicate PAN!",
-        errorMessage:
-          "Please login using the mobile number assigned to B2B Id.",
-      });
+      // setDisplayError({
+      //   title: "Duplicate PAN!",
+      //   errorMessage:
+      //     "Please login using the mobile number assigned to B2B Id.",
+      // });
+      dispatch(updateErrorDetails({title: "Duplicate PAN!", displayError: 'Please login using the mobile number assigned to B2B Id.', success: false}))
       console.log(
         "--------------------------------------Setting Error--------------------------"
       );
@@ -160,16 +170,18 @@ const PanValidaionScreen = ({
   const handleDisplayError = (errorMessage: {
     title: string;
     errorMessage: string;
+    success: boolean
   }) => {
-    setDisplayError(errorMessage);
+    // setDisplayError(errorMessage);
+    dispatch(updateErrorDetails({title: errorMessage.title, displayError: errorMessage.errorMessage, success: errorMessage.success}))
   };
 
-  const handleClearError = () => {
-    setDisplayError({ title: "", errorMessage: "" });
-    console.log(
-      "--------------------------------------Clearing Error--------------------------"
-    );
-  };
+  // const handleClearError = () => {
+  //   setDisplayError({ title: "", errorMessage: "" });
+  //   console.log(
+  //     "--------------------------------------Clearing Error--------------------------"
+  //   );
+  // };
 
   return (
     <div className="min-h-screen">
@@ -177,7 +189,7 @@ const PanValidaionScreen = ({
         className="flex flex-col gap-5 flex-1 mx-5 px-2 mt-8 self-center"
         onSubmit={() => goToOnboarding(formValu.b2bId)}
       >
-        <ValidationErrorModal
+        {/* <ValidationErrorModal
           title={displayError.title}
           errorMessage={displayError.errorMessage}
           open={displayError.title != "" ? true : false}
@@ -188,7 +200,7 @@ const PanValidaionScreen = ({
               ? true
               : false
           }
-        ></ValidationErrorModal>
+        ></ValidationErrorModal> */}
         <div>
           <label className="block mb-1 text-[15px] font-semibold text">
             Buyer Mobile Number<span className="text-[#ea384c] ml-1">*</span>

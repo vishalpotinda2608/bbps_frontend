@@ -16,6 +16,7 @@ import {
   updateOtherDetails,
 } from "@/store/slices/onboardingSlice";
 import ErrorModal from "@/error/Error";
+import { updateErrorDetails } from "@/store/slices/errorSlice";
 
 const OtherDetails = ({
   activeStep,
@@ -36,6 +37,7 @@ const OtherDetails = ({
   const dispatch = useAppDispatch();
   const [notShowSubm, setNotShowSubm] = React.useState(true);
   const [displayError, setDisplayError] = React.useState(null);
+  const { errorDetails } = useAppSelector((state) => state.error);
 
   // useEffect(() => {
   //   async function getDetails() {
@@ -56,6 +58,14 @@ const OtherDetails = ({
   //   }
   //   getDetails();
   // }, []);
+
+  if (errorDetails.displayError) {
+        setTimeout(() => {
+          dispatch(
+            updateErrorDetails({ title: null, displayError: null, success: null })
+          );
+        }, 5000);
+      }
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setNotShowSubm(true);
@@ -103,7 +113,8 @@ const OtherDetails = ({
           din: formVals.din,
         })
       );
-      setDisplayError(null);
+      // setDisplayError(null);
+      updateErrorDetails({ title: null, displayError: null, success: null })
 
       const res = await onBoardingService.addOtherDetails({
         alternateMobile: formVals.contactNumber,
@@ -121,7 +132,8 @@ const OtherDetails = ({
         "---------------------%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%",
         error
       );
-      setDisplayError(error);
+      // setDisplayError(error);
+      updateErrorDetails({ title: "Error", displayError: error, success: false })
       return;
     }
 
@@ -140,9 +152,9 @@ const OtherDetails = ({
     console.log("-----------------------------------------", formVals);
   };
 
-  const handleClearError = () => {
-    setDisplayError(null);
-  };
+  // const handleClearError = () => {
+  //   setDisplayError(null);
+  // };
 
   const skipHandler = () => {
     setActiveStep(5)
@@ -155,12 +167,12 @@ const OtherDetails = ({
       onSubmit={handleContinue}
     >
       {/* Alternate contact Number */}
-      <ErrorModal
+      {/* <ErrorModal
         title="Error"
         errorMessage={displayError}
         open={displayError ? true : false}
         clearError={handleClearError}
-      ></ErrorModal>
+      ></ErrorModal> */}
       <div>
         <div className="flex items-center justify-between">
           <label className="block text-[15px] font-semibold ">

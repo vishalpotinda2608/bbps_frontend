@@ -225,8 +225,13 @@ const dummyReviewDetails = {
 const onBoardingService = {
   // Check User
   checkUser: async () => {
-    const response = await httpClient.get(ONBOARDING_END_POINTS.checkUser)
-    return response.data
+    // const response = await httpClient.get(ONBOARDING_END_POINTS.checkUser)
+    // return response.data
+    return {
+      data: {
+        userExists: false
+      }
+    }
   },
 
   equiryStatus: async (requestId: string) => {

@@ -46,7 +46,11 @@ const B2bIdSection = ({
   onChange: (value: string) => void;
   onVerify: (idIsVerified: boolean) => void;
   onCustomise: any;
-  errorInfo: (errorMessage: { title: string; errorMessage: string }) => void;
+  errorInfo: (errorMessage: {
+    title: string;
+    errorMessage: string;
+    success: boolean;
+  }) => void;
   onVerifyComplete: (value: boolean) => void;
   isCustomise: boolean;
 }) => {
@@ -137,6 +141,7 @@ const B2bIdSection = ({
       errorInfo({
         title: "Error!",
         errorMessage: "Please enter a valid B2B ID to verify.",
+        success: false,
       });
       return;
     }
@@ -194,7 +199,11 @@ const B2bIdSection = ({
       //   title: "Success",
       //   description: "B2B ID is available",
       // });
-      errorInfo({ title: "Success!", errorMessage: "B2B ID is available." });
+      errorInfo({
+        title: "Success!",
+        errorMessage: "B2B ID is available.",
+        success: true,
+      });
       onChange(finalCustB2BId);
     } else {
       // // FIXME:
@@ -207,6 +216,7 @@ const B2bIdSection = ({
         title: "Error!",
         errorMessage:
           "The B2B ID already exists. Please retry new combination.",
+        success: false,
       });
     }
     // setIsVerifying(false);
@@ -442,7 +452,7 @@ const B2bIdSection = ({
                 </ul>
               )}
             </div> */}
-             <div className="w-[74px]">
+            <div className="w-[74px]">
               <ValidatedInput
                 className="bg-[var(--color-neutral-100)] text-[var(--color-text)] text-base border-none placeholder:text-[var(--color-neutral-500)] w-[74px] h-[48px] rounded-[9px] inline-block"
                 placeholder="Enter custom B2B ID"

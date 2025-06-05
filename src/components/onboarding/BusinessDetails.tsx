@@ -27,6 +27,7 @@ import onBoardingService from "@/services/api/onBoardingService";
 import React from "react";
 import ErrorModal from "@/error/Error";
 import ValidationErrorModal from "@/error/ValidationError";
+import { updateErrorDetails } from "@/store/slices/errorSlice";
 
 // const requiredVals = ["legalBusinessName", "businessType", "b2bId"];
 const requiredVals = ["legalBusinessName", "businessType"];
@@ -72,16 +73,19 @@ const BusinessDetails = ({
   const [displayError, setDisplayError] = React.useState(null);
   const [isEdit, setIsEdit] = useState(false);
   const [customB2bIdError, setCustomB2bIdError] = useState([]);
+  const { errorDetails } = useAppSelector((state) => state.error);
 
-  console.log(displayError);
+  // console.log(displayError);
   console.log(permDefault);
   console.log(error);
   console.log(businessDetails.legalBusinessName);
 
-  if(displayError){
+  if (errorDetails.displayError) {
     setTimeout(() => {
-      setDisplayError(null)
-    },4000)
+      dispatch(
+        updateErrorDetails({ title: null, displayError: null, success: null })
+      );
+    }, 5000);
   }
 
   useEffect(() => {
@@ -167,7 +171,10 @@ const BusinessDetails = ({
           lineOfBusiness: lineOfBusiness,
         })
       );
-      setDisplayError(null);
+      // setDisplayError(null);
+      dispatch(
+        updateErrorDetails({ title: null, displayError: null, success: null })
+      );
       if (isEdit) {
         // const response = await onBoardingService.editBusinessDetails({
         //   legalBusinessName: formValues.legalBusinessName,
@@ -205,7 +212,10 @@ const BusinessDetails = ({
         "---------------------%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%",
         error
       );
-      setDisplayError(error);
+      // setDisplayError(error);
+      dispatch(
+        updateErrorDetails({ title: "Error", displayError: error, success: false })
+      );
       return;
     }
 
@@ -286,9 +296,9 @@ const BusinessDetails = ({
     setError((preValu) => preValu.filter((valu) => valu != "businessType"));
   };
 
-  const handleClearError = () => {
-    setDisplayError(null);
-  };
+  // const handleClearError = () => {
+  //   setDisplayError(null);
+  // };
 
   // const onSubmit = async (event) => {
   //   if((!window.localStorage.getItem('location') || window.localStorage.getItem('location') == '') && notShowSubm){
@@ -325,13 +335,13 @@ const BusinessDetails = ({
       className="flex flex-col gap-5  flex-1 mx-5 px-2 mt-24 self-center"
       onSubmit={handleSaveContinue}
     >
-      <ValidationErrorModal
+      {/* <ValidationErrorModal
         title="Error"
         errorMessage={displayError}
         open={displayError ? true : false}
         clearError={handleClearError}
         success={false}
-      ></ValidationErrorModal>
+      ></ValidationErrorModal> */}
       {/* // FIXME: */}
       {/* <PanVerification onPanVerified={onVerifiedAPIHandler} /> */}
 
