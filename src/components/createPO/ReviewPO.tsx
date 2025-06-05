@@ -249,7 +249,7 @@ const ReviewPO = ({
 
        {/* Payment Milestone */}
        <div className="">
-      <h3 className=" text-lg font-medium mb-2">Payment Milestone</h3>
+      <h3 className=" text-lg font-medium mb-2 text-[var(--color-bharat-connect)]">Payment Milestone</h3>
       <div className="grid grid-cols-2 gap-4">
         <div>
           <p className="text-sm text-gray-600">Payment Date</p>
@@ -268,7 +268,7 @@ const ReviewPO = ({
 
      {/* Shipping Terms */}
      <div className="">
-      <h3 className=" text-lg font-medium mb-2">Shipping Terms</h3>
+      <h3 className=" text-lg font-medium mb-2 text-[var(--color-bharat-connect)]">Shipping Terms</h3>
       <div className="grid grid-cols-2 gap-4">
         <div>
           <p className="text-sm text-gray-600">Description</p>
@@ -287,7 +287,7 @@ const ReviewPO = ({
 
     {/* Contract Reference Details */}
     <div className="">
-      <h3 className=" text-lg font-medium mb-2">Contract Reference Details</h3>
+      <h3 className=" text-lg font-medium mb-2 text-[var(--color-bharat-connect)]">Contract Reference Details</h3>
       <div className="grid grid-cols-2 gap-4">
         <div>
           <p className="text-sm text-gray-600">Receipt Advice No.</p>
@@ -319,7 +319,7 @@ const ReviewPO = ({
     {/* Total Purchase Order Value */}
     <div className="mt-4  pt-4">
       <div className="">
-        <p className="font-medium text-lg">Total Purchase Order Value</p>
+        <p className="font-medium text-lg text-[var(--color-bharat-connect)]">Total Purchase Order Value</p>
         <p className="font-medium text-lg pt-2 rounded-[5px] p-1 bg-[var(--color-bg-bharat-connect)]">₹ 3000.00</p>
       </div>
     </div>
