@@ -2,14 +2,16 @@ import React from "react";
 import { ArrowLeft } from "lucide-react";
 import BottomNav from "./BottomNav";
 import { BHARAT_CONNECT } from "@/constants/images";
-import { useAppSelector } from "@/store/hooks";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import ValidationErrorModal from "@/error/ValidationError";
+import { updateErrorDetails } from "@/store/slices/errorSlice";
 
 interface PageLayoutProps {
   children: React.ReactNode;
   title?: string;
   onBack?: () => void;
   isHeader?: boolean;
-  isBottom?: boolean
+  isBottom?: boolean;
 }
 
 const PageLayout: React.FC<PageLayoutProps> = ({
@@ -17,13 +19,36 @@ const PageLayout: React.FC<PageLayoutProps> = ({
   title = "Sign Up",
   onBack,
   isHeader = true,
-  isBottom=true
-  
+  isBottom = true,
 }) => {
   const { isNewUser } = useAppSelector((state) => state.auth);
+  const { errorDetails } = useAppSelector((state) => state.error);
+  const dispatch = useAppDispatch();
+
+  if (errorDetails.displayError) {
+    setTimeout(() => {
+      dispatch(
+        updateErrorDetails({ title: null, displayError: null, success: null })
+      );
+    }, 4000);
+  }
+
+  const handleClearError = () => {
+    dispatch(
+      updateErrorDetails({ title: null, displayError: null, success: null })
+    );
+  };
 
   return (
     <div className="min-h-[calc(100vh-56px)] bg-white flex flex-col pb-20">
+      <ValidationErrorModal
+        // title="Error"
+        title={errorDetails.title}
+        errorMessage={errorDetails.displayError}
+        open={errorDetails.displayError ? true : false}
+        clearError={handleClearError}
+        success={errorDetails.success}
+      ></ValidationErrorModal>
       {/* Fixed header */}
       {isHeader && (
         <div
@@ -34,6 +59,14 @@ const PageLayout: React.FC<PageLayoutProps> = ({
             // marginTop: 16,
           }}
         >
+          {/* <ValidationErrorModal
+            // title="Error"
+            title={errorDetails.title}
+            errorMessage={errorDetails.displayError}
+            open={errorDetails.displayError ? true : false}
+            clearError={handleClearError}
+            success={errorDetails.success}
+          ></ValidationErrorModal> */}
           <button className="flex items-center" onClick={onBack}>
             <ArrowLeft className="mr-2 text-[#222] w-6 h-6" />
           </button>

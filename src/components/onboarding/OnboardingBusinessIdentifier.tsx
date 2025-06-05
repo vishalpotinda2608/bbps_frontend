@@ -17,6 +17,7 @@ import {
   setCurrentStep,
   updateBusinessIdentifier,
 } from "@/store/slices/onboardingSlice";
+import { updateErrorDetails } from "@/store/slices/errorSlice";
 
 const businessIdentifierOptions = [
   { label: "GSTIN", value: "GSTIN" },
@@ -79,6 +80,7 @@ const OnboardingBusinessIdentifier = ({
     othDocumentId: businessIdentifier.othDocumentId || "",
     othRegisteredName: businessIdentifier.othRegisteredName || "",
   });
+  const { errorDetails } = useAppSelector((state) => state.error);
   // useEffect(() => {
   //   async function getDetails() {
   //     const deatils = await onBoardingService.getBusinessIdentifier();
@@ -100,6 +102,14 @@ const OnboardingBusinessIdentifier = ({
   //   }
   //   getDetails();
   // }, []);
+
+  if (errorDetails.displayError) {
+    setTimeout(() => {
+      dispatch(
+        updateErrorDetails({ title: null, displayError: null, success: null })
+      );
+    }, 5000);
+  }
 
   useEffect(() => {
     if (
@@ -154,7 +164,8 @@ const OnboardingBusinessIdentifier = ({
           ...identifierValue,
         })
       );
-      setDisplayError(null);
+      // setDisplayError(null);
+      updateErrorDetails({ title: null, displayError: null, success: null })
 
       const res = await onBoardingService.addBusinessIdentifier([
         {
@@ -175,13 +186,14 @@ const OnboardingBusinessIdentifier = ({
       //   throw(response)
       // }
       // setDisplayError(null);
-      console.log(res)
+      console.log(res);
     } catch (error) {
       console.log(
         "---------------------%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%",
         error
       );
-      setDisplayError(error);
+      // setDisplayError(error);
+      updateErrorDetails({ title: "Error", displayError: error, success: false })
       return;
     }
 
@@ -220,21 +232,21 @@ const OnboardingBusinessIdentifier = ({
     }
   };
 
-  const handleClearError = () => {
-    setDisplayError(null);
-  };
+  // const handleClearError = () => {
+  //   setDisplayError(null);
+  // };
 
   return (
     <form
       className="flex flex-col gap-5 flex-1 mx-5 px-2 mt-24 self-center"
       onSubmit={handleContinue}
     >
-      <ErrorModal
+      {/* <ErrorModal
         title="Error"
         errorMessage={displayError}
         open={displayError ? true : false}
         clearError={handleClearError}
-      ></ErrorModal>
+      ></ErrorModal> */}
       <label className="block text-[18px] font-semibold ">
         Primary Business Identifier
         <span className="text-[#ea384c] ml-1">*</span>

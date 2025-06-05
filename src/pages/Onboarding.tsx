@@ -237,7 +237,9 @@ const Onboarding = () => {
               din: previousDetails.data.pan.businesses[0].din,
             })
           );
-          dispatch(setPanVerified(previousDetails.data.pan.panVerified));
+          // FIXME:
+          // dispatch(setPanVerified(previousDetails.data.pan.panVerified));
+          dispatch(setPanVerified(false));
           dispatch(
             updatePanValidation({
               buyerMobileNum: previousDetails.data.mobile,
@@ -257,7 +259,7 @@ const Onboarding = () => {
           );
         }
       } else {
-        // setIsStagePanVerification(true);
+        setIsStagePanVerification(true);
         dispatch(
           updatePanValidation({
             buyerMobileNum: previousDetails.data.mobile,

@@ -6,6 +6,7 @@ import supplierReducer from './slices/supplierSlice';
 import searchReducer from './slices/searchSlice';
 import authReducer from './slices/loginSlice';
 import dashboardReducer from './slices/dashboardSlice';
+import errorReducer from './slices/errorSlice'
 
 export const store = configureStore({
   reducer: {
@@ -15,6 +16,7 @@ export const store = configureStore({
     search: searchReducer,
     auth: authReducer,
     dashboard: dashboardReducer,
+    error: errorReducer,
   },
 });
 

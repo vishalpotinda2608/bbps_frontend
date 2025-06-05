@@ -1,5 +1,5 @@
 import onBoardingService from "@/services/api/onBoardingService";
-import { useAppSelector } from "@/store/hooks";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { setCurrentStep } from "@/store/slices/onboardingSlice";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import ErrorModal from "@/error/Error";
 import ValidationErrorModal from "@/error/ValidationError";
 import { useNavigate } from "react-router-dom";
+import { updateErrorDetails } from "@/store/slices/errorSlice";
+import { title } from "process";
 
 const ReviewDetails = ({
   activeStep,
@@ -22,19 +24,22 @@ const ReviewDetails = ({
   const [displayErrorModal, setDisplayErrorModal] = useState(null);
   const [count, setCount] = useState(0);
   const navigate = useNavigate();
+  const dispatch = useAppDispatch();
+  const {errorDetails} = useAppSelector((state) => state.error)
 
   if (count >= 10) {
     setCount(0);
     clearInterval(intervelRef.current);
-    setDisplayErrorModal("error");
+    // setDisplayErrorModal("error");
+    dispatch(updateErrorDetails({title: 'Error', displayError: 'Sorry unable to save your data', success: false}))
   }
 
-  if(displayErrorModal){
-    setTimeout(() => {
-      if(displayErrorModal == 'success'){
+  if(errorDetails.displayError){
+    if(errorDetails.title == 'Success'){
         navigate('/dashboard')
       }
-      setDisplayErrorModal(null)
+    setTimeout(() => {
+      dispatch(updateErrorDetails({title: null, displayError: null, success: null}))
     },5000)
   }
 
@@ -75,7 +80,8 @@ const ReviewDetails = ({
         setReviewDetails(deatils);
         console.log(deatils);
       } catch (error) {
-        setDisplayError(error);
+        // setDisplayError(error);
+        dispatch(updateErrorDetails({title: "Error", displayError: error, success: false}))
         return;
       }
     }
@@ -84,7 +90,8 @@ const ReviewDetails = ({
 
   const clickHandler = async () => {
     try {
-      setDisplayError(null);
+      // setDisplayError(null);
+      dispatch(updateErrorDetails({title: null, displayError: null, success: null}))
       const res = await onBoardingService.SubmitReviewDetails();
       const requestId = res.requestId;
       // let isSuccessReceived = false;
@@ -92,7 +99,8 @@ const ReviewDetails = ({
         try{
           const response = await onBoardingService.equiryStatus(requestId);
           if (response.message == "SUCCESS") {
-            setDisplayErrorModal("success");
+            // setDisplayErrorModal("success");
+            dispatch(updateErrorDetails({title: "Success", displayError: 'Onboarding process completed', success: true}))
             clearInterval(intervelRef.current);
             setCount(0);
           }
@@ -108,37 +116,38 @@ const ReviewDetails = ({
         "---------------------%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%",
         error
       );
-      setDisplayError(error);
+      // setDisplayError(error);
+      dispatch(updateErrorDetails({title: "Error", displayError: error, success: false}))
       return;
     }
   };
 
   const handleClearError = () => {
-    setDisplayError(null);
+    dispatch(updateErrorDetails({title: null, displayError: null, success: null}))
   };
   
-  const handleClearModalError = () => {
-    setDisplayErrorModal(null)
-  }
+  // const handleClearModalError = () => {
+  //   setDisplayErrorModal(null)
+  // }
 
   if (reviewDetails !== null) {
     return (
       <>
         <div className="flex flex-col gap-0  flex-1 mx-5 px-2 mt-24 self-center">
-          <ValidationErrorModal
+          {/* <ValidationErrorModal
             title={displayErrorModal == "success" ? "Success" : "Error"}
             errorMessage={displayErrorModal == "success" ? 'Onboarding process completed' : 'Sorry unable to save your data'}
             open={displayErrorModal ? true : false}
             clearError={handleClearModalError}
             success={displayErrorModal == "success" ? true : false}
-          />
-          <ValidationErrorModal
+          /> */}
+          {/* <ValidationErrorModal
             title="Error"
             errorMessage={displayError}
             open={displayError ? true : false}
             clearError={handleClearError}
             success={false}
-          ></ValidationErrorModal>
+          ></ValidationErrorModal> */}
           <h2 className="text-[20px] font-bold">Business Details</h2>
           <hr className="mb-2"></hr>
           <p>
@@ -455,8 +464,8 @@ const ReviewDetails = ({
     return (
       <ValidationErrorModal
         title="Error"
-        errorMessage={displayError}
-        open={displayError ? true : false}
+        errorMessage={errorDetails.displayError}
+        open={errorDetails.displayError ? true : false}
         clearError={handleClearError}
         success={false}
       ></ValidationErrorModal>

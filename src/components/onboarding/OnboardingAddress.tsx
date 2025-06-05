@@ -14,6 +14,7 @@ import { ValidatedInput } from "../ui/validated-input";
 import { PIN_REGEX } from "@/constants/regex";
 import onBoardingService from "@/services/api/onBoardingService";
 import ErrorModal from "@/error/Error";
+import { updateErrorDetails } from "@/store/slices/errorSlice";
 
 const addressTypes = [
   { value: "REGISTERED ADDRESS", label: "REGISTERED ADDRESS" },
@@ -108,6 +109,8 @@ const OnboardingAddress = ({
 
   const [error, setError] = React.useState([]);
   const [displayError, setDisplayError] = React.useState(null);
+  const { errorDetails } = useAppSelector((state) => state.error);
+  
 
   useEffect(() => {
     if (
@@ -122,6 +125,14 @@ const OnboardingAddress = ({
       (valu == "selectedState" && selectedState == "") ));
     }
   }, []);
+
+  if (errorDetails.displayError) {
+      setTimeout(() => {
+        dispatch(
+          updateErrorDetails({ title: null, displayError: null, success: null })
+        );
+      }, 5000);
+    }
 
   // Sync local state with Redux when component mounts
   // useEffect(() => {
@@ -212,7 +223,8 @@ const OnboardingAddress = ({
           addressType: selectedAddressType,
         })
       );
-      setDisplayError(null);
+      // setDisplayError(null);
+      updateErrorDetails({ title: null, displayError: null, success: null })
 
       const res = await onBoardingService.addAddressDetails({
         // addressType: formVals.addressType,
@@ -233,7 +245,8 @@ const OnboardingAddress = ({
       // setDisplayError(null);
     } catch (error) {
       console.log("---------------------%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%",error);
-      setDisplayError(error);
+      // setDisplayError(error);
+      updateErrorDetails({ title: "Error", displayError: error, success: false })
       return;
     }
 
@@ -265,9 +278,9 @@ const OnboardingAddress = ({
     }
   };
 
-  const handleClearError = () => {
-    setDisplayError(null)
-  } 
+  // const handleClearError = () => {
+  //   setDisplayError(null)
+  // } 
 
   return (
     <form
@@ -275,12 +288,12 @@ const OnboardingAddress = ({
       onSubmit={handleContinue}
     >
       {/* Address Type */}
-      <ErrorModal
+      {/* <ErrorModal
         title="Error"
         errorMessage={displayError}
         open={displayError ? true : false}
         clearError={handleClearError}
-      ></ErrorModal>
+      ></ErrorModal> */}
       <div>
         <div className="flex justify-between">
           <label className="block mb-1 text-[15px] font-semibold">

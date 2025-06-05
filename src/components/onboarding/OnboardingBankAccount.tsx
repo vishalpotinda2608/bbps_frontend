@@ -17,6 +17,7 @@ import onBoardingService from "@/services/api/onBoardingService";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { setCurrentStep, updateBankAccountDetails } from "@/store/slices/onboardingSlice";
 import ErrorModal from "@/error/Error";
+import { updateErrorDetails } from "@/store/slices/errorSlice";
 
 const accountTypeOptions = [
   { label: "SAVINGS", value: "SAVINGS" },
@@ -59,6 +60,7 @@ const OnboardingBankAccount = ({
   const [error, setError] = React.useState([]);
   const [notShowSubm, setNotShowSubm] = React.useState(true);
   const [displayError, setDisplayError] = React.useState(null);
+  const {errorDetails} = useAppSelector((state) => state.error)
 
   // useEffect(() => {
   //   async function getDetails() {
@@ -79,6 +81,14 @@ const OnboardingBankAccount = ({
   //   }
   //   getDetails();
   // }, []);
+
+  if (errorDetails.displayError) {
+        setTimeout(() => {
+          dispatch(
+            updateErrorDetails({ title: null, displayError: null, success: null })
+          );
+        }, 5000);
+      }
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setNotShowSubm(true);
@@ -140,7 +150,8 @@ const OnboardingBankAccount = ({
           beneficiaryName: formVals.beneficiary
         })
       );
-      setDisplayError(null);
+      // setDisplayError(null);
+      updateErrorDetails({ title: null, displayError: null, success: null })
 
       const res = await onBoardingService.addBankDetails([{
         businessId: businessDetails.b2bId,
@@ -158,7 +169,8 @@ const OnboardingBankAccount = ({
       // setDisplayError(null);
     } catch (error) {
       console.log("---------------------%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%",error);
-      setDisplayError(error);
+      // setDisplayError(error);
+      updateErrorDetails({ title: 'Error', displayError: error, success: false })
       return;
     }
 
@@ -190,9 +202,9 @@ const OnboardingBankAccount = ({
     // }
   }
 
-  const handleClearError = () => {
-    setDisplayError(null)
-  }
+  // const handleClearError = () => {
+  //   setDisplayError(null)
+  // }
   
   const skipHandler = () => {
       setActiveStep(4)
@@ -204,12 +216,12 @@ const OnboardingBankAccount = ({
       className="flex flex-col gap-3 flex-1 mx-5 px-2 mt-24 self-center"
       onSubmit={handleContinue}
     >
-      <ErrorModal
+      {/* <ErrorModal
         title="Error"
         errorMessage={displayError}
         open={displayError ? true : false}
         clearError={handleClearError}
-      ></ErrorModal>
+      ></ErrorModal> */}
       {/* Bank Nick Name and Skip */}
       <div className="flex items-center justify-between">
         <label className="block text-[15px] font-semibold ">Business VPA</label>
