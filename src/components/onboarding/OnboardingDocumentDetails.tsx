@@ -52,6 +52,8 @@ const OnboardingDocumentDetails = ({
   //     }, 5000);
   //   }
 
+  console.log('---------------------------------running2')
+
   const handleFileChange = (event) => {
     const file = event.target.files[0];
     if (file) {
@@ -67,6 +69,7 @@ const OnboardingDocumentDetails = ({
           [event.target.name]: event.target.value,
         }));
         console.log(event.target.value);
+        console.log(reader.result)
       };
       reader.readAsDataURL(file);
     }
@@ -75,6 +78,8 @@ const OnboardingDocumentDetails = ({
   // FIXME:
   const submitHandler = async (e: React.FormEvent) => {
     e.preventDefault();
+    console.log('---------------------------------running')
+    console.log('--------------------------------the image',docs.panCard)
     try {
       // setDisplayError(null);
       dispatch(updateLoadingDetails({isLoading: true}))
