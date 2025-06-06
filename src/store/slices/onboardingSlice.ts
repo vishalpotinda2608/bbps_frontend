@@ -62,7 +62,7 @@ interface OnboardingState {
   bankAccountDetails: BankAccountDetails;
   otherDetails: OtherDetails;
   isPanVerified: boolean;
-  currentStep: number;
+  currentStep: number | null;
   panNumber: string;
   panValidation: PanValidation;
   location : Location
@@ -118,7 +118,7 @@ const initialState: OnboardingState = {
     isLocationSet: false
   },
   isPanVerified: false,
-  currentStep: 0,
+  currentStep: null,
   panNumber: "",
 };
 
