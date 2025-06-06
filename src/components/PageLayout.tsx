@@ -101,7 +101,7 @@ const PageLayout: React.FC<PageLayoutProps> = ({
       {isHeader && <div style={{ height: 56 }} />}
       {/* Page content */}
       <div className="flex-1">{children}</div>
-      {!isNewUser && isBottom && <BottomNav />}
+      {isBottom && <BottomNav />}
     </div>
   );
 };

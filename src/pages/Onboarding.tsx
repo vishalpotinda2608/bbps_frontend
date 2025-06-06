@@ -349,13 +349,13 @@ const Onboarding = () => {
   };
   if (isStagePanVerification) {
     return (
-      <PageLayout title="PAN Validation" onBack={handleBack}>
+      <PageLayout title="PAN Validation" isBottom={false} onBack={handleBack}>
         <PanValidaionScreen goToOnboarding={handleGoToOnboarding} />
       </PageLayout>
     );
   } else {
     return (
-      <PageLayout title="Sign Up" onBack={handleBack}>
+      <PageLayout title="Sign Up" isBottom={false} onBack={handleBack}>
         <OnboardingStepper2 activeStep={activeStep} />
         {renderStep()}
       </PageLayout>
