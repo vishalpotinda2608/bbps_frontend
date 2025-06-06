@@ -203,6 +203,191 @@ const dummyReviewDetails = {
   requestId: "",
 };
 
+const userPreviousDetails = {
+    "statusCode": 200,
+    "status": "TS",
+    "message": "Request processed successfully",
+    "data": {
+        "mobile": "9876453212",
+        "alternateMobile": null,
+        "primaryEmail": null,
+        "contactDetails": [
+            {
+                "contactType": "MOBILE",
+                "countryCode": "+91",
+                "phoneNumber": "9876453212",
+                "email": "anmol@example.com",
+                "primaryContact": true
+            }
+        ],
+        "onboardingStatus": "NOT COMPLETED",//"COMPLETED" "NOT COMPLETED",
+        "status": "ACTIVE",
+        "appName": "App",
+        "created": "2025-05-29T12:52:39.813028",
+        "createdBy": null,
+        "updated": "2025-05-30T11:36:48.191505",
+        "updatedBy": null,
+        "deviceId": "device456",
+        "stage": "STAGE_PAN",
+        "pan": {
+            "panNumber": "ENOPD4688N",
+            "panType": "SOLE_PROP",
+            "registeredName": "TechPulse Pvt Ltd",
+            "panVerified": true,
+            "created": null,
+            "updated": "2025-05-30T15:52:05.259269",
+            "businesses": [
+                {
+                    "businessId": "BUSA3037BC114F8349BD8DA9A17CDA7116CE",
+                    "legalBusinessName": "muber Pvt Ltd",
+                    "brandName": "mukbb",
+                    "contactNumber": "9876453212",
+                    "businessType": "MICRO",
+                    "lineOfBusiness": "Software Development",
+                    "b2bId": null,
+                    "businessVerified": true,
+                    "cin": null,
+                    "din": null,
+                    "created": "2025-05-29T13:02:56.794795",
+                    "updated": "2025-05-30T10:47:58.295108",
+                    "address": {
+                        "addressType": "CORPORATE_OFFICE",
+                        "addressLine1": "123 Main Street",
+                        "addressLine2": "Apt 4B",
+                        "city": "Bangalore",
+                        "state": "KARNATAKA",
+                        "country": "INDIA",
+                        "pincode": "560097",
+                        "businessAddressVerified": true,
+                        "created": "2025-05-29T13:04:25.493828",
+                        "updated": "2025-05-29T13:12:01.579891"
+                    },
+                    "b2BIds": [
+                        {
+                            "b2bId": "B2B-TECH-ENO-SO-250529-175",
+                            "primaryIdentifier": {
+                                "documentId": "26PQeSX6789L1Z2",
+                                "documentName": "GSTIN",
+                                "businessIdentifierVerified": false,
+                                "created": "2025-05-30T10:47:58.293617",
+                                "updated": "2025-05-30T10:47:58.293643"
+                            },
+                            "type": "PUBLIC",
+                            "status": "ACTIVE",
+                            "bankAccount": {
+                                "businessVpa": "",
+                                "accountType": "SOD",
+                                "ifsc": "HDFC0001234",
+                                "accountNumber": "22222222222222",
+                                "beneficiaryName": "aaaaaaaaaaa",
+                                "alternateMobile": null,
+                                "primaryEmail": null,
+                                "bankAccountVerified": false,
+                                "created": "2025-05-30T10:43:24.199372",
+                                "updated": "2025-05-30T10:43:24.199415"
+                            },
+                            "created": "2025-05-29T13:02:56.796293",
+                            "lastUpdated": "2025-05-30T10:47:58.296611",
+                            "default": true
+                        }
+                    ],
+                    "bankAccounts": [
+                        {
+                            "businessVpa": "dono@bank",
+                            "accountType": "CURRENT",
+                            "ifsc": "HDFC0001235",
+                            "accountNumber": "153456785077",
+                            "beneficiaryName": "mari din",
+                            "alternateMobile": null,
+                            "primaryEmail": null,
+                            "bankAccountVerified": true,
+                            "created": "2025-05-29T13:04:54.767252",
+                            "updated": "2025-05-30T10:01:06.921968"
+                        },
+                        {
+                            "businessVpa": "",
+                            "accountType": "SOD",
+                            "ifsc": "HDFC0001234",
+                            "accountNumber": "22222222222222",
+                            "beneficiaryName": "aaaaaaaaaaa",
+                            "alternateMobile": null,
+                            "primaryEmail": null,
+                            "bankAccountVerified": false,
+                            "created": "2025-05-30T10:41:31.28137",
+                            "updated": "2025-05-30T10:41:31.281421"
+                        },
+                        {
+                            "businessVpa": "",
+                            "accountType": "SOD",
+                            "ifsc": "HDFC0001234",
+                            "accountNumber": "22222222222222",
+                            "beneficiaryName": "aaaaaaaaaaa",
+                            "alternateMobile": null,
+                            "primaryEmail": null,
+                            "bankAccountVerified": false,
+                            "created": "2025-05-30T10:43:24.199372",
+                            "updated": "2025-05-30T10:43:24.199415"
+                        }
+                    ],
+                    "identifiers": [
+                        {
+                            "documentId": "26PQeSX6789L1Z2",
+                            "documentName": "GSTIN",
+                            "businessIdentifierVerified": true,
+                            "created": "2025-05-30T09:28:41.662972",
+                            "updated": "2025-05-30T10:01:06.919508"
+                        },
+                        {
+                            "documentId": "26PQeSX6789L1Z2",
+                            "documentName": "GSTIN",
+                            "businessIdentifierVerified": false,
+                            "created": "2025-05-30T10:46:29.850142",
+                            "updated": "2025-05-30T10:46:29.850165"
+                        },
+                        {
+                            "documentId": "26PQeSX6789L1Z2",
+                            "documentName": "GSTIN",
+                            "businessIdentifierVerified": false,
+                            "created": "2025-05-30T10:46:32.973544",
+                            "updated": "2025-05-30T10:46:32.973571"
+                        },
+                        {
+                            "documentId": "26PQeSX6789L1Z2",
+                            "documentName": "GSTIN",
+                            "businessIdentifierVerified": true,
+                            "created": "2025-05-30T09:59:49.288222",
+                            "updated": "2025-05-30T10:01:06.920386"
+                        },
+                        {
+                            "documentId": "26PQeSX6789L1Z2",
+                            "documentName": "GSTIN",
+                            "businessIdentifierVerified": false,
+                            "created": "2025-05-30T10:47:58.293617",
+                            "updated": "2025-05-30T10:47:58.293643"
+                        },
+                        {
+                            "documentId": "26PQeSX6789L1Z2",
+                            "documentName": "GSTIN",
+                            "businessIdentifierVerified": true,
+                            "created": "2025-05-29T13:03:27.793189",
+                            "updated": "2025-05-30T10:01:06.921199"
+                        },
+                        {
+                            "documentId": "26PQeSX6789L1Z2",
+                            "documentName": "GSTIN",
+                            "businessIdentifierVerified": false,
+                            "created": "2025-05-30T10:46:31.323152",
+                            "updated": "2025-05-30T10:46:31.323173"
+                        }
+                    ]
+                }
+            ]
+        }
+    },
+    "requestId": "",
+    "success": true
+}
+
 // export const generateB2bId = async () => {
 //   // return new Promise((resolve, reject) => {
 //   //  const response= httpClient.get(
@@ -397,7 +582,7 @@ const onBoardingService = {
     );
 
       // return null;
-      // return response;
+      // return response.data;
     } catch (error) {
       if (error.message) {
         console.log(
@@ -419,7 +604,7 @@ const onBoardingService = {
     );
 
       // return null;
-      // return response;
+      // return response.data;
     } catch (error) {
       if (error.message) {
         console.log(
@@ -459,7 +644,8 @@ const onBoardingService = {
 
     // return response
 
-    return dummyReviewDetails;
+    // return dummyReviewDetails;
+    return userPreviousDetails
   },
 
   verifyCustomId: async (verifyCustomIdPayload: VerifyCustomId) => {

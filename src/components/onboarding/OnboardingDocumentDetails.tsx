@@ -9,11 +9,11 @@ import ErrorModal from "@/error/Error";
 import { updateErrorDetails } from "@/store/slices/errorSlice";
 import { updateLoadingDetails } from "@/store/slices/LoadingSlice";
 
-const docList = [
-  { label: "PAN Card", required: true, fieldName: "panCard" },
-  { label: "Document_ONE_Name", required: false, fieldName: "docOneName" },
-  { label: "Document_TWO_Name", required: false, fieldName: "docTwoName" },
-];
+// const docList = [
+//   { label: "PAN Card", required: true, fieldName: "panCard" },
+//   { label: "Document_ONE_Name", required: false, fieldName: "docOneName" },
+//   { label: "Document_TWO_Name", required: false, fieldName: "docTwoName" },
+// ];
 
 const OnboardingDocumentDetails = ({
   activeStep,
@@ -36,6 +36,13 @@ const OnboardingDocumentDetails = ({
   const [displayError, setDisplayError] = React.useState(null);
   // const [base64FileData, setBase64FileData] = React.useState(null);
   const { errorDetails } = useAppSelector((state) => state.error);
+  const {businessIdentifier} = useAppSelector((state) => state.onboarding)
+
+  const docList = [
+  { label: "PAN Card", required: true, fieldName: "panCard" },
+  { label: businessIdentifier.priDocumentType, required: false, fieldName: businessIdentifier.priDocumentType },
+  { label: businessIdentifier.othDocumentType, required: false, fieldName:  businessIdentifier.othDocumentType },
+];
 
   // if (errorDetails.displayError) {
   //     setTimeout(() => {
