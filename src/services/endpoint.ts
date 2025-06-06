@@ -1,39 +1,52 @@
 const BASE_URL = "http://10.103.31.43:8080/v1/";
-
-const AUTH_TOKEN = "http://10.103.31.43:8080/api/auth/login"
+const AUTH_TOKEN = "http://10.103.31.43:8080/api/auth/login";
 
 const ONBOARDING_END_POINTS = {
-    generateB2bId: BASE_URL+ "onboard/generate/b2bids",
-    fetchUserData: BASE_URL + "onboard/fetch-user",
-    verifyPan: BASE_URL + "onboard/verify/pan",
-    verifyB2bId: BASE_URL + "onboard/b2bid/verify",
-    addNewBusinessDetails: BASE_URL + "onboard/add-business-details",
-    addBusinessIdentifier: BASE_URL + "onboard/add-business-identifier",
-    editBusinessDetails: BASE_URL + "onboard/edit-business-details",
-    editBusinessIdentifier: BASE_URL + "onboard/edit-business-identifier",
-    addBusinessAddress: BASE_URL + "onboard/add-address",
-    editBusinessAddress: BASE_URL + "onboard/edit-address",
-    addAccountInfo: BASE_URL + "onboard/add-account-info",
-    editAccountInfo: BASE_URL + "onboard/edit-account-info",
-    uploadDocuments: BASE_URL + "onboard/upload-document",
-    registerEntity: BASE_URL + "onboard/regEntity",
-    checkUser: BASE_URL + 'onboard/check-user',
-    enquiryStatus: BASE_URL + '/api/enquiry'
-}
+  generateB2bId: BASE_URL + "onboard/generate/b2bids",
+  fetchUserData: BASE_URL + "onboard/fetch-user",
+  verifyPan: BASE_URL + "onboard/verify/pan",
+  verifyB2bId: BASE_URL + "onboard/b2bid/verify",
+  addNewBusinessDetails: BASE_URL + "onboard/add-business-details",
+  addBusinessIdentifier: BASE_URL + "onboard/add-business-identifier",
+  editBusinessDetails: BASE_URL + "onboard/edit-business-details",
+  editBusinessIdentifier: BASE_URL + "onboard/edit-business-identifier",
+  addBusinessAddress: BASE_URL + "onboard/add-address",
+  editBusinessAddress: BASE_URL + "onboard/edit-address",
+  addAccountInfo: BASE_URL + "onboard/add-account-info",
+  editAccountInfo: BASE_URL + "onboard/edit-account-info",
+  uploadDocuments: BASE_URL + "onboard/upload-document",
+  registerEntity: BASE_URL + "onboard/regEntity",
+  checkUser: BASE_URL + "onboard/check-user",
+  enquiryStatus: BASE_URL + "/api/enquiry",
+};
 
-const SERACH_ENDPOINTS={
-    searchBusiness:BASE_URL+'search/entity/search',
-    mapBusiness:BASE_URL+'search/entity/map',
-    mappedList:BASE_URL+'search/entity/map/list?supplierId='
-}
+const SERACH_ENDPOINTS = {
+  searchBusiness: BASE_URL + "search/entity/search",
+  mapBusiness: BASE_URL + "search/entity/map",
+  mappedList: BASE_URL + "search/entity/map/list?supplierId=",
+};
 
-const INVOICE_ENDPOINTS={
-    confirmInvoice:BASE_URL+'invoice/confirm-invoice',
-    invoiceDetails:BASE_URL+'invoice/details/',
-    getAllInvoices:BASE_URL+'invoice/list/',
-    getAllDueInvoces:BASE_URL+'invoice/list/due-invoices/',
-    getInvoiceByPaymentStatus:BASE_URL+'invoice/payment-status/'
+const INVOICE_ENDPOINTS = {
+  confirmInvoice: BASE_URL + "invoice/confirm-invoice",
+  invoiceDetails: BASE_URL + "invoice/details/",
+  getAllInvoices: BASE_URL + "invoice/list/",
+  getAllDueInvoces: BASE_URL + "invoice/list/due-invoices/",
+  getInvoiceByPaymentStatus: BASE_URL + "invoice/payment-status/",
+};
 
-}
+const PURCHASE_ORDER_ENDPOINTS = {
+  getPOByStatusAndSellerId: BASE_URL + "purchaseOrder",
+  getPODetailsByPONumber: BASE_URL + "purchaseOrder/detail",
+  createPurchaseOrder: BASE_URL + "purchaseOrder/create",
+  updatePurchaseOrder: BASE_URL + "purchaseOrder/edit",
+  cancelPurchaseOrder: BASE_URL + "purchaseOrder/cancel",
+};
 
-export{ BASE_URL, ONBOARDING_END_POINTS,SERACH_ENDPOINTS,INVOICE_ENDPOINTS,AUTH_TOKEN}
+export {
+  BASE_URL,
+  ONBOARDING_END_POINTS,
+  SERACH_ENDPOINTS,
+  INVOICE_ENDPOINTS,
+  PURCHASE_ORDER_ENDPOINTS,
+  AUTH_TOKEN,
+};

@@ -1,5 +1,5 @@
-
-import httpClient from './httpClient';
+import { PURCHASE_ORDER_ENDPOINTS } from "../endpoint";
+import httpClient from "./httpClient";
 
 export interface PurchaseOrder {
   id?: string;
@@ -11,36 +11,65 @@ export interface PurchaseOrder {
   // Add other fields as needed
 }
 
+export interface PurchaseOrderCancel {
+  geoCode: string;
+  buyerPONumber: string;
+  buyerAction: string;
+  buyerRemarks: string;
+}
+
 const purchaseOrderService = {
-  // Get all purchase orders
-  getAllPurchaseOrders: async () => {
-    const response = await httpClient.get('/purchase-orders');
+  // Get PO by status and sellerId
+  getPOByStatusAndSellerId: async (
+    status: string,
+    sellerId: string,
+    page: number,
+    size: number
+  ) => {
+    const params = `?status=${status}&sellerId=${sellerId}&page=${page}&size=${size}`;
+    const response = await httpClient.get(
+      PURCHASE_ORDER_ENDPOINTS.getPOByStatusAndSellerId + params
+    );
     return response.data;
   },
-  
-  // Get purchase order by ID
-  getPurchaseOrderById: async (id: string) => {
-    const response = await httpClient.get(`/purchase-orders/${id}`);
+
+  // Get PO details by Number
+  getPODetailsByPONumber: async (poNumber: string) => {
+    const response = await httpClient.get(
+      PURCHASE_ORDER_ENDPOINTS.getPODetailsByPONumber + `?poOrder=${poNumber}`
+    );
     return response.data;
   },
-  
+
   // Create new purchase order
   createPurchaseOrder: async (purchaseOrder: PurchaseOrder) => {
-    const response = await httpClient.post('/purchase-orders', purchaseOrder);
+    const response = await httpClient.post(
+      PURCHASE_ORDER_ENDPOINTS.createPurchaseOrder,
+      purchaseOrder
+    );
     return response.data;
   },
-  
+
   // Update purchase order
-  updatePurchaseOrder: async (id: string, purchaseOrder: Partial<PurchaseOrder>) => {
-    const response = await httpClient.put(`/purchase-orders/${id}`, purchaseOrder);
+  updatePurchaseOrder: async (
+    id: string,
+    purchaseOrder: Partial<PurchaseOrder>
+  ) => {
+    const response = await httpClient.post(
+      PURCHASE_ORDER_ENDPOINTS.updatePurchaseOrder,
+      purchaseOrder
+    );
     return response.data;
   },
-  
+
   // Delete purchase order
-  deletePurchaseOrder: async (id: string) => {
-    const response = await httpClient.delete(`/purchase-orders/${id}`);
+  cancelPurchaseOrder: async (cancelPo: PurchaseOrderCancel) => {
+    const response = await httpClient.post(
+      PURCHASE_ORDER_ENDPOINTS.cancelPurchaseOrder,
+      cancelPo
+    );
     return response.data;
-  }
+  },
 };
 
 export default purchaseOrderService;
