@@ -219,7 +219,7 @@ const userPreviousDetails = {
                 "primaryContact": true
             }
         ],
-        "onboardingStatus": "NOT COMPLETED",//"COMPLETED" "NOT COMPLETED",
+        "onboardingStatus": "COMPLETED",//"COMPLETED" "NOT COMPLETED",
         "status": "ACTIVE",
         "appName": "App",
         "created": "2025-05-29T12:52:39.813028",
