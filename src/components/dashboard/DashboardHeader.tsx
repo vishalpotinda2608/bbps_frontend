@@ -4,6 +4,7 @@ import {
   MENU_BAR,
   NOTIFICATION_BAR,
 } from "@/constants/images";
+import { Link } from "react-router-dom";
 const DashboardHeader = () => {
   return (
     <div
@@ -25,7 +26,9 @@ const DashboardHeader = () => {
       </div>
       <div className="flex items-center">
         <img src={NOTIFICATION_BAR} style={{ height: "30px" }} />
-        <img src={LOGOUT} className="ml-2" style={{ height: "30px" }} />
+        <Link to="/profile">
+          <img src={LOGOUT} className="ml-2" style={{ height: "30px" }} />
+        </Link>
       </div>
     </div>
   );

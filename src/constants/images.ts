@@ -24,6 +24,8 @@ import ACCEPTED_ICON from '../assets/accepted_ic.svg'
 import RETURN_ICON from '../assets/return_ic.svg'
 import INVOICE_ICON from '../assets/invoice.svg'
 import PO_ICON from '../assets/purchase_order.svg'
+import POWERDBY_NPST from '../assets/power_by_npst.svg'
+import DEACTIVATE from '../assets/deactivate_ic.svg'
 
 export {
 BHARAT_CONNECT,
@@ -51,5 +53,7 @@ REJECT_ICON,
 ACCEPTED_ICON,
 RETURN_ICON,
 INVOICE_ICON,
-PO_ICON
+PO_ICON,
+POWERDBY_NPST,
+DEACTIVATE
 }
