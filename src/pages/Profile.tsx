@@ -25,7 +25,7 @@ const Profile = () => {
         <Card className="w-full rounded-xl  overflow-hidden mt-24 shadow mb-0 p-4">
           {/* Profile Avatar */}
           <div className=" absolute  bg-[#00AEFF] left-[50%] right-[50%] border-4-red flex justify-center items-center">
-            <Avatar className="h-[150px] relative w-[150px] border-8 border-[#00AEFF] top-[-100px] z-20 shadow-md">
+            <Avatar className="h-[150px] relative w-[150px] bg-[white] border-8 border-[#00AEFF] top-[-100px] z-20 shadow-md">
               {userData.profileImage ? (
                 <AvatarImage
                   src={
