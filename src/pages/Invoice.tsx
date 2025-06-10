@@ -89,7 +89,7 @@ const MOCK_INVOICES_HISTORY = [
 
 interface InvoiceCardProps {
   id: string;
-  invoiceType:string;
+  invoiceType: string;
   invoiceDate: string;
   paymentDueDate: string;
   totalValue: string;
@@ -150,7 +150,7 @@ const InvoiceCard: React.FC<InvoiceCardProps> = ({
           <p className="text-sm text-gray-500 mr-2">Status:</p>
           <div className="flex items-center">
             <img className="mr-1" src={handleIconColor(status).icon} />
-            <span style={{color:handleIconColor(status).color}}>
+            <span style={{ color: handleIconColor(status).color }}>
               {status}
             </span>
           </div>
@@ -168,8 +168,8 @@ const Invoice = () => {
   const [touchStart, setTouchStart] = useState<number | null>(null);
   const [touchEnd, setTouchEnd] = useState<number | null>(null);
 
-  const handleInvoiceClick = (invoiceId: string,type:string) => {
-    navigate("/invoice-details" , {state: {invoiceId,type}});
+  const handleInvoiceClick = (invoiceId: string, type: string) => {
+    navigate("/invoice-details", { state: { invoiceId, type } });
   };
 
   // Handle touch events for swipe functionality
@@ -184,7 +184,7 @@ const Invoice = () => {
 
   const onTouchEnd = () => {
     if (!touchStart || !touchEnd) return;
-    
+
     const distance = touchStart - touchEnd;
     const isLeftSwipe = distance > 50;
     const isRightSwipe = distance < -50;
@@ -210,7 +210,7 @@ const Invoice = () => {
 
   const onMouseUp = () => {
     if (!touchStart || !touchEnd) return;
-    
+
     const distance = touchStart - touchEnd;
     const isLeftSwipe = distance > 50;
     const isRightSwipe = distance < -50;
@@ -220,7 +220,7 @@ const Invoice = () => {
     } else if (isRightSwipe && activeTab === "history") {
       setActiveTab("due-invoice");
     }
-    
+
     setTouchStart(null);
     setTouchEnd(null);
   };
@@ -298,6 +298,12 @@ const Invoice = () => {
                 Due Invoice
               </TabsTrigger>
               <TabsTrigger
+                value="pending-invoice"
+                className="flex-1 h-full data-[state=active]:border-b-4 border-b-2 data-[state=active]:border-[#09A0DC] data-[state=active]:font-semibold rounded-none data-[state=active]:bg-transparent bg-transparent"
+              >
+                Pending Invoice
+              </TabsTrigger>
+              <TabsTrigger
                 value="history"
                 className="flex-1 h-full data-[state=active]:border-b-4 border-b-2 data-[state=active]:border-[#09A0DC] data-[state=active]:font-semibold rounded-none data-[state=active]:bg-transparent bg-transparent"
               >
@@ -305,20 +311,38 @@ const Invoice = () => {
               </TabsTrigger>
             </TabsList>
             <TabsContent
-              value="due-invoice"
+              value="pending-invoice"
               className="mt-4 transition-opacity duration-300 ease-in-out"
             >
               {MOCK_INVOICES.map((invoice, index) => (
                 <InvoiceCard
                   key={`due-${index}`}
                   id={invoice.id}
-                  invoiceType='DUE_INVOICE'
+                  invoiceType="DUE_INVOICE"
                   invoiceDate={invoice.invoiceDate}
                   paymentDueDate={invoice.paymentDueDate}
                   totalValue={invoice.totalValue}
                   status={invoice.status}
                   statusColor={invoice.statusColor}
-                  onClick={() => handleInvoiceClick(invoice.id,'DUE_INVOICE')}
+                  onClick={() => handleInvoiceClick(invoice.id, "DUE_INVOICE")}
+                />
+              ))}
+            </TabsContent>
+            <TabsContent
+              value="due-invoice"
+              className="mt-4 transition-opacity duration-300 ease-in-out"
+            >
+              {MOCK_INVOICES.map((invoice, index) => (
+                <InvoiceCard
+                  key={`pending-${index}`}
+                  id={invoice.id}
+                  invoiceType="DUE_INVOICE"
+                  invoiceDate={invoice.invoiceDate}
+                  paymentDueDate={invoice.paymentDueDate}
+                  totalValue={invoice.totalValue}
+                  status={invoice.status}
+                  statusColor={invoice.statusColor}
+                  onClick={() => handleInvoiceClick(invoice.id, "DUE_INVOICE")}
                 />
               ))}
             </TabsContent>
@@ -329,14 +353,14 @@ const Invoice = () => {
               {MOCK_INVOICES_HISTORY.map((invoice, index) => (
                 <InvoiceCard
                   key={`history-${index}`}
-                  invoiceType='HISTORY'
+                  invoiceType="HISTORY"
                   id={invoice.id}
                   invoiceDate={invoice.invoiceDate}
                   paymentDueDate={invoice.paymentDueDate}
                   totalValue={invoice.totalValue}
                   status={invoice.status}
                   statusColor={invoice.statusColor}
-                  onClick={() => handleInvoiceClick(invoice.id,'HISTORY')}
+                  onClick={() => handleInvoiceClick(invoice.id, "HISTORY")}
                 />
               ))}
             </TabsContent>

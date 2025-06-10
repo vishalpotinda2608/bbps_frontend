@@ -32,6 +32,12 @@ import {
   SECURE_PAYMENT,
 } from "@/constants/images";
 
+
+export  enum TabType{
+  "INVITED"="INVITED",
+  "SAVED"="SAVED"
+}
+
 const MOCK_SUPPLIERS = [
   {
     id: 1,
@@ -55,6 +61,7 @@ const MOCK_SUPPLIERS = [
     pin: "201014",
     status: "Active",
   },
+  
 ];
 
 const MOCK_INVITED_SUPPLIERS = [
@@ -176,7 +183,7 @@ const SavedSupplier = () => {
     }
   };
 
-  const renderSupplierCard = (supplier: Supplier, isSelected: boolean) => (
+  const renderSupplierCard = (supplier: Supplier, isSelected: boolean,tabType:string) => (
     <Card
       key={supplier.id}
       className={`mb-3 cursor-pointer transition-all ${
@@ -196,9 +203,9 @@ const SavedSupplier = () => {
             <p className="font-medium text-left text-gray-900">
               {supplier.brandName}
             </p>
-            <p className="font-medium text-left text-gray-900">
+           {activeTab=='saved' && <p className="font-medium text-left text-gray-900">
               B2B_ID_{supplier.pin.substring(0, 1)}
-            </p>
+            </p>}
           </div>
         </div>
 
@@ -209,9 +216,9 @@ const SavedSupplier = () => {
                 {supplier.businessLine}
               </span>
             </p>
-            <p>
+            {activeTab=='saved' && <p>
               <span className="font-medium text-gray-900">{supplier.pin}</span>
-            </p>
+            </p>}
             <p>
               <span className="font-medium text-gray-900">
                 {supplier.state}
@@ -229,7 +236,7 @@ const SavedSupplier = () => {
               </span>
             </p>
 
-            <div className="flex justify-between items-center mt-4 pt-3 border-t">
+           {activeTab=='saved' && <div className="flex justify-between items-center mt-4 pt-3 border-t">
               <Link
                 to="/po-history"
                 className="flex items-center text-[#09A0DC] text-sm"
@@ -248,7 +255,7 @@ const SavedSupplier = () => {
                 <img src={SECURE_PAYMENT} style={{ height: "12px" }} />
                 <span className="ml-1 underline">Payments</span>
               </button>
-            </div>
+            </div>}
           </div>
         )}
       </div>
@@ -310,7 +317,7 @@ const SavedSupplier = () => {
                 className="mt-4 transition-opacity duration-300 ease-in-out"
               >
                 {savedSuppliers.map((supplier) =>
-                  renderSupplierCard(supplier, selectedSupplier === supplier.id)
+                  renderSupplierCard(supplier, selectedSupplier === supplier.id,TabType.SAVED)
                 )}
               </TabsContent>
 
@@ -319,7 +326,7 @@ const SavedSupplier = () => {
                 className="mt-4 transition-opacity duration-300 ease-in-out"
               >
                 {invitedSuppliers.map((supplier) =>
-                  renderSupplierCard(supplier, selectedSupplier === supplier.id)
+                  renderSupplierCard(supplier, selectedSupplier === supplier.id,TabType.INVITED)
                 )}
               </TabsContent>
             </Tabs>
