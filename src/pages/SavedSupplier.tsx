@@ -24,9 +24,6 @@ export enum TabType {
   "SAVED" = "SAVED",
 }
 
-
-
-
 interface Supplier {
   id: number;
   name: string;
