@@ -1,6 +1,5 @@
-import React, { useState, useEffect } from "react";
+import {useEffect } from "react";
 import PageLayout from "../components/PageLayout";
-import { useToast } from "@/hooks/use-toast";
 import SearchForm from "../components/search/SearchForm";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { setSuppliers } from "@/store/slices/supplierSlice";
@@ -8,20 +7,13 @@ import {
   setSearchResults,
 } from "@/store/slices/searchSlice";
 import { useNavigate } from "react-router-dom";
-import searchService, { SearchSupplier } from "@/services/api/searchSupplier";
-
-
+import searchService from "@/services/api/searchSupplierService";
 
 const Search = () => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
-
   const { suppliers } = useAppSelector((state) => state.supplier);
-  const { searchTerm, searchResults, isSearching } = useAppSelector(
-    (state) => state.search
-  );
 
-  // Initialize suppliers in Redux store
   useEffect(() => {
     if (suppliers.length === 0) {
       dispatch(setSuppliers([]));
@@ -30,7 +22,7 @@ const Search = () => {
 
   const handleSearch = async (identifier: string, supplierId: string) => {
     console.log(identifier, supplierId);
-    const searchSupplier: SearchSupplier = {
+    const searchSupplier= {
       searchType: identifier,
       value: supplierId,
     };

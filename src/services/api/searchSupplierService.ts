@@ -1,3 +1,4 @@
+import { AxiosResponse } from "axios";
 import { SERACH_ENDPOINTS } from "../endpoint";
 import httpClient from "./httpClient";
 
@@ -76,19 +77,19 @@ const searchService = {
             name: "Supplier 123",
             alias: "ABC Alias 122",
             mccCode: "1235",
-            state: "Active",
+            state: "MH",
             pincode: "123453",
             entityStatus: "ACTIVE",
             b2bIds: ["B2B-TEST-MUM-MA-250504-483"],
           },
           {
-            id: "681c6be5cc3f75554f1e3faa",
+            id: "681c6be5cc3f75554f1e3faahg",
             buyerId: "B2B-TEST-MUM-MA-250508-333",
             mobile: "9876543210",
             name: "Supplier 123",
             alias: "ABC Alias 122",
             mccCode: "1235",
-            state: "Active",
+            state: "MH",
             pincode: "123453",
             entityStatus: "ACTIVE",
             b2bIds: ["B2B-TEST-MUM-MA-250504-483"],
@@ -105,7 +106,7 @@ const searchService = {
       requestId: "",
     };
 
-    response.data;
+    return response.data;
   },
 };
 
