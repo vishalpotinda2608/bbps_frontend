@@ -11,6 +11,9 @@ import { updateErrorDetails } from "@/store/slices/errorSlice";
 import { title } from "process";
 import { updateLoadingDetails } from "@/store/slices/LoadingSlice";
 
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "../ui/sheet";
+import { Input } from "antd";
+
 const ReviewDetails = ({
   activeStep,
   setActiveStep,
@@ -27,6 +30,7 @@ const ReviewDetails = ({
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const {errorDetails} = useAppSelector((state) => state.error)
+  const [isSheetOpen, setIsSheetOpen] = useState(false)
 
   if (count >= 10) {
     setCount(0);
@@ -91,7 +95,8 @@ const ReviewDetails = ({
     getDetails();
   }, []);
 
-  const clickHandler = async () => {
+  const handleSaveChanges = async () => {
+    setIsSheetOpen(false)
     try {
       // setDisplayError(null);
       dispatch(updateLoadingDetails({isLoading: true}))
@@ -133,6 +138,14 @@ const ReviewDetails = ({
   const handleClearError = () => {
     dispatch(updateErrorDetails({title: null, displayError: null, success: null}))
   };
+
+  const submitHandler = () => {
+    setIsSheetOpen(true)
+  }
+
+  const handleCancel = () => {
+    setIsSheetOpen(false)
+  }
   
   // const handleClearModalError = () => {
   //   setDisplayErrorModal(null)
@@ -156,6 +169,38 @@ const ReviewDetails = ({
             clearError={handleClearError}
             success={false}
           ></ValidationErrorModal> */}
+          <Sheet open={isSheetOpen}  onOpenChange={setIsSheetOpen}>
+                <SheetTrigger asChild>
+                  {/* <button className="text-[var(--color-error)] text-sm font-bold">
+                    Cancel
+                  </button> */}
+                </SheetTrigger>
+                <SheetContent side="bottom" className="h-auto rounded-t-[16px]">
+                  <SheetHeader className="text-center pb-4">
+                    <SheetTitle className="text-left font-medium text-gray-700">
+                      Are you sure want to submit the form?
+                    </SheetTitle>
+                  </SheetHeader>
+                  {/* <Input
+                    className="bg-[#F3F3F3] h-[100px] rounded-[12px] mb-4 text-[#222]"
+                  />                   */}
+                  <div className="flex flex-row gap-3 pb-6">
+                    <Button
+                      onClick={handleSaveChanges}
+                      variant="outline"
+                      className="bg-gray-200 text-[#979797] border-[#979797] hover:bg-gray-300  rounded-[12px] h-12 w-full"
+                    >
+                      Save Changes
+                    </Button>
+                    <Button
+                      onClick={handleCancel}
+                      className="bg-[#09A0DC] text-white hover:bg-[#09A0DC]/90 rounded-[12px] h-12 w-full"
+                    >
+                      Cancel
+                    </Button>
+                  </div>
+                </SheetContent>
+              </Sheet>
           <h2 className="text-[20px] font-bold">Business Details</h2>
           <hr className="mb-2"></hr>
           <p>
@@ -460,7 +505,7 @@ const ReviewDetails = ({
             <Button
               type="submit"
               className="bg-[#09A0DC] hover:bg-[#1eaedb] text-white w-[90%] mt-4 py-6 rounded-[8px]"
-              onClick={clickHandler}
+              onClick={submitHandler}
             >
               Submit
             </Button>
