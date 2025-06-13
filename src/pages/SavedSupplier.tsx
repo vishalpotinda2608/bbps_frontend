@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect, useRef } from "react";
 import PageLayout from "../components/PageLayout";
 import { useToast } from "@/hooks/use-toast";
@@ -14,11 +13,6 @@ import { Search } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import {
-  selectSupplier,
-  setSuppliers,
-  addSupplier,
-} from "@/store/slices/supplierSlice";
-import {
   setSearchTerm,
   setSearchResults,
   addToSearchHistory,
@@ -31,11 +25,11 @@ import {
   PO_ICON,
   SECURE_PAYMENT,
 } from "@/constants/images";
+import searchService from "@/services/api/searchSupplier";
 
-
-export  enum TabType{
-  "INVITED"="INVITED",
-  "SAVED"="SAVED"
+export enum TabType {
+  "INVITED" = "INVITED",
+  "SAVED" = "SAVED",
 }
 
 const MOCK_SUPPLIERS = [
@@ -61,7 +55,6 @@ const MOCK_SUPPLIERS = [
     pin: "201014",
     status: "Active",
   },
-  
 ];
 
 const MOCK_INVITED_SUPPLIERS = [
@@ -108,10 +101,13 @@ const SavedSupplier = () => {
 
   // Initialize suppliers in Redux store
   useEffect(() => {
-    if (suppliers.length === 0) {
-      dispatch(setSuppliers(MOCK_SUPPLIERS));
-    }
-  }, [dispatch, suppliers.length]);
+    const getMappedSupplier = async () => {
+      const response = await searchService
+        .getMappedSuppliers("Vishal12379")
+      console.log(response)
+    };
+    getMappedSupplier();
+  }, []);
 
   const handleSearchSupplier = () => {
     navigate("/search");
@@ -129,7 +125,7 @@ const SavedSupplier = () => {
 
   const onTouchEnd = () => {
     if (!touchStart || !touchEnd) return;
-    
+
     const distance = touchStart - touchEnd;
     const isLeftSwipe = distance > 50;
     const isRightSwipe = distance < -50;
@@ -155,7 +151,7 @@ const SavedSupplier = () => {
 
   const onMouseUp = () => {
     if (!touchStart || !touchEnd) return;
-    
+
     const distance = touchStart - touchEnd;
     const isLeftSwipe = distance > 50;
     const isRightSwipe = distance < -50;
@@ -166,7 +162,7 @@ const SavedSupplier = () => {
     if (isRightSwipe && activeTab === "invited") {
       setActiveTab("saved");
     }
-    
+
     setTouchStart(null);
     setTouchEnd(null);
   };
@@ -183,7 +179,11 @@ const SavedSupplier = () => {
     }
   };
 
-  const renderSupplierCard = (supplier: Supplier, isSelected: boolean,tabType:string) => (
+  const renderSupplierCard = (
+    supplier: Supplier,
+    isSelected: boolean,
+    tabType: string
+  ) => (
     <Card
       key={supplier.id}
       className={`mb-3 cursor-pointer transition-all ${
@@ -203,9 +203,11 @@ const SavedSupplier = () => {
             <p className="font-medium text-left text-gray-900">
               {supplier.brandName}
             </p>
-           {activeTab=='saved' && <p className="font-medium text-left text-gray-900">
-              B2B_ID_{supplier.pin.substring(0, 1)}
-            </p>}
+            {activeTab == "saved" && (
+              <p className="font-medium text-left text-gray-900">
+                B2B_ID_{supplier.pin.substring(0, 1)}
+              </p>
+            )}
           </div>
         </div>
 
@@ -216,9 +218,13 @@ const SavedSupplier = () => {
                 {supplier.businessLine}
               </span>
             </p>
-            {activeTab=='saved' && <p>
-              <span className="font-medium text-gray-900">{supplier.pin}</span>
-            </p>}
+            {activeTab == "saved" && (
+              <p>
+                <span className="font-medium text-gray-900">
+                  {supplier.pin}
+                </span>
+              </p>
+            )}
             <p>
               <span className="font-medium text-gray-900">
                 {supplier.state}
@@ -236,26 +242,28 @@ const SavedSupplier = () => {
               </span>
             </p>
 
-           {activeTab=='saved' && <div className="flex justify-between items-center mt-4 pt-3 border-t">
-              <Link
-                to="/po-history"
-                className="flex items-center text-[#09A0DC] text-sm"
-              >
-                <img src={PO_ICON} style={{ height: "12px" }} />
-                <span className="ml-1 underline">Purchase Order</span>
-              </Link>
-              <Link
-                to="/invoice"
-                className="flex items-center text-[#09A0DC] text-sm"
-              >
-                <img src={INVOICE_ICON} style={{ height: "12px" }} />
-                <span className="ml-1 underline">Invoice</span>
-              </Link>
-              <button className="flex items-center text-[#09A0DC] text-sm">
-                <img src={SECURE_PAYMENT} style={{ height: "12px" }} />
-                <span className="ml-1 underline">Payments</span>
-              </button>
-            </div>}
+            {activeTab == "saved" && (
+              <div className="flex justify-between items-center mt-4 pt-3 border-t">
+                <Link
+                  to="/po-history"
+                  className="flex items-center text-[#09A0DC] text-sm"
+                >
+                  <img src={PO_ICON} style={{ height: "12px" }} />
+                  <span className="ml-1 underline">Purchase Order</span>
+                </Link>
+                <Link
+                  to="/invoice"
+                  className="flex items-center text-[#09A0DC] text-sm"
+                >
+                  <img src={INVOICE_ICON} style={{ height: "12px" }} />
+                  <span className="ml-1 underline">Invoice</span>
+                </Link>
+                <button className="flex items-center text-[#09A0DC] text-sm">
+                  <img src={SECURE_PAYMENT} style={{ height: "12px" }} />
+                  <span className="ml-1 underline">Payments</span>
+                </button>
+              </div>
+            )}
           </div>
         )}
       </div>
@@ -271,8 +279,8 @@ const SavedSupplier = () => {
       <div className="flex flex-col h-full min-h-[calc(100vh-120px)] relative">
         <div className="px-4 pt-4">
           {/* <div className="flex justify-between items-center mb-4"> */}
-            {/* <h2 className="text-lg font-medium"></h2> */}
-            {/* <Button
+          {/* <h2 className="text-lg font-medium"></h2> */}
+          {/* <Button
               onClick={handleSearchSupplier}
               className="bg-[#09A0DC] hover:bg-[#0882B3] text-white rounded-full px-4 py-2 flex items-center gap-2"
             >
@@ -317,7 +325,11 @@ const SavedSupplier = () => {
                 className="mt-4 transition-opacity duration-300 ease-in-out"
               >
                 {savedSuppliers.map((supplier) =>
-                  renderSupplierCard(supplier, selectedSupplier === supplier.id,TabType.SAVED)
+                  renderSupplierCard(
+                    supplier,
+                    selectedSupplier === supplier.id,
+                    TabType.SAVED
+                  )
                 )}
               </TabsContent>
 
@@ -326,18 +338,22 @@ const SavedSupplier = () => {
                 className="mt-4 transition-opacity duration-300 ease-in-out"
               >
                 {invitedSuppliers.map((supplier) =>
-                  renderSupplierCard(supplier, selectedSupplier === supplier.id,TabType.INVITED)
+                  renderSupplierCard(
+                    supplier,
+                    selectedSupplier === supplier.id,
+                    TabType.INVITED
+                  )
                 )}
               </TabsContent>
             </Tabs>
           </div>
         </div>
-         <Button
-              onClick={handleSearchSupplier}
-              className="bg-[#09A0DC] w-12 h-12 fixed bottom-6 right-6 hover:bg-[#0882B3] text-white rounded-full px-4 py-2 flex items-center gap-2"
-            >
-              <Search size={16} />
-            </Button>
+        <Button
+          onClick={handleSearchSupplier}
+          className="bg-[#09A0DC] w-12 h-12 fixed bottom-6 right-6 hover:bg-[#0882B3] text-white rounded-full px-4 py-2 flex items-center gap-2"
+        >
+          <Search size={16} />
+        </Button>
       </div>
     </PageLayout>
   );

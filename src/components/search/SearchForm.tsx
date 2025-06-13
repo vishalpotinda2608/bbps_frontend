@@ -7,11 +7,7 @@ import {
   DrawerHeader,
 } from "../ui/drawer";
 import { Check } from "lucide-react";
-import {
-  B2BID_REGEX,
-  GSTIN_REGEX,
-  PAN_REGEX,
-} from "@/constants/regex";
+import { B2BID_REGEX, GSTIN_REGEX, PAN_REGEX } from "@/constants/regex";
 import { Card } from "../ui/card";
 import { InputWithValidation } from "../ui/InputWithValidation";
 import SupplierSkeleton from "../ui/skeleton/supplierDetails";
@@ -63,9 +59,13 @@ const IDENTIFIER_OPTIONS = [
 
 interface SearchFormProps {
   onSearch: (identifier: string, supplierId: string) => void;
+  onSearchResult: (supplierDetails) => void;
 }
 
-const SearchForm: React.FC<SearchFormProps> = ({ onSearch }) => {
+const SearchForm: React.FC<SearchFormProps> = ({
+  onSearch,
+  onSearchResult,
+}) => {
   const [identifier, setIdentifier] = useState<string | null>(null);
   const [regex, setRegex] = useState("");
   const [supplierId, setSupplierId] = useState("");
@@ -73,8 +73,10 @@ const SearchForm: React.FC<SearchFormProps> = ({ onSearch }) => {
   const [isSearch, setIsSearch] = useState(false);
   const [isSkeleton, setIsSkeleton] = useState(false);
 
-  const navigate=useNavigate();
+  const navigate = useNavigate();
   const dispatch = useAppDispatch();
+
+  const { searchResults } = useAppSelector((state) => state.search);
 
   const handleOptionClick = (option) => {
     setIdentifier(option.value);
@@ -93,8 +95,9 @@ const SearchForm: React.FC<SearchFormProps> = ({ onSearch }) => {
 
     const buttonType = !isSearch ? "Search" : "Save & Continue";
 
-    console.log(buttonType == "Save & Continue")
+    console.log(buttonType == "Save & Continue");
     if (buttonType == "Save & Continue") {
+      onSearchResult(searchResults[0]);
       dispatch(
         updateErrorDetails({
           title: "Success",
@@ -102,7 +105,7 @@ const SearchForm: React.FC<SearchFormProps> = ({ onSearch }) => {
           success: true,
         })
       );
-      navigate('/saved-supplier')
+      navigate("/saved-supplier");
     }
 
     if (identifier && supplierId) {
@@ -203,35 +206,37 @@ const SearchForm: React.FC<SearchFormProps> = ({ onSearch }) => {
               <div className="p-4 space-y-2 text-sm">
                 <div className="flex justify-between">
                   <span>Legal Business Name:</span>
-                  <strong>Proct & Gamb Industries</strong>
+                  <strong>{searchResults[0].name}</strong>
                 </div>
                 <div className="flex justify-between">
                   <span>Brand Name:</span>
-                  <strong>P&G Industries</strong>
+                  <strong>{searchResults[0].alias}</strong>
                 </div>
                 <div className="flex justify-between">
                   <span>Contact Number:</span>
-                  <strong>+91-9123456789</strong>
+                  <strong>{searchResults[0].mobileNumber}</strong>
                 </div>
                 <div className="flex justify-between">
                   <span>Email-ID:</span>
-                  <strong>aboutus@pgindia.com</strong>
+                  <strong>{searchResults[0].email}</strong>
                 </div>
                 <div className="flex justify-between">
                   <span>Line of Business:</span>
-                  <strong>FMCG</strong>
+                  <strong>{searchResults[0]?.lineOfBusiness || ""}</strong>
                 </div>
                 <div className="flex justify-between">
                   <span>State:</span>
-                  <strong>Maharashtra</strong>
+                  <strong>{searchResults[0].state}</strong>
                 </div>
                 <div className="flex justify-between">
                   <span>Pin Code:</span>
-                  <strong>201014</strong>
+                  <strong>{searchResults[0].pincode}</strong>
                 </div>
                 <div className="flex justify-between">
                   <span>Status:</span>
-                  <strong className="text-green-600 text-left">Active</strong>
+                  <strong className="text-green-600 text-left">
+                    {searchResults[0].entityStatus}
+                  </strong>
                 </div>
               </div>
             ) : (
