@@ -37,15 +37,15 @@ const searchService = {
         alias: "ABC Alias",
         mccCode: "1234",
         state: "MH",
-        mobileNumber: "",
-        email: "",
+        mobileNumber: "8734973834",
+        email: "vpotinda@npstx.com",
         pincode: "123456",
         entityStatus: "ACTIVE",
         b2bIds: ["B2B1234", "B2B5678"],
       },
       requestId: "",
     };
-    return response.data;
+    return response;
   },
 
   // Map Supplier
@@ -55,6 +55,8 @@ const searchService = {
       mapSupplier
     );
     return response.data;
+
+    // return true
   },
 
   // Mapped Suppliers
@@ -108,6 +110,18 @@ const searchService = {
 
     return response.data;
   },
+
+  // Map Supplier
+  sendInvireSupplier: async (mapSupplier) => {
+    // const response = await httpClient.post(
+    //   SERACH_ENDPOINTS.mapBusiness,
+    //   mapSupplier
+    // );
+    // return response.data;
+
+    return true
+  },
+
 };
 
 export default searchService;

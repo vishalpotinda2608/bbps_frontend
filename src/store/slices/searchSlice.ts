@@ -1,22 +1,25 @@
-
-import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
 interface SearchState {
   searchTerm: string;
   searchResults: any[];
   searchHistory: string[];
   isSearching: boolean;
+  isSearch: boolean;
+  isSkeleton: boolean;
 }
 
 const initialState: SearchState = {
-  searchTerm: '',
+  searchTerm: "",
   searchResults: [],
   searchHistory: [],
   isSearching: false,
+  isSearch: false,
+  isSkeleton: false,
 };
 
 const searchSlice = createSlice({
-  name: 'search',
+  name: "search",
   initialState,
   reducers: {
     setSearchTerm: (state, action: PayloadAction<string>) => {
@@ -33,20 +36,28 @@ const searchSlice = createSlice({
     setIsSearching: (state, action: PayloadAction<boolean>) => {
       state.isSearching = action.payload;
     },
+    setIsSkeleton: (state, action: PayloadAction<boolean>) => {
+      state.isSkeleton = action.payload;
+    },
+     setIsSearch: (state, action: PayloadAction<boolean>) => {
+      state.isSearch = action.payload;
+    },
     clearSearch: (state) => {
-      state.searchTerm = '';
+      state.searchTerm = "";
       state.searchResults = [];
       state.isSearching = false;
     },
   },
 });
 
-export const { 
-  setSearchTerm, 
-  setSearchResults, 
+export const {
+  setSearchTerm,
+  setSearchResults,
   addToSearchHistory,
   setIsSearching,
-  clearSearch 
+  clearSearch,
+  setIsSkeleton,
+  setIsSearch
 } = searchSlice.actions;
 
 export default searchSlice.reducer;

@@ -14,6 +14,7 @@ import SupplierSkeleton from "../ui/skeleton/supplierDetails";
 import { useNavigate } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { updateErrorDetails } from "@/store/slices/errorSlice";
+import { setIsSearch } from "@/store/slices/searchSlice";
 
 const IDENTIFIER_OPTIONS = [
   { label: "PAN", value: "PAN", regex: PAN_REGEX },
@@ -70,13 +71,12 @@ const SearchForm: React.FC<SearchFormProps> = ({
   const [regex, setRegex] = useState("");
   const [supplierId, setSupplierId] = useState("");
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [isSearch, setIsSearch] = useState(false);
-  const [isSkeleton, setIsSkeleton] = useState(false);
 
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
-
-  const { searchResults } = useAppSelector((state) => state.search);
+  const { searchResults, isSkeleton, isSearch } = useAppSelector(
+    (state) => state.search
+  );
 
   const handleOptionClick = (option) => {
     setIdentifier(option.value);
@@ -87,34 +87,18 @@ const SearchForm: React.FC<SearchFormProps> = ({
   const handleClear = () => {
     setIdentifier(null);
     setSupplierId("");
-    setIsSearch(false);
+    dispatch(setIsSearch(false));
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
     const buttonType = !isSearch ? "Search" : "Save & Continue";
-
     console.log(buttonType == "Save & Continue");
     if (buttonType == "Save & Continue") {
       onSearchResult(searchResults[0]);
-      dispatch(
-        updateErrorDetails({
-          title: "Success",
-          displayError: "Supplier saved sucessfully",
-          success: true,
-        })
-      );
-      navigate("/saved-supplier");
-    }
-
-    if (identifier && supplierId) {
+    }else{
       onSearch(identifier, supplierId);
-      setIsSkeleton(true);
-      setIsSearch(true);
-      setTimeout(() => {
-        setIsSkeleton(false);
-      }, 1000);
     }
   };
 
