@@ -186,17 +186,17 @@ const ReviewDetails = ({
                   />                   */}
                   <div className="flex flex-row gap-3 pb-6">
                     <Button
+                      onClick={handleCancel}
+                      className="bg-[#09A0DC] text-white hover:bg-[#09A0DC]/90 rounded-[12px] h-12 w-full"
+                    >
+                      Cancel
+                    </Button>
+                    <Button
                       onClick={handleSaveChanges}
                       variant="outline"
                       className="bg-gray-200 text-[#979797] border-[#979797] hover:bg-gray-300  rounded-[12px] h-12 w-full"
                     >
                       Save Changes
-                    </Button>
-                    <Button
-                      onClick={handleCancel}
-                      className="bg-[#09A0DC] text-white hover:bg-[#09A0DC]/90 rounded-[12px] h-12 w-full"
-                    >
-                      Cancel
                     </Button>
                   </div>
                 </SheetContent>

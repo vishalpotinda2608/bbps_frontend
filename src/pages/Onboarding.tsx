@@ -49,6 +49,8 @@ const Onboarding = () => {
   const dispatch = useAppDispatch();
   const [activeStep, setActiveStep] = React.useState(null);
   const [isStagePanVerification, setIsStagePanVerification] = useState(false);
+  const {location} = useAppSelector((state) => state.onboarding)
+  const [isFirstLoad, setisFirstLoad] = useState(false)
   // const [isLoactionSet, setIsLocationSet] = useState(false)
   // const [isUserExist, setIsUserExist] = useState();
   const navigate = useNavigate();
@@ -70,6 +72,7 @@ const Onboarding = () => {
             : false
         )
       );
+      setisFirstLoad(true)
     });
   }, []);
 
@@ -286,7 +289,7 @@ const Onboarding = () => {
       }
     }
     getDetails();
-  }, []);
+  }, [isFirstLoad]);
 
   const handleBack = () => {
     if (activeStep > 0) {
