@@ -1,0 +1,7 @@
+<svg id="deactivate_ic" xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 13 13">
+  <g id="Rectangle_84494" data-name="Rectangle 84494" fill="#fff" stroke="#707070" stroke-width="1" opacity="0">
+    <rect width="13" height="13" stroke="none"/>
+    <rect x="0.5" y="0.5" width="12" height="12" fill="none"/>
+  </g>
+  <path id="deactivate-user" d="M11.677,10.084l-2.8-3.341a2.556,2.556,0,1,1,2.8,3.341Zm1.8,5.5.786.93a.511.511,0,0,0,.781-.66L7.281,6.667a.511.511,0,1,0-.781.66L9.778,11.2a9.354,9.354,0,0,0-2.792.628.493.493,0,0,0-.289.464,3.441,3.441,0,0,0,3.441,3.441h2.319a3.441,3.441,0,0,0,1.024-.155ZM15.9,12.294a3.426,3.426,0,0,1-.663,2.031L12.6,11.184a9.615,9.615,0,0,1,3.01.647.493.493,0,0,1,.289.464Z" transform="translate(-4.64 -4.346)" fill="#00aeff" fill-rule="evenodd"/>
+</svg>

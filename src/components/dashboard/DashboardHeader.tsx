@@ -1,4 +1,10 @@
-import { LOGOUT, MENU_BAR, NOTIFICATION_BAR } from "@/constants/images";
+import {
+  BHARAT_CONNECT,
+  LOGOUT,
+  MENU_BAR,
+  NOTIFICATION_BAR,
+} from "@/constants/images";
+import { Link } from "react-router-dom";
 const DashboardHeader = () => {
   return (
     <div
@@ -8,13 +14,21 @@ const DashboardHeader = () => {
       <div className="flex items-center">
         <img src={MENU_BAR} style={{ height: "30px" }} />
         <div className="ml-4">
-          <p className="font-semibold text-[#000000] ">Hello, Welcome!</p>
-          <p className="text-sm text-[#000000] opacity-100">Diwakar Patel</p>
+          {/* <p className="font-semibold text-[#000000] ">Hello, Welcome!</p>
+          <p className="text-sm text-[#000000] opacity-100">Diwakar Patel</p> */}
+          <img
+            src={BHARAT_CONNECT}
+            alt="Bharat Connect Logo"
+            className="h-7 w-auto"
+            style={{ objectFit: "contain" }}
+          />
         </div>
       </div>
       <div className="flex items-center">
         <img src={NOTIFICATION_BAR} style={{ height: "30px" }} />
-        <img src={LOGOUT} className="ml-2" style={{ height: "30px" }} />
+        <Link to="/profile">
+          <img src={LOGOUT} className="ml-2" style={{ height: "30px" }} />
+        </Link>
       </div>
     </div>
   );

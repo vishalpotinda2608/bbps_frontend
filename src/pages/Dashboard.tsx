@@ -40,7 +40,7 @@ const Dashboard = () => {
       bgColor: "bg-[#A5FFC6]",
       borderColor: "border-[#8DECB0]",
       image: PAYMENT,
-      onClick: () => console.log("Payments clicked"),
+      onClick: () => navigate("/payment")
     },
     {
       count: 10,

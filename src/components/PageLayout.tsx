@@ -102,6 +102,7 @@ const PageLayout: React.FC<PageLayoutProps> = ({
       {/* Page content */}
       <div className="flex-1">{children}</div>
       {isBottom && <BottomNav />}
+      
     </div>
   );
 };
