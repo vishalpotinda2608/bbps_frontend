@@ -413,7 +413,7 @@ const onBoardingService = {
     // return response.data
     return {
       data: {
-        userExists: false
+        userExists: true
       }
     }
   },
@@ -598,9 +598,9 @@ const onBoardingService = {
 
   getCuurentProgress: async (reviewDetailsPayload: ReviewDetailsPayload) => {
     try {
-      const response = await httpClient.get(
-      ONBOARDING_END_POINTS.fetchUserData,
-    );
+    //   const response = await httpClient.get(
+    //   ONBOARDING_END_POINTS.fetchUserData,
+    // );
 
       // return null;
       // return response.data;

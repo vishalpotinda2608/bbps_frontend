@@ -1,6 +1,6 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import PageLayout from "../components/PageLayout";
-import { useAppSelector } from "@/store/hooks";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Edit, Camera } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
@@ -8,10 +8,268 @@ import { Card } from "@/components/ui/card";
 import { Link, useNavigate } from "react-router-dom";
 import { DEACTIVATE, EDIT, PO_ICON, POWERDBY_NPST } from "@/constants/images";
 import { MobileCarousel } from "@/components/Profile/CarouselCustomArrows";
+import { useSwipeable } from "react-swipeable";
+import BusinessDetails from "@/components/onboarding/BusinessDetails";
+import BusinessDetails2 from "@/components/Profile/BusinessDetails2";
+import onBoardingService from "@/services/api/onBoardingService";
+import {
+  updateAddress,
+  updateBankAccountDetails,
+  updateBusinessDetails,
+  updateBusinessIdentifier,
+  updateOtherDetails,
+  updatePanValidation,
+} from "@/store/slices/onboardingSlice";
+import SwipeableSlider from "@/components/Profile/swipe-slider";
+
+const NUMBER_OF_STAGES = 5;
+
+const STAGE_NAME_ARRAY = [
+  "businessDetails",
+  "businessIdentifier",
+  "address",
+  "bankAccountDetails",
+  "otherDetails",
+];
 
 const Profile = () => {
   const navigate = useNavigate();
-  const { businessDetails } = useAppSelector((state) => state.onboarding);
+  // const { businessDetails } = useAppSelector((state) => state.onboarding);
+  // const [currStage, setCurrStage] = useState(0);
+  // const displayDetails = useAppSelector(
+  //   (state) => state.onboarding[STAGE_NAME_ARRAY[currStage]]
+  // );
+  const dispatch = useAppDispatch();
+
+  // const [isDragging, setIsDragging] = useState(false);
+  // const [startX, setStartX] = useState(0);
+  // const [isTransitioning, setIsTransitioning] = useState(false);
+
+  // const goToNext = () => {
+  //   if (isTransitioning) return;
+  //   setIsTransitioning(true);
+  //   setTimeout(() => {
+  //     setCurrStage((prevValu) =>
+  //       prevValu == NUMBER_OF_STAGES ? 0 : prevValu + 1
+  //     );
+  //     setIsTransitioning(false);
+  //   }, 150);
+  // };
+
+  // const goToPrev = () => {
+  //   if (isTransitioning) return;
+  //   setIsTransitioning(true);
+  //   setTimeout(() => {
+  //     setCurrStage((prevValu) =>
+  //       prevValu == 0 ? NUMBER_OF_STAGES : prevValu - 1
+  //     );
+  //     setIsTransitioning(false);
+  //   }, 150);
+  // };
+
+  // // Touch/Mouse event handlers
+  // const handleStart = (clientX) => {
+  //   if (isTransitioning) return;
+  //   setIsDragging(true);
+  //   setStartX(clientX);
+  // };
+
+  // const handleMove = (clientX) => {
+  //   if (!isDragging || isTransitioning) return;
+  //   // Optional: Add visual feedback during drag
+  // };
+
+  // const handleEnd = (clientX) => {
+  //   if (!isDragging || isTransitioning) return;
+
+  //   setIsDragging(false);
+
+  //   const deltaX = clientX - startX;
+  //   const threshold = 50; // Minimum swipe distance
+
+  //   if (deltaX > threshold) {
+  //     // Swiped right - go to previous
+  //     goToPrev();
+  //   } else if (deltaX < -threshold) {
+  //     // Swiped left - go to next
+  //     goToNext();
+  //   }
+  // };
+
+  // // Touch events
+  // const handleTouchStart = (e) => {
+  //   handleStart(e.touches[0].clientX);
+  // };
+
+  // const handleTouchMove = (e) => {
+  //   e.preventDefault();
+  //   handleMove(e.touches[0].clientX);
+  // };
+
+  // const handleTouchEnd = (e) => {
+  //   handleEnd(e.changedTouches[0].clientX);
+  // };
+
+  // // Mouse events
+  // const handleMouseDown = (e) => {
+  //   handleStart(e.clientX);
+  // };
+
+  // const handleMouseMove = (e) => {
+  //   handleMove(e.clientX);
+  // };
+
+  // const handleMouseUp = (e) => {
+  //   handleEnd(e.clientX);
+  // };
+
+  // const handleMouseLeave = (e) => {
+  //   if (isDragging) {
+  //     handleEnd(e.clientX);
+  //   }
+  // };
+
+  useEffect(() => {
+    // async function checkUser() {
+    //   const doesUserExist = await onBoardingService.checkUser()
+    //   setIsUserExist(doesUserExist.data.isUser)
+    // }
+
+    async function getDetails() {
+      const previousDetails = await onBoardingService.getCuurentProgress({
+        mobileNumber: "9876453212",
+        deviceId: "device456",
+        appName: "App",
+        contactDetails: [
+          {
+            contactType: "MOBILE",
+            countryCode: "+91",
+            phoneNumber: "9876453212",
+            email: "anmol@example.com",
+            primaryContact: true,
+          },
+        ],
+      });
+      dispatch(
+        updateBusinessDetails({
+          legalBusinessName:
+            previousDetails.data.pan.businesses[0].legalBusinessName,
+          brandName: previousDetails.data.pan.businesses[0].brandName,
+          contactNumber: previousDetails.data.pan.businesses[0].contactNumber,
+          businessType: previousDetails.data.pan.businesses[0].businessType,
+          lineOfBusiness: previousDetails.data.pan.businesses[0].lineOfBusiness,
+        })
+      );
+      dispatch(
+        updateBusinessIdentifier({
+          priDocumentType:
+            previousDetails.data.pan.businesses[0].b2BIds[0].primaryIdentifier
+              .documentName,
+          priDocumentId:
+            previousDetails.data.pan.businesses[0].b2BIds[0].primaryIdentifier
+              .documentId,
+          priRegisteredName:
+            previousDetails.data.pan.businesses[0].b2BIds[0].primaryIdentifier
+              .documentName,
+          othDocumentType:
+            previousDetails.data.pan.businesses[0].b2BIds[0].primaryIdentifier
+              .documentName,
+          othDocumentId:
+            previousDetails.data.pan.businesses[0].b2BIds[0].primaryIdentifier
+              .documentId,
+          othRegisteredName:
+            previousDetails.data.pan.businesses[0].b2BIds[0].primaryIdentifier
+              .documentName,
+        })
+      );
+      dispatch(
+        updateAddress({
+          addressType:
+            previousDetails.data.pan.businesses[0].address.addressType,
+          addressLine1:
+            previousDetails.data.pan.businesses[0].address.addressLine1,
+          addressLine2:
+            previousDetails.data.pan.businesses[0].address.addressLine2,
+          city: previousDetails.data.pan.businesses[0].address.city,
+          state: previousDetails.data.pan.businesses[0].address.state,
+          country: previousDetails.data.pan.businesses[0].address.country,
+          pincode: previousDetails.data.pan.businesses[0].address.pincode,
+        })
+      );
+      dispatch(
+        updateBankAccountDetails({
+          businessVpa:
+            previousDetails.data.pan.businesses[0].bankAccounts[0].businessVpa,
+          typeOfAccount:
+            previousDetails.data.pan.businesses[0].bankAccounts[0].accountType,
+          ifsc: previousDetails.data.pan.businesses[0].bankAccounts[0].ifsc,
+          accountNumber:
+            previousDetails.data.pan.businesses[0].bankAccounts[0]
+              .accountNumber,
+          beneficiaryName:
+            previousDetails.data.pan.businesses[0].bankAccounts[0]
+              .beneficiaryName,
+        })
+      );
+      dispatch(
+        updateOtherDetails({
+          alternateContNum: previousDetails.data.alternateMobile,
+          priEmail: previousDetails.data.primaryEmail,
+          cin: previousDetails.data.pan.businesses[0].cin,
+          din: previousDetails.data.pan.businesses[0].din,
+        })
+      );
+      // FIXME:
+      // dispatch(setPanVerified(previousDetails.data.pan.panVerified));
+      // dispatch(setPanVerified(false));
+      dispatch(
+        updatePanValidation({
+          buyerMobileNum: previousDetails.data.mobile,
+          panNumber: previousDetails.data.pan.panNumber,
+          nameOnCard: previousDetails.data.pan.registeredName,
+          mobileNumber: previousDetails.data.mobile,
+          doesUserExist: false,
+        })
+      );
+    }
+    getDetails();
+  }, []);
+
+  // let vriableName = STAGE_NAME_ARRAY[currStage];
+
+  // const displayDetails = useAppSelector(
+  //   (state) => state.onboarding[vriableName]
+  // );
+
+  // const { businessDetails } = useAppSelector((state) => state.onboarding);
+
+  // console.log(
+  //   "------------------------------------- busin Deta Valu",
+  //   businessDetails
+  // );
+
+  // console.log(
+  //   "----------------------------------------- some value",
+  //   STAGE_NAME_ARRAY[currStage]
+  // );
+
+  // console.log(
+  //   "----------------------------------------- curr value",
+  //   currStage
+  // );
+
+  // const handlers = useSwipeable({
+  //   onSwipedLeft: () =>
+  //     setCurrStage((prevValu) =>
+  //       prevValu == NUMBER_OF_STAGES ? 0 : prevValu + 1
+  //     ),
+  //   onSwipedRight: () =>
+  //     setCurrStage((prevValu) =>
+  //       prevValu == 0 ? NUMBER_OF_STAGES : prevValu - 1
+  //     ),
+  //   onSwipedUp: () => console.log("Swiped up!"),
+  //   onSwipedDown: () => console.log("Swiped down!"),
+  // });
 
   // Mock user data (would normally come from auth state)
   const userData = {
@@ -19,9 +277,13 @@ const Profile = () => {
     profileImage: "/lovable-uploads/511c30f4-03a9-4a9a-b603-954ab05a8845.png",
   };
 
+  // if(STAGE_NAME_ARRAY[currStage] == "businessIdentifier"){
+  //   d
+  // }
+
   return (
     <PageLayout title="My Profile" isBottom={false} onBack={() => navigate(-1)}>
-      <div className="flex flex-col items-center pt-8 pl-4 pr-4">
+      <div className="flex flex-col items-center pt-4 pl-4 pr-4">
         <Card className="w-full rounded-xl  overflow-hidden mt-24 shadow mb-0 p-4">
           {/* Profile Avatar */}
           <div className=" absolute  bg-[#00AEFF] left-[50%] right-[50%] border-4-red flex justify-center items-center">
@@ -65,73 +327,27 @@ const Profile = () => {
           </div>
 
           {/* Business Details */}
-          <div className="bg-white mt-4">
+          {/* <div className="bg-white mt-4">
             <h3 className="text-lg font-medium mb-2">Business Details</h3>
-          </div>
-          <div className="p-4 bg-[#E6F7FC] rounded-[9px]">
-            <div className="grid grid-cols-2 gap-y-4 mt-2">
-              <div>
-                <p className="text-gray-600 text-sm">Legal Business Name</p>
-              </div>
-              <div>
-                <p className="font-medium">
-                  {businessDetails.legalBusinessName ||
-                    "Handloom Gifts Business"}
-                </p>
-              </div>
-            </div>
-            <div>
-              <div className="grid grid-cols-2 gap-y-4 mt-2">
-                <div>
-                  <p className="text-gray-600 text-sm">Brand Name</p>
-                </div>
-                <div>
-                  <p className="font-medium">
-                    {businessDetails.brandName || "Le Craft Impression"}
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-y-4 mt-2">
-              <div>
-                <p className="text-gray-600 text-sm">Contact Number</p>
-              </div>
-              <div>
-                <p className="font-medium">
-                  {businessDetails.contactNumber || "+91-9205633457"}
-                </p>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-y-4 mt-2">
-              <div>
-                <p className="text-gray-600 text-sm">Business Type</p>
-              </div>
-              <div>
-                <p className="font-medium">
-                  {businessDetails.businessType || "Sole Proprietorship"}
-                </p>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-y-4 mt-2">
-              <div>
-                <p className="text-gray-600 text-sm">B2B ID</p>
-              </div>
-              <div>
-                <p className="font-medium">
-                  {businessDetails.b2bId || "Sample 1"}
-                </p>
-              </div>
-            </div>
-          </div>
+          </div> */}
+          {/* <BusinessDetails2
+            handlers={handlers}
+            displayDetails={displayDetails}
+            // onTouchStart={handleTouchStart}
+            // onTouchMove={handleTouchMove}
+            // onTouchEnd={handleTouchEnd}
+            // onMouseDown={handleMouseDown}
+            // isDragging={isDragging}
+            // handleMouseMove={handleMouseMove}
+            // onMouseUp={handleMouseUp}
+            // onMouseLeave={handleMouseLeave}
+            // isTransitioning={isTransitioning}
+          /> */}
 
           {/* TEst */}
+          <SwipeableSlider displayDetailsBoxes={STAGE_NAME_ARRAY} />
 
           {/* <MobileCarousel /> */}
-
-
         </Card>
         {/* App Version */}
         <div className="mt-auto  pt-20 flex flex-col items-center text-gray-500 text-sm">
