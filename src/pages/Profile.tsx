@@ -21,6 +21,8 @@ import {
   updatePanValidation,
 } from "@/store/slices/onboardingSlice";
 import SwipeableSlider from "@/components/Profile/swipe-slider";
+import { Button } from "antd";
+import EditProfile from "@/components/Profile/EditProfile";
 
 const NUMBER_OF_STAGES = 5;
 
@@ -40,6 +42,10 @@ const Profile = () => {
   //   (state) => state.onboarding[STAGE_NAME_ARRAY[currStage]]
   // );
   const dispatch = useAppDispatch();
+  const [isEdit, setIsEdit] = useState(false)
+  const [currentStage, setCurrentStage] = useState("Business Details");
+
+  console.log('--------------------***************** currentstage: ', currentStage)
 
   // const [isDragging, setIsDragging] = useState(false);
   // const [startX, setStartX] = useState(0);
@@ -277,6 +283,10 @@ const Profile = () => {
     profileImage: "/lovable-uploads/511c30f4-03a9-4a9a-b603-954ab05a8845.png",
   };
 
+  const handleEditClick = () => {
+    setIsEdit((preValu) => !preValu)
+  }
+
   // if(STAGE_NAME_ARRAY[currStage] == "businessIdentifier"){
   //   d
   // }
@@ -310,13 +320,14 @@ const Profile = () => {
 
           {/* Action Buttons */}
           <div className="flex items-center justify-center w-full">
-            <Link
-              to=""
+            <button
               className="flex items-center mr-4 text-[#09A0DC] text-sm"
+              onClick={handleEditClick}
             >
               <img src={EDIT} style={{ height: "16px" }} />
               <span className="ml-1">Edit Profile</span>
-            </Link>
+            </button>
+            <EditProfile drawerState={isEdit} setDrawerState={setIsEdit} editPage={currentStage}/>
             <Link
               to=""
               className="flex items-center ml-4 text-[#09A0DC] text-sm"
@@ -345,7 +356,7 @@ const Profile = () => {
           /> */}
 
           {/* TEst */}
-          <SwipeableSlider displayDetailsBoxes={STAGE_NAME_ARRAY} />
+          <SwipeableSlider displayDetailsBoxes={STAGE_NAME_ARRAY} setCurrentStage= {setCurrentStage}/>
 
           {/* <MobileCarousel /> */}
         </Card>

@@ -1,3 +1,6 @@
+import { BUSINESS_TYPE_OPTIONS, LINE_OF_BUSINESS_OPTIONS, ADDRESS_TYPE, STATE_OPTIONS } from "./onboarding";
+import { ACCO_REGEX, ALPHABET_REGEX, CIN_REGEX, DIN_REGEX, EMAIL_REGEX, GSTIN_REGEX, IFSC_REGEX, MOBILE_REGEX, PIN_REGEX } from "./regex";
+
 export const BusinessDetailsObj = {
   legalBusinessName: "Legal Business Name",
   brandName: "Brand Name",
@@ -32,9 +35,65 @@ export const BusinessDetailsObj = {
 };
 
 export const BusinessDetailsTitle = {
-  businessDetails: "Business Details",
-  businessIdentifier: "Business Identifier",
-  address: "Address",
-  bankAccountDetails: "Bank Account Details",
-  otherDetails: "Other Details",
+  "Business Details": "businessDetails",
+  "Business Identifier": "businessIdentifier",
+  Address: "address",
+  "Bank Account": "bankAccountDetails",
+  "Other Details": "otherDetails",
 };
+
+export const NonModifiableFieldNames= [
+  "b2bId",
+  "panNumber",
+  "nameOnCard"
+]
+
+export const REGEX_PATTERN = {
+  legalBusinessName : ALPHABET_REGEX,
+  brandName: ALPHABET_REGEX,
+  contactNumber: MOBILE_REGEX,
+  pincode: PIN_REGEX,
+  ifsc: IFSC_REGEX,
+  accountNumber: ACCO_REGEX,
+  beneficiaryName: ALPHABET_REGEX,
+  priDocumentId: GSTIN_REGEX,
+  priRegisteredName: ALPHABET_REGEX,
+  othDocumentId: GSTIN_REGEX,
+  othRegisteredName: ALPHABET_REGEX,
+  priEmail: EMAIL_REGEX,
+  cin: CIN_REGEX,
+  din: DIN_REGEX
+}
+
+export const DrawerFields = [
+  "businessType",
+  "lineOfBusiness",
+  "priDocumentType",
+  "othDocumentType",
+  "addressType",
+  "state",
+  "typeOfAccount"
+]
+
+const accountTypeOptions = [
+  { label: "SAVINGS", value: "SAVINGS" },
+  { label: "CURRENT", value: "CURRENT" },
+  { label: "DEFAULT", value: "DEFAULT" },
+  { label: "CREDIT", value: "CREDIT" },
+  { label: "OVERDRAFT", value: "OVERDRAFT" },
+  { label: "LOAN", value: "LOAN" },
+  { label: "CHECKING", value: "CHECKING" },
+  { label: "BANKWALLET", value: "BANKWALLET" },
+  { label: "SOD", value: "SOD" },
+  { label: "PPI WALLET", value: "PPI WALLET" },
+];
+
+export const DrawerFieldAllVals = {
+  businessType: BUSINESS_TYPE_OPTIONS,
+  lineOfBusiness: LINE_OF_BUSINESS_OPTIONS,
+  priDocumentType: LINE_OF_BUSINESS_OPTIONS,
+  othDocumentType: LINE_OF_BUSINESS_OPTIONS,
+  addressType: ADDRESS_TYPE,
+  state: STATE_OPTIONS,
+  typeOfAccount: accountTypeOptions
+}

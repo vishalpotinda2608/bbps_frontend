@@ -464,8 +464,10 @@ const onBoardingService = {
       b2bId: "",
     };
   },
-
-  generateB2bId: async (): Promise<AxiosResponse<any, any>> => {
+   
+  // FIXME:
+  // generateB2bId: async (): Promise<AxiosResponse<any, any>> => {
+  generateB2bId: async () => {
     // return new Promise((resolve, reject) => {
     //  const response= httpClient.get(
     //     ONBOARDING_END_POINTS.generateB2bId
@@ -484,6 +486,9 @@ const onBoardingService = {
     const response = await httpClient.get(ONBOARDING_END_POINTS.generateB2bId);
     console.log("-------------------its runnung", response, 'the response--------------------------')
     return response.data;
+    // return (
+    //     {data: ["wdhqlhhrq38126"]}
+    // )
   },
 
   enquireBusiness: async (requestId: string) => {

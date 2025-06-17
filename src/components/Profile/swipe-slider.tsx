@@ -1,8 +1,9 @@
 import { useAppSelector } from "@/store/hooks";
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { useSwipeable } from "react-swipeable";
 import BusinessDetails2 from "./BusinessDetails2";
 import { BusinessDetailsTitle } from "@/constants/ProfileBusinessDetalis";
+import { Title } from "@radix-ui/react-toast";
 
 const THRESHOLD = 50;
 
@@ -16,8 +17,10 @@ const TITLE = [
 
 const SwipeableSlider = ({
   displayDetailsBoxes,
+  setCurrentStage
 }: {
   displayDetailsBoxes: any;
+  setCurrentStage: (valu:string)=>void
 }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   // const [isDragging, setIsDragging] = useState(false);
@@ -106,6 +109,10 @@ const SwipeableSlider = ({
     setCurrentIndex((prev) => (prev - 1 + boxes.length) % boxes.length);
     setTranslateX(0);
   };
+
+  useEffect(() => {
+    setCurrentStage(TITLE[currentIndex])
+  },[currentIndex])
 
   // Touch/Mouse event handlers
   // const handleStart = (clientX) => {
