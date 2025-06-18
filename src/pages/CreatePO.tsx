@@ -11,10 +11,11 @@ import ReviewPO from "@/components/createPO/ReviewPO";
 import { FormProvider } from "@/hooks/formContext";
 import { toast } from "@/hooks/use-toast";
 import POStepper2 from "@/components/createPO/POStepper2";
+import CombinedItemForm from "@/components/createPO/CombineItemForm";
 
 const CreatePO = () => {
   const navigate = useNavigate();
-  const [activeStep, setActiveStep] = useState(0);
+  const [activeStep, setActiveStep] = useState(5);
   const handleBack = () => {
     if (activeStep == 0) {
       navigate(-1);
@@ -53,7 +54,15 @@ const CreatePO = () => {
             setActiveStep={setActiveStep}
           />
         );
+
       case 5:
+        return (
+          <CombinedItemForm
+            activeStep={activeStep}
+            setActiveStep={setActiveStep}
+          />
+        );
+      case 6:
         return (
           <ReviewPO activeStep={activeStep} setActiveStep={setActiveStep} />
         );
