@@ -1,4 +1,5 @@
 const BASE_URL = "http://10.103.31.43:8080/v1/";
+const BASE_URL_TEST = "http://10.103.31.43:8083/v1/";
 const AUTH_TOKEN = "http://10.103.31.43:8080/api/auth/login";
 
 const ONBOARDING_END_POINTS = {
@@ -27,11 +28,11 @@ const SERACH_ENDPOINTS = {
 };
 
 const INVOICE_ENDPOINTS = {
-  confirmInvoice: BASE_URL + "invoice/confirm-invoice",
   invoiceDetails: BASE_URL + "invoice/details/",
   getAllInvoices: BASE_URL + "invoice/list/",
   getAllDueInvoces: BASE_URL + "invoice/list/due-invoices/",
   getInvoiceByPaymentStatus: BASE_URL + "invoice/payment-status/",
+  confirmInvoice: BASE_URL + "invoice/confirm-invoice",
 };
 
 const PURCHASE_ORDER_ENDPOINTS = {

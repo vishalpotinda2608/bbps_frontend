@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import PageLayout from "../components/PageLayout";
 import { useNavigate } from "react-router-dom";
 import { Search, Calendar, RefreshCw } from "lucide-react";
@@ -8,6 +8,7 @@ import {
   CALENDER,
   CANCELLED_ICON,
   CIRCLE_CHECK,
+  EMPTY_DATA,
   PARTIALLY_PAYMENT,
   RELOAD_ICON,
   SEARCH_ICON,
@@ -15,77 +16,9 @@ import {
   WARNING_ICON,
 } from "@/constants/images";
 import { Button } from "@/components/ui/button";
-
-// Mock invoice data
-const MOCK_INVOICES = [
-  {
-    id: "001232",
-    invoiceDate: "26 - 01 - 2025",
-    paymentDueDate: "29 - 01 - 2025",
-    totalValue: "₹ 1000.00",
-    status: "Accepted",
-    statusColor: "green",
-  },
-  {
-    id: "001232",
-    invoiceDate: "26 - 01 - 2025",
-    paymentDueDate: "29 - 01 - 2025",
-    totalValue: "₹ 1000.00",
-    status: "Partially Paid",
-    statusColor: "yellow",
-  },
-];
-
-const MOCK_INVOICES_HISTORY = [
-  {
-    id: "001232",
-    invoiceDate: "26 - 01 - 2025",
-    paymentDueDate: "29 - 01 - 2025",
-    totalValue: "₹ 1000.00",
-    status: "Cancelled",
-    statusColor: "#E21B1B",
-  },
-  {
-    id: "001232",
-    invoiceDate: "26 - 01 - 2025",
-    paymentDueDate: "29 - 01 - 2025",
-    totalValue: "₹ 1000.00",
-    status: "Closed",
-    statusColor: "#02AE47",
-  },
-  {
-    id: "001232",
-    invoiceDate: "26 - 01 - 2025",
-    paymentDueDate: "29 - 01 - 2025",
-    totalValue: "₹ 1000.00",
-    status: "Abandoned",
-    statusColor: "#F6DD00",
-  },
-  {
-    id: "001232",
-    invoiceDate: "26 - 01 - 2025",
-    paymentDueDate: "29 - 01 - 2025",
-    totalValue: "₹ 1000.00",
-    status: "Sent to Buyer",
-    statusColor: "#568EFF",
-  },
-  {
-    id: "001232",
-    invoiceDate: "26 - 01 - 2025",
-    paymentDueDate: "29 - 01 - 2025",
-    totalValue: "₹ 1000.00",
-    status: "Accepted",
-    statusColor: "#02AE47",
-  },
-  {
-    id: "001232",
-    invoiceDate: "26 - 01 - 2025",
-    paymentDueDate: "29 - 01 - 2025",
-    totalValue: "₹ 1000.00",
-    status: "Partially Paid",
-    statusColor: "#949494",
-  },
-];
+import invoiceService from "@/services/api/invoiceService";
+import { useAppDispatch } from "@/store/hooks";
+import { setInvoiceParams } from "@/store/slices/invoiceSlice";
 
 interface InvoiceCardProps {
   id: string;
@@ -94,9 +27,9 @@ interface InvoiceCardProps {
   paymentDueDate: string;
   totalValue: string;
   status: string;
-  statusColor: string;
   onClick: () => void;
 }
+const TABS = ["due-invoice", "pending-invoice", "history"];
 
 const InvoiceCard: React.FC<InvoiceCardProps> = ({
   id,
@@ -105,16 +38,20 @@ const InvoiceCard: React.FC<InvoiceCardProps> = ({
   paymentDueDate,
   totalValue,
   status,
-  statusColor,
   onClick,
 }) => {
   const handleIconColor = (status) => {
     const colorIcons = {
-      Cancelled: [CANCELLED_ICON, "#E21B1B"],
+      CANCELLED: [CANCELLED_ICON, "#E21B1B"],
+      REJECTED: [CANCELLED_ICON, "#E21B1B"],
       Closed: [CIRCLE_CHECK, "#02AE47"],
-      "Sent to Buyer": [SENT_ICON, "#568EFF"],
+      CREATED:[CIRCLE_CHECK, "#02AE47"],
+      "SENT TO BUYER": [SENT_ICON, "#568EFF"],
+      "UNDER REVIEW": [WARNING_ICON, "#F6DD00"],
       Abandoned: [WARNING_ICON, "#F6DD00"],
-      Accepted: [CIRCLE_CHECK, "#02AE47"],
+      Unpaid: [WARNING_ICON, "#F6DD00"],
+      ACCEPTED: [CIRCLE_CHECK, "#02AE47"],
+      APPROVED: [CIRCLE_CHECK, "#02AE47"],
       "Partially Paid": [PARTIALLY_PAYMENT, "#949494"],
     };
     return { icon: colorIcons[status][0], color: colorIcons[status][1] };
@@ -143,7 +80,7 @@ const InvoiceCard: React.FC<InvoiceCardProps> = ({
           </div>
           <div className="text-right">
             <p className="text-sm text-gray-500">Total Invoice Value</p>
-            <p className="font-semibold">{totalValue}</p>
+            <p className="font-semibold">₹ {totalValue}</p>
           </div>
         </div>
         <div className="flex items-center mt-2">
@@ -162,14 +99,37 @@ const InvoiceCard: React.FC<InvoiceCardProps> = ({
 
 const Invoice = () => {
   const navigate = useNavigate();
+  const dispatch = useAppDispatch();
+
   const [searchTerm, setSearchTerm] = useState("");
   const [activeTab, setActiveTab] = useState("due-invoice");
   const tabsRef = useRef<HTMLDivElement>(null);
   const [touchStart, setTouchStart] = useState<number | null>(null);
   const [touchEnd, setTouchEnd] = useState<number | null>(null);
+  const [dueInvoice, setDueInvoice] = useState([]);
 
   const handleInvoiceClick = (invoiceId: string, type: string) => {
+    dispatch(setInvoiceParams({ invoiceId, type }));
     navigate("/invoice-details", { state: { invoiceId, type } });
+  };
+
+  useEffect(() => {
+    fetchDueInvoice();
+  }, []);
+
+  const fetchDueInvoice = async () => {
+    let response = await invoiceService.getDueInvoices("buyer1");
+    setDueInvoice(response.data.responseList);
+  };
+
+  const fetchPendingInvoice = async () => {
+    let response = await invoiceService.getPendingInvoices("buyer2");
+    setDueInvoice(response.data.responseList);
+  };
+
+  const fetchAllInvoice = async () => {
+    let response = await invoiceService.getAllInvoices("buyer3");
+    setDueInvoice(response.data.responseList);
   };
 
   // Handle touch events for swipe functionality
@@ -190,7 +150,10 @@ const Invoice = () => {
     const isRightSwipe = distance < -50;
 
     if (isLeftSwipe && activeTab === "due-invoice") {
-      setActiveTab("history");
+      setActiveTab("due-pending");
+    }
+    if (isLeftSwipe && activeTab === "due-pending") {
+      setActiveTab("due-pending");
     }
     if (isRightSwipe && activeTab === "history") {
       setActiveTab("due-invoice");
@@ -217,6 +180,8 @@ const Invoice = () => {
 
     if (isLeftSwipe && activeTab === "due-invoice") {
       setActiveTab("history");
+    } else if (isRightSwipe && activeTab === "pending-invoice") {
+      setActiveTab("pending-invoice");
     } else if (isRightSwipe && activeTab === "history") {
       setActiveTab("due-invoice");
     }
@@ -225,18 +190,37 @@ const Invoice = () => {
     setTouchEnd(null);
   };
 
-  // Handle wheel events for horizontal scroll
-  const onWheel = (e: React.WheelEvent) => {
-    if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
-      e.preventDefault();
-      if (e.deltaX > 0 && activeTab === "due-invoice") {
-        setActiveTab("history");
-      } else if (e.deltaX < 0 && activeTab === "history") {
-        setActiveTab("due-invoice");
-      }
+  useEffect(() => {
+    if (activeTab === "due-invoice") {
+      fetchDueInvoice();
+    } else if (activeTab === "pending-invoice") {
+      fetchPendingInvoice();
+    } else if (activeTab === "history") {
+      fetchAllInvoice();
     }
-  };
+  }, [activeTab]);
 
+  // Handle wheel events for horizontal scroll
+  // const onWheel = (e: React.WheelEvent) => {
+  //   if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
+  //     e.preventDefault();
+  //     // alert(`${e.deltaX} ${activeTab}`)
+  //     console.log(`${e.deltaX} ${activeTab}`);
+  //     if (e.deltaX > 0) {
+  //       if (activeTab === "due-invoice") {
+  //         setActiveTab("pending-invoice");
+  //       } else if (activeTab === "pending-invoice") {
+  //         setActiveTab("history");
+  //       }
+  //     } else {
+  //       if (activeTab === "history") {
+  //         setActiveTab("pending-invoice");
+  //       } else if (activeTab === "pending-invoice") {
+  //         setActiveTab("due-invoice");
+  //       }
+  //     }
+  //   }
+  // };
   return (
     <PageLayout
       onBack={() => navigate("/saved-supplier")}
@@ -281,7 +265,6 @@ const Invoice = () => {
           onMouseDown={onMouseDown}
           onMouseMove={onMouseMove}
           onMouseUp={onMouseUp}
-          onWheel={onWheel}
           className="select-none"
         >
           <Tabs
@@ -310,59 +293,90 @@ const Invoice = () => {
                 All
               </TabsTrigger>
             </TabsList>
-            <TabsContent
-              value="pending-invoice"
-              className="mt-4 transition-opacity duration-300 ease-in-out"
-            >
-              {MOCK_INVOICES.map((invoice, index) => (
-                <InvoiceCard
-                  key={`due-${index}`}
-                  id={invoice.id}
-                  invoiceType="DUE_INVOICE"
-                  invoiceDate={invoice.invoiceDate}
-                  paymentDueDate={invoice.paymentDueDate}
-                  totalValue={invoice.totalValue}
-                  status={invoice.status}
-                  statusColor={invoice.statusColor}
-                  onClick={() => handleInvoiceClick(invoice.id, "DUE_INVOICE")}
-                />
-              ))}
-            </TabsContent>
+
             <TabsContent
               value="due-invoice"
               className="mt-4 transition-opacity duration-300 ease-in-out"
             >
-              {MOCK_INVOICES.map((invoice, index) => (
-                <InvoiceCard
-                  key={`pending-${index}`}
-                  id={invoice.id}
-                  invoiceType="DUE_INVOICE"
-                  invoiceDate={invoice.invoiceDate}
-                  paymentDueDate={invoice.paymentDueDate}
-                  totalValue={invoice.totalValue}
-                  status={invoice.status}
-                  statusColor={invoice.statusColor}
-                  onClick={() => handleInvoiceClick(invoice.id, "DUE_INVOICE")}
-                />
-              ))}
+              {dueInvoice.length > 0 ? (
+                dueInvoice.map((invoice, index) => (
+                  <InvoiceCard
+                    key={invoice.supplierInvoiceNumber}
+                    id={invoice.supplierInvoiceNumber}
+                    invoiceType="DUE_INVOICE"
+                    invoiceDate={invoice.invoiceDate}
+                    paymentDueDate={invoice.paymentDueDate}
+                    totalValue={invoice.totalInvoiceValue}
+                    status={invoice.status}
+                    onClick={() =>
+                      handleInvoiceClick(
+                        invoice.supplierInvoiceNumber,
+                        "DUE_INVOICE"
+                      )
+                    }
+                  />
+                ))
+              ) : (
+                <div className="flex justify-center items-center h-[40vh]">
+                  <img src={EMPTY_DATA} className=" w-20 h-20" />
+                </div>
+              )}
+            </TabsContent>
+            <TabsContent
+              value="pending-invoice"
+              className="mt-4 transition-opacity duration-300 ease-in-out"
+            >
+              {dueInvoice.length > 0 ? (
+                dueInvoice.map((invoice: any, index: number) => (
+                  <InvoiceCard
+                    key={invoice.supplierInvoiceNumber}
+                    id={invoice.supplierInvoiceNumber}
+                    invoiceType="DUE_INVOICE"
+                    invoiceDate={invoice.invoiceDate}
+                    paymentDueDate={invoice.paymentDueDate}
+                    totalValue={invoice.totalInvoiceValue}
+                    status={invoice.status}
+                    onClick={() =>
+                      handleInvoiceClick(
+                        invoice.supplierInvoiceNumber,
+                        "DUE_INVOICE"
+                      )
+                    }
+                  />
+                ))
+              ) : (
+                <div className="flex justify-center items-center h-[40vh]">
+                  <img src={EMPTY_DATA} className=" w-20 h-20" />
+                </div>
+              )}
             </TabsContent>
             <TabsContent
               value="history"
               className="mt-4 transition-opacity duration-300 ease-in-out"
             >
-              {MOCK_INVOICES_HISTORY.map((invoice, index) => (
-                <InvoiceCard
-                  key={`history-${index}`}
-                  invoiceType="HISTORY"
-                  id={invoice.id}
-                  invoiceDate={invoice.invoiceDate}
-                  paymentDueDate={invoice.paymentDueDate}
-                  totalValue={invoice.totalValue}
-                  status={invoice.status}
-                  statusColor={invoice.statusColor}
-                  onClick={() => handleInvoiceClick(invoice.id, "HISTORY")}
-                />
-              ))}
+              {dueInvoice.length > 0 ? (
+                dueInvoice.map((invoice, index) => (
+                  <InvoiceCard
+                    key={invoice.supplierInvoiceNumber}
+                    id={invoice.supplierInvoiceNumber}
+                    invoiceType="HISTORY"
+                    invoiceDate={invoice.invoiceDate}
+                    paymentDueDate={invoice.paymentDueDate}
+                    totalValue={invoice.totalInvoiceValue}
+                    status={invoice.status}
+                    onClick={() =>
+                      handleInvoiceClick(
+                        invoice.supplierInvoiceNumber,
+                        "HISTORY"
+                      )
+                    }
+                  />
+                ))
+              ) : (
+                <div className="flex justify-center items-center h-[40vh]">
+                  <img src={EMPTY_DATA} className=" w-20 h-20" />
+                </div>
+              )}
             </TabsContent>
           </Tabs>
         </div>
