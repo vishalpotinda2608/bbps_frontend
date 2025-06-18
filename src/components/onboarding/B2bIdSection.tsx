@@ -74,6 +74,9 @@ const B2bIdSection = ({
   const dispatch = useAppDispatch()
   // const [dropDown1, setDropDown1]
 
+
+  console.log('----------------------------- see business details',businessDetails)
+
   useEffect(() => {
     const getB2bId = async () => {
       const res = await onBoardingService.generateB2bId();

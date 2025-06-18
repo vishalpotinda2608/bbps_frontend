@@ -42,6 +42,13 @@ const PURCHASE_ORDER_ENDPOINTS = {
   cancelPurchaseOrder: BASE_URL + "purchaseOrder/cancel",
 };
 
+const PROFILE_ENDPOINTS = {
+  editExistingBusinessDetails: BASE_URL + "onboard/edit-business-details",
+  editBusinessDetails: BASE_URL + "edit-business-identifier",
+  editBusinessAddress: BASE_URL + "onboard/edit-address",
+  editAccountInfo: BASE_URL + "onboard/edit-account-info"
+}
+
 export {
   BASE_URL,
   ONBOARDING_END_POINTS,

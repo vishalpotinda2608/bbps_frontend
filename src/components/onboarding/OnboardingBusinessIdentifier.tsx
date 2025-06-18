@@ -172,13 +172,13 @@ const OnboardingBusinessIdentifier = ({
 
       const res = await onBoardingService.addBusinessIdentifier([
         {
-          businessId: businessDetails.b2bId,
+          businessId: businessDetails.businessId,
           documentId: businessIdentifier.priDocumentId,
           documentName: businessIdentifier.priDocumentType,
           primaryBusinessIdentifier: true,
         },
         {
-          businessId: businessDetails.b2bId,
+          businessId: businessDetails.businessId,
           documentId: businessIdentifier.othDocumentId,
           documentName: businessIdentifier.othRegisteredName,
           primaryBusinessIdentifier: false,

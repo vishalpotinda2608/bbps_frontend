@@ -1,5 +1,20 @@
-import { BUSINESS_TYPE_OPTIONS, LINE_OF_BUSINESS_OPTIONS, ADDRESS_TYPE, STATE_OPTIONS } from "./onboarding";
-import { ACCO_REGEX, ALPHABET_REGEX, CIN_REGEX, DIN_REGEX, EMAIL_REGEX, GSTIN_REGEX, IFSC_REGEX, MOBILE_REGEX, PIN_REGEX } from "./regex";
+import {
+  BUSINESS_TYPE_OPTIONS,
+  LINE_OF_BUSINESS_OPTIONS,
+  ADDRESS_TYPE,
+  STATE_OPTIONS,
+} from "./onboarding";
+import {
+  ACCO_REGEX,
+  ALPHABET_REGEX,
+  CIN_REGEX,
+  DIN_REGEX,
+  EMAIL_REGEX,
+  GSTIN_REGEX,
+  IFSC_REGEX,
+  MOBILE_REGEX,
+  PIN_REGEX,
+} from "./regex";
 
 export const BusinessDetailsObj = {
   legalBusinessName: "Legal Business Name",
@@ -42,14 +57,12 @@ export const BusinessDetailsTitle = {
   "Other Details": "otherDetails",
 };
 
-export const NonModifiableFieldNames= [
-  "b2bId",
-  "panNumber",
-  "nameOnCard"
-]
+export const NonModifiableFieldNames = ["panNumber", "nameOnCard"];
+
+export const RadioFields = ["b2bId"];
 
 export const REGEX_PATTERN = {
-  legalBusinessName : ALPHABET_REGEX,
+  legalBusinessName: ALPHABET_REGEX,
   brandName: ALPHABET_REGEX,
   contactNumber: MOBILE_REGEX,
   pincode: PIN_REGEX,
@@ -62,8 +75,8 @@ export const REGEX_PATTERN = {
   othRegisteredName: ALPHABET_REGEX,
   priEmail: EMAIL_REGEX,
   cin: CIN_REGEX,
-  din: DIN_REGEX
-}
+  din: DIN_REGEX,
+};
 
 export const DrawerFields = [
   "businessType",
@@ -72,8 +85,8 @@ export const DrawerFields = [
   "othDocumentType",
   "addressType",
   "state",
-  "typeOfAccount"
-]
+  "typeOfAccount",
+];
 
 const accountTypeOptions = [
   { label: "SAVINGS", value: "SAVINGS" },
@@ -95,5 +108,5 @@ export const DrawerFieldAllVals = {
   othDocumentType: LINE_OF_BUSINESS_OPTIONS,
   addressType: ADDRESS_TYPE,
   state: STATE_OPTIONS,
-  typeOfAccount: accountTypeOptions
-}
+  typeOfAccount: accountTypeOptions,
+};

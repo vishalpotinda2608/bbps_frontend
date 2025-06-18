@@ -92,7 +92,24 @@ const SwipeableSlider = ({
         nameOnCard: panValidation.nameOnCard,
         ...businessIdentifierDetails,
       };
-    } else {
+    } else if(valu == "businessDetails"){
+      const businessDetails = useAppSelector(
+        (state) => state.onboarding[valu]
+      );
+
+      console.log("------------------see details", businessDetails)
+      displayDetails ={
+        ...businessDetails,
+        b2bId: businessDetails.b2bId != '' ? businessDetails.b2bId.find((preValu) => preValu.default == true).b2bId : "someValue"
+        // b2bId: "SomeB2Bid23"
+      }
+
+      // const {businessId,...displayDetails} = {...tempdisplayDetails}
+
+      delete displayDetails.businessId
+      console.log("&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&", displayDetails)
+    }
+     else {
       displayDetails = useAppSelector((state) => state.onboarding[valu]);
     }
     return <BusinessDetails2 displayDetails={displayDetails} />;

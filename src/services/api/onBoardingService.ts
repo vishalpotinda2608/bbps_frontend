@@ -288,6 +288,33 @@ const userPreviousDetails = {
                             "created": "2025-05-29T13:02:56.796293",
                             "lastUpdated": "2025-05-30T10:47:58.296611",
                             "default": true
+                        },
+                        {
+                            "b2bId": "B2B-TECH-ENO-SO-250529-176",
+                            "primaryIdentifier": {
+                                "documentId": "26PQeSX6789L1Z2",
+                                "documentName": "GSTIN",
+                                "businessIdentifierVerified": false,
+                                "created": "2025-05-30T10:47:58.293617",
+                                "updated": "2025-05-30T10:47:58.293643"
+                            },
+                            "type": "PUBLIC",
+                            "status": "ACTIVE",
+                            "bankAccount": {
+                                "businessVpa": "",
+                                "accountType": "SOD",
+                                "ifsc": "HDFC0001234",
+                                "accountNumber": "22222222222222",
+                                "beneficiaryName": "aaaaaaaaaaa",
+                                "alternateMobile": null,
+                                "primaryEmail": null,
+                                "bankAccountVerified": false,
+                                "created": "2025-05-30T10:43:24.199372",
+                                "updated": "2025-05-30T10:43:24.199415"
+                            },
+                            "created": "2025-05-29T13:02:56.796293",
+                            "lastUpdated": "2025-05-30T10:47:58.296611",
+                            "default": false
                         }
                     ],
                     "bankAccounts": [

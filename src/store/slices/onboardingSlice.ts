@@ -10,7 +10,8 @@ interface BusinessDetails {
   contactNumber: string;
   businessType: string;
   lineOfBusiness: string;
-  b2bId: string;
+  b2bId: any;
+  businessId: string;
 }
 
 interface BusinessIdentifier {
@@ -76,6 +77,7 @@ const initialState: OnboardingState = {
     businessType: "",
     lineOfBusiness: "",
     b2bId: "",
+    businessId: "",
   },
   businessIdentifier: {
     priDocumentType: "",

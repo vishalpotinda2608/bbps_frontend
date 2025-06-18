@@ -49,8 +49,8 @@ const Onboarding = () => {
   const dispatch = useAppDispatch();
   const [activeStep, setActiveStep] = React.useState(null);
   const [isStagePanVerification, setIsStagePanVerification] = useState(false);
-  const {location} = useAppSelector((state) => state.onboarding)
-  const [isFirstLoad, setisFirstLoad] = useState(false)
+  const { location } = useAppSelector((state) => state.onboarding);
+  const [isFirstLoad, setisFirstLoad] = useState(false);
   // const [isLoactionSet, setIsLocationSet] = useState(false)
   // const [isUserExist, setIsUserExist] = useState();
   const navigate = useNavigate();
@@ -59,6 +59,8 @@ const Onboarding = () => {
     "-----------------------------------------------------------------",
     "***************************"
   );
+
+  // console.log('------------------------------------------- onboarding Bag value', businessDetails)
 
   useEffect(() => {
     navigator.geolocation.getCurrentPosition((location) => {
@@ -72,7 +74,7 @@ const Onboarding = () => {
             : false
         )
       );
-      setisFirstLoad(true)
+      setisFirstLoad(true);
     });
   }, []);
 
@@ -172,11 +174,14 @@ const Onboarding = () => {
         // (previousDetails.data.onboardingStatus !== "COMPLETED" ||
         userExistResponse.data.userExists == false
       ) {
-        console.log('-----------------------------------------the data is', previousDetails)
+        console.log(
+          "-----------------------------------------the data is",
+          previousDetails
+        );
         // if (true) {
-        if(activeStep != null){
+        if (activeStep != null) {
           dispatch(setPanVerified(true));
-        } else{
+        } else {
           dispatch(setPanVerified(false));
         }
         dispatch(
@@ -188,22 +193,30 @@ const Onboarding = () => {
             businessType: previousDetails.data.pan.businesses[0].businessType,
             lineOfBusiness:
               previousDetails.data.pan.businesses[0].lineOfBusiness,
+            b2bId: previousDetails.data.pan.businesses[0].b2BIds,
+            businessId: previousDetails.data.pan.businesses[0].businessId 
           })
         );
         dispatch(
           updateBusinessIdentifier({
             priDocumentType:
-              previousDetails.data.pan.businesses[0].b2BIds[0].primaryIdentifier.documentName,
+              previousDetails.data.pan.businesses[0].b2BIds[0].primaryIdentifier
+                .documentName,
             priDocumentId:
-              previousDetails.data.pan.businesses[0].b2BIds[0].primaryIdentifier.documentId,
+              previousDetails.data.pan.businesses[0].b2BIds[0].primaryIdentifier
+                .documentId,
             priRegisteredName:
-              previousDetails.data.pan.businesses[0].b2BIds[0].primaryIdentifier.documentName,
+              previousDetails.data.pan.businesses[0].b2BIds[0].primaryIdentifier
+                .documentName,
             othDocumentType:
-              previousDetails.data.pan.businesses[0].b2BIds[0].primaryIdentifier.documentName,
+              previousDetails.data.pan.businesses[0].b2BIds[0].primaryIdentifier
+                .documentName,
             othDocumentId:
-              previousDetails.data.pan.businesses[0].b2BIds[0].primaryIdentifier.documentId,
+              previousDetails.data.pan.businesses[0].b2BIds[0].primaryIdentifier
+                .documentId,
             othRegisteredName:
-              previousDetails.data.pan.businesses[0].b2BIds[0].primaryIdentifier.documentName,
+              previousDetails.data.pan.businesses[0].b2BIds[0].primaryIdentifier
+                .documentName,
           })
         );
         dispatch(

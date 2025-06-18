@@ -230,7 +230,7 @@ const OnboardingAddress = ({
 
       const res = await onBoardingService.addAddressDetails({
         // addressType: formVals.addressType,
-        businessId: businessDetails.b2bId,
+        businessId: businessDetails.businessId,
         addressType: selectedAddressType,
         addressLine1: formVals.addressLine1,
         addressLine2: formVals.addressLine2,

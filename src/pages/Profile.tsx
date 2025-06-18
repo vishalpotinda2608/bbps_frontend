@@ -42,10 +42,13 @@ const Profile = () => {
   //   (state) => state.onboarding[STAGE_NAME_ARRAY[currStage]]
   // );
   const dispatch = useAppDispatch();
-  const [isEdit, setIsEdit] = useState(false)
+  const [isEdit, setIsEdit] = useState(false);
   const [currentStage, setCurrentStage] = useState("Business Details");
 
-  console.log('--------------------***************** currentstage: ', currentStage)
+  console.log(
+    "--------------------***************** currentstage: ",
+    currentStage
+  );
 
   // const [isDragging, setIsDragging] = useState(false);
   // const [startX, setStartX] = useState(0);
@@ -164,6 +167,8 @@ const Profile = () => {
           contactNumber: previousDetails.data.pan.businesses[0].contactNumber,
           businessType: previousDetails.data.pan.businesses[0].businessType,
           lineOfBusiness: previousDetails.data.pan.businesses[0].lineOfBusiness,
+          b2bId: previousDetails.data.pan.businesses[0].b2BIds,
+          businessId: previousDetails.data.pan.businesses[0].businessId,
         })
       );
       dispatch(
@@ -284,8 +289,8 @@ const Profile = () => {
   };
 
   const handleEditClick = () => {
-    setIsEdit((preValu) => !preValu)
-  }
+    setIsEdit((preValu) => !preValu);
+  };
 
   // if(STAGE_NAME_ARRAY[currStage] == "businessIdentifier"){
   //   d
@@ -327,7 +332,11 @@ const Profile = () => {
               <img src={EDIT} style={{ height: "16px" }} />
               <span className="ml-1">Edit Profile</span>
             </button>
-            <EditProfile drawerState={isEdit} setDrawerState={setIsEdit} editPage={currentStage}/>
+            <EditProfile
+              drawerState={isEdit}
+              setDrawerState={setIsEdit}
+              editPage={currentStage}
+            />
             <Link
               to=""
               className="flex items-center ml-4 text-[#09A0DC] text-sm"
@@ -356,7 +365,10 @@ const Profile = () => {
           /> */}
 
           {/* TEst */}
-          <SwipeableSlider displayDetailsBoxes={STAGE_NAME_ARRAY} setCurrentStage= {setCurrentStage}/>
+          <SwipeableSlider
+            displayDetailsBoxes={STAGE_NAME_ARRAY}
+            setCurrentStage={setCurrentStage}
+          />
 
           {/* <MobileCarousel /> */}
         </Card>

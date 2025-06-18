@@ -156,7 +156,7 @@ const OnboardingBankAccount = ({
       updateErrorDetails({ title: null, displayError: null, success: null })
 
       const res = await onBoardingService.addBankDetails([{
-        businessId: businessDetails.b2bId,
+        businessId: businessDetails.businessId,
         businessVpa: formVals.busVpa,
         accountType: accountType,
         ifsc: formVals.ifsc,

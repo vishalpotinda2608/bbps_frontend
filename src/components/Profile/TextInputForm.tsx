@@ -8,6 +8,7 @@ const TextInputForm = ({
   label,
   pattern,
   name,
+  isDisabled
 }: {
   formValu: any;
   handleInputChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
@@ -16,6 +17,7 @@ const TextInputForm = ({
   label: string;
   pattern: RegExp;
   name: string;
+  isDisabled: boolean
 }) => {
   return (
     <div>
@@ -35,6 +37,7 @@ const TextInputForm = ({
         errorClassName="border-red-500"
         addError={isError}
         removErr={removError}
+        disabled={isDisabled}
       />
     </div>
   );
