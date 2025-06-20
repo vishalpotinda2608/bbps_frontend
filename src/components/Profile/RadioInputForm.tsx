@@ -3,7 +3,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 const RadioInputForm = ({selectedValue, setSelectedValue, b2bIds}: {selectedValue:string, setSelectedValue: (valu:string) => void, b2bIds: any}) => {
   return (
     <div>
-      <label className="block mb-2 text-[15px] font-semibold text-[var(--color-text)]">
+      <label className="block pl-4 mb-2 text-[15px] font-semibold text-[var(--color-text)]">
         B2B ID<span className="text-[var(--color-error)] ml-1">*</span>
       </label>
       <RadioGroup
@@ -12,7 +12,7 @@ const RadioInputForm = ({selectedValue, setSelectedValue, b2bIds}: {selectedValu
         className="flex flex-wrap gap-x-5 gap-y-2 items-center"
       >
         {b2bIds.map((option) => (
-          <div key={option} className="flex items-center space-x-1">
+          <div key={option} className="flex items-center pl-4 space-x-1">
             <RadioGroupItem
               id={`b2b-${option}`}
               value={option}

@@ -29,7 +29,7 @@ const DrawerInputForm = ({
   return (
     // <Drawer open={addressTypeDrawer} onOpenChange={setAddressTypeDrawer}>
     <div>
-      <label className="block mb-1 text-[15px] font-semibold">
+      <label className="block font-semibold mb-1 text-[15px] px-4">
         {label}
         <span className="text-[#ea384c] ml-1">*</span>
       </label>
@@ -37,7 +37,7 @@ const DrawerInputForm = ({
         <DrawerTrigger asChild>
           <button
             type="button"
-            className="bg-[#F3F3F3] w-full rounded-[12px] text-[#222] text-base border-none px-3 py-3 flex justify-between items-center"
+            className="bg-[#F3F3F3] w-[90%] rounded-[12px] text-[#222] text-base border-none mx-4 px-3 py-3 my-2 flex justify-between items-center"
             //   onClick={() => setAddressTypeDrawer(true)}
           >
             <span className={selectedValueType ? "" : "text-[#8E9196]"}>
@@ -48,9 +48,9 @@ const DrawerInputForm = ({
         </DrawerTrigger>
         <DrawerContent className="max-h-[90vh] pb-4">
           <h3 className="text-lg text-[#222] font-semibold px-2">
-            {"Select" + label}
+            {"Select " + label}
           </h3>
-          <div className="flex flex-col divide-y max-h-[70vh]  overflow-y-auto">
+          <div className="flex flex-col divide-y max-h-[70vh] overflow-y-auto">
             {allValueType.map((option) => (
               <DrawerClose asChild key={option.value}>
                 <button

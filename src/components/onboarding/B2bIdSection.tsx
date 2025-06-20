@@ -174,7 +174,7 @@ const B2bIdSection = ({
     // });
     console.log("-----------------------------------------------", verifyResp);
     // setIsVerifying(false);
-    if (verifyResp.statusCode == 200) {
+    if (verifyResp.status == 200) {
       console.log(
         "------------------------------------,verifyResp.statusCode == 200"
       );
@@ -182,11 +182,11 @@ const B2bIdSection = ({
       onVerifyComplete(true);
       setIsVerified(true);
 
-      const res = await onBoardingService.generateCustomId({
-        mobileNumber: mobileNumber,
-        customB2BId: finalCustB2BId,
-        // geoCode: window.localStorage.getItem("location"),
-      });
+      // const res = await onBoardingService.generateCustomId({
+      //   mobileNumber: mobileNumber,
+      //   customB2BId: finalCustB2BId,
+      //   // geoCode: window.localStorage.getItem("location"),
+      // });
     } else {
       onVerify(false);
       setIsVerified(false);

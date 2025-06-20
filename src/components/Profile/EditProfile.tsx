@@ -10,8 +10,10 @@ import { useEffect, useState } from "react";
 import {
   BusinessDetailsObj,
   BusinessDetailsTitle,
+  dispatchName,
   DrawerFieldAllVals,
   DrawerFields,
+  isRequiredFields,
   NonModifiableFieldNames,
   RadioFields,
   REGEX_PATTERN,
@@ -21,15 +23,21 @@ import TextInputForm from "./TextInputForm";
 import DrawerInputForm from "./DrawerInputForm";
 import { Button } from "@/components/ui/button";
 import RadioInputForm from "./RadioInputForm";
+import ValidationErrorModal from "@/error/ValidationError";
+import { updateErrorDetails } from "@/store/slices/errorSlice";
 
 const EditProfile = ({
   drawerState,
   setDrawerState,
   editPage,
+  apiEndPoints,
+  businId,
 }: {
   drawerState: boolean;
   setDrawerState: (isOpen: boolean) => void;
   editPage: string;
+  apiEndPoints: any;
+  businId: string;
 }) => {
   const dispatch = useAppDispatch();
   const sliceName = BusinessDetailsTitle[editPage];
@@ -41,6 +49,7 @@ const EditProfile = ({
   let slicePanValues = useAppSelector(
     (state) => state.onboarding.panValidation
   );
+  const { errorDetails } = useAppSelector((state) => state.error);
 
   console.log(
     "-----------------------------&&&&&&&&&&&&&&&&&& sliceName",
@@ -57,7 +66,7 @@ const EditProfile = ({
   );
 
   const [formValues, setFormValues] = useState({ ...initialFormValus });
-  const [notShowSubm, setNotShowSubm] = useState(true);
+  const [notShowSubm, setNotShowSubm] = useState(false);
   const [error, setError] = useState([]);
 
   // if (BusinessDetailsTitle[editPage] == "businessIdentifier") {
@@ -137,8 +146,34 @@ const EditProfile = ({
     setIsActionSave(true);
   };
 
-  const handleContinue = () => {
+  const handleContinue = async () => {
     if (isActionSave) {
+      // e.preventDefault()
+      // const keyValue = BusinessDetailsTitle[editPage];
+      try {
+        await apiEndPoints(sliceName, { ...formValues, businessId: businId });
+        setIsActionButtonClicked(false);
+        // setOpenModal(false)
+        setDrawerState(false);
+        dispatch(dispatchName[sliceName](formValues));
+        dispatch(
+          updateErrorDetails({
+            title: "Success",
+            displayError: "Saved Data SuccessFully",
+            success: true,
+          })
+        );
+      } catch (error) {
+        dispatch(
+          updateErrorDetails({
+            title: "Error",
+            displayError: "Unable To Save Data",
+            success: false,
+          })
+        );
+        setIsActionButtonClicked(false);
+        setDrawerState(false);
+      }
     } else {
       setFormValues(initialFormValus);
       setIsActionButtonClicked(false);
@@ -166,10 +201,12 @@ const EditProfile = ({
       }
       const label = currValu + "label";
       const pattern = currValu + "pattern";
+      const isRequired = currValu + "isRequired";
       tempObj[label] = BusinessDetailsObj[currValu];
       tempObj[pattern] = REGEX_PATTERN[currValu]
         ? REGEX_PATTERN[currValu]
         : null;
+      tempObj[isRequired] = isRequiredFields.includes(currValu);
       return tempObj;
     },
     {}
@@ -184,6 +221,12 @@ const EditProfile = ({
           : { ...stValu, default: false }
       ),
     }));
+  };
+
+  const handleClearError = () => {
+    dispatch(
+      updateErrorDetails({ title: null, displayError: null, success: null })
+    );
   };
 
   console.log(
@@ -212,13 +255,13 @@ const EditProfile = ({
     ) : RadioFields.includes(key) ? (
       <RadioInputForm
         selectedValue={
-          formValues[key] != ""
+          Array.isArray(formValues[key])
             ? formValues[key].find((valu) => valu.default == true).b2bId
             : ""
         }
         setSelectedValue={handleRadioChange}
         b2bIds={
-          formValues[key] != "" ? formValues[key].map((valu) => valu.b2bId) : ""
+          Array.isArray(formValues[key]) ? formValues[key].map((valu) => valu.b2bId) : ""
         }
       />
     ) : key != "businessId" ? (
@@ -231,6 +274,7 @@ const EditProfile = ({
         pattern={formFields[key + "pattern"]}
         name={key}
         isDisabled={formFields[key + "isDisabled"]}
+        isRequired={formFields[key + "isRequired"]}
       />
     ) : null
   );
@@ -242,67 +286,82 @@ const EditProfile = ({
   console.log("---------------------################## formsMap", formsMap);
 
   return (
-    <Drawer
-      open={drawerState}
-      onOpenChange={setDrawerState}
-      onClose={handleCose}
-    >
-      <DrawerPortal>
-        <DrawerOverlay />
-        <DrawerHandle />
-        <DrawerContent>
-          {isActionButtonClicked ? (
-            <form>
-              <p>{displayContent}</p>
-              <div className="flex gap-4 px-5 py-2 self-center bg-white border border-white justify-center w-full">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="lg"
-                  className="flex-1 text-[#222] border-[#e1e1e1] bg-[#fff]"
-                  onClick={handleBack}
-                >
-                  Cancel
-                </Button>
-                <Button
-                  type="submit"
-                  size="lg"
-                  className="flex-1 bg-[#09A0DC] hover:bg-[#1eaedb] text-white font-semibold"
-                  disabled={error.length > 0 && notShowSubm}
-                  onClick={handleContinue}
-                >
-                  Continue
-                </Button>
-              </div>
-            </form>
-          ) : (
-            <form>
-              {...formsMap}
-              <div className="flex gap-4 px-5 py-2 self-center bg-white border border-white justify-center w-full">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="lg"
-                  className="flex-1 text-[#222] border-[#e1e1e1] bg-[#fff]"
-                  onClick={handleBack}
-                >
-                  Back
-                </Button>
-                <Button
-                  type="submit"
-                  size="lg"
-                  className="flex-1 bg-[#09A0DC] hover:bg-[#1eaedb] text-white font-semibold"
-                  disabled={error.length > 0 && notShowSubm}
-                  onClick={handleSave}
-                >
-                  Save Changes
-                </Button>
-              </div>
-            </form>
-          )}
-        </DrawerContent>
-      </DrawerPortal>
-    </Drawer>
+    <div>
+      <ValidationErrorModal
+        title={errorDetails.title}
+        errorMessage={errorDetails.displayError}
+        open={errorDetails.displayError ? true : false}
+        clearError={handleClearError}
+        success={errorDetails.success}
+      ></ValidationErrorModal>
+      <Drawer
+        open={drawerState}
+        onOpenChange={setDrawerState}
+        onClose={handleCose}
+      >
+        <DrawerPortal>
+          <DrawerOverlay />
+          <DrawerHandle />
+          <DrawerContent className="max-h-[90vh] pb-4">
+            {isActionButtonClicked ? (
+              <form>
+                <p className="text-center my-2">{displayContent}</p>
+                <div className="flex gap-4 px-5 py-2 self-center bg-white border border-white justify-center w-full">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="lg"
+                    className="flex-1 text-[#222] border-[#e1e1e1] bg-[#fff]"
+                    onClick={handleBack}
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    type="button"
+                    size="lg"
+                    className="flex-1 bg-[#09A0DC] hover:bg-[#1eaedb] text-white font-semibold"
+                    disabled={error.length > 0 && notShowSubm}
+                    onClick={handleContinue}
+                  >
+                    Continue
+                  </Button>
+                </div>
+              </form>
+            ) : (
+              <form className="max-h-[70vh] mb-12 overflow-y-auto">
+                <div>
+                  <p className="px-2 font-bold w-full bg-white fixed">Edit Profile</p>
+                </div>
+                <div className="mt-6">
+                  {...formsMap}
+                  {/* <div className="flex gap-4 px-5 py-2 self-center bg-white border border-white justify-center w-full"> */}
+                  <div className="flex z-4 fixed bottom-0 gap-4 px-5 py-2 self-center bg-white border border-white justify-center w-full">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="lg"
+                      className="flex-1 text-[#222] border-[#e1e1e1] bg-[#fff]"
+                      onClick={handleBack}
+                    >
+                      Back
+                    </Button>
+                    <Button
+                      type="submit"
+                      size="lg"
+                      className="flex-1 bg-[#09A0DC] hover:bg-[#1eaedb] text-white font-semibold"
+                      disabled={error.length > 0 && notShowSubm}
+                      onClick={handleSave}
+                    >
+                      Save Changes
+                    </Button>
+                  </div>
+                </div>
+              </form>
+            )}
+          </DrawerContent>
+        </DrawerPortal>
+      </Drawer>
+    </div>
   );
 };
 

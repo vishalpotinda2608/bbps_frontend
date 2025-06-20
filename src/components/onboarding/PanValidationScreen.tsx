@@ -25,7 +25,7 @@ const PanValidaionScreen = ({
   );
   const { businessDetails } = useAppSelector((state) => state.onboarding);
   const [isPanVerified, setIsPanVerified] = useState(reduxPanVerified);
-  const [isB2bIdVerified, setIsB2bIdVerified] = useState(false)
+  const [isB2bIdVerified, setIsB2bIdVerified] = useState(false);
   const [isCustomise, setIsCustomise] = useState(false);
   const [formValu, setForrmValu] = useState({
     mobileNumber: panValidation.mobileNumber,
@@ -42,7 +42,7 @@ const PanValidaionScreen = ({
   });
   const dispatch = useAppDispatch();
   const [permaDisable, setPermaDisable] = useState(false);
-  const {errorDetails} = useAppSelector((state) => state.error)
+  const { errorDetails } = useAppSelector((state) => state.error);
   //   const onVerifiedAPIHandler = (isVerified, panNumber) => {
   //     dispatch;
   //   };
@@ -52,11 +52,22 @@ const PanValidaionScreen = ({
     "---------------------"
   );
 
+  console.log("--------------------- formValu", formValu);
   // if(errorDetails.displayError){
   //     setTimeout(() => {
   //       dispatch(updateErrorDetails({title: null, displayError: null, success: null}))
   //     },5000)
   //   }
+
+  useEffect(() => {
+    console.log('------------------------- validation effect', panValidation)
+    setForrmValu({
+      mobileNumber: panValidation.mobileNumber,
+      panNumber: panValidation.panNumber,
+      nameOnCard: panValidation.nameOnCard,
+      b2bId: businessDetails.b2bId,
+    });
+  },[panValidation]);
 
   useEffect(() => {
     setError(requiredVals.filter((valu) => panValidation[valu] == ""));
@@ -105,7 +116,7 @@ const PanValidaionScreen = ({
 
   const handleCheckEligibility = async (event) => {
     event.preventDefault();
-    dispatch(updateLoadingDetails({isLoading: true}))
+    dispatch(updateLoadingDetails({ isLoading: true }));
     const response = await onBoardingService.panVerify({
       pan: formValu.panNumber,
       registeredName: formValu.nameOnCard,
@@ -122,14 +133,21 @@ const PanValidaionScreen = ({
       //   errorMessage:
       //     "Please proceed with creating unique B2B ID for your account.",
       // });
-      dispatch(updateErrorDetails({title: "PAN Validation Successful!", displayError: 'Please proceed with creating unique B2B ID for your account.', success: true}))
+      dispatch(
+        updateErrorDetails({
+          title: "PAN Validation Successful!",
+          displayError:
+            "Please proceed with creating unique B2B ID for your account.",
+          success: true,
+        })
+      );
       dispatch(
         updatePanValidation({
           panNumber: formValu.panNumber,
           nameOnCard: formValu.nameOnCard,
         })
       );
-      setError(requiredVals.filter((valu) => businessDetails[valu] == ""))
+      setError(requiredVals.filter((valu) => businessDetails[valu] == ""));
     } else {
       if (panValidation.panNumber != "") {
         setPermaDisable(true);
@@ -140,13 +158,24 @@ const PanValidaionScreen = ({
       //   errorMessage:
       //     "Please login using the mobile number assigned to B2B Id.",
       // });
-      dispatch(updateErrorDetails({title: "Duplicate PAN!", displayError: 'Please login using the mobile number assigned to B2B Id.', success: false}))
+      dispatch(
+        updateErrorDetails({
+          title: "Duplicate PAN!",
+          displayError:
+            "Please login using the mobile number assigned to B2B Id.",
+          success: false,
+        })
+      );
       console.log(
         "--------------------------------------Setting Error--------------------------"
       );
     }
-    dispatch(updateLoadingDetails({isLoading: false}))
-    console.log("-----------------------------------",error,"-------------------------------")
+    dispatch(updateLoadingDetails({ isLoading: false }));
+    console.log(
+      "-----------------------------------",
+      error,
+      "-------------------------------"
+    );
   };
 
   const isError = (fieldName: string) => {
@@ -173,10 +202,16 @@ const PanValidaionScreen = ({
   const handleDisplayError = (errorMessage: {
     title: string;
     errorMessage: string;
-    success: boolean
+    success: boolean;
   }) => {
     // setDisplayError(errorMessage);
-    dispatch(updateErrorDetails({title: errorMessage.title, displayError: errorMessage.errorMessage, success: errorMessage.success}))
+    dispatch(
+      updateErrorDetails({
+        title: errorMessage.title,
+        displayError: errorMessage.errorMessage,
+        success: errorMessage.success,
+      })
+    );
   };
 
   // const handleClearError = () => {
@@ -271,18 +306,25 @@ const PanValidaionScreen = ({
             onVerify={verifyHandler}
             onCustomise={handleCustomise}
             errorInfo={handleDisplayError}
-            onVerifyComplete = {setIsB2bIdVerified}
-            isCustomise = {isCustomise}
+            onVerifyComplete={setIsB2bIdVerified}
+            isCustomise={isCustomise}
           />
         )}
         {/* <div className="flex fixed bottom-0 self-center justify-center w-full"> */}
-         <div className="flex z-4 pb-2 fixed bottom-0 self-center bg-white border border-white justify-center w-full">
+        <div className="flex z-4 pb-2 fixed bottom-0 self-center bg-white border border-white justify-center w-full">
           {isPanVerified ? (
             <Button
               type="submit"
               className="bg-[#09A0DC] hover:bg-[#1eaedb] text-white w-[90%] mb-2 py-6 rounded-[8px]"
               disabled={
-                error.length > 0 || (isCustomise && error.includes("b2bId"))
+                error.length > 0 ||
+                (!isCustomise &&
+                  (formValu.b2bId == "" ||
+                    formValu.b2bId == null ||
+                    (Array.isArray(formValu.b2bId)
+                      ? formValu.b2bId.length > 0
+                      : false))) ||
+                (isCustomise && error.includes("b2bId"))
               }
             >
               Create Account

@@ -43,10 +43,11 @@ const PURCHASE_ORDER_ENDPOINTS = {
 };
 
 const PROFILE_ENDPOINTS = {
-  editExistingBusinessDetails: BASE_URL + "onboard/edit-business-details",
-  editBusinessDetails: BASE_URL + "edit-business-identifier",
+  editBusinessDetails: BASE_URL + "onboard/edit-business-details",
+  editBusinessIdentifier: BASE_URL + "onboard/edit-business-identifier",
   editBusinessAddress: BASE_URL + "onboard/edit-address",
-  editAccountInfo: BASE_URL + "onboard/edit-account-info"
+  editAccountInfo: BASE_URL + "onboard/edit-account-info",
+  editOtherDeatils: BASE_URL + "apiPending"
 }
 
 export {
@@ -56,4 +57,5 @@ export {
   INVOICE_ENDPOINTS,
   PURCHASE_ORDER_ENDPOINTS,
   AUTH_TOKEN,
+  PROFILE_ENDPOINTS
 };

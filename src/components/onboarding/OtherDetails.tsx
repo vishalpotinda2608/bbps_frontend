@@ -29,7 +29,7 @@ const OtherDetails = ({
   const {otherDetails} = useAppSelector((state) => state.onboarding)
   const [formVals, setFormVals] = React.useState({
     contactNumber: otherDetails.alternateContNum || "",
-    primaryEmail: otherDetails.priEmail || "",
+    secondaryEmail: otherDetails.secondaryEmail || "",
     cin: otherDetails.cin || "",
     din: otherDetails.din || "",
   });
@@ -80,7 +80,7 @@ const OtherDetails = ({
     setNotShowSubm(true);
     setFormVals({
       contactNumber: "",
-      primaryEmail: "",
+      secondaryEmail: "",
       cin: "",
       din: "",
     });
@@ -110,7 +110,7 @@ const OtherDetails = ({
       dispatch(
         updateOtherDetails({
           alternateContNum: formVals.contactNumber,
-          priEmail: formVals.primaryEmail,
+          priEmail: formVals.secondaryEmail,
           cin: formVals.cin,
           din: formVals.din,
         })
@@ -120,7 +120,7 @@ const OtherDetails = ({
 
       const res = await onBoardingService.addOtherDetails({
         alternateMobile: formVals.contactNumber,
-        primaryEmail: formVals.primaryEmail,
+        primaryEmail: formVals.secondaryEmail,
         cin: formVals.cin,
         din: formVals.din,
       });
@@ -207,13 +207,13 @@ const OtherDetails = ({
       {/* Primary Email ID */}
       <div>
         <label className="block mb-1 text-[15px] font-semibold">
-          Primary Email ID
+          Secondary Email ID
         </label>
         <ValidatedInput
           className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
-          placeholder="Enter Primary Email ID"
-          value={formVals.primaryEmail}
-          name="primaryEmail"
+          placeholder="Enter Secondary Email ID"
+          value={formVals.secondaryEmail}
+          name="secondaryEmail"
           onChange={handleInputChange}
           pattern={EMAIL_REGEX}
           errorMessages={{

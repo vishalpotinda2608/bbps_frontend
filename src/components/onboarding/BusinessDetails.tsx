@@ -15,7 +15,7 @@ import DownCaretIcon from "../ui/down-caret";
 import B2bIdSection from "./B2bIdSection";
 import { Button } from "../ui/button";
 import { ValidatedInput } from "../ui/validated-input";
-import { ALPHABET_REGEX, MOBILE_REGEX } from "@/constants/regex";
+import { ALPHABET_REGEX, EMAIL_REGEX, MOBILE_REGEX } from "@/constants/regex";
 // import PanVerification from "./PanVerification";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import {
@@ -31,7 +31,7 @@ import { updateErrorDetails } from "@/store/slices/errorSlice";
 import { updateLoadingDetails } from "@/store/slices/LoadingSlice";
 
 // const requiredVals = ["legalBusinessName", "businessType", "b2bId"];
-const requiredVals = ["legalBusinessName", "businessType"];
+const requiredVals = ["legalBusinessName", "businessType", "primaryEmail"];
 
 const BusinessDetails = ({
   activeStep,
@@ -56,6 +56,7 @@ const BusinessDetails = ({
     legalBusinessName: businessDetails.legalBusinessName,
     brandName: businessDetails.brandName,
     contactNumber: businessDetails.contactNumber,
+    primaryEmail: businessDetails.primaryEmail
   });
   const [businessType, setBusinessType] = useState(
     businessDetails.businessType || ""
@@ -109,7 +110,7 @@ const BusinessDetails = ({
   };
 
   useEffect(() => {
-    if (formValues.legalBusinessName == "" || businessType == "") {
+    if (formValues.legalBusinessName == "" || businessType == "" || formValues.primaryEmail == "") {
       setError(() =>
         requiredVals.filter(
           (valu) =>
@@ -250,6 +251,7 @@ const BusinessDetails = ({
       legalBusinessName: "",
       brandName: "",
       contactNumber: "",
+      primaryEmail: ""
     });
     setBusinessType("");
     setLineOfBusiness("");
@@ -292,6 +294,7 @@ const BusinessDetails = ({
           legalBusinessName: response.data.NameOfBusiness || "",
           brandName: response.data.brandName,
           contactNumber: "",
+          primaryEmail: ""
         });
     });
   };
@@ -415,6 +418,26 @@ const BusinessDetails = ({
             removErr={removError}
           />
         </div>
+         <div>
+        <label className="block mb-1 text-[15px] font-semibold">
+          Primary Email ID
+        </label>
+        <ValidatedInput
+          className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
+          placeholder="Enter Primary Email ID"
+          value={formValues.primaryEmail}
+          name="primaryEmail"
+          onChange={handleInputChange}
+          required
+          pattern={EMAIL_REGEX}
+          errorMessages={{
+            pattern: "Please enter a valid email",
+          }}
+          errorClassName="border-red-500"
+          addError={isError}
+          removErr={removError}
+        />
+      </div>
         <div>
           <label className="block mb-1 text-[15px] font-semibold text">
             Business Type<span className="text-[#ea384c] ml-1">*</span>

@@ -1,3 +1,4 @@
+import { updateAddress, updateBankAccountDetails, updateBusinessDetails, updateBusinessIdentifier, updateOtherDetails } from "@/store/slices/onboardingSlice";
 import {
   BUSINESS_TYPE_OPTIONS,
   LINE_OF_BUSINESS_OPTIONS,
@@ -20,6 +21,7 @@ export const BusinessDetailsObj = {
   legalBusinessName: "Legal Business Name",
   brandName: "Brand Name",
   contactNumber: "Contact Number",
+  primaryEmail: "Primary Email",
   businessType: "Business Type",
   lineOfBusiness: "Line Of Business",
   b2bId: "B2B Id",
@@ -44,7 +46,7 @@ export const BusinessDetailsObj = {
   accountNumber: "Account Number",
   beneficiaryName: "Beneficiary Name",
   alternateContNum: "Alternate Contact Number",
-  priEmail: "Primary Email ID",
+  secondaryEmail: "Secondary Email ID",
   cin: "CIN",
   din: "DIN",
 };
@@ -73,9 +75,11 @@ export const REGEX_PATTERN = {
   priRegisteredName: ALPHABET_REGEX,
   othDocumentId: GSTIN_REGEX,
   othRegisteredName: ALPHABET_REGEX,
-  priEmail: EMAIL_REGEX,
+  secondaryEmail: EMAIL_REGEX,
+  primaryEmail: EMAIL_REGEX,
   cin: CIN_REGEX,
   din: DIN_REGEX,
+  city: ALPHABET_REGEX
 };
 
 export const DrawerFields = [
@@ -100,6 +104,33 @@ const accountTypeOptions = [
   { label: "SOD", value: "SOD" },
   { label: "PPI WALLET", value: "PPI WALLET" },
 ];
+
+export const dispatchName = {
+  businessDetails: updateBusinessDetails,
+  businessIdentifier: updateBusinessIdentifier,
+  address: updateAddress,
+  bankAccountDetails: updateBankAccountDetails,
+  otherDetails: updateOtherDetails,
+}
+
+export const isRequiredFields = [
+  "legalBusinessName",
+  "businessType",
+  "priDocumentType",
+  "priDocumentId",
+  "othDocumentType",
+  "othDocumentId",
+  "addressType",
+  "addressLine1",
+  "city",
+  "state",
+  "pincode",
+  "typeOfAccount",
+  "ifsc",
+  "accountNumber",
+  "beneficiaryName",
+  "primaryEmail"
+]
 
 export const DrawerFieldAllVals = {
   businessType: BUSINESS_TYPE_OPTIONS,

@@ -183,6 +183,7 @@ const Onboarding = () => {
           dispatch(setPanVerified(true));
         } else {
           dispatch(setPanVerified(false));
+          console.log("--------------running------------#########&&&&&&&&&&&")
         }
         dispatch(
           updateBusinessDetails({
@@ -193,30 +194,30 @@ const Onboarding = () => {
             businessType: previousDetails.data.pan.businesses[0].businessType,
             lineOfBusiness:
               previousDetails.data.pan.businesses[0].lineOfBusiness,
-            b2bId: previousDetails.data.pan.businesses[0].b2BIds,
+            b2bId: previousDetails.data.pan.businesses[0].b2BIds.length > 0 ? previousDetails.data.pan.businesses[0].b2BIds : [],
             businessId: previousDetails.data.pan.businesses[0].businessId 
           })
         );
         dispatch(
           updateBusinessIdentifier({
             priDocumentType:
-              previousDetails.data.pan.businesses[0].b2BIds[0].primaryIdentifier
-                .documentName,
+              previousDetails.data.pan.businesses[0].b2BIds.length > 0 ? previousDetails.data.pan.businesses[0].b2BIds[0].primaryIdentifier
+                .documentName : '',
             priDocumentId:
-              previousDetails.data.pan.businesses[0].b2BIds[0].primaryIdentifier
-                .documentId,
+              previousDetails.data.pan.businesses[0].b2BIds.length > 0 ? previousDetails.data.pan.businesses[0].b2BIds[0].primaryIdentifier
+                .documentId : '',
             priRegisteredName:
-              previousDetails.data.pan.businesses[0].b2BIds[0].primaryIdentifier
-                .documentName,
+              previousDetails.data.pan.businesses[0].b2BIds.length > 0 ? previousDetails.data.pan.businesses[0].b2BIds[0].primaryIdentifier
+                .documentName: '',
             othDocumentType:
-              previousDetails.data.pan.businesses[0].b2BIds[0].primaryIdentifier
-                .documentName,
+              previousDetails.data.pan.businesses[0].b2BIds.length > 0 ? previousDetails.data.pan.businesses[0].b2BIds[0].primaryIdentifier
+                .documentName: '',
             othDocumentId:
-              previousDetails.data.pan.businesses[0].b2BIds[0].primaryIdentifier
-                .documentId,
+              previousDetails.data.pan.businesses[0].b2BIds.length > 0 ? previousDetails.data.pan.businesses[0].b2BIds[0].primaryIdentifier
+                .documentId : '',
             othRegisteredName:
-              previousDetails.data.pan.businesses[0].b2BIds[0].primaryIdentifier
-                .documentName,
+              previousDetails.data.pan.businesses[0].b2BIds.length > 0 ? previousDetails.data.pan.businesses[0].b2BIds[0].primaryIdentifier
+                .documentName: '',
           })
         );
         dispatch(
@@ -253,7 +254,7 @@ const Onboarding = () => {
         dispatch(
           updateOtherDetails({
             alternateContNum: previousDetails.data.alternateMobile,
-            priEmail: previousDetails.data.primaryEmail,
+            secondaryEmail: previousDetails.data.primaryEmail,
             cin: previousDetails.data.pan.businesses[0].cin,
             din: previousDetails.data.pan.businesses[0].din,
           })

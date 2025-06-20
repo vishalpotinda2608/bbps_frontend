@@ -100,7 +100,7 @@ const SwipeableSlider = ({
       console.log("------------------see details", businessDetails)
       displayDetails ={
         ...businessDetails,
-        b2bId: businessDetails.b2bId != '' ? businessDetails.b2bId.find((preValu) => preValu.default == true).b2bId : "someValue"
+        b2bId: Array.isArray(businessDetails.b2bId) ? businessDetails.b2bId.find((preValu) => preValu.default == true).b2bId : "someValue"
         // b2bId: "SomeB2Bid23"
       }
 

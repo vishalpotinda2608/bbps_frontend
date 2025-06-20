@@ -8,6 +8,7 @@ interface BusinessDetails {
   legalBusinessName: string;
   brandName: string;
   contactNumber: string;
+  primaryEmail: string;
   businessType: string;
   lineOfBusiness: string;
   b2bId: any;
@@ -43,7 +44,8 @@ interface BankAccountDetails {
 
 interface OtherDetails {
   alternateContNum: string;
-  priEmail: string;
+  // priEmail: string;
+  secondaryEmail: string;
   cin: string;
   din: string;
 }
@@ -74,6 +76,7 @@ const initialState: OnboardingState = {
     legalBusinessName: "",
     brandName: "",
     contactNumber: "",
+    primaryEmail: "",
     businessType: "",
     lineOfBusiness: "",
     b2bId: "",
@@ -105,7 +108,8 @@ const initialState: OnboardingState = {
   },
   otherDetails: {
     alternateContNum: "",
-    priEmail: "",
+    // priEmail: "",
+    secondaryEmail: "",
     cin: "",
     din: "",
   },

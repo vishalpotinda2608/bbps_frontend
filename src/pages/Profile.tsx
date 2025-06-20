@@ -23,6 +23,9 @@ import {
 import SwipeableSlider from "@/components/Profile/swipe-slider";
 import { Button } from "antd";
 import EditProfile from "@/components/Profile/EditProfile";
+import { PROFILE_ENDPOINTS } from "@/services/endpoint";
+import profileService from "@/services/api/profileService";
+import profileHandleApiRequest from "@/services/api/profileHandleApiRequest";
 
 const NUMBER_OF_STAGES = 5;
 
@@ -34,9 +37,11 @@ const STAGE_NAME_ARRAY = [
   "otherDetails",
 ];
 
+const EditApi = profileHandleApiRequest
+
 const Profile = () => {
   const navigate = useNavigate();
-  // const { businessDetails } = useAppSelector((state) => state.onboarding);
+  const { businessDetails } = useAppSelector((state) => state.onboarding);
   // const [currStage, setCurrStage] = useState(0);
   // const displayDetails = useAppSelector(
   //   (state) => state.onboarding[STAGE_NAME_ARRAY[currStage]]
@@ -225,7 +230,7 @@ const Profile = () => {
       dispatch(
         updateOtherDetails({
           alternateContNum: previousDetails.data.alternateMobile,
-          priEmail: previousDetails.data.primaryEmail,
+          secondaryEmail: previousDetails.data.primaryEmail,
           cin: previousDetails.data.pan.businesses[0].cin,
           din: previousDetails.data.pan.businesses[0].din,
         })
@@ -336,6 +341,8 @@ const Profile = () => {
               drawerState={isEdit}
               setDrawerState={setIsEdit}
               editPage={currentStage}
+              apiEndPoints={EditApi}
+              businId = {businessDetails.businessId}
             />
             <Link
               to=""

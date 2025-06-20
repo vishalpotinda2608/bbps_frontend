@@ -8,8 +8,10 @@ const TextInputForm = ({
   label,
   pattern,
   name,
-  isDisabled
-}: {
+  isDisabled,
+  isRequired
+}: // isRequired
+{
   formValu: any;
   handleInputChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   isError: (fieldName: string) => void;
@@ -17,21 +19,24 @@ const TextInputForm = ({
   label: string;
   pattern: RegExp;
   name: string;
-  isDisabled: boolean
+  isDisabled: boolean;
+  isRequired: boolean
 }) => {
+  console.log("----------------------############## RegExp ", pattern)
   return (
     <div>
-      <label>{label}</label>
+      <label className="font-semibold pl-4">{label}</label>{isRequired ? <span className="text-[#ea384c] ml-1">*</span>: null }
       <ValidatedInput
-        className="bg-[#F3F3F3] text-[#222]  placeholder:text"
+        className="bg-[#F3F3F3] text-[#222] my-2 mx-4 w-[90%] placeholder:text"
         placeholder={`Enter ${label}`}
         name={name}
         value={formValu}
         onChange={handleInputChange}
-        required
+        required = {isRequired}
+        // required
         pattern={pattern}
         errorMessages={{
-          required: "Legal business name is required",
+          required: label + " name is required",
           pattern: "Please Enter a valid " + label,
         }}
         errorClassName="border-red-500"
