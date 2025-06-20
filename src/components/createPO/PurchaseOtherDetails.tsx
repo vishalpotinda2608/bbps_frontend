@@ -108,18 +108,11 @@ const PurchaseOthersDetails = ({
     clearFieldError(name);
   };
 
-  const getLabel = (
-    val: string,
-    optionsArray: { label: string; value: string }[]
-  ) => {
-    const found = optionsArray.find((opt) => opt.value === val);
-    return found ? found.label : "";
-  };
-
   const handlePaymentDateChange = (date: Date | undefined) => {
-    setOrderDate(date);
-    if (date) {
-      setFieldValue("paymentDate", date.toISOString());
+    const newDate: any = new Date(date).toLocaleDateString();
+    setOrderDate(newDate);
+    if (newDate) {
+      setFieldValue("paymentDate", newDate);
       clearFieldError("paymentDate");
     } else {
       setFieldValue("paymentDate", "");
@@ -127,9 +120,10 @@ const PurchaseOthersDetails = ({
   };
 
   const handleReceiptAdviceDateChange = (date: Date | undefined) => {
-    setReceiptAdviceDate(date);
-    if (date) {
-      setFieldValue("receiptAdviceDate", date.toISOString());
+    const newDate: any = new Date(date).toLocaleDateString();
+    setReceiptAdviceDate(newDate);
+    if (newDate) {
+      setFieldValue("receiptAdviceDate", newDate.toISOString());
       clearFieldError("receiptAdviceDate");
     } else {
       setFieldValue("receiptAdviceDate", "");
@@ -141,22 +135,23 @@ const PurchaseOthersDetails = ({
   };
 
   const handleNext = () => {
-    dispatch(updateOtherDetails({...formData,orderDate,receiptAdviceDate}))
-    dispatch(
-      updateErrorDetails({
-        title: "Success",
-        displayError: "Other details saved successfully",
-        success: true,
-      })
-    );
+    try {
+      console.log({ ...formData, orderDate, receiptAdviceDate });
+      dispatch(
+        updateOtherDetails({ ...formData, orderDate, receiptAdviceDate })
+      );
+      dispatch(
+        updateErrorDetails({
+          title: "Success",
+          displayError: "Other details saved successfully",
+          success: true,
+        })
+      );
 
-    setActiveStep(activeStep + 1);
-  };
-
-  const handleAddMilestone = () => {
-    toast({
-      description: "Milestone functionality will be added soon",
-    });
+      setActiveStep(activeStep + 1);
+    } catch (error) {
+      console.log(error);
+    }
   };
 
   const handleClear = () => {
@@ -263,7 +258,13 @@ const PurchaseOthersDetails = ({
               <Calendar
                 mode="single"
                 selected={orderDate}
-                onSelect={handlePaymentDateChange}
+                onSelect={(date: Date | undefined) => {
+                  if (date) {
+                    const newDate: any = new Date(date).toLocaleDateString();
+                    console.log(newDate)
+                    // setOrderDate(newDate);
+                  }
+                }}
                 initialFocus
               />
             </PopoverContent>
@@ -419,7 +420,13 @@ const PurchaseOthersDetails = ({
               <Calendar
                 mode="single"
                 selected={receiptAdviceDate}
-                onSelect={handleReceiptAdviceDateChange}
+                onSelect={(date: Date | undefined) => {
+                  if (date) {
+                    const newDate: any = new Date(date).toLocaleDateString();
+                    console.log(newDate)
+                    // setReceiptAdviceDate(newDate);
+                  }
+                }}
                 initialFocus
               />
             </PopoverContent>

@@ -2,14 +2,13 @@ import React, { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { InputWithValidation } from "@/components/ui/InputWithValidation";
 import CalendarModal from "@/components/ui/CalenderModel";
-import { toast } from "@/hooks/use-toast";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { updatePurchaseInfo } from "@/store/slices/purchaseOrderSlice";
-import { Calendar } from "lucide-react";
-import { Checkbox } from "@/components/ui/checkbox";
+import { CalendarIcon } from "lucide-react";
 import { useFormContext } from "@/hooks/formContext";
+import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
+import { Calendar } from "@/components/ui/calendar"; // ✅ This should be the correct calendar
 
-import { getTypeLabel } from "@/utils/utils";
 import {
   Drawer,
   DrawerClose,
@@ -23,6 +22,7 @@ import {
   STATE_OPTIONS,
 } from "@/constants/onboarding";
 import { updateErrorDetails } from "@/store/slices/errorSlice";
+import { cn } from "@/lib/utils";
 
 const PurchaseInformation = ({
   activeStep,
@@ -52,7 +52,6 @@ const PurchaseInformation = ({
   );
 
   const purchaseInfo = useAppSelector((state) => state.purchaseOrder);
-
   const [formData, setFormData] = useState({
     poNumber:
       formValues.poNumber || purchaseInfo.purchaseOrder.buyerPONumber || "",
@@ -133,6 +132,11 @@ const PurchaseInformation = ({
     return found ? found.label : "";
   };
 
+  const getPlaceOfSupplyLabel = (val: string) => {
+    const found = PLACE_OF_SUPPLY.find((opt) => opt.value === val);
+    return found ? found.label : "";
+  };
+
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setFormData({
@@ -142,11 +146,6 @@ const PurchaseInformation = ({
 
     setFieldValue(name, value);
     clearFieldError(name);
-  };
-
-  const openCalendar = (dateField: "orderDate" | "deliveryDate") => {
-    setActiveDate(dateField);
-    setIsCalendarOpen(true);
   };
 
   const handleDateSelect = (date: Date) => {
@@ -166,9 +165,8 @@ const PurchaseInformation = ({
   };
 
   const validateForm = () => {
-    return true;
     let isValid = true;
-
+    return isValid
     if (!formData.poNumber.trim()) {
       setFieldError("poNumber", "PO Number is required");
       isValid = false;
@@ -229,7 +227,7 @@ const PurchaseInformation = ({
       );
       setActiveStep(activeStep + 1);
 
-      console.log(purchaseInfo)
+      console.log(purchaseInfo);
     } else {
       dispatch(
         updateErrorDetails({
@@ -284,74 +282,100 @@ const PurchaseInformation = ({
             error={formErrors.poNumber}
           />
         </div>
-
-        {/* Product as a Service */}
-        {/* <div className="flex items-center space-x-2">
-          <Checkbox
-            id="productAsService"
-            checked={formData.productAsService}
-            onCheckedChange={(checked) => {
-              const isChecked = checked === true;
-              setFormData({
-                ...formData,
-                productAsService: isChecked,
-              });
-              setFieldValue("productAsService", isChecked.toString());
-            }}
-          />
-          <label htmlFor="productAsService" className="text-sm font-medium">
-            Product as a Service<span className="text-[#ea384c]">*</span>
-          </label>
-        </div> */}
-
         {/* Order Date */}
+
         <div>
-          <label className="block mb-1 text-sm font-medium">
+          <label className="block mb-2 text-base font-medium text-[#222]">
             Order Date<span className="text-[#ea384c]">*</span>
           </label>
-          <div className="relative">
-            <InputWithValidation
-              className="bg-[#f3f3f3] h-12 text-sm border-none placeholder:text-[#8E9196] pr-10"
-              placeholder="Select Order Date"
-              name="orderDate"
-              value={formData.orderDate}
-              readOnly
-              onClick={() => openCalendar("orderDate")}
-              error={formErrors.orderDate}
-            />
-            <button
-              type="button"
-              className="absolute right-3 top-1/2 -translate-y-1/2"
-              onClick={() => openCalendar("orderDate")}
-            >
-              <Calendar className="h-5 w-5 text-[#09A0DC]" />
-            </button>
-          </div>
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button
+                variant={"outline"}
+                className={cn(
+                  "w-full text-left h-[48px] px-5 py-3 rounded-[8px] border-none text-base hover-none text-[#222] bg-transparent bg-[#f3f3f3] hover:bg-[#f3f3f3] flex items-center justify-between",
+                  !formData.orderDate && "text-[#8E9196]"
+                )}
+              >
+                {formData.orderDate ? formData.orderDate : "Select Order Date"}
+                <CalendarIcon className="ml-auto h-4 w-4 text-[#09A0DC]" />
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-auto p-0 border-none" align="start">
+              <Calendar
+                mode="single"
+                onSelect={(date: Date | undefined) => {
+                  if (date) {
+                    const newDate = new Date(date).toLocaleDateString();
+                    setFormData((prev) => ({
+                      ...prev,
+                      orderDate: newDate,
+                    }));
+                    setFieldValue("orderDate", newDate);
+                    clearFieldError("orderDate");
+                  }
+                }}
+                initialFocus
+                fromDate={undefined}
+              />
+            </PopoverContent>
+          </Popover>
+          {formErrors.orderDate && (
+            <p className="text-[#ea384c] text-sm mt-1">
+              {formErrors.orderDate}
+            </p>
+          )}
         </div>
 
         {/* Delivery Date */}
         <div>
-          <label className="block mb-1 text-sm font-medium">
+          <label className="block mb-2 text-base font-medium text-[#222]">
             Delivery Date<span className="text-[#ea384c]">*</span>
           </label>
-          <div className="relative">
-            <InputWithValidation
-              className="bg-[#f3f3f3] h-12 text-sm border-none placeholder:text-[#8E9196] pr-10"
-              placeholder="Select Delivery Date"
-              name="deliveryDate"
-              value={formData.deliveryDate}
-              readOnly
-              onClick={() => openCalendar("deliveryDate")}
-              error={formErrors.deliveryDate}
-            />
-            <button
-              type="button"
-              className="absolute right-3 top-1/2 -translate-y-1/2"
-              onClick={() => openCalendar("deliveryDate")}
-            >
-              <Calendar className="h-5 w-5 text-[#09A0DC]" />
-            </button>
-          </div>
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button
+                variant={"outline"}
+                className={cn(
+                  "w-full text-left h-[48px] px-5 py-3 rounded-[8px] border-none text-base hover-none text-[#222] bg-transparent bg-[#f3f3f3] hover:bg-[#f3f3f3] flex items-center justify-between",
+                  !formData.orderDate && "text-[#8E9196]"
+                )}
+              >
+                {formData.deliveryDate
+                  ? formData.deliveryDate
+                  : "Select Delivery Date"}
+                <CalendarIcon className="ml-auto h-4 w-4 text-[#09A0DC]" />
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-auto p-0 border-none" align="start">
+              <Calendar
+                mode="single"
+                selected={
+                  formData.deliveryDate
+                    ? new Date(formData.deliveryDate)
+                    : undefined
+                }
+                onSelect={(date: Date | undefined) => {
+                  if (date) {
+                    const newDate = new Date(date).toLocaleDateString();
+                    setFormData((prev) => ({
+                      ...prev,
+                      deliveryDate: newDate,
+                    }));
+                    setFieldValue("deliveryDate", newDate);
+                    clearFieldError("deliveryDate");
+                  }
+                }}
+                fromDate={undefined}
+                initialFocus
+              />
+            </PopoverContent>
+          </Popover>
+          {formErrors.deliveryDate && (
+            <p className="text-[#ea384c] text-sm mt-1">
+              {formErrors.deliveryDate}
+            </p>
+          )}
         </div>
 
         {/* Place of Supply */}
@@ -367,7 +391,7 @@ const PurchaseInformation = ({
                 onClick={() => setPlaceOfSupply(true)}
               >
                 <span className={selectedPlaceOfSupply ? "" : "text-[#8E9196]"}>
-                  {getTypeLabel(selectedPlaceOfSupply, PLACE_OF_SUPPLY) ||
+                  {getPlaceOfSupplyLabel(selectedPlaceOfSupply) ||
                     "Select Place of Supply"}
                 </span>
                 <DownCaretIcon />
@@ -623,6 +647,10 @@ const PurchaseInformation = ({
             value={formData.pinCode}
             onChange={handleInputChange}
             error={formErrors.pinCode}
+            minLength={6}
+            maxLength={6}
+            pattern="\d{6}"
+            inputMode="numeric"
           />
         </div>
       </div>

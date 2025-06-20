@@ -371,10 +371,10 @@ const initialState: PurchaseOrderState = {
   },
   purchaseOrder: {
     objectId: "",
-    buyerPONumber: "PO97349873894",
+    buyerPONumber: "",
     ts: "",
-    orderDate: "20-06-2025",
-    deliveryDate: "20-06-2025",
+    orderDate: "",
+    deliveryDate: "",
     subject: "",
     objectVersion: {
       currentVersion: 0,
@@ -412,7 +412,7 @@ const initialState: PurchaseOrderState = {
       legalName: "",
       tradeName: "",
       stateCode: "",
-      placeOfSupply: "India",
+      placeOfSupply: "",
       address: {
         type: "",
         addressLine1: "",

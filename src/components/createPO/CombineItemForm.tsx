@@ -1,11 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { format } from "date-fns";
-import {
-  Calendar as CalendarIcon,
-  IndianRupee,
-  Plus,
-  Trash,
-} from "lucide-react";
+import { Calendar as CalendarIcon, IndianRupee, Trash } from "lucide-react";
 import { Button } from "../ui/button";
 import { Calendar } from "../ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
@@ -25,10 +19,9 @@ import { cn } from "@/lib/utils";
 import { InputWithValidation } from "../ui/InputWithValidation";
 import { useFormContext } from "@/hooks/formContext";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
-
-import PageLayout from "../PageLayout";
 import { Checkbox } from "@/components/ui/checkbox";
 import { updateItemsDetails } from "@/store/slices/purchaseOrderSlice";
+import { updateErrorDetails } from "@/store/slices/errorSlice";
 
 interface CombinedItemFormProps {
   activeStep: number;
@@ -212,7 +205,6 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
   const validateForm = () => {
     let isValid = true;
 
-    return true;
     items.forEach((item) => {
       if (!item.itemCode.trim()) {
         setFieldError(`itemCode_${item.id}`, "Item Code is required");
@@ -239,91 +231,19 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
   };
 
   const handleNext = () => {
-    console.log(items);
-    dispatch(updateItemsDetails(items));
-    setActiveStep(activeStep + 1);
-
-    // if (validateForm()) {
-    //   const other = {
-    //     termDescription: "",
-    //     taxDescription: "",
-    //     paymentAmount: "",
-    //     dueAmount: "",
-    //     shippingDescription: "",
-    //     bearingParty: "",
-    //     charges: "",
-    //     receiptAdviceNo: "",
-    //     batchReferenceNo: "",
-    //     contractRefNo: "",
-    //     otherRefNo: "",
-    //     projectReferenceNo: "",
-    //     data: [
-    //       {
-    //         id: "1",
-    //         orderLineRef: "ABC",
-    //         productAsService: false,
-    //         serialNumber: "",
-    //         itemCode: "",
-    //         productDescription: "",
-    //         hsnCode: "",
-    //         barCode: "",
-    //         batchNumber: "",
-    //         quantity: "",
-    //         freeQuantity: "",
-    //         units: "",
-    //         pricePerUnit: "",
-    //         totalAmount: "",
-    //         otherAmount: "",
-    //         discount: "",
-    //         preTax: "",
-    //         cgstAmount: "",
-    //         sgstAmount: "",
-    //         ugstAmount: "",
-    //         igstAmount: "",
-    //         cessAmount: "",
-    //         cessNonAdvol: "",
-    //         stateCessAmount: "",
-    //         stateCessNonAdvol: "",
-    //         taxName: "",
-    //         taxRate: "",
-    //         taxAmount: "",
-    //         sumOtherAmount: "1100",
-    //       },
-    //       {
-    //         id: "1750246099994",
-    //         orderLineRef: "XYZ",
-    //         productAsService: false,
-    //         serialNumber: "",
-    //         itemCode: "",
-    //         productDescription: "",
-    //         hsnCode: "",
-    //         barCode: "",
-    //         batchNumber: "",
-    //         quantity: "",
-    //         freeQuantity: "",
-    //         units: "",
-    //         pricePerUnit: "",
-    //         totalAmount: "1000.00",
-    //         otherAmount: "",
-    //         discount: "",
-    //         preTax: "",
-    //         cgstAmount: "",
-    //         sgstAmount: "",
-    //         ugstAmount: "",
-    //         igstAmount: "",
-    //         cessAmount: "",
-    //         cessNonAdvol: "",
-    //         stateCessAmount: "",
-    //         stateCessNonAdvol: "",
-    //         taxName: "",
-    //         taxRate: "",
-    //         taxAmount: "",
-    //         sumOtherAmount: "1100",
-    //       },
-    //     ],
-    //   };
-    // } else {
-    // }
+  
+    if (true) {
+      dispatch(updateItemsDetails(items));
+      setActiveStep(activeStep + 1);
+    } else {
+      dispatch(
+        updateErrorDetails({
+          title: "Validation Error",
+          displayError: "Please fill in all required fields.",
+          success: false,
+        })
+      );
+    }
   };
 
   const renderItemForm = (item: ItemData, index: number) => (
@@ -335,9 +255,8 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
       <div className="border border-gray-200 rounded-lg mb-4">
         <CollapsibleTrigger className="w-full pl-2 pr-2 py-2 flex items-center justify-between bg-gray-50 rounded-t-lg hover:bg-gray-100">
           <div className="flex items-center gap-3">
-            <span className="font-medium text-[#222]">
+            <span className="text-lg text-[var(--color-bharat-connect)] font-medium">
               Item {items.findIndex((i) => i.id === item.id) + 1}
-              {item.productDescription && ` - ${item.productDescription}`}
             </span>
           </div>
           <div className="flex items-center gap-2">
@@ -362,7 +281,7 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
           <div className="p-4 space-y-6">
             {/* Item Details Section */}
             <div className="space-y-4">
-              <h3 className="text-lg font-semibold text-[#222] border-b pb-2">
+              <h3 className="text-md font-semibold  text-[var(--color-bharat-connect)] border-b pb-2">
                 Item Details
               </h3>
               {/* Product as a Service */}
@@ -377,13 +296,13 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                 />
                 <label
                   htmlFor="productAsService"
-                  className="text-lg font-medium"
+                  className="text-sm font-medium"
                 >
                   Product as a Service<span className="text-[#ea384c]">*</span>
                 </label>
               </div>
               <div>
-                <label className="block text-base font-medium text-[#222] mb-2">
+                <label className="block text-base  text-md font-medium text-[#222] mb-2">
                   Order Line Reference
                 </label>
                 <InputWithValidation
@@ -470,7 +389,7 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
 
               {/* Batch Details */}
               <div>
-                <h4 className="text-lg font-medium text-[#222] mb-4">
+                <h4 className="text-lg font-medium text-[var(--color-bharat-connect)] mb-4">
                   Batch Details
                 </h4>
                 <div className="space-y-4">
@@ -566,7 +485,7 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
 
             {/* Quality Details Section */}
             <div className="space-y-4">
-              <h3 className="text-lg font-semibold text-[#222] border-b pb-2">
+              <h3 className="text-lg font-semibold text-[var(--color-bharat-connect)] border-b pb-2">
                 Quality Details
               </h3>
 
@@ -677,7 +596,7 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
 
             {/* Item Pricing Section */}
             <div className="space-y-4">
-              <h3 className="text-lg font-semibold text-[#222] border-b pb-2">
+              <h3 className="text-lg font-semibold text-[var(--color-bharat-connect)] border-b pb-2">
                 Item Pricing
               </h3>
 
@@ -726,7 +645,7 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
 
             {/* Additional Details */}
             <div>
-              <h3 className="text-lg font-medium text-[#222] mb-4">
+              <h3 className="text-lg font-medium text-[var(--color-bharat-connect)] mb-4">
                 Additional Charges
               </h3>
               <div className="grid grid-cols-2 gap-4">
@@ -886,7 +805,7 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
             </div>
 
             <div>
-              <h3 className="text-base font-medium text-[#222] mb-4">
+              <h3 className="text-lg font-medium text-[var(--color-bharat-connect)] mb-4">
                 Other Taxes
               </h3>
               <div className="grid grid-cols-2 gap-4">
@@ -955,10 +874,10 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
     <div className="px-4 py-2 mt-20">
       <div className="space-y-6 mt-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-base font-medium text-[#222]"></h2>
+          <div className="]"></div>
           <button
             onClick={addItem}
-            className="text-[#09A0DC] underline text-sm"
+            className="text-[#09A0DC] underline text-lg"
           >
             + Add Item
           </button>
