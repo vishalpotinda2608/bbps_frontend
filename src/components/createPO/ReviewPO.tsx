@@ -1,8 +1,14 @@
 import { useNavigate } from "react-router-dom";
 import { Button } from "../ui/button";
-import { useAppDispatch } from "@/store/hooks";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { updateErrorDetails } from "@/store/slices/errorSlice";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
 
+import { useState } from "react";
 const ReviewPO = ({
   activeStep,
   setActiveStep,
@@ -12,6 +18,11 @@ const ReviewPO = ({
 }) => {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
+
+  const purchaseInfo = useAppSelector(
+    (state) => state.purchaseOrder.purchaseOrder
+  );
 
   const onSubmitHandler = () => {
     dispatch(
@@ -21,7 +32,15 @@ const ReviewPO = ({
         success: true,
       })
     );
-    navigate("/po-history");
+
+    console.log(purchaseInfo);
+    // navigate("/po-history");
+  };
+
+  const getPreTaxAmount = (
+    addtionalCharges: { type: string; value: number }[]
+  ) => {
+    return addtionalCharges.find((add) => add.type == "PRETAXVAL").value || 0;
   };
 
   return (
@@ -37,19 +56,15 @@ const ReviewPO = ({
         <div className="grid grid-cols-2 gap-4">
           <div>
             <p className="text-sm text-gray-600">PO Number</p>
-            <p className="font-medium">PO2024003</p>
+            <p className="font-medium">{purchaseInfo.buyerPONumber}</p>
           </div>
-          <div>
+          {/* <div>
             <p className="text-sm text-gray-600">Product as a Service</p>
-            <p className="font-medium">Selected</p>
-          </div>
+            <p className="font-medium">YES</p>
+          </div> */}
           <div>
             <p className="text-sm text-gray-600">Order Date</p>
-            <p className="font-medium">25/01/2025</p>
-          </div>
-          <div>
-            <p className="text-sm text-gray-600">Delivery Date</p>
-            <p className="font-medium">29/01/2025</p>
+            <p className="font-medium">{purchaseInfo.orderDate}</p>
           </div>
         </div>
       </div>
@@ -58,190 +73,347 @@ const ReviewPO = ({
       <div className="">
         <div className="grid grid-cols-2 gap-4">
           <div>
+            <p className="text-sm text-gray-600">Delivery Date</p>
+            <p className="font-medium">{purchaseInfo.deliveryDate}</p>
+          </div>
+          <div>
             <p className="text-sm text-gray-600">Place of Supply</p>
-            <p className="font-medium">India</p>
+            <p className="font-medium">
+              {purchaseInfo.buyerDetails.placeOfSupply}
+            </p>
           </div>
           <div>
             <p className="text-sm text-gray-600">Address Type</p>
-            <p className="font-medium">Registered Address</p>
+            <p className="font-medium">
+              {purchaseInfo.addressDetails[0].address.type || " -"}
+            </p>
           </div>
           <div>
             <p className="text-sm text-gray-600">Address Line 1</p>
-            <p className="font-medium">C- 34, Block C</p>
+            <p className="font-medium">
+              {purchaseInfo.addressDetails[0].address.addressLine1 || " -"}
+            </p>
           </div>
           <div>
             <p className="text-sm text-gray-600">Address Line 2</p>
-            <p className="font-medium">Sector 62, Noida</p>
+            <p className="font-medium">
+              {purchaseInfo.addressDetails[0].address.addressLine2 || " -"}
+            </p>
           </div>
           <div>
             <p className="text-sm text-gray-600">City</p>
-            <p className="font-medium">Noida</p>
+            <p className="font-medium">
+              {purchaseInfo.addressDetails[0].address.city || " -"}
+            </p>
           </div>
           <div>
             <p className="text-sm text-gray-600">State</p>
-            <p className="font-medium">Uttar Pradesh</p>
+            <p className="font-medium">
+              {purchaseInfo.addressDetails[0].address.state || " -"}
+            </p>
           </div>
           <div>
             <p className="text-sm text-gray-600">Country</p>
-            <p className="font-medium">India</p>
+            <p className="font-medium">
+              {purchaseInfo.addressDetails[0].address.country || " -"}
+            </p>
           </div>
           <div>
             <p className="text-sm text-gray-600">PIN Code</p>
-            <p className="font-medium">201308</p>
-          </div>
-        </div>
-      </div>
-
-      {/* Item Details-1 */}
-      <div className="">
-        <h3 className=" text-lg font-medium mb-2 text-[var(--color-bharat-connect)]">
-          Item Details
-        </h3>
-        <div className="grid grid-cols-2 gap-4">
-          <div>
-            <p className="text-sm text-gray-600">Order Line Reference</p>
-            <p className="font-medium">ABCDEFGHI</p>
-          </div>
-          <div>
-            <p className="text-sm text-gray-600">Product Serial Number</p>
-            <p className="font-medium">45324376565</p>
-          </div>
-          <div>
-            <p className="text-sm text-gray-600">Item Code</p>
-            <p className="font-medium">ABFD5464BV</p>
-          </div>
-          <div>
-            <p className="text-sm text-gray-600">Description</p>
-            <p className="font-medium">Handloom</p>
-          </div>
-          <div>
-            <p className="text-sm text-gray-600">HSN Code</p>
-            <p className="font-medium">72.02.99.11</p>
-          </div>
-          <div>
-            <p className="text-sm text-gray-600">Bar Code</p>
-            <p className="font-medium">123456789</p>
-          </div>
-        </div>
-      </div>
-
-      {/* Batch Details-1 */}
-      <div className="">
-        <h3 className=" text-lg font-medium mb-2 text-[var(--color-bharat-connect)]">
-          Batch Details
-        </h3>
-        <div className="grid grid-cols-2 gap-4">
-          <div>
-            <p className="text-sm text-gray-600">Batch Number</p>
-            <p className="font-medium">20240101-L01</p>
-          </div>
-          <div>
-            <p className="text-sm text-gray-600">Expiry Date</p>
-            <p className="font-medium">25/01/26</p>
-          </div>
-          <div>
-            <p className="text-sm text-gray-600">Batch Warranty Date</p>
-            <p className="font-medium">25/01/26</p>
-          </div>
-        </div>
-      </div>
-
-      {/* Item Details-2 */}
-      <div className="">
-        <h3 className=" text-lg font-medium mb-2 text-[var(--color-bharat-connect)]">
-          Item Details
-        </h3>
-        <div className="grid grid-cols-2 gap-4">
-          <div>
-            <p className="text-sm text-gray-600">Quantity</p>
-            <p className="font-medium">1</p>
-          </div>
-          <div>
-            <p className="text-sm text-gray-600">Free Quantity</p>
-            <p className="font-medium">1</p>
-          </div>
-          <div>
-            <p className="text-sm text-gray-600">Units</p>
-            <p className="font-medium">1</p>
-          </div>
-        </div>
-      </div>
-
-      {/* Additional Charges */}
-      <div className="">
-        <h3 className=" text-lg font-medium mb-2 text-[var(--color-bharat-connect)]">
-          Additional Charges
-        </h3>
-        <div className="grid grid-cols-2 gap-4">
-          <div>
-            <p className="text-sm text-gray-600">Discount</p>
-            <p className="font-medium">10.00%</p>
-          </div>
-          <div>
-            <p className="text-sm text-gray-600">Pre-Tax</p>
-            <p className="font-medium">₹ 10.00</p>
-          </div>
-          <div>
-            <p className="text-sm text-gray-600">CGST Amount</p>
-            <p className="font-medium">₹ 10.00</p>
-          </div>
-          <div>
-            <p className="text-sm text-gray-600">SGST Amount</p>
-            <p className="font-medium">₹ 10.00</p>
-          </div>
-          <div>
-            <p className="text-sm text-gray-600">UGST Amount</p>
-            <p className="font-medium">₹ 10.00</p>
-          </div>
-          <div>
-            <p className="text-sm text-gray-600">IGST Amount</p>
-            <p className="font-medium">₹ 10.00</p>
-          </div>
-          <div>
-            <p className="text-sm text-gray-600">CESS Amount</p>
-            <p className="font-medium">₹ 10.00</p>
-          </div>
-          <div>
-            <p className="text-sm text-gray-600">CESS Non-Advol Amount</p>
-            <p className="font-medium">₹ 10.00</p>
-          </div>
-          <div>
-            <p className="text-sm text-gray-600">STATE CESS Amount</p>
-            <p className="font-medium">₹ 10.00</p>
-          </div>
-          <div>
-            <p className="text-sm text-gray-600">STATE CESS Non-Advol Amount</p>
-            <p className="font-medium">₹ 10.00</p>
-          </div>
-        </div>
-      </div>
-
-      {/* Other Taxes */}
-      <div className="">
-        <h3 className=" text-lg font-medium mb-2 text-[var(--color-bharat-connect)]">
-          Other Taxes
-        </h3>
-        <div className="grid grid-cols-2 gap-4">
-          <div>
-            <p className="text-sm text-gray-600">Tax Name</p>
-            <p className="font-medium">10.00%</p>
-          </div>
-          <div>
-            <p className="text-sm text-gray-600">Rate</p>
-            <p className="font-medium">₹ 10.00</p>
-          </div>
-          <div>
-            <p className="text-sm text-gray-600">Amount</p>
-            <p className="font-medium">₹ 10.00</p>
-          </div>
-          <div>
-            <p className="text-sm text-gray-600">Sum of Other Amount</p>
-            <p className="font-medium text-lg pt-2 rounded-[5px] p-1 bg-[var(--color-bg-bharat-connect)]">
-              ₹ 1100
+            <p className="font-medium">
+              {purchaseInfo.addressDetails[0].address.pincode || " -"}
             </p>
           </div>
         </div>
       </div>
+
+      {/* Item Details */}
+      <h3 className=" text-lg font-medium mb-2 text-[var(--color-bharat-connect)]">
+        Item Details
+      </h3>
+      {purchaseInfo.itemLists.map((item, index) => {
+        const isOpen = openIndex === index;
+
+        return (
+          <Collapsible
+            key={index}
+            open={isOpen}
+            onOpenChange={(open) => {
+              setOpenIndex(open ? index : null);
+            }}
+          >
+            <CollapsibleTrigger className="w-full px-4 py-2 bg-gray-100 border rounded text-left font-medium">
+              Item {index + 1}
+            </CollapsibleTrigger>
+            <CollapsibleContent className="p-4 border border-t-0 bg-white">
+              <div className="" key={index}>
+                {/* Item Details-1 */}
+                <h3 className=" text-md font-medium mb-2 text-[var(--color-bharat-connect)]">
+                  Item Details
+                </h3>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <p className="text-sm text-gray-600">
+                      Product as a Service
+                    </p>
+                    <p className="font-medium">{item.isService}</p>
+                  </div>
+                  <div>
+                    <p className="text-sm text-gray-600">
+                      Order Line Reference
+                    </p>
+                    <p className="font-medium">
+                      {item.orderLineReference || " -"}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-sm text-gray-600">
+                      Product Serial Number
+                    </p>
+                    <p className="font-medium">
+                      {item.productSerialNumber || " -"}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-sm text-gray-600">Item Code</p>
+                    <p className="font-medium">{item.itemCode || " -"}</p>
+                  </div>
+                  <div>
+                    <p className="text-sm text-gray-600">Description</p>
+                    <p className="font-medium">
+                      {item.productDescription || " -"}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-sm text-gray-600">HSN Code</p>
+                    <p className="font-medium">{item.hsnCode || " -"}</p>
+                  </div>
+                  <div>
+                    <p className="text-sm text-gray-600">Bar Code</p>
+                    <p className="font-medium">{item.barCode || " -"}</p>
+                  </div>
+                </div>
+
+                {/* Batch Details-1 */}
+                <div className="">
+                  <h3 className=" text-md font-medium mb-2 text-[var(--color-bharat-connect)]">
+                    Batch Details
+                  </h3>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <p className="text-sm text-gray-600">Batch Number</p>
+                      <p className="font-medium">
+                        {item.batchDetails.batchNumber || "-"}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-gray-600">Expiry Date</p>
+                      <p className="font-medium">
+                        {item.batchDetails.expiryDate || " -"}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-gray-600">
+                        Batch Warranty Date
+                      </p>
+                      <p className="font-medium">
+                        {item.batchDetails.batchWarrantyDate || " -"}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Quantity Details-2 */}
+                <div className="">
+                  <h3 className=" text-md font-medium mb-2 mt-2 text-[var(--color-bharat-connect)]">
+                    Quantity Details
+                  </h3>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <p className="text-sm text-gray-600">Quantity</p>
+                      <p className="font-medium">{item.quantity || " -"}</p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-gray-600">Free Quantity</p>
+                      <p className="font-medium">{item.freeQuantity || " -"}</p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-gray-600">Units</p>
+                      <p className="font-medium">{item.unit || " -"}</p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Item Pricing */}
+                <div className="">
+                  <h3 className=" text-md font-medium mb-2 mt-2 text-[var(--color-bharat-connect)]">
+                    Item Pricing
+                  </h3>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <p className="text-sm text-gray-600">Price Per Unit</p>
+                      <p className="font-medium">₹ {item.unitPrice || "0"}</p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-gray-600">Total Amount</p>
+                      <p className="font-medium">₹ {item.totalAmt || "0"}</p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Additional Charges */}
+                <div className="">
+                  <h3 className=" text-md font-medium mb-2 mt-2 text-[var(--color-bharat-connect)]">
+                    Additional Charges
+                  </h3>
+                  <div className="grid grid-cols-2 gap-4">
+                    {item.itemValueDetails.map((additional) => {
+                      return (
+                        <>
+                          {additional.type == "DISCOUNT" && (
+                            <div>
+                              <p className="text-sm text-gray-600">Discount</p>
+                              <p className="font-medium">
+                                {" "}
+                                {additional.value} %
+                              </p>
+                            </div>
+                          )}
+                          {additional.type == "PRETAXVAL" && (
+                            <div>
+                              <p className="text-sm text-gray-600">Pre-Tax</p>
+                              <p className="font-medium">
+                                ₹ {additional.value}
+                              </p>
+                            </div>
+                          )}
+                          {additional.type == "CGSTAMT" && (
+                            <div>
+                              <p className="text-sm text-gray-600">
+                                CGST Amount
+                              </p>
+                              <p className="font-medium">
+                                ₹ {additional.value}
+                              </p>
+                            </div>
+                          )}
+                          {additional.type == "SGSTAMT" && (
+                            <div>
+                              <p className="text-sm text-gray-600">
+                                SGST Amount
+                              </p>
+                              <p className="font-medium">
+                                ₹ {additional.value}
+                              </p>
+                            </div>
+                          )}
+                          {additional.type == "UGSTAMT" && (
+                            <div>
+                              <p className="text-sm text-gray-600">
+                                UGST Amount
+                              </p>
+                              <p className="font-medium">
+                                ₹ {additional.value}
+                              </p>
+                            </div>
+                          )}
+                          {additional.type == "IGSTAMT" && (
+                            <div>
+                              <p className="text-sm text-gray-600">
+                                IGST Amount
+                              </p>
+                              <p className="font-medium">
+                                ₹ {additional.value}
+                              </p>
+                            </div>
+                          )}
+                          {additional.type == "CESAMT" && (
+                            <div>
+                              <p className="text-sm text-gray-600">
+                                CESS Amount
+                              </p>
+                              <p className="font-medium">
+                                ₹ {additional.value}
+                              </p>
+                            </div>
+                          )}
+                          {additional.type == "CESNONADVLAMT" && (
+                            <div>
+                              <p className="text-sm text-gray-600">
+                                CESS Non-Advol Amount
+                              </p>
+                              <p className="font-medium">
+                                ₹ {additional.value}
+                              </p>
+                            </div>
+                          )}
+                          {additional.type == "STATECESAMT" && (
+                            <div>
+                              <p className="text-sm text-gray-600">
+                                STATE CESS Amount
+                              </p>
+                              <p className="font-medium">
+                                ₹ {additional.value}
+                              </p>
+                            </div>
+                          )}
+                          {additional.type == "STATECESNONADVLAMT" && (
+                            <div>
+                              <p className="text-sm text-gray-600">
+                                STATE CESS Non-Advol Amount
+                              </p>
+                              <p className="font-medium">
+                                ₹ {additional.value}
+                              </p>
+                            </div>
+                          )}
+                        </>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Other Taxes */}
+                <div className="">
+                  <h3 className=" text-lg font-medium mb-2 text-[var(--color-bharat-connect)]">
+                    Other Taxes
+                  </h3>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <p className="text-sm text-gray-600">Tax Name</p>
+                      <p className="font-medium">
+                        {item.otherTaxes[0].name || 0}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-gray-600">Rate</p>
+                      <p className="font-medium">
+                        ₹ {item.otherTaxes[0].rate || 0}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-gray-600">Amount</p>
+                      <p className="font-medium">
+                        ₹ {item.otherTaxes[0].amount || 0}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-gray-600">
+                        Sum of Other Amount
+                      </p>
+                      <p className="font-medium text-lg pt-2 rounded-[5px] p-1 bg-[var(--color-bg-bharat-connect)]">
+                        ₹{" "}
+                        {getPreTaxAmount(item.itemValueDetails) +
+                          item.otherTaxes[0].amount * 1}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </CollapsibleContent>
+          </Collapsible>
+        );
+      })}
 
       {/* Other Details */}
       <div className="">
@@ -250,28 +422,16 @@ const ReviewPO = ({
         </h3>
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <p className="text-sm text-gray-600">Team Description</p>
-            <p className="font-medium">Testing 1</p>
+            <p className="text-sm text-gray-600">Term Description</p>
+            <p className="font-medium">
+              {purchaseInfo.poInfos[0].detailType || "-"}
+            </p>
           </div>
           <div>
             <p className="text-sm text-gray-600">Tax Description</p>
-            <p className="font-medium">Testing 1</p>
-          </div>
-          <div>
-            <p className="text-sm text-gray-600">CGST Amount</p>
-            <p className="font-medium">₹ 10.00</p>
-          </div>
-          <div>
-            <p className="text-sm text-gray-600">SGST Amount</p>
-            <p className="font-medium">₹ 10.00</p>
-          </div>
-          <div>
-            <p className="text-sm text-gray-600">UGST Amount</p>
-            <p className="font-medium">₹ 10.00</p>
-          </div>
-          <div>
-            <p className="text-sm text-gray-600">IGST Amount</p>
-            <p className="font-medium">₹ 10.00</p>
+            <p className="font-medium">
+              {purchaseInfo.poInfos[0].detailValue || "-"}{" "}
+            </p>
           </div>
         </div>
       </div>
@@ -284,15 +444,15 @@ const ReviewPO = ({
         <div className="grid grid-cols-2 gap-4">
           <div>
             <p className="text-sm text-gray-600">Payment Date</p>
-            <p className="font-medium">25/01/26</p>
-          </div>
-          <div>
-            <p className="text-sm text-gray-600">Tax Description</p>
-            <p className="font-medium">₹ 1000.00</p>
+            <p className="font-medium">
+              {purchaseInfo.paymentMilestones[0].milestoneDate || "-"}
+            </p>
           </div>
           <div>
             <p className="text-sm text-gray-600">Due Amount</p>
-            <p className="font-medium">₹ 1000.00</p>
+            <p className="font-medium">
+              ₹ {purchaseInfo.paymentMilestones[0].dueAmount || 0}
+            </p>
           </div>
         </div>
       </div>
@@ -305,15 +465,21 @@ const ReviewPO = ({
         <div className="grid grid-cols-2 gap-4">
           <div>
             <p className="text-sm text-gray-600">Description</p>
-            <p className="font-medium">Lorem ipsum</p>
+            <p className="font-medium">
+              {purchaseInfo.shippingTermsDetails.terms || "-"}
+            </p>
           </div>
           <div>
             <p className="text-sm text-gray-600">Bearing Party</p>
-            <p className="font-medium">Lorem ipsum</p>
+            <p className="font-medium">
+              {purchaseInfo.shippingTermsDetails.bearingParty || "-"}
+            </p>
           </div>
           <div>
             <p className="text-sm text-gray-600">Charges</p>
-            <p className="font-medium">₹ 100.00</p>
+            <p className="font-medium">
+              ₹ {purchaseInfo.shippingTermsDetails.charges || 0}
+            </p>
           </div>
         </div>
       </div>
@@ -326,27 +492,41 @@ const ReviewPO = ({
         <div className="grid grid-cols-2 gap-4">
           <div>
             <p className="text-sm text-gray-600">Receipt Advice No.</p>
-            <p className="font-medium">28364364634939</p>
+            <p className="font-medium">
+              {purchaseInfo.contractReferenceDetails[0].receiptAdviceNo}
+            </p>
           </div>
           <div>
             <p className="text-sm text-gray-600">Receipt Advice Date</p>
-            <p className="font-medium">25/01/26</p>
+            <p className="font-medium">
+              {new Date(
+                purchaseInfo.contractReferenceDetails[0].receiptAdviceDate
+              ).toLocaleDateString()}
+            </p>
           </div>
           <div>
             <p className="text-sm text-gray-600">Batch Reference No.</p>
-            <p className="font-medium">4574708340980</p>
+            <p className="font-medium">
+              {purchaseInfo.contractReferenceDetails[0].batchReferenceNo}
+            </p>
           </div>
           <div>
             <p className="text-sm text-gray-600">Contact Reference No.</p>
-            <p className="font-medium">28364364634939</p>
+            <p className="font-medium">
+              {purchaseInfo.contractReferenceDetails[0].contractReferenceNo}
+            </p>
           </div>
           <div>
             <p className="text-sm text-gray-600">Other Reference No.</p>
-            <p className="font-medium">48968708340980</p>
+            <p className="font-medium">
+              {purchaseInfo.contractReferenceDetails[0].extraReferenceNo || 0}
+            </p>
           </div>
           <div>
             <p className="text-sm text-gray-600">Project Reference No.</p>
-            <p className="font-medium">22747083409820</p>
+            <p className="font-medium">
+              {purchaseInfo.contractReferenceDetails[0].projectReferenceNo}
+            </p>
           </div>
         </div>
       </div>

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import PageLayout from "../components/PageLayout";
 import { useNavigate } from "react-router-dom";
 import { ChevronDown, ChevronUp } from "lucide-react";
@@ -17,7 +17,17 @@ import {
   SECURE_PAYMENT,
 } from "@/constants/images";
 import { useLocation } from "react-router-dom";
-
+import invoiceService, { ConfirmInvoice } from "@/services/api/invoiceService";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "../components/ui/sheet";
+import { Input } from "@/components/ui/input";
+import { useAppDispatch } from "@/store/hooks";
+import { updateErrorDetails } from "@/store/slices/errorSlice";
 // Mock invoice data with complete information
 const invoiceData = {
   invoiceDetails: {
@@ -179,8 +189,70 @@ const invoiceData = {
 
 const InvoiceDetails = () => {
   const navigate = useNavigate();
+  const dispatch = useAppDispatch();
   const location = useLocation();
-  const invoice = location.state;
+  const invoiceParam = location.state;
+  const [invoice, setInvoice] = useState<any>({});
+  const [isSheetOpen, setIsSheetOpen] = useState(false);
+  const [actionStatus, setActionStatus] = useState("");
+  const [buyerRemarks, setBuyerRemarks] = useState("");
+
+  useEffect(() => {
+    const getInvoiceDetails = async () => {
+      const response = await invoiceService.getInvoiceDetails(
+        invoiceParam?.invoiceId
+      );
+      setInvoice(response.data.invoice);
+      console.log(invoice);
+    };
+    getInvoiceDetails();
+  }, []);
+
+  const handleConfirmInvoice = (status) => {
+    console.log(status);
+    setActionStatus(status);
+  };
+
+  const saveConfirmInvoice = async () => {
+    console.log(invoice);
+    const payload: ConfirmInvoice = {
+      invoiceConfirmation: {
+        objectId: invoice.objectId,
+        buyerResponse: actionStatus,
+        buyerRemarks: buyerRemarks,
+        statusTransition: {
+          fromStatus: invoice.currentStatus,
+          toStatus: invoice.newStatus,
+        },
+      },
+      b2bIds: {
+        buyerB2BId: invoice.buyerDetails.b2bId,
+        supplierB2BId: invoice.supplierDetails.b2bId,
+      },
+    };
+    const response = await invoiceService.confirmInvoice(payload);
+
+    if (response.statusCode == 201) {
+      dispatch(
+        updateErrorDetails({
+          title: "Success",
+          displayError: "Confirm Invoice sucessfully",
+          success: true,
+        })
+      );
+    } else {
+      updateErrorDetails({
+        title: "Failed",
+        displayError: "Failed to confirm invoice",
+        success: false,
+      });
+    }
+    setIsSheetOpen(false);
+  };
+
+  const handleCancel = () => {
+    setIsSheetOpen(false);
+  };
 
   return (
     <PageLayout onBack={() => navigate(-1)} isBottom={false} title="Invoice">
@@ -378,7 +450,9 @@ const InvoiceDetails = () => {
             className="border-b border-gray-200"
           >
             <AccordionTrigger className="py-3 px-4">
-              <span className="font-medium text-[15px] text-[var(--color-bharat-connect)]">Supplier Details</span>
+              <span className="font-medium text-[15px] text-[var(--color-bharat-connect)]">
+                Supplier Details
+              </span>
             </AccordionTrigger>
             <AccordionContent className="px-4 pb-4">
               <div className="space-y-6">
@@ -514,7 +588,9 @@ const InvoiceDetails = () => {
             className="border-b border-gray-200"
           >
             <AccordionTrigger className="py-3 px-4">
-              <span className="font-medium text-[15px] text-[var(--color-bharat-connect)]">Item Details</span>
+              <span className="font-medium text-[15px] text-[var(--color-bharat-connect)]">
+                Item Details
+              </span>
             </AccordionTrigger>
             <AccordionContent className="px-4 pb-4">
               <div className="grid grid-cols-3 gap-y-4">
@@ -584,7 +660,9 @@ const InvoiceDetails = () => {
             className="border-b border-gray-200"
           >
             <AccordionTrigger className="py-3 px-4">
-              <span className="font-medium text-[15px] text-[var(--color-bharat-connect)]">Quantity Details</span>
+              <span className="font-medium text-[15px] text-[var(--color-bharat-connect)]">
+                Quantity Details
+              </span>
             </AccordionTrigger>
             <AccordionContent className="px-4 pb-4">
               <div className="grid grid-cols-3 gap-y-4">
@@ -615,7 +693,9 @@ const InvoiceDetails = () => {
             className="border-b border-gray-200"
           >
             <AccordionTrigger className="py-3 px-4">
-              <span className="font-medium text-[15px] text-[var(--color-bharat-connect)]">Item Pricing</span>
+              <span className="font-medium text-[15px] text-[var(--color-bharat-connect)]">
+                Item Pricing
+              </span>
             </AccordionTrigger>
             <AccordionContent className="px-4 pb-4">
               <div className="grid grid-cols-3 gap-y-4">
@@ -640,7 +720,9 @@ const InvoiceDetails = () => {
             className="border-b border-gray-200"
           >
             <AccordionTrigger className="py-3 px-4">
-              <span className="font-medium text-[15px] text-[var(--color-bharat-connect)]">Other Charges</span>
+              <span className="font-medium text-[15px] text-[var(--color-bharat-connect)]">
+                Other Charges
+              </span>
             </AccordionTrigger>
             <AccordionContent className="px-4 pb-4">
               <div>
@@ -871,7 +953,9 @@ const InvoiceDetails = () => {
             className="border-b border-gray-200"
           >
             <AccordionTrigger className="py-3 px-4">
-              <span className="font-medium text-[15px] text-[var(--color-bharat-connect)]">Export details</span>
+              <span className="font-medium text-[15px] text-[var(--color-bharat-connect)]">
+                Export details
+              </span>
             </AccordionTrigger>
             <AccordionContent className="px-4 pb-4">
               <div className="grid grid-cols-3 gap-y-4">
@@ -1128,7 +1212,7 @@ const InvoiceDetails = () => {
 
         {/* Action Buttons */}
         <div className="flex justify-center gap-4 p-4 mt-auto">
-          {invoice?.type == "DUE_INVOICE" && (
+          {invoiceParam?.type == "DUE_INVOICE" && (
             <Button
               variant="outline"
               className="flex-1 h-12 border-[var(--color-primary)] text-[var(--color-primary)] rounded-[8px]"
@@ -1137,30 +1221,68 @@ const InvoiceDetails = () => {
               Payment
             </Button>
           )}
-          {invoice?.type == "HISTORY" && (
-            <div className="flex justify-between w-full">
-              <Button
-                variant="outline"
-                className=" h-12 border-[var(--color-rejected)] text-[var(--color-rejected)]"
-              >
-                <img src={REJECT_ICON} style={{ height: "12px" }} />
-                <p className="underline">Reject</p>
-              </Button>
-              <Button
-                variant="outline"
-                className="h-12 border-[var(--color-return)] text-[var(--color-return)] rounded-[8px]"
-              >
-                <img src={RETURN_ICON} style={{ height: "12px" }} />
-                <p className="underline">Return</p>
-              </Button>
-              <Button
-                variant="outline"
-                className=" h-12 border-[var(--color-accepted)] text-[var(--color-accepted)] "
-              >
-                <img src={ACCEPTED_ICON} style={{ height: "12px" }} />
-                <p className="underline">Accept</p>
-              </Button>
-            </div>
+          {invoiceParam?.type == "HISTORY" && (
+            <>
+              <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
+                <SheetTrigger asChild>
+                  <div className="flex justify-between w-full">
+                    <Button
+                      variant="outline"
+                      className=" h-12 border-[var(--color-rejected)] text-[var(--color-rejected)]"
+                      onClick={() => handleConfirmInvoice("REJECTED")}
+                    >
+                      <img src={REJECT_ICON} style={{ height: "12px" }} />
+                      <p className="underline">Reject</p>
+                    </Button>
+                    <Button
+                      onClick={() => handleConfirmInvoice("RETURNED")}
+                      variant="outline"
+                      className="h-12 border-[var(--color-return)] text-[var(--color-return)] rounded-[8px]"
+                    >
+                      <img src={RETURN_ICON} style={{ height: "12px" }} />
+                      <p className="underline">Return</p>
+                    </Button>
+                    <Button
+                      onClick={() => handleConfirmInvoice("ACCEPTED")}
+                      variant="outline"
+                      className=" h-12 border-[var(--color-accepted)] text-[var(--color-accepted)] "
+                    >
+                      <img src={ACCEPTED_ICON} style={{ height: "12px" }} />
+                      <p className="underline">Accept</p>
+                    </Button>
+                  </div>
+                </SheetTrigger>
+                <SheetContent side="bottom" className="h-auto rounded-t-[16px]">
+                  <SheetHeader className="text-center pb-4">
+                    <SheetTitle className="text-left font-medium text-gray-700">
+                      {`Are you sure want to ${actionStatus
+                        .toLowerCase()
+                        .slice(0, -2)} the Invoice?`}
+                    </SheetTitle>
+                  </SheetHeader>
+                  <Input
+                    value={buyerRemarks}
+                    onChange={(e) => setBuyerRemarks(e.target.value)}
+                    className="bg-[#F3F3F3] h-[100px] rounded-[12px] mb-4 text-[#222]"
+                  />{" "}
+                  <div className="flex flex-row gap-3 pb-6">
+                    <Button
+                      onClick={() => handleCancel()}
+                      variant="outline"
+                      className="bg-gray-200 text-[#979797] border-[#979797] hover:bg-gray-300  rounded-[12px] h-12 w-full"
+                    >
+                      Cancel
+                    </Button>
+                    <Button
+                      onClick={() => saveConfirmInvoice()}
+                      className="bg-[#09A0DC] text-white hover:bg-[#09A0DC]/90 rounded-[12px] h-12 w-full"
+                    >
+                      Save Changes
+                    </Button>
+                  </div>
+                </SheetContent>
+              </Sheet>
+            </>
           )}
         </div>
       </div>

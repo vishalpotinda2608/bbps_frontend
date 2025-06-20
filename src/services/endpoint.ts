@@ -27,11 +27,11 @@ const SERACH_ENDPOINTS = {
 };
 
 const INVOICE_ENDPOINTS = {
-  confirmInvoice: BASE_URL + "invoice/confirm-invoice",
   invoiceDetails: BASE_URL + "invoice/details/",
   getAllInvoices: BASE_URL + "invoice/list/",
   getAllDueInvoces: BASE_URL + "invoice/list/due-invoices/",
   getInvoiceByPaymentStatus: BASE_URL + "invoice/payment-status/",
+  confirmInvoice: BASE_URL + "invoice/confirm-invoice",
 };
 
 const PURCHASE_ORDER_ENDPOINTS = {

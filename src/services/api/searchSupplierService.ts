@@ -1,3 +1,4 @@
+import { AxiosResponse } from "axios";
 import { SERACH_ENDPOINTS } from "../endpoint";
 import httpClient from "./httpClient";
 
@@ -36,15 +37,15 @@ const searchService = {
         alias: "ABC Alias",
         mccCode: "1234",
         state: "MH",
-        mobileNumber: "",
-        email: "",
+        mobileNumber: "8734973834",
+        email: "vpotinda@npstx.com",
         pincode: "123456",
         entityStatus: "ACTIVE",
         b2bIds: ["B2B1234", "B2B5678"],
       },
       requestId: "",
     };
-    return response.data;
+    return response;
   },
 
   // Map Supplier
@@ -54,6 +55,8 @@ const searchService = {
       mapSupplier
     );
     return response.data;
+
+    // return true
   },
 
   // Mapped Suppliers
@@ -76,19 +79,19 @@ const searchService = {
             name: "Supplier 123",
             alias: "ABC Alias 122",
             mccCode: "1235",
-            state: "Active",
+            state: "MH",
             pincode: "123453",
             entityStatus: "ACTIVE",
             b2bIds: ["B2B-TEST-MUM-MA-250504-483"],
           },
           {
-            id: "681c6be5cc3f75554f1e3faa",
+            id: "681c6be5cc3f75554f1e3faahg",
             buyerId: "B2B-TEST-MUM-MA-250508-333",
             mobile: "9876543210",
             name: "Supplier 123",
             alias: "ABC Alias 122",
             mccCode: "1235",
-            state: "Active",
+            state: "MH",
             pincode: "123453",
             entityStatus: "ACTIVE",
             b2bIds: ["B2B-TEST-MUM-MA-250504-483"],
@@ -105,8 +108,20 @@ const searchService = {
       requestId: "",
     };
 
-    response.data;
+    return response.data;
   },
+
+  // Map Supplier
+  sendInvireSupplier: async (mapSupplier) => {
+    // const response = await httpClient.post(
+    //   SERACH_ENDPOINTS.mapBusiness,
+    //   mapSupplier
+    // );
+    // return response.data;
+
+    return true
+  },
+
 };
 
 export default searchService;

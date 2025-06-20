@@ -11,6 +11,7 @@ import ReviewPO from "@/components/createPO/ReviewPO";
 import { FormProvider } from "@/hooks/formContext";
 import { toast } from "@/hooks/use-toast";
 import POStepper2 from "@/components/createPO/POStepper2";
+import CombinedItemForm from "@/components/createPO/CombineItemForm";
 
 const CreatePO = () => {
   const navigate = useNavigate();
@@ -31,29 +32,38 @@ const CreatePO = () => {
             setActiveStep={setActiveStep}
           />
         );
+      // case 1:
+      //   return (
+      //     <ItemDetails activeStep={activeStep} setActiveStep={setActiveStep} />
+      //   );
+      // case 2:
+      //   return (
+      //     <QualityDetails
+      //       activeStep={activeStep}
+      //       setActiveStep={setActiveStep}
+      //     />
+      //   );
+      // case 3:
+      //   return (
+      //     <ItemPricing activeStep={activeStep} setActiveStep={setActiveStep} />
+      //   );
       case 1:
         return (
-          <ItemDetails activeStep={activeStep} setActiveStep={setActiveStep} />
-        );
-      case 2:
-        return (
-          <QualityDetails
+          <CombinedItemForm
             activeStep={activeStep}
             setActiveStep={setActiveStep}
           />
         );
-      case 3:
-        return (
-          <ItemPricing activeStep={activeStep} setActiveStep={setActiveStep} />
-        );
-      case 4:
+      case 2:
         return (
           <PurchaseOthersDetails
             activeStep={activeStep}
             setActiveStep={setActiveStep}
           />
         );
-      case 5:
+
+      
+      case 3:
         return (
           <ReviewPO activeStep={activeStep} setActiveStep={setActiveStep} />
         );

@@ -7,6 +7,7 @@ import authReducer from "./slices/loginSlice";
 import dashboardReducer from "./slices/dashboardSlice";
 import errorReducer from "./slices/errorSlice";
 import loadingReducer from "./slices/LoadingSlice";
+import invoiceReducer from './slices/invoiceSlice'
 
 export const store = configureStore({
   reducer: {
@@ -18,6 +19,7 @@ export const store = configureStore({
     dashboard: dashboardReducer,
     error: errorReducer,
     loading: loadingReducer,
+    invoice:invoiceReducer
   },
 });
 

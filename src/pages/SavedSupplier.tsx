@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
 import PageLayout from "../components/PageLayout";
-import { useToast } from "@/hooks/use-toast";
 import {
   Tabs,
   TabsContent,
@@ -12,75 +11,29 @@ import { Card } from "../components/ui/card";
 import { Search } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
-import {
-  setSearchTerm,
-  setSearchResults,
-  addToSearchHistory,
-  setIsSearching,
-} from "@/store/slices/searchSlice";
 import { useNavigate } from "react-router-dom";
-import {
-  INVOICE,
-  INVOICE_ICON,
-  PO_ICON,
-  SECURE_PAYMENT,
-} from "@/constants/images";
-import searchService from "@/services/api/searchSupplier";
+import { INVOICE_ICON, PO_ICON, SECURE_PAYMENT } from "@/constants/images";
+import searchService from "@/services/api/searchSupplierService";
+import { setIsSkeleton } from "@/store/slices/searchSlice";
+import ListSupplierSkeleton from "@/components/ui/skeleton/ListSupplierSkeleton";
 
 export enum TabType {
   "INVITED" = "INVITED",
   "SAVED" = "SAVED",
 }
 
-const MOCK_SUPPLIERS = [
-  {
-    id: 1,
-    legalName: "Proct & Gamb Industries",
-    brandName: "P&G Industries",
-    contactNumber: "+91-9123456789",
-    email: "aboutus@pgindia.com",
-    businessLine: "FMCG",
-    state: "Maharashtra",
-    pin: "201014",
-    status: "Active",
-  },
-  {
-    id: 2,
-    legalName: "Proct & Gamb Industries",
-    brandName: "P&G Industries",
-    contactNumber: "+91-9123456789",
-    email: "aboutus@pgindia.com",
-    businessLine: "FMCG",
-    state: "Maharashtra",
-    pin: "201014",
-    status: "Active",
-  },
-];
-
-const MOCK_INVITED_SUPPLIERS = [
-  {
-    id: 3,
-    legalName: "Tech Solutions Ltd",
-    brandName: "TechSol",
-    contactNumber: "+91-9876543210",
-    email: "contact@techsol.com",
-    businessLine: "Technology",
-    state: "Karnataka",
-    pin: "560001",
-    status: "Invited",
-  },
-];
-
 interface Supplier {
   id: number;
-  legalName: string;
-  brandName: string;
-  contactNumber: string;
+  name: string;
+  alias: string;
+  mobile: string;
   email: string;
   businessLine: string;
+  b2bIds: string[];
   state: string;
-  pin: string;
-  status: string;
+  pincode: string;
+  entityStatus: string;
+  mccCode: string;
 }
 
 const SavedSupplier = () => {
@@ -93,24 +46,31 @@ const SavedSupplier = () => {
   const [touchEnd, setTouchEnd] = useState<number | null>(null);
 
   const { suppliers } = useAppSelector((state) => state.supplier);
-
-  const [savedSuppliers, setSavedSuppliers] = useState(MOCK_SUPPLIERS);
-  const [invitedSuppliers, setInvitedSuppliers] = useState(
-    MOCK_INVITED_SUPPLIERS
+  const { searchResults, isSkeleton, isSearch } = useAppSelector(
+    (state) => state.search
   );
+
+  const [savedSuppliers, setSavedSuppliers] = useState([]);
+  const [invitedSuppliers, setInvitedSuppliers] = useState([]);
 
   // Initialize suppliers in Redux store
   useEffect(() => {
-    const getMappedSupplier = async () => {
-      const response = await searchService
-        .getMappedSuppliers("Vishal12379")
-      console.log(response)
-    };
-    getMappedSupplier();
+    dispatch(setIsSkeleton(true));
+    setTimeout(() => {
+      getMappedSupplier();
+      dispatch(setIsSkeleton(false));
+    }, 2000);
   }, []);
 
   const handleSearchSupplier = () => {
     navigate("/search");
+  };
+
+  const getMappedSupplier = async () => {
+    const response = await searchService.getMappedSuppliers("Vishal12379");
+    console.log(response);
+    setSavedSuppliers(response.responseList);
+    setInvitedSuppliers(response.responseList);
   };
 
   // Handle touch events for swipe functionality
@@ -173,8 +133,18 @@ const SavedSupplier = () => {
       e.preventDefault();
       if (e.deltaX > 0 && activeTab === "saved") {
         setActiveTab("invited");
+        dispatch(setIsSkeleton(true));
+        setTimeout(() => {
+          getMappedSupplier();
+          dispatch(setIsSkeleton(false));
+        }, 2000);
       } else if (e.deltaX < 0 && activeTab === "invited") {
         setActiveTab("saved");
+        dispatch(setIsSkeleton(true));
+        setTimeout(() => {
+          getMappedSupplier();
+          dispatch(setIsSkeleton(false));
+        }, 2000);
       }
     }
   };
@@ -192,56 +162,63 @@ const SavedSupplier = () => {
       onClick={() => setSelectedSupplier(isSelected ? null : supplier.id)}
     >
       <div className="p-4">
-        <div className="flex justify-between items-start mb-2">
+        <div className="grid grid-cols-2 gap-y-4 mt-2">
           <div>
-            <p className="text-medium text-gray-600">{supplier.legalName}</p>
-            <p className="text-medium text-gray-600">
-              {supplier.contactNumber}
-            </p>
+            <p className="text-medium text-gray-600">{supplier.name}</p>
           </div>
-          <div className="text-right">
-            <p className="font-medium text-left text-gray-900">
-              {supplier.brandName}
-            </p>
-            {activeTab == "saved" && (
-              <p className="font-medium text-left text-gray-900">
-                B2B_ID_{supplier.pin.substring(0, 1)}
-              </p>
-            )}
+          <div>
+            <p className="text-medium ">{supplier.alias}</p>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-y-4 mt-2">
+          <div>
+            <p className="text-medium text-gray-600">+91-{supplier.mobile}</p>
+          </div>
+          <div>
+            <p className="text-medium ">{supplier.b2bIds[0]}</p>
           </div>
         </div>
 
         {isSelected && (
-          <div className="mt-3 pt-3 border-t space-y-1 text-sm">
-            <p>
-              <span className="font-medium text-gray-900">
-                {supplier.businessLine}
-              </span>
-            </p>
-            {activeTab == "saved" && (
-              <p>
-                <span className="font-medium text-gray-900">
-                  {supplier.pin}
-                </span>
-              </p>
-            )}
-            <p>
-              <span className="font-medium text-gray-900">
-                {supplier.state}
-              </span>
-            </p>
-            <p>
-              <span
-                className={
-                  supplier.status === "Active"
-                    ? "text-green-600"
-                    : "text-orange-600"
-                }
-              >
-                {supplier.status}
-              </span>
-            </p>
+          <div className="space-y-1 text-sm">
+            <div className="grid grid-cols-2 gap-y-4 mt-2 mb-2">
+              <div>
+                <p className="text-medium text-gray-600">
+                  {supplier.businessLine || "FMCG"}
+                </p>
+              </div>
+              <div>
+                <p className="text-medium ">{supplier.state}</p>
+              </div>
+            </div>
 
+            <div className="grid grid-cols-2 gap-y-4 mt-2 mb-2">
+              <div>
+                <p className="text-medium text-gray-600">
+                  {activeTab == "saved" && (
+                    <p>
+                      <span className="font-medium text-gray-900">
+                        {supplier.pincode}
+                      </span>
+                    </p>
+                  )}
+                </p>
+              </div>
+              <div>
+                <p>
+                  <span
+                    className={
+                      supplier.entityStatus === "ACTIVE"
+                        ? "text-green-600"
+                        : "text-orange-600"
+                    }
+                  >
+                    {supplier.entityStatus}
+                  </span>
+                </p>
+              </div>
+            </div>
             {activeTab == "saved" && (
               <div className="flex justify-between items-center mt-4 pt-3 border-t">
                 <Link
@@ -278,17 +255,6 @@ const SavedSupplier = () => {
     >
       <div className="flex flex-col h-full min-h-[calc(100vh-120px)] relative">
         <div className="px-4 pt-4">
-          {/* <div className="flex justify-between items-center mb-4"> */}
-          {/* <h2 className="text-lg font-medium"></h2> */}
-          {/* <Button
-              onClick={handleSearchSupplier}
-              className="bg-[#09A0DC] hover:bg-[#0882B3] text-white rounded-full px-4 py-2 flex items-center gap-2"
-            >
-              <Search size={16} />
-              Search Supplier
-            </Button> */}
-          {/* </div> */}
-
           <div
             ref={tabsRef}
             onTouchStart={onTouchStart}
@@ -324,26 +290,30 @@ const SavedSupplier = () => {
                 value="saved"
                 className="mt-4 transition-opacity duration-300 ease-in-out"
               >
-                {savedSuppliers.map((supplier) =>
-                  renderSupplierCard(
-                    supplier,
-                    selectedSupplier === supplier.id,
-                    TabType.SAVED
-                  )
-                )}
+                {!isSkeleton &&
+                  savedSuppliers.map((supplier) =>
+                    renderSupplierCard(
+                      supplier,
+                      selectedSupplier === supplier.id,
+                      TabType.SAVED
+                    )
+                  )}
+                {isSkeleton && <ListSupplierSkeleton />}
               </TabsContent>
 
               <TabsContent
                 value="invited"
                 className="mt-4 transition-opacity duration-300 ease-in-out"
               >
-                {invitedSuppliers.map((supplier) =>
-                  renderSupplierCard(
-                    supplier,
-                    selectedSupplier === supplier.id,
-                    TabType.INVITED
-                  )
-                )}
+                {!isSkeleton &&
+                  invitedSuppliers.map((supplier) =>
+                    renderSupplierCard(
+                      supplier,
+                      selectedSupplier === supplier.id,
+                      TabType.INVITED
+                    )
+                  )}
+                {isSkeleton && <ListSupplierSkeleton />}
               </TabsContent>
             </Tabs>
           </div>
