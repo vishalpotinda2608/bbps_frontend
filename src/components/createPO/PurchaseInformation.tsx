@@ -228,6 +228,8 @@ const PurchaseInformation = ({
         })
       );
       setActiveStep(activeStep + 1);
+
+      console.log(purchaseInfo)
     } else {
       dispatch(
         updateErrorDetails({

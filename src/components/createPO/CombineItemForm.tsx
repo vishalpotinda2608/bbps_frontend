@@ -24,7 +24,7 @@ import DownCaretIcon from "@/components/ui/down-caret";
 import { cn } from "@/lib/utils";
 import { InputWithValidation } from "../ui/InputWithValidation";
 import { useFormContext } from "@/hooks/formContext";
-import { useAppDispatch } from "@/store/hooks";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
 
 import PageLayout from "../PageLayout";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -45,8 +45,8 @@ interface ItemData {
   hsnCode: string;
   barCode: string;
   batchNumber: string;
-  expiryDate: Date | undefined;
-  warrantyDate: Date | undefined;
+  expiryDate: string | any;
+  warrantyDate: string | any;
   quantity: string;
   freeQuantity: string;
   units: string;
@@ -74,6 +74,8 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
   setActiveStep,
 }) => {
   const dispatch = useAppDispatch();
+  const purchaseInfo = useAppSelector((state) => state.purchaseOrder);
+
   const {
     formValues,
     formErrors,
@@ -129,6 +131,10 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
     { label: "Quintal", value: "Quintal" },
     { label: "Bundle", value: "Bundle" },
   ];
+
+  useEffect(() => {
+    console.log(purchaseInfo);
+  }, []);
 
   const toggleItem = (itemId: string) => {
     setOpenItems((prev) =>
@@ -235,7 +241,7 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
   const handleNext = () => {
     console.log(items);
     dispatch(updateItemsDetails(items));
-          setActiveStep(activeStep + 1);
+    setActiveStep(activeStep + 1);
 
     // if (validateForm()) {
     //   const other = {
@@ -495,8 +501,8 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                             !item.expiryDate && "text-[#8E9196]"
                           )}
                         >
-                          {item.expiryDate
-                            ? format(item.expiryDate, "dd/MM/yyyy")
+                          {item.expiryDate != undefined
+                            ? item.expiryDate
                             : "Select Expiry Date"}
                           <CalendarIcon className="ml-auto h-4 w-4 text-[#09A0DC]" />
                         </Button>
@@ -508,9 +514,10 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                         <Calendar
                           mode="single"
                           selected={item.expiryDate}
-                          onSelect={(date) =>
-                            updateItem(item.id, "expiryDate", date)
-                          }
+                          onSelect={(date) => {
+                            let newDate = new Date(date).toLocaleDateString();
+                            updateItem(item.id, "expiryDate", newDate);
+                          }}
                           initialFocus
                         />
                       </PopoverContent>
@@ -530,9 +537,10 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                             !item.warrantyDate && "text-[#8E9196]"
                           )}
                         >
-                          {item.warrantyDate
-                            ? format(item.warrantyDate, "dd/MM/yyyy")
+                          {item.warrantyDate != undefined
+                            ? item.warrantyDate
                             : "Select Warranty Date"}
+
                           <CalendarIcon className="ml-auto h-4 w-4 text-[#09A0DC]" />
                         </Button>
                       </PopoverTrigger>
@@ -543,9 +551,10 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                         <Calendar
                           mode="single"
                           selected={item.warrantyDate}
-                          onSelect={(date) =>
-                            updateItem(item.id, "warrantyDate", date)
-                          }
+                          onSelect={(date) => {
+                            let newDate = new Date(date).toLocaleDateString();
+                            updateItem(item.id, "warrantyDate", newDate);
+                          }}
                           initialFocus
                         />
                       </PopoverContent>

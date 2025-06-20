@@ -1,5 +1,4 @@
 const BASE_URL = "http://10.103.31.43:8080/v1/";
-const BASE_URL_TEST = "http://10.103.31.43:8083/v1/";
 const AUTH_TOKEN = "http://10.103.31.43:8080/api/auth/login";
 
 const ONBOARDING_END_POINTS = {

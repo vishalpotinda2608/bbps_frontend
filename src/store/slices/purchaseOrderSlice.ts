@@ -371,10 +371,10 @@ const initialState: PurchaseOrderState = {
   },
   purchaseOrder: {
     objectId: "",
-    buyerPONumber: "PO0348085",
+    buyerPONumber: "PO97349873894",
     ts: "",
-    orderDate: "2025-06-19",
-    deliveryDate: "2025-06-19",
+    orderDate: "20-06-2025",
+    deliveryDate: "20-06-2025",
     subject: "",
     objectVersion: {
       currentVersion: 0,
@@ -431,14 +431,14 @@ const initialState: PurchaseOrderState = {
     },
     addressDetails: [
       {
-        addressType: "OTHERS",
+        addressType: "",
         address: {
           type: "",
           addressLine1: "",
           addressLine2: "",
           city: "",
           state: "",
-          country: "",
+          country: "India",
           pincode: "",
         },
       },
@@ -504,6 +504,8 @@ const purchaseOrderSlice = createSlice({
       state.purchaseOrder.buyerDetails.placeOfSupply =
         action.payload.placeOfSupply;
       state.purchaseOrder.addressDetails[0].addressType =
+        action.payload.addressType;
+      state.purchaseOrder.addressDetails[0].address.type =
         action.payload.addressType;
       state.purchaseOrder.addressDetails[0].address.addressLine1 =
         action.payload.addressType1;
@@ -573,7 +575,7 @@ const purchaseOrderSlice = createSlice({
         const additionalCharges = setItemValueDetails(item);
         itemDetails.itemValueDetails = additionalCharges;
 
-        items.push(item);
+        items.push(itemDetails);
       }
       state.purchaseOrder.itemLists = items;
     },
@@ -593,7 +595,7 @@ const purchaseOrderSlice = createSlice({
         otherRefNo: "",
         projectReferenceNo: "",
       };
-      
+
       state.purchaseOrder.poInfos[0].detailType =
         action.payload.termDescription;
       state.purchaseOrder.poInfos[0].detailValue =
@@ -619,7 +621,7 @@ const purchaseOrderSlice = createSlice({
       state.purchaseOrder.contractReferenceDetails[0].contractReferenceNo =
         action.payload.contractRefNo;
       state.purchaseOrder.contractReferenceDetails[0].extraReferenceNo =
-        action.payload.extraReferenceNo;
+        action.payload.otherRefNo;
       state.purchaseOrder.contractReferenceDetails[0].projectReferenceNo =
         action.payload.projectReferenceNo;
     },
@@ -654,7 +656,9 @@ export const setItemValueDetails = (item) => {
   Object.entries(itemValueObj).forEach(([key, label]) => {
     const value = item[key];
     if (value !== "0" && value != "00" && value !== "") {
-      itemDetails.push({ name: label, value: parseFloat(value) });
+      itemDetails.push({ type: label, value: parseFloat(value) });
+    } else {
+      itemDetails.push({ type: label, value:0 });
     }
   });
 
