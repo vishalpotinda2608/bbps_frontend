@@ -1,8 +1,8 @@
 const STEP_ARRAY = [
   "Purchase Information",
   "Item Details",
-  "Quality Details",
-  "Item Pricing",
+  // "Quality Details",
+  // "Item Pricing",
   "Other Details",
   "Review",
 ];
@@ -31,7 +31,7 @@ const OnboardingStepper2 = ({ activeStep }: { activeStep: number }) => {
           <div
             key={idx}
             className="relative z-10"
-            style={{ marginLeft: idx === 0 ? 0 : "22px" }}
+            style={{ marginLeft: idx === 0 ? 0 : "50px" }}
           >
             <div className="flex flex-col items-center">
               {/* Main step circle with enhanced motion */}

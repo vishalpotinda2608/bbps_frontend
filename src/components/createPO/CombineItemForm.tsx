@@ -25,12 +25,10 @@ import { cn } from "@/lib/utils";
 import { InputWithValidation } from "../ui/InputWithValidation";
 import { useFormContext } from "@/hooks/formContext";
 import { useAppDispatch } from "@/store/hooks";
-import {
-  updateItemDetails,
-  updateQualityDetails,
-  updateItemPricing,
-} from "@/store/slices/purchaseOrderSlice";
+
 import PageLayout from "../PageLayout";
+import { Checkbox } from "@/components/ui/checkbox";
+import { updateItemsDetails } from "@/store/slices/purchaseOrderSlice";
 
 interface CombinedItemFormProps {
   activeStep: number;
@@ -39,6 +37,7 @@ interface CombinedItemFormProps {
 
 interface ItemData {
   id: string;
+  productAsService: boolean;
   orderLineRef: string;
   serialNumber: string;
   itemCode: string;
@@ -87,6 +86,7 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
     {
       id: "1",
       orderLineRef: "",
+      productAsService: false,
       serialNumber: "",
       itemCode: "",
       productDescription: "",
@@ -95,11 +95,11 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
       batchNumber: "",
       expiryDate: undefined,
       warrantyDate: undefined,
-      quantity: "",
+      quantity: "2",
       freeQuantity: "",
       units: "",
       pricePerUnit: "",
-      totalAmount: "1000.00",
+      totalAmount: "",
       otherAmount: "",
       discount: "",
       preTax: "",
@@ -143,6 +143,7 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
     const newItem: ItemData = {
       id: newItemId,
       orderLineRef: "",
+      productAsService: false,
       serialNumber: "",
       itemCode: "",
       productDescription: "",
@@ -179,14 +180,11 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
 
   const removeItem = (itemId: string) => {
     if (items.length === 1) {
-     
       return;
     }
 
     setItems((prev) => prev.filter((item) => item.id !== itemId));
     setOpenItems((prev) => prev.filter((id) => id !== itemId));
-
-   
   };
 
   const updateItem = (itemId: string, field: keyof ItemData, value: any) => {
@@ -208,6 +206,7 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
   const validateForm = () => {
     let isValid = true;
 
+    return true;
     items.forEach((item) => {
       if (!item.itemCode.trim()) {
         setFieldError(`itemCode_${item.id}`, "Item Code is required");
@@ -234,46 +233,94 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
   };
 
   const handleNext = () => {
-    if (validateForm()) {
-      const itemDetailsData = {
-        items: items.map((item) => ({
-          id: item.id,
-          itemName: item.productDescription,
-          quantity: parseFloat(item.quantity) || 0,
-          unit: item.units,
-          deliveryDate: formValues.deliveryDate || "",
-        })),
-      };
+    console.log(items);
+    dispatch(updateItemsDetails(items));
+          setActiveStep(activeStep + 1);
 
-      const qualityDetailsData = {
-        quality: items[0]?.quantity || "",
-        specifications: "",
-        certifications: [],
-      };
-
-      const itemPricingData = {
-        basePrice: parseFloat(items[0]?.pricePerUnit) || 0,
-        taxes: 0,
-        totalPrice: items.reduce(
-          (sum, item) => sum + (parseFloat(item.totalAmount) || 0),
-          0
-        ),
-        currency: "INR",
-        paymentTerms: "",
-      };
-
-      dispatch(updateItemDetails(itemDetailsData));
-      dispatch(updateQualityDetails(qualityDetailsData));
-      dispatch(updateItemPricing(itemPricingData));
-
-     
-      setActiveStep(activeStep + 1);
-    } else {
-     
-    }
+    // if (validateForm()) {
+    //   const other = {
+    //     termDescription: "",
+    //     taxDescription: "",
+    //     paymentAmount: "",
+    //     dueAmount: "",
+    //     shippingDescription: "",
+    //     bearingParty: "",
+    //     charges: "",
+    //     receiptAdviceNo: "",
+    //     batchReferenceNo: "",
+    //     contractRefNo: "",
+    //     otherRefNo: "",
+    //     projectReferenceNo: "",
+    //     data: [
+    //       {
+    //         id: "1",
+    //         orderLineRef: "ABC",
+    //         productAsService: false,
+    //         serialNumber: "",
+    //         itemCode: "",
+    //         productDescription: "",
+    //         hsnCode: "",
+    //         barCode: "",
+    //         batchNumber: "",
+    //         quantity: "",
+    //         freeQuantity: "",
+    //         units: "",
+    //         pricePerUnit: "",
+    //         totalAmount: "",
+    //         otherAmount: "",
+    //         discount: "",
+    //         preTax: "",
+    //         cgstAmount: "",
+    //         sgstAmount: "",
+    //         ugstAmount: "",
+    //         igstAmount: "",
+    //         cessAmount: "",
+    //         cessNonAdvol: "",
+    //         stateCessAmount: "",
+    //         stateCessNonAdvol: "",
+    //         taxName: "",
+    //         taxRate: "",
+    //         taxAmount: "",
+    //         sumOtherAmount: "1100",
+    //       },
+    //       {
+    //         id: "1750246099994",
+    //         orderLineRef: "XYZ",
+    //         productAsService: false,
+    //         serialNumber: "",
+    //         itemCode: "",
+    //         productDescription: "",
+    //         hsnCode: "",
+    //         barCode: "",
+    //         batchNumber: "",
+    //         quantity: "",
+    //         freeQuantity: "",
+    //         units: "",
+    //         pricePerUnit: "",
+    //         totalAmount: "1000.00",
+    //         otherAmount: "",
+    //         discount: "",
+    //         preTax: "",
+    //         cgstAmount: "",
+    //         sgstAmount: "",
+    //         ugstAmount: "",
+    //         igstAmount: "",
+    //         cessAmount: "",
+    //         cessNonAdvol: "",
+    //         stateCessAmount: "",
+    //         stateCessNonAdvol: "",
+    //         taxName: "",
+    //         taxRate: "",
+    //         taxAmount: "",
+    //         sumOtherAmount: "1100",
+    //       },
+    //     ],
+    //   };
+    // } else {
+    // }
   };
 
-  const renderItemForm = (item: ItemData) => (
+  const renderItemForm = (item: ItemData, index: number) => (
     <Collapsible
       key={item.id}
       open={openItems.includes(item.id)}
@@ -312,6 +359,23 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
               <h3 className="text-lg font-semibold text-[#222] border-b pb-2">
                 Item Details
               </h3>
+              {/* Product as a Service */}
+              <div className="flex items-center space-x-2 pb-2">
+                <Checkbox
+                  id="productAsService"
+                  checked={item.productAsService}
+                  onCheckedChange={(checked) => {
+                    const isChecked = checked === true;
+                    updateItem(item.id, "productAsService", isChecked);
+                  }}
+                />
+                <label
+                  htmlFor="productAsService"
+                  className="text-lg font-medium"
+                >
+                  Product as a Service<span className="text-[#ea384c]">*</span>
+                </label>
+              </div>
               <div>
                 <label className="block text-base font-medium text-[#222] mb-2">
                   Order Line Reference
@@ -504,9 +568,13 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                   </label>
                   <InputWithValidation
                     value={item.quantity}
-                    onChange={(e) =>
-                      updateItem(item.id, "quantity", e.target.value)
-                    }
+                    onChange={(e) => {
+                      const totalAmount =
+                        parseFloat(e.target.value) *
+                          parseFloat(items[index].pricePerUnit) || 0;
+                      updateItem(item.id, "quantity", e.target.value);
+                      updateItem(item.id, "totalAmount", totalAmount);
+                    }}
                     className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
                     placeholder="Enter Quantity"
                     error={formErrors[`quantity_${item.id}`]}
@@ -612,9 +680,13 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                   placeholder="Price per Unit"
                   className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
                   value={item.pricePerUnit}
-                  onChange={(e) =>
-                    updateItem(item.id, "pricePerUnit", e.target.value)
-                  }
+                  onChange={(e) => {
+                    const totalAmount =
+                      parseFloat(e.target.value) *
+                        parseFloat(items[index].quantity) || 0;
+                    updateItem(item.id, "pricePerUnit", e.target.value);
+                    updateItem(item.id, "totalAmount", totalAmount);
+                  }}
                   error={formErrors[`pricePerUnit_${item.id}`]}
                 />
               </div>
@@ -623,12 +695,12 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                 <label className="block text-sm font-medium text-[#222] mb-1">
                   Total Amount
                 </label>
-                <div className="bg-[#F3F3F3] rounded-[9px] h-[48px] px-3 py-2 text-base text-[#222] flex items-center">
+                <div className="bg-[#d1ebe8] rounded-[9px] h-[48px] px-3 py-2 text-base text-[#222] flex items-center">
                   <IndianRupee className="h-4 w-4 mr-1" /> {item.totalAmount}
                 </div>
               </div>
 
-              <div>
+              {/* <div>
                 <label className="block text-sm font-medium text-[#222] mb-1">
                   Other Amount
                 </label>
@@ -640,7 +712,7 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                     updateItem(item.id, "otherAmount", e.target.value)
                   }
                 />
-              </div>
+              </div> */}
             </div>
 
             {/* Additional Details */}
@@ -671,10 +743,10 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                     placeholder="₹10.00"
                     className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
                     name="preTax"
-                   value={item.preTax}
-                  onChange={(e) =>
-                    updateItem(item.id, "preTax", e.target.value)
-                  }
+                    value={item.preTax}
+                    onChange={(e) =>
+                      updateItem(item.id, "preTax", e.target.value)
+                    }
                   />
                 </div>
               </div>
@@ -689,7 +761,7 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                   placeholder="₹10.00"
                   className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
                   name="cgstAmount"
-                   value={item.cgstAmount}
+                  value={item.cgstAmount}
                   onChange={(e) =>
                     updateItem(item.id, "cgstAmount", e.target.value)
                   }
@@ -720,7 +792,7 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                   placeholder="₹10.00"
                   className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
                   name="ugstAmount"
-                   value={item.ugstAmount}
+                  value={item.ugstAmount}
                   onChange={(e) =>
                     updateItem(item.id, "ugstAmount", e.target.value)
                   }
@@ -734,7 +806,7 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                   placeholder="₹10.00"
                   className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
                   name="igstAmount"
-                   value={item.igstAmount}
+                  value={item.igstAmount}
                   onChange={(e) =>
                     updateItem(item.id, "igstAmount", e.target.value)
                   }
@@ -751,7 +823,7 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                   placeholder="₹10.00"
                   className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
                   name="cessAmount"
-                    value={item.cessAmount}
+                  value={item.cessAmount}
                   onChange={(e) =>
                     updateItem(item.id, "cessAmount", e.target.value)
                   }
@@ -765,7 +837,7 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                   placeholder="₹10.00"
                   className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
                   name="cessNonAdvol"
-                   value={item.cessNonAdvol}
+                  value={item.cessNonAdvol}
                   onChange={(e) =>
                     updateItem(item.id, "cessNonAdvol", e.target.value)
                   }
@@ -782,7 +854,7 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                   placeholder="₹10.00"
                   className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
                   name="stateCessAmount"
-                   value={item.stateCessAmount}
+                  value={item.stateCessAmount}
                   onChange={(e) =>
                     updateItem(item.id, "stateCessAmount", e.target.value)
                   }
@@ -817,10 +889,10 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                     placeholder="5.00%"
                     className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
                     name="taxName"
-                   value={item.taxName}
-                  onChange={(e) =>
-                    updateItem(item.id, "taxName", e.target.value)
-                  }
+                    value={item.taxName}
+                    onChange={(e) =>
+                      updateItem(item.id, "taxName", e.target.value)
+                    }
                   />
                 </div>
                 <div>
@@ -831,10 +903,10 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                     placeholder="₹10.00"
                     className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
                     name="taxRate"
-                   value={item.taxRate}
-                  onChange={(e) =>
-                    updateItem(item.id, "taxRate", e.target.value)
-                  }
+                    value={item.taxRate}
+                    onChange={(e) =>
+                      updateItem(item.id, "taxRate", e.target.value)
+                    }
                   />
                 </div>
               </div>
@@ -848,9 +920,9 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                     className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
                     name="taxAmount"
                     value={item.taxAmount}
-                  onChange={(e) =>
-                    updateItem(item.id, "taxAmount", e.target.value)
-                  }
+                    onChange={(e) =>
+                      updateItem(item.id, "taxAmount", e.target.value)
+                    }
                   />
                 </div>
               </div>
@@ -861,8 +933,7 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                 Sum of Other Amount
               </label>
               <div className="bg-[#F3F3F3] rounded-[9px] h-[48px] px-3 py-2 text-base text-[#222] flex items-center">
-                <IndianRupee className="h-4 w-4 mr-1" />{" "}
-                {item.sumOtherAmount}
+                <IndianRupee className="h-4 w-4 mr-1" /> {item.sumOtherAmount}
               </div>
             </div>
           </div>
@@ -872,30 +943,31 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
   );
 
   return (
-    <PageLayout title="Purchase Order" isBottom={false}>
-      <div className="space-y-6 mt-6 p-4">
+    <div className="px-4 py-2 mt-20">
+      <div className="space-y-6 mt-4">
         <div className="flex items-center justify-between">
           <h2 className="text-base font-medium text-[#222]"></h2>
           <button
             onClick={addItem}
             className="text-[#09A0DC] underline text-sm"
           >
-            Add Item
+            + Add Item
           </button>
         </div>
 
-        {items.map((item) => renderItemForm(item))}
+        {items.map((item, index) => renderItemForm(item, index))}
 
         {/* Buttons */}
-        <div className="flex justify-between gap-4 pt-4">
+        <div className="flex z-4 p-4 mt-4 gap-4 fixed bottom-0 self-center bg-white border border-white justify-center w-[95%]">
           <Button
             variant="outline"
             className="w-full border border-[#e1e1e1] text-[#222] hover:bg-[#f3f3f3] rounded-[8px] h-12"
             onClick={() =>
               setItems([
                 {
-                  id: "1",
+                  id: "",
                   orderLineRef: "",
+                  productAsService: false,
                   serialNumber: "",
                   itemCode: "",
                   productDescription: "",
@@ -938,7 +1010,7 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
           </Button>
         </div>
       </div>
-    </PageLayout>
+    </div>
   );
 };
 

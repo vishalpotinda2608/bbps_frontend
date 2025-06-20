@@ -20,8 +20,8 @@ import { InputWithValidation } from "../ui/InputWithValidation";
 import { useFormContext } from "@/hooks/formContext";
 import { toast } from "@/hooks/use-toast";
 import { useAppDispatch } from "@/store/hooks";
-import { updateOtherDetails } from "@/store/slices/purchaseOrderSlice";
 import { updateErrorDetails } from "@/store/slices/errorSlice";
+import { updateOtherDetails } from "@/store/slices/purchaseOrderSlice";
 
 const PurchaseOthersDetails = ({
   activeStep,
@@ -55,11 +55,14 @@ const PurchaseOthersDetails = ({
   const [formData, setFormData] = useState({
     termDescription: formValues.termDescription || "",
     taxDescription: formValues.taxDescription || "",
+
     paymentAmount: formValues.paymentAmount || "",
     dueAmount: formValues.dueAmount || "",
+
     shippingDescription: formValues.shippingDescription || "",
     bearingParty: formValues.bearingParty || "",
     charges: formValues.charges || "",
+
     receiptAdviceNo: formValues.receiptAdviceNo || "",
     batchReferenceNo: formValues.batchReferenceNo || "",
     contractRefNo: formValues.contractRefNo || "",
@@ -138,16 +141,7 @@ const PurchaseOthersDetails = ({
   };
 
   const handleNext = () => {
-    // Minimal validation - we don't require specific fields in this form
-    // Format data for redux store
-    const otherDetailsData = {
-      notes: formData.termDescription || "",
-      attachments: [],
-      terms: formData.termDescription || "",
-    };
-
-    // Update redux store
-    dispatch(updateOtherDetails(otherDetailsData));
+    dispatch(updateOtherDetails({...formData,orderDate,receiptAdviceDate}))
     dispatch(
       updateErrorDetails({
         title: "Success",
@@ -281,7 +275,7 @@ const PurchaseOthersDetails = ({
           )}
         </div>
 
-        <div>
+        {/* <div>
           <label
             htmlFor="paymentAmount"
             className="block text-sm font-medium text-[#222] mb-1"
@@ -297,7 +291,7 @@ const PurchaseOthersDetails = ({
             placeholder="Enter Payment Amount"
             error={formErrors.paymentAmount}
           />
-        </div>
+        </div> */}
 
         <div>
           <label
@@ -317,12 +311,12 @@ const PurchaseOthersDetails = ({
           />
         </div>
 
-        <button
+        {/* <button
           className="text-[#09A0DC] font-bold text-sm"
           onClick={handleAddMilestone}
         >
           + Add Milestone
-        </button>
+        </button> */}
 
         {/* Shipping Terms */}
         <h1 className="text-lg font-bold">Shipping Terms</h1>

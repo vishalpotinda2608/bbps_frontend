@@ -51,42 +51,48 @@ const PurchaseInformation = ({
     formValues.addressType || ""
   );
 
-  const purchaseInfo = useAppSelector(
-    (state) => state.purchaseOrder.purchaseInformation
-  );
+  const purchaseInfo = useAppSelector((state) => state.purchaseOrder);
 
   const [formData, setFormData] = useState({
-    poNumber: formValues.poNumber || purchaseInfo.poNumber || "",
-    orderDate: formValues.orderDate || purchaseInfo.orderDate || "",
-    deliveryDate: formValues.deliveryDate || purchaseInfo.deliveryDate || "",
-    supplierName: formValues.supplierName || purchaseInfo.supplierName || "",
-    supplierCode: formValues.supplierCode || purchaseInfo.supplierCode || "",
-    contactPerson: formValues.contactPerson || purchaseInfo.contactPerson || "",
-    contactNumber: formValues.contactNumber || purchaseInfo.contactNumber || "",
-    productAsService:
-      formValues.productAsService === "true" ||
-      purchaseInfo.productAsService ||
-      false,
-    placeOfSupply: selectedPlaceOfSupply || purchaseInfo.placeOfSupply || "",
-    addressType: selectedAddressType || purchaseInfo.addressType || "",
-    addressType1: formValues.addressType1 || purchaseInfo.addressType1 || "",
-    addressType2: formValues.addressType2 || purchaseInfo.addressType2 || "",
-    city: formValues.city || purchaseInfo.city || "",
-    state: selectedState || purchaseInfo.state || "",
-    country: formValues.country || purchaseInfo.country || "India",
-    pinCode: formValues.pinCode || purchaseInfo.pinCode || "",
+    poNumber:
+      formValues.poNumber || purchaseInfo.purchaseOrder.buyerPONumber || "",
+    orderDate:
+      formValues.orderDate || purchaseInfo.purchaseOrder.orderDate || "",
+    deliveryDate:
+      formValues.deliveryDate || purchaseInfo.purchaseOrder.deliveryDate || "",
+    placeOfSupply:
+      selectedPlaceOfSupply ||
+      purchaseInfo.purchaseOrder.buyerDetails.placeOfSupply ||
+      "",
+    addressType:
+      selectedAddressType ||
+      purchaseInfo.purchaseOrder.addressDetails[0].addressType ||
+      "",
+    addressType1:
+      formValues.addressType1 ||
+      purchaseInfo.purchaseOrder.addressDetails[0].address.addressLine1 ||
+      "",
+    addressType2:
+      formValues.addressType2 ||
+      purchaseInfo.purchaseOrder.addressDetails[0].address.addressLine2 ||
+      "",
+    city:
+      formValues.city ||
+      purchaseInfo.purchaseOrder.addressDetails[0].address.city ||
+      "",
+    state:
+      selectedState ||
+      purchaseInfo.purchaseOrder.addressDetails[0].address.state ||
+      "",
+    country:
+      formValues.country ||
+      purchaseInfo.purchaseOrder.addressDetails[0].address.country ||
+      "",
+    pinCode:
+      formValues.pinCode ||
+      purchaseInfo.purchaseOrder.addressDetails[0].address.pincode ||
+      "",
   });
-
-  // Update form context when form data changes
-  useEffect(() => {
-    Object.entries(formData).forEach(([key, value]) => {
-      if (key === "productAsService") {
-        setFieldValue(key, value.toString());
-      } else {
-        setFieldValue(key, value.toString());
-      }
-    });
-  }, [formData]);
 
   // Update local state when dropdowns change
   useEffect(() => {
@@ -160,6 +166,7 @@ const PurchaseInformation = ({
   };
 
   const validateForm = () => {
+    return true;
     let isValid = true;
 
     if (!formData.poNumber.trim()) {
@@ -237,11 +244,6 @@ const PurchaseInformation = ({
       poNumber: "",
       orderDate: "",
       deliveryDate: "",
-      supplierName: "",
-      supplierCode: "",
-      contactPerson: "",
-      contactNumber: "",
-      productAsService: false,
       placeOfSupply: "",
       addressType: "",
       addressType1: "",
@@ -282,7 +284,7 @@ const PurchaseInformation = ({
         </div>
 
         {/* Product as a Service */}
-        <div className="flex items-center space-x-2">
+        {/* <div className="flex items-center space-x-2">
           <Checkbox
             id="productAsService"
             checked={formData.productAsService}
@@ -298,7 +300,7 @@ const PurchaseInformation = ({
           <label htmlFor="productAsService" className="text-sm font-medium">
             Product as a Service<span className="text-[#ea384c]">*</span>
           </label>
-        </div>
+        </div> */}
 
         {/* Order Date */}
         <div>
