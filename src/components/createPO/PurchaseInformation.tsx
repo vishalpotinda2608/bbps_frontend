@@ -50,6 +50,7 @@ const PurchaseInformation = ({
   const [selectedAddressType, setSelectedAddressType] = useState(
     formValues.addressType || ""
   );
+ 
 
   const purchaseInfo = useAppSelector((state) => state.purchaseOrder);
   const [formData, setFormData] = useState({

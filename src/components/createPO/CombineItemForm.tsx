@@ -232,7 +232,7 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
 
   const handleNext = () => {
   
-    if (true) {
+    if (validateForm()) {
       dispatch(updateItemsDetails(items));
       setActiveStep(activeStep + 1);
     } else {

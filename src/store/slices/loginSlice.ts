@@ -15,7 +15,7 @@ interface LoginState {
 const initialState: LoginState = {
   mobileNumber: "",
   deviceId: "",
-  isNewUser: true,
+  isNewUser: false,
   token: "",
   stage: "LOGIN_VERIFIED",
 };
