@@ -22,6 +22,7 @@ import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { Checkbox } from "@/components/ui/checkbox";
 import { updateItemsDetails } from "@/store/slices/purchaseOrderSlice";
 import { updateErrorDetails } from "@/store/slices/errorSlice";
+import { SquareChevronUp, SquareChevronDown } from "lucide-react";
 
 interface CombinedItemFormProps {
   activeStep: number;
@@ -88,30 +89,31 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
       hsnCode: "",
       barCode: "",
       batchNumber: "",
-      expiryDate: undefined,
-      warrantyDate: undefined,
+      expiryDate: "",
+      warrantyDate: "",
       quantity: "2",
       freeQuantity: "",
       units: "",
       pricePerUnit: "",
       totalAmount: "",
       otherAmount: "",
-      discount: "",
-      preTax: "",
-      cgstAmount: "",
-      sgstAmount: "",
-      ugstAmount: "",
-      igstAmount: "",
-      cessAmount: "",
-      cessNonAdvol: "",
-      stateCessAmount: "",
-      stateCessNonAdvol: "",
-      taxName: "",
-      taxRate: "",
-      taxAmount: "",
+      discount: "5",
+      preTax: "10",
+      cgstAmount: "10",
+      sgstAmount: "10",
+      ugstAmount: "10",
+      igstAmount: "10",
+      cessAmount: "10",
+      cessNonAdvol: "10",
+      stateCessAmount: "10",
+      stateCessNonAdvol: "10",
+      taxName: "OTHER",
+      taxRate: "0.5",
+      taxAmount: "10",
       sumOtherAmount: "1100",
     },
   ]);
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   const [openItems, setOpenItems] = useState<string[]>(["1"]);
   const [unitsDrawer, setUnitsDrawer] = useState<{ [key: string]: boolean }>(
@@ -124,10 +126,6 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
     { label: "Quintal", value: "Quintal" },
     { label: "Bundle", value: "Bundle" },
   ];
-
-  useEffect(() => {
-    console.log(purchaseInfo);
-  }, []);
 
   const toggleItem = (itemId: string) => {
     setOpenItems((prev) =>
@@ -186,14 +184,6 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
     setOpenItems((prev) => prev.filter((id) => id !== itemId));
   };
 
-  const updateItem = (itemId: string, field: keyof ItemData, value: any) => {
-    setItems((prev) =>
-      prev.map((item) =>
-        item.id === itemId ? { ...item, [field]: value } : item
-      )
-    );
-  };
-
   const getLabel = (
     val: string,
     optionsArray: { label: string; value: string }[]
@@ -204,6 +194,14 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
 
   const validateForm = () => {
     let isValid = true;
+
+    // Clear all previous field errors before validating
+    items.forEach((item) => {
+      clearFieldError(`itemCode_${item.id}`);
+      clearFieldError(`quantity_${item.id}`);
+      clearFieldError(`units_${item.id}`);
+      clearFieldError(`pricePerUnit_${item.id}`);
+    });
 
     items.forEach((item) => {
       if (!item.itemCode.trim()) {
@@ -230,8 +228,43 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
     return isValid;
   };
 
+  // In `updateItem`, clear error if field is valid now
+  const updateItem = (itemId: string, field: keyof ItemData, value: any) => {
+    setItems((prev) =>
+      prev.map((item) =>
+        item.id === itemId ? { ...item, [field]: value } : item
+      )
+    );
+
+    // Clear error if now valid
+    if (field === "itemCode" && value.trim())
+      clearFieldError(`itemCode_${itemId}`);
+    if (field === "quantity" && value.trim())
+      clearFieldError(`quantity_${itemId}`);
+    if (field === "units" && value) clearFieldError(`units_${itemId}`);
+    if (field === "pricePerUnit" && value.trim())
+      clearFieldError(`pricePerUnit_${itemId}`);
+  };
+
+  const sumOfOtherAmount = (item) => {
+    const totalTax =
+      parseFloat(item.cgstAmount) +
+      parseFloat(item.sgstAmount) +
+      parseFloat(item.ugstAmount) +
+      parseFloat(item.igstAmount) +
+      parseFloat(item.cessAmount) +
+      parseFloat(item.cessNonAdvol) +
+      parseFloat(item.stateCessAmount) +
+      parseFloat(item.stateCessNonAdvol) +
+      parseFloat(item.taxAmount);
+
+    return (
+      parseFloat(item.preTax) +
+      totalTax -
+      ((parseFloat(item.preTax) + totalTax) * item.discount) / 100
+    ).toFixed(2);
+  };
   const handleNext = () => {
-  
     if (validateForm()) {
       dispatch(updateItemsDetails(items));
       setActiveStep(activeStep + 1);
@@ -246,629 +279,649 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
     }
   };
 
-  const renderItemForm = (item: ItemData, index: number) => (
-    <Collapsible
-      key={item.id}
-      open={openItems.includes(item.id)}
-      onOpenChange={() => toggleItem(item.id)}
-    >
-      <div className="border border-gray-200 rounded-lg mb-4">
-        <CollapsibleTrigger className="w-full pl-2 pr-2 py-2 flex items-center justify-between bg-gray-50 rounded-t-lg hover:bg-gray-100">
-          <div className="flex items-center gap-3">
-            <span className="text-lg text-[var(--color-bharat-connect)] font-medium">
-              Item {items.findIndex((i) => i.id === item.id) + 1}
-            </span>
-          </div>
-          <div className="flex items-center gap-2">
-            {items.length > 1 && (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  removeItem(item.id);
-                }}
-                className="text-red-500 hover:text-red-700 hover:bg-red-50"
-              >
-                <Trash className="h-4 w-4" />
-              </Button>
-            )}
-            <DownCaretIcon />
-          </div>
-        </CollapsibleTrigger>
+  const renderItemForm = (item: ItemData, index: number) => {
+    const isOpen = openIndex === index;
 
-        <CollapsibleContent>
-          <div className="p-4 space-y-6">
-            {/* Item Details Section */}
-            <div className="space-y-4">
-              <h3 className="text-md font-semibold  text-[var(--color-bharat-connect)] border-b pb-2">
-                Item Details
-              </h3>
-              {/* Product as a Service */}
-              <div className="flex items-center space-x-2 pb-2">
-                <Checkbox
-                  id="productAsService"
-                  checked={item.productAsService}
-                  onCheckedChange={(checked) => {
-                    const isChecked = checked === true;
-                    updateItem(item.id, "productAsService", isChecked);
+    return (
+      <Collapsible
+        key={item.id}
+        open={openItems.includes(item.id)}
+        onOpenChange={(open) => {
+          setOpenIndex(open ? index : null);
+          toggleItem(item.id);
+        }}
+      >
+        <div className="border border-gray-200 rounded-lg mb-4">
+          <CollapsibleTrigger className="w-full pl-2 pr-2 py-2 flex items-center justify-between bg-gray-50 rounded-t-lg hover:bg-gray-100">
+            <div className="flex items-center gap-3">
+              <span className="text-lg text-[var(--color-bharat-connect)] font-medium">
+                Item {items.findIndex((i) => i.id === item.id) + 1}
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              {items.length > 1 && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    removeItem(item.id);
                   }}
-                />
-                <label
-                  htmlFor="productAsService"
-                  className="text-sm font-medium"
+                  className="text-red-500 hover:text-red-700 hover:bg-red-50"
                 >
-                  Product as a Service<span className="text-[#ea384c]">*</span>
-                </label>
-              </div>
-              <div>
-                <label className="block text-base  text-md font-medium text-[#222] mb-2">
-                  Order Line Reference
-                </label>
-                <InputWithValidation
-                  placeholder="Enter Order Line Reference"
-                  className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
-                  value={item.orderLineRef}
-                  onChange={(e) =>
-                    updateItem(item.id, "orderLineRef", e.target.value)
-                  }
-                />
-              </div>
+                  <Trash className="h-4 w-4" />
+                </Button>
+              )}
+              {isOpen ? (
+                <SquareChevronDown className="text-[var(--color-bharat-connect)]" />
+              ) : (
+                <SquareChevronUp className="text-[var(--color-bharat-connect)]" />
+              )}
+            </div>
+          </CollapsibleTrigger>
 
-              <div>
-                <label className="block text-base font-medium text-[#222] mb-2">
-                  Product Serial Number
-                </label>
-                <InputWithValidation
-                  placeholder="Enter Product Serial Number"
-                  className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
-                  value={item.serialNumber}
-                  onChange={(e) =>
-                    updateItem(item.id, "serialNumber", e.target.value)
-                  }
-                />
-              </div>
-
-              <div>
-                <label className="block text-base font-medium text-[#222] mb-2">
-                  Item Code<span className="text-[#ea384c]">*</span>
-                </label>
-                <InputWithValidation
-                  placeholder="Enter Item Code"
-                  className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
-                  value={item.itemCode}
-                  onChange={(e) =>
-                    updateItem(item.id, "itemCode", e.target.value)
-                  }
-                  error={formErrors[`itemCode_${item.id}`]}
-                />
-              </div>
-
-              <div>
-                <label className="block text-base font-medium text-[#222] mb-2">
-                  Product Description
-                </label>
-                <InputWithValidation
-                  placeholder="Enter Product Description"
-                  className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
-                  value={item.productDescription}
-                  onChange={(e) =>
-                    updateItem(item.id, "productDescription", e.target.value)
-                  }
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
+          <CollapsibleContent>
+            <div className="p-4 space-y-6">
+              {/* Item Details Section */}
+              <div className="space-y-4">
+                <h3 className="text-md font-semibold  text-[var(--color-bharat-connect)] border-b pb-2">
+                  Item Details
+                </h3>
+                {/* Product as a Service */}
+                <div className="flex items-center space-x-2 pb-2">
+                  <Checkbox
+                    id="productAsService"
+                    checked={item.productAsService}
+                    onCheckedChange={(checked) => {
+                      const isChecked = checked === true;
+                      updateItem(item.id, "productAsService", isChecked);
+                    }}
+                  />
+                  <label
+                    htmlFor="productAsService"
+                    className="text-sm font-medium"
+                  >
+                    Product as a Service
+                    <span className="text-[#ea384c]">*</span>
+                  </label>
+                </div>
                 <div>
-                  <label className="block text-base font-medium text-[#222] mb-2">
-                    HSN Code
+                  <label className="block text-base  text-md font-medium text-[#222] mb-2">
+                    Order Line Reference
                   </label>
                   <InputWithValidation
-                    placeholder="Enter HSN Code"
+                    placeholder="Enter Order Line Reference"
                     className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
-                    value={item.hsnCode}
+                    value={item.orderLineRef}
                     onChange={(e) =>
-                      updateItem(item.id, "hsnCode", e.target.value)
+                      updateItem(item.id, "orderLineRef", e.target.value)
                     }
                   />
                 </div>
+
                 <div>
                   <label className="block text-base font-medium text-[#222] mb-2">
-                    Bar Code
+                    Product Serial Number
                   </label>
                   <InputWithValidation
-                    placeholder="Enter Bar Code"
+                    placeholder="Enter Product Serial Number"
                     className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
-                    value={item.barCode}
+                    value={item.serialNumber}
                     onChange={(e) =>
-                      updateItem(item.id, "barCode", e.target.value)
+                      updateItem(item.id, "serialNumber", e.target.value)
                     }
                   />
                 </div>
-              </div>
 
-              {/* Batch Details */}
-              <div>
-                <h4 className="text-lg font-medium text-[var(--color-bharat-connect)] mb-4">
-                  Batch Details
-                </h4>
-                <div className="space-y-4">
+                <div>
+                  <label className="block text-base font-medium text-[#222] mb-2">
+                    Item Code<span className="text-[#ea384c]">*</span>
+                  </label>
+                  <InputWithValidation
+                    placeholder="Enter Item Code"
+                    className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
+                    value={item.itemCode}
+                    onChange={(e) =>
+                      updateItem(item.id, "itemCode", e.target.value)
+                    }
+                    error={formErrors[`itemCode_${item.id}`]}
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-base font-medium text-[#222] mb-2">
+                    Product Description
+                  </label>
+                  <InputWithValidation
+                    placeholder="Enter Product Description"
+                    className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
+                    value={item.productDescription}
+                    onChange={(e) =>
+                      updateItem(item.id, "productDescription", e.target.value)
+                    }
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
                   <div>
                     <label className="block text-base font-medium text-[#222] mb-2">
-                      Batch Number
+                      HSN Code
                     </label>
                     <InputWithValidation
-                      placeholder="Enter Batch Number"
+                      placeholder="Enter HSN Code"
                       className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
-                      value={item.batchNumber}
+                      value={item.hsnCode}
                       onChange={(e) =>
-                        updateItem(item.id, "batchNumber", e.target.value)
+                        updateItem(item.id, "hsnCode", e.target.value)
                       }
                     />
                   </div>
-
                   <div>
                     <label className="block text-base font-medium text-[#222] mb-2">
-                      Expiry Date
+                      Bar Code
                     </label>
-                    <Popover>
-                      <PopoverTrigger asChild>
-                        <Button
-                          variant={"outline"}
-                          className={cn(
-                            "w-full text-left h-[48px] px-5 py-3 rounded-[8px] border-none text-base hover-none text-[#222] bg-transparent bg-[#f3f3f3] hover:bg-[#f3f3f3] flex items-center justify-between",
-                            !item.expiryDate && "text-[#8E9196]"
-                          )}
-                        >
-                          {item.expiryDate != undefined
-                            ? item.expiryDate
-                            : "Select Expiry Date"}
-                          <CalendarIcon className="ml-auto h-4 w-4 text-[#09A0DC]" />
-                        </Button>
-                      </PopoverTrigger>
-                      <PopoverContent
-                        className="w-auto p-0 border-none"
-                        align="start"
-                      >
-                        <Calendar
-                          mode="single"
-                          selected={item.expiryDate}
-                          onSelect={(date) => {
-                            let newDate = new Date(date).toLocaleDateString();
-                            updateItem(item.id, "expiryDate", newDate);
-                          }}
-                          initialFocus
-                        />
-                      </PopoverContent>
-                    </Popover>
+                    <InputWithValidation
+                      placeholder="Enter Bar Code"
+                      className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
+                      value={item.barCode}
+                      onChange={(e) =>
+                        updateItem(item.id, "barCode", e.target.value)
+                      }
+                    />
                   </div>
+                </div>
 
-                  <div>
-                    <label className="block text-base font-medium text-[#222] mb-2">
-                      Batch Warranty Date
-                    </label>
-                    <Popover>
-                      <PopoverTrigger asChild>
-                        <Button
-                          variant={"outline"}
-                          className={cn(
-                            "w-full text-left px-5 py-3 h-[48px] rounded-[8px] border-none text-base hover-none text-[#222] bg-transparent bg-[#f3f3f3] hover:bg-[#f3f3f3] flex items-center justify-between",
-                            !item.warrantyDate && "text-[#8E9196]"
-                          )}
+                {/* Batch Details */}
+                <div>
+                  <h4 className="text-lg font-medium text-[var(--color-bharat-connect)] mb-4">
+                    Batch Details
+                  </h4>
+                  <div className="space-y-4">
+                    <div>
+                      <label className="block text-base font-medium text-[#222] mb-2">
+                        Batch Number
+                      </label>
+                      <InputWithValidation
+                        placeholder="Enter Batch Number"
+                        className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
+                        value={item.batchNumber}
+                        onChange={(e) =>
+                          updateItem(item.id, "batchNumber", e.target.value)
+                        }
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-base font-medium text-[#222] mb-2">
+                        Expiry Date
+                      </label>
+                      <Popover>
+                        <PopoverTrigger asChild>
+                          <Button
+                            variant={"outline"}
+                            className={cn(
+                              "w-full text-left h-[48px] px-5 py-3 rounded-[8px] border-none text-base hover-none text-[#222] bg-transparent bg-[#f3f3f3] hover:bg-[#f3f3f3] flex items-center justify-between",
+                              !item.expiryDate && "text-[#8E9196]"
+                            )}
+                          >
+                            {item.expiryDate != undefined
+                              ? item.expiryDate
+                              : "Select Expiry Date"}
+                            <CalendarIcon className="ml-auto h-4 w-4 text-[#09A0DC]" />
+                          </Button>
+                        </PopoverTrigger>
+                        <PopoverContent
+                          className="w-auto p-0 border-none"
+                          align="start"
                         >
-                          {item.warrantyDate != undefined
-                            ? item.warrantyDate
-                            : "Select Warranty Date"}
+                          <Calendar
+                            mode="single"
+                            selected={item.expiryDate}
+                            onSelect={(date) => {
+                              let newDate = new Date(date).toLocaleDateString();
+                              updateItem(item.id, "expiryDate", newDate);
+                            }}
+                            initialFocus
+                          />
+                        </PopoverContent>
+                      </Popover>
+                    </div>
 
-                          <CalendarIcon className="ml-auto h-4 w-4 text-[#09A0DC]" />
-                        </Button>
-                      </PopoverTrigger>
-                      <PopoverContent
-                        className="w-auto p-0 border-none"
-                        align="start"
-                      >
-                        <Calendar
-                          mode="single"
-                          selected={item.warrantyDate}
-                          onSelect={(date) => {
-                            let newDate = new Date(date).toLocaleDateString();
-                            updateItem(item.id, "warrantyDate", newDate);
-                          }}
-                          initialFocus
-                        />
-                      </PopoverContent>
-                    </Popover>
+                    <div>
+                      <label className="block text-base font-medium text-[#222] mb-2">
+                        Batch Warranty Date
+                      </label>
+                      <Popover>
+                        <PopoverTrigger asChild>
+                          <Button
+                            variant={"outline"}
+                            className={cn(
+                              "w-full text-left px-5 py-3 h-[48px] rounded-[8px] border-none text-base hover-none text-[#222] bg-transparent bg-[#f3f3f3] hover:bg-[#f3f3f3] flex items-center justify-between",
+                              !item.warrantyDate && "text-[#8E9196]"
+                            )}
+                          >
+                            {item.warrantyDate != undefined
+                              ? item.warrantyDate
+                              : "Select Warranty Date"}
+
+                            <CalendarIcon className="ml-auto h-4 w-4 text-[#09A0DC]" />
+                          </Button>
+                        </PopoverTrigger>
+                        <PopoverContent
+                          className="w-auto p-0 border-none"
+                          align="start"
+                        >
+                          <Calendar
+                            mode="single"
+                            selected={item.warrantyDate}
+                            onSelect={(date) => {
+                              let newDate = new Date(date).toLocaleDateString();
+                              updateItem(item.id, "warrantyDate", newDate);
+                            }}
+                            initialFocus
+                          />
+                        </PopoverContent>
+                      </Popover>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
 
-            {/* Quality Details Section */}
-            <div className="space-y-4">
-              <h3 className="text-lg font-semibold text-[var(--color-bharat-connect)] border-b pb-2">
-                Quality Details
-              </h3>
+              {/* Quantity Details Section */}
+              <div className="space-y-4">
+                <h3 className="text-lg font-semibold text-[var(--color-bharat-connect)] border-b pb-2">
+                  Quantity Details
+                </h3>
 
-              <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-[#222] mb-1">
+                      Quantity<span className="text-red-500">*</span>
+                    </label>
+                    <InputWithValidation
+                      value={item.quantity}
+                      onChange={(e) => {
+                        const totalAmount =
+                          parseFloat(e.target.value) *
+                            parseFloat(items[index].pricePerUnit) || 0;
+                        updateItem(item.id, "quantity", e.target.value);
+                        updateItem(item.id, "totalAmount", totalAmount);
+                      }}
+                      className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
+                      placeholder="Enter Quantity"
+                      error={formErrors[`quantity_${item.id}`]}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-[#222] mb-1">
+                      Free Quantity
+                    </label>
+                    <InputWithValidation
+                      value={item.freeQuantity}
+                      onChange={(e) =>
+                        updateItem(item.id, "freeQuantity", e.target.value)
+                      }
+                      className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
+                      placeholder="Enter Quantity"
+                    />
+                  </div>
+                </div>
+
                 <div>
                   <label className="block text-sm font-medium text-[#222] mb-1">
-                    Quantity<span className="text-red-500">*</span>
+                    Unit<span className="text-red-500">*</span>
+                  </label>
+                  <Drawer
+                    open={unitsDrawer[item.id]}
+                    onOpenChange={(isOpen) =>
+                      setUnitsDrawer((prev) => ({ ...prev, [item.id]: isOpen }))
+                    }
+                  >
+                    <DrawerTrigger asChild>
+                      <button
+                        type="button"
+                        className="bg-[#F3F3F3] w-full rounded-[9px] text-[#222] text-base border-none px-3 py-3 flex justify-between items-center"
+                      >
+                        <span className={item.units ? "" : "text-[#8E9196]"}>
+                          {getLabel(item.units, units) || "Select Units"}
+                        </span>
+                        <DownCaretIcon />
+                      </button>
+                    </DrawerTrigger>
+                    <DrawerContent className="max-h-[90vh] pb-4 bg-white">
+                      <div className="pt-4 px-4">
+                        <h3 className="text-lg text-[#222] font-semibold">
+                          Units
+                        </h3>
+                      </div>
+                      <div className="flex flex-col divide-y max-h-[70vh] overflow-y-auto mt-4">
+                        {units.map((option) => (
+                          <DrawerClose asChild key={option.value}>
+                            <button
+                              type="button"
+                              className="w-full text-left px-5 py-3 text-base text-[#222] bg-transparent hover:bg-[#f3f3f3] flex items-center justify-between"
+                              onClick={() => {
+                                updateItem(item.id, "units", option.value);
+                                clearFieldError(`units_${item.id}`);
+                              }}
+                            >
+                              <span>{option.label}</span>
+                              {item.units === option.value && (
+                                <svg
+                                  width="28"
+                                  height="28"
+                                  viewBox="0 0 28 28"
+                                  fill="none"
+                                  xmlns="http://www.w3.org/2000/svg"
+                                >
+                                  <circle
+                                    cx="14"
+                                    cy="14"
+                                    r="9"
+                                    fill="#09A0DC"
+                                  />
+                                  <path
+                                    d="M11.5 14.5L13.3 16.3L16.5 13"
+                                    stroke="white"
+                                    strokeWidth="2"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                  />
+                                </svg>
+                              )}
+                            </button>
+                          </DrawerClose>
+                        ))}
+                      </div>
+                    </DrawerContent>
+                  </Drawer>
+                  {formErrors[`units_${item.id}`] && (
+                    <p className="text-red-500 text-xs mt-1">
+                      {formErrors[`units_${item.id}`]}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              {/* Item Pricing Section */}
+              <div className="space-y-4">
+                <h3 className="text-lg font-semibold text-[var(--color-bharat-connect)] border-b pb-2">
+                  Item Pricing
+                </h3>
+
+                <div>
+                  <label className="block text-sm font-medium text-[#222] mb-1">
+                    Price Per Unit<span className="text-red-500">*</span>
                   </label>
                   <InputWithValidation
-                    value={item.quantity}
+                    placeholder="Price per Unit"
+                    className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
+                    value={item.pricePerUnit}
                     onChange={(e) => {
                       const totalAmount =
                         parseFloat(e.target.value) *
-                          parseFloat(items[index].pricePerUnit) || 0;
-                      updateItem(item.id, "quantity", e.target.value);
+                          parseFloat(items[index].quantity) || 0;
+                      updateItem(item.id, "pricePerUnit", e.target.value);
                       updateItem(item.id, "totalAmount", totalAmount);
                     }}
-                    className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
-                    placeholder="Enter Quantity"
-                    error={formErrors[`quantity_${item.id}`]}
+                    error={formErrors[`pricePerUnit_${item.id}`]}
                   />
                 </div>
+
                 <div>
                   <label className="block text-sm font-medium text-[#222] mb-1">
-                    Free Quantity
+                    Total Amount
                   </label>
-                  <InputWithValidation
-                    value={item.freeQuantity}
-                    onChange={(e) =>
-                      updateItem(item.id, "freeQuantity", e.target.value)
-                    }
-                    className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
-                    placeholder="Enter Quantity"
-                  />
+                  <div className="bg-[#d1ebe8] rounded-[9px] h-[48px] px-3 py-2 text-base bg-[var(--color-bg-bharat-connect)] flex items-center">
+                    <IndianRupee className="h-4 w-4 mr-1 text-[#222]" />{" "}
+                    {item.totalAmount || 0}
+                  </div>
+                </div>
+
+                {/* <div>
+               <label className="block text-sm font-medium text-[#222] mb-1">
+                 Other Amount
+               </label>
+               <InputWithValidation
+                 placeholder="₹0.00"
+                 className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
+                 value={item.otherAmount}
+                 onChange={(e) =>
+                   updateItem(item.id, "otherAmount", e.target.value)
+                 }
+               />
+             </div> */}
+              </div>
+
+              {/* Additional Details */}
+              <div>
+                <h3 className="text-lg font-medium text-[var(--color-bharat-connect)] mb-4">
+                  Additional Charges
+                </h3>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-[#222] mb-1">
+                      Discount(%)
+                    </label>
+                    <InputWithValidation
+                      placeholder="10%"
+                      className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
+                      name="discount"
+                      value={item.discount}
+                      type={"number"}
+                      onChange={(e) =>
+                        updateItem(item.id, "discount", e.target.value)
+                      }
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-[#222] mb-1">
+                      Pre-Tax
+                    </label>
+                    <InputWithValidation
+                      placeholder="₹10.00"
+                      className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
+                      name="preTax"
+                      value={item.preTax}
+                      onChange={(e) =>
+                        updateItem(item.id, "preTax", e.target.value)
+                      }
+                    />
+                  </div>
                 </div>
               </div>
 
-              <div>
-                <label className="block text-sm font-medium text-[#222] mb-1">
-                  Units<span className="text-red-500">*</span>
-                </label>
-                <Drawer
-                  open={unitsDrawer[item.id]}
-                  onOpenChange={(isOpen) =>
-                    setUnitsDrawer((prev) => ({ ...prev, [item.id]: isOpen }))
-                  }
-                >
-                  <DrawerTrigger asChild>
-                    <button
-                      type="button"
-                      className="bg-[#F3F3F3] w-full rounded-[9px] text-[#222] text-base border-none px-3 py-3 flex justify-between items-center"
-                    >
-                      <span className={item.units ? "" : "text-[#8E9196]"}>
-                        {getLabel(item.units, units) || "Select Units"}
-                      </span>
-                      <DownCaretIcon />
-                    </button>
-                  </DrawerTrigger>
-                  <DrawerContent className="max-h-[90vh] pb-4 bg-white">
-                    <div className="pt-4 px-4">
-                      <h3 className="text-lg text-[#222] font-semibold">
-                        Units
-                      </h3>
-                    </div>
-                    <div className="flex flex-col divide-y max-h-[70vh] overflow-y-auto mt-4">
-                      {units.map((option) => (
-                        <DrawerClose asChild key={option.value}>
-                          <button
-                            type="button"
-                            className="w-full text-left px-5 py-3 text-base text-[#222] bg-transparent hover:bg-[#f3f3f3] flex items-center justify-between"
-                            onClick={() => {
-                              updateItem(item.id, "units", option.value);
-                              clearFieldError(`units_${item.id}`);
-                            }}
-                          >
-                            <span>{option.label}</span>
-                            {item.units === option.value && (
-                              <svg
-                                width="28"
-                                height="28"
-                                viewBox="0 0 28 28"
-                                fill="none"
-                                xmlns="http://www.w3.org/2000/svg"
-                              >
-                                <circle cx="14" cy="14" r="9" fill="#09A0DC" />
-                                <path
-                                  d="M11.5 14.5L13.3 16.3L16.5 13"
-                                  stroke="white"
-                                  strokeWidth="2"
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                />
-                              </svg>
-                            )}
-                          </button>
-                        </DrawerClose>
-                      ))}
-                    </div>
-                  </DrawerContent>
-                </Drawer>
-                {formErrors[`units_${item.id}`] && (
-                  <p className="text-red-500 text-xs mt-1">
-                    {formErrors[`units_${item.id}`]}
-                  </p>
-                )}
-              </div>
-            </div>
-
-            {/* Item Pricing Section */}
-            <div className="space-y-4">
-              <h3 className="text-lg font-semibold text-[var(--color-bharat-connect)] border-b pb-2">
-                Item Pricing
-              </h3>
-
-              <div>
-                <label className="block text-sm font-medium text-[#222] mb-1">
-                  Price Per Unit<span className="text-red-500">*</span>
-                </label>
-                <InputWithValidation
-                  placeholder="Price per Unit"
-                  className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
-                  value={item.pricePerUnit}
-                  onChange={(e) => {
-                    const totalAmount =
-                      parseFloat(e.target.value) *
-                        parseFloat(items[index].quantity) || 0;
-                    updateItem(item.id, "pricePerUnit", e.target.value);
-                    updateItem(item.id, "totalAmount", totalAmount);
-                  }}
-                  error={formErrors[`pricePerUnit_${item.id}`]}
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-[#222] mb-1">
-                  Total Amount
-                </label>
-                <div className="bg-[#d1ebe8] rounded-[9px] h-[48px] px-3 py-2 text-base text-[#222] flex items-center">
-                  <IndianRupee className="h-4 w-4 mr-1" /> {item.totalAmount}
-                </div>
-              </div>
-
-              {/* <div>
-                <label className="block text-sm font-medium text-[#222] mb-1">
-                  Other Amount
-                </label>
-                <InputWithValidation
-                  placeholder="₹0.00"
-                  className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
-                  value={item.otherAmount}
-                  onChange={(e) =>
-                    updateItem(item.id, "otherAmount", e.target.value)
-                  }
-                />
-              </div> */}
-            </div>
-
-            {/* Additional Details */}
-            <div>
-              <h3 className="text-lg font-medium text-[var(--color-bharat-connect)] mb-4">
-                Additional Charges
-              </h3>
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-[#222] mb-1">
-                    Discount
-                  </label>
-                  <InputWithValidation
-                    placeholder="10.00%"
-                    className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
-                    name="discount"
-                    value={item.discount}
-                    onChange={(e) =>
-                      updateItem(item.id, "discount", e.target.value)
-                    }
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-[#222] mb-1">
-                    Pre-Tax
+                    CGST Amount
                   </label>
                   <InputWithValidation
                     placeholder="₹10.00"
                     className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
-                    name="preTax"
-                    value={item.preTax}
+                    name="cgstAmount"
+                    value={item.cgstAmount}
                     onChange={(e) =>
-                      updateItem(item.id, "preTax", e.target.value)
-                    }
-                  />
-                </div>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-[#222] mb-1">
-                  CGST Amount
-                </label>
-                <InputWithValidation
-                  placeholder="₹10.00"
-                  className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
-                  name="cgstAmount"
-                  value={item.cgstAmount}
-                  onChange={(e) =>
-                    updateItem(item.id, "cgstAmount", e.target.value)
-                  }
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-[#222] mb-1">
-                  SGST Amount
-                </label>
-                <InputWithValidation
-                  placeholder="₹10.00"
-                  className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
-                  name="sgstAmount"
-                  value={item.sgstAmount}
-                  onChange={(e) =>
-                    updateItem(item.id, "sgstAmount", e.target.value)
-                  }
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-[#222] mb-1">
-                  UGST Amount
-                </label>
-                <InputWithValidation
-                  placeholder="₹10.00"
-                  className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
-                  name="ugstAmount"
-                  value={item.ugstAmount}
-                  onChange={(e) =>
-                    updateItem(item.id, "ugstAmount", e.target.value)
-                  }
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-[#222] mb-1">
-                  IGST Amount
-                </label>
-                <InputWithValidation
-                  placeholder="₹10.00"
-                  className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
-                  name="igstAmount"
-                  value={item.igstAmount}
-                  onChange={(e) =>
-                    updateItem(item.id, "igstAmount", e.target.value)
-                  }
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-[#222] mb-1">
-                  CESS Amount
-                </label>
-                <InputWithValidation
-                  placeholder="₹10.00"
-                  className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
-                  name="cessAmount"
-                  value={item.cessAmount}
-                  onChange={(e) =>
-                    updateItem(item.id, "cessAmount", e.target.value)
-                  }
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-[#222] mb-1">
-                  CESS Non-Advol Amt
-                </label>
-                <InputWithValidation
-                  placeholder="₹10.00"
-                  className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
-                  name="cessNonAdvol"
-                  value={item.cessNonAdvol}
-                  onChange={(e) =>
-                    updateItem(item.id, "cessNonAdvol", e.target.value)
-                  }
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-[#222] mb-1">
-                  STATE CESS Amount
-                </label>
-                <InputWithValidation
-                  placeholder="₹10.00"
-                  className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
-                  name="stateCessAmount"
-                  value={item.stateCessAmount}
-                  onChange={(e) =>
-                    updateItem(item.id, "stateCessAmount", e.target.value)
-                  }
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-[#222] mb-1">
-                  State Cess Non-Advol Amt.
-                </label>
-                <InputWithValidation
-                  placeholder="₹10.00"
-                  className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
-                  name="stateCessNonAdvol"
-                  value={item.stateCessNonAdvol}
-                  onChange={(e) =>
-                    updateItem(item.id, "stateCessNonAdvol", e.target.value)
-                  }
-                />
-              </div>
-            </div>
-
-            <div>
-              <h3 className="text-lg font-medium text-[var(--color-bharat-connect)] mb-4">
-                Other Taxes
-              </h3>
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-[#222] mb-1">
-                    Tax Name
-                  </label>
-                  <InputWithValidation
-                    placeholder="5.00%"
-                    className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
-                    name="taxName"
-                    value={item.taxName}
-                    onChange={(e) =>
-                      updateItem(item.id, "taxName", e.target.value)
+                      updateItem(item.id, "cgstAmount", e.target.value)
                     }
                   />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-[#222] mb-1">
-                    Rate
+                    SGST Amount
                   </label>
                   <InputWithValidation
                     placeholder="₹10.00"
                     className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
-                    name="taxRate"
-                    value={item.taxRate}
+                    name="sgstAmount"
+                    value={item.sgstAmount}
                     onChange={(e) =>
-                      updateItem(item.id, "taxRate", e.target.value)
+                      updateItem(item.id, "sgstAmount", e.target.value)
                     }
                   />
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div className="mt-4">
-                  <label className="block text-sm font-medium text-[#222] mb-1">
-                    Amount
-                  </label>
-                  <InputWithValidation
-                    placeholder="₹10.00"
-                    className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
-                    name="taxAmount"
-                    value={item.taxAmount}
-                    onChange={(e) =>
-                      updateItem(item.id, "taxAmount", e.target.value)
-                    }
-                  />
-                </div>
-              </div>
-            </div>
 
-            <div>
-              <label className="block text-sm font-medium text-[#222] mb-1">
-                Sum of Other Amount
-              </label>
-              <div className="bg-[#F3F3F3] rounded-[9px] h-[48px] px-3 py-2 text-base text-[#222] flex items-center">
-                <IndianRupee className="h-4 w-4 mr-1" /> {item.sumOtherAmount}
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-[#222] mb-1">
+                    UGST Amount
+                  </label>
+                  <InputWithValidation
+                    placeholder="₹10.00"
+                    className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
+                    name="ugstAmount"
+                    value={item.ugstAmount}
+                    onChange={(e) =>
+                      updateItem(item.id, "ugstAmount", e.target.value)
+                    }
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-[#222] mb-1">
+                    IGST Amount
+                  </label>
+                  <InputWithValidation
+                    placeholder="₹10.00"
+                    className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
+                    name="igstAmount"
+                    value={item.igstAmount}
+                    onChange={(e) =>
+                      updateItem(item.id, "igstAmount", e.target.value)
+                    }
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-[#222] mb-1">
+                    CESS Amount
+                  </label>
+                  <InputWithValidation
+                    placeholder="₹10.00"
+                    className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
+                    name="cessAmount"
+                    value={item.cessAmount}
+                    onChange={(e) =>
+                      updateItem(item.id, "cessAmount", e.target.value)
+                    }
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-[#222] mb-1">
+                    CESS Non-Advol Amt
+                  </label>
+                  <InputWithValidation
+                    placeholder="₹10.00"
+                    className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
+                    name="cessNonAdvol"
+                    value={item.cessNonAdvol}
+                    onChange={(e) =>
+                      updateItem(item.id, "cessNonAdvol", e.target.value)
+                    }
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-[#222] mb-1">
+                    STATE CESS Amount
+                  </label>
+                  <InputWithValidation
+                    placeholder="₹10.00"
+                    className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
+                    name="stateCessAmount"
+                    value={item.stateCessAmount}
+                    onChange={(e) =>
+                      updateItem(item.id, "stateCessAmount", e.target.value)
+                    }
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-[#222] mb-1">
+                    State Cess Non-Advol Amt.
+                  </label>
+                  <InputWithValidation
+                    placeholder="₹10.00"
+                    className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
+                    name="stateCessNonAdvol"
+                    value={item.stateCessNonAdvol}
+                    onChange={(e) =>
+                      updateItem(item.id, "stateCessNonAdvol", e.target.value)
+                    }
+                  />
+                </div>
+              </div>
+
+              <div>
+                <h3 className="text-lg font-medium text-[var(--color-bharat-connect)] mb-4">
+                  Other Taxes
+                </h3>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-[#222] mb-1">
+                      Tax Name
+                    </label>
+                    <InputWithValidation
+                      placeholder="5.00%"
+                      className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
+                      name="taxName"
+                      value={item.taxName}
+                      onChange={(e) =>
+                        updateItem(item.id, "taxName", e.target.value)
+                      }
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-[#222] mb-1">
+                      Rate
+                    </label>
+                    <InputWithValidation
+                      placeholder="₹10.00"
+                      className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
+                      name="taxRate"
+                      value={item.taxRate}
+                      onChange={(e) =>
+                        updateItem(item.id, "taxRate", e.target.value)
+                      }
+                    />
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="mt-4">
+                    <label className="block text-sm font-medium text-[#222] mb-1">
+                      Amount
+                    </label>
+                    <InputWithValidation
+                      placeholder="₹10.00"
+                      className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
+                      name="taxAmount"
+                      value={item.taxAmount}
+                      onChange={(e) =>
+                        updateItem(item.id, "taxAmount", e.target.value)
+                      }
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-[#222] mb-1">
+                  Sum of Other Amount
+                </label>
+                <div className="bg-[var(--color-bg-bharat-connect)] rounded-[9px] h-[48px] px-3 py-2 text-base text-[#222] flex items-center">
+                  <IndianRupee className="h-4 w-4 mr-1" />{" "}
+                  {sumOfOtherAmount(item)}
+                </div>
               </div>
             </div>
-          </div>
-        </CollapsibleContent>
-      </div>
-    </Collapsible>
-  );
+          </CollapsibleContent>
+        </div>
+      </Collapsible>
+    );
+  };
 
   return (
     <div className="px-4 py-2 mt-20">

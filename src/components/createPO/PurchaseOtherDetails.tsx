@@ -107,12 +107,10 @@ const PurchaseOthersDetails = ({
     setFieldValue(name, value);
     clearFieldError(name);
   };
-
   const handlePaymentDateChange = (date: Date | undefined) => {
-    const newDate: any = new Date(date).toLocaleDateString();
-    setOrderDate(newDate);
-    if (newDate) {
-      setFieldValue("paymentDate", newDate);
+    setOrderDate(date);
+    if (date) {
+      setFieldValue("paymentDate", format(date, "dd/MM/yyyy")); // formatted value
       clearFieldError("paymentDate");
     } else {
       setFieldValue("paymentDate", "");
@@ -120,16 +118,14 @@ const PurchaseOthersDetails = ({
   };
 
   const handleReceiptAdviceDateChange = (date: Date | undefined) => {
-    const newDate: any = new Date(date).toLocaleDateString();
-    setReceiptAdviceDate(newDate);
-    if (newDate) {
-      setFieldValue("receiptAdviceDate", newDate.toISOString());
+    setReceiptAdviceDate(date);
+    if (date) {
+      setFieldValue("receiptAdviceDate", format(date, "dd/MM/yyyy")); // formatted value
       clearFieldError("receiptAdviceDate");
     } else {
       setFieldValue("receiptAdviceDate", "");
     }
   };
-
   const handleSkip = () => {
     setActiveStep(activeStep + 1);
   };
@@ -138,7 +134,11 @@ const PurchaseOthersDetails = ({
     try {
       console.log({ ...formData, orderDate, receiptAdviceDate });
       dispatch(
-        updateOtherDetails({ ...formData, orderDate, receiptAdviceDate })
+        updateOtherDetails({
+          ...formData,
+          orderDate: orderDate?.toISOString() || "",
+          receiptAdviceDate: receiptAdviceDate?.toISOString() || "",
+        })
       );
       dispatch(
         updateErrorDetails({
@@ -258,13 +258,7 @@ const PurchaseOthersDetails = ({
               <Calendar
                 mode="single"
                 selected={orderDate}
-                onSelect={(date: Date | undefined) => {
-                  if (date) {
-                    const newDate: any = new Date(date).toLocaleDateString();
-                    console.log(newDate)
-                    // setOrderDate(newDate);
-                  }
-                }}
+                onSelect={handlePaymentDateChange}
                 initialFocus
               />
             </PopoverContent>
@@ -305,7 +299,12 @@ const PurchaseOthersDetails = ({
             id="dueAmount"
             name="dueAmount"
             value={formData.dueAmount}
-            onChange={handleInputChange}
+            onChange={(e) => {
+              const val = e.target.value;
+              if (/^\d*\.?\d*$/.test(val)) {
+                handleInputChange(e);
+              }
+            }}
             className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
             placeholder="Enter Due Amount"
             error={formErrors.dueAmount}
@@ -366,7 +365,12 @@ const PurchaseOthersDetails = ({
             id="charges"
             name="charges"
             value={formData.charges}
-            onChange={handleInputChange}
+            onChange={(e) => {
+              const val = e.target.value;
+              if (/^\d*\.?\d*$/.test(val)) {
+                handleInputChange(e);
+              }
+            }}
             className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
             placeholder="Enter Charges"
             error={formErrors.charges}
@@ -420,13 +424,7 @@ const PurchaseOthersDetails = ({
               <Calendar
                 mode="single"
                 selected={receiptAdviceDate}
-                onSelect={(date: Date | undefined) => {
-                  if (date) {
-                    const newDate: any = new Date(date).toLocaleDateString();
-                    console.log(newDate)
-                    // setReceiptAdviceDate(newDate);
-                  }
-                }}
+                onSelect={handleReceiptAdviceDateChange}
                 initialFocus
               />
             </PopoverContent>

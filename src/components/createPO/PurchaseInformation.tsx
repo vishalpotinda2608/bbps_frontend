@@ -167,7 +167,6 @@ const PurchaseInformation = ({
 
   const validateForm = () => {
     let isValid = true;
-    return isValid
     if (!formData.poNumber.trim()) {
       setFieldError("poNumber", "PO Number is required");
       isValid = false;

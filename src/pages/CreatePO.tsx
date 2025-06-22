@@ -1,17 +1,14 @@
-import { act, useState } from "react";
+import { useState } from "react";
 import PageLayout from "../components/PageLayout";
-import POStepper from "../components/createPO/POStepper";
 import PurchaseInformation from "../components/createPO/PurchaseInformation";
-import ItemDetails from "../components/createPO/ItemDetails";
-import QualityDetails from "@/components/createPO/QualityDetails";
-import ItemPricing from "@/components/createPO/ItemPricing";
 import { useNavigate } from "react-router-dom";
 import PurchaseOthersDetails from "@/components/createPO/PurchaseOtherDetails";
 import ReviewPO from "@/components/createPO/ReviewPO";
 import { FormProvider } from "@/hooks/formContext";
-import { toast } from "@/hooks/use-toast";
 import POStepper2 from "@/components/createPO/POStepper2";
 import CombinedItemForm from "@/components/createPO/CombineItemForm";
+import { useAppSelector } from "@/store/hooks";
+import purchaseOrderService from "@/services/api/purchaseOrderService";
 
 const CreatePO = () => {
   const navigate = useNavigate();
@@ -22,6 +19,9 @@ const CreatePO = () => {
     }
     if (activeStep > 0) setActiveStep(activeStep - 1);
   };
+  const purchaseInfo = useAppSelector(
+    (state) => state.purchaseOrder.purchaseOrder
+  );
 
   const renderStep = () => {
     switch (activeStep) {
@@ -32,21 +32,6 @@ const CreatePO = () => {
             setActiveStep={setActiveStep}
           />
         );
-      // case 1:
-      //   return (
-      //     <ItemDetails activeStep={activeStep} setActiveStep={setActiveStep} />
-      //   );
-      // case 2:
-      //   return (
-      //     <QualityDetails
-      //       activeStep={activeStep}
-      //       setActiveStep={setActiveStep}
-      //     />
-      //   );
-      // case 3:
-      //   return (
-      //     <ItemPricing activeStep={activeStep} setActiveStep={setActiveStep} />
-      //   );
       case 1:
         return (
           <CombinedItemForm
@@ -62,14 +47,24 @@ const CreatePO = () => {
           />
         );
 
-      
       case 3:
         return (
-          <ReviewPO activeStep={activeStep} setActiveStep={setActiveStep} />
+          <ReviewPO
+            activeStep={activeStep}
+            setActiveStep={setActiveStep}
+            onSubmitEvent={sendPOHandler}
+          />
         );
       default:
         return null;
     }
+  };
+
+  const sendPOHandler = async () => {
+    console.log(purchaseInfo);
+    const response = await purchaseOrderService.createPurchaseOrder(
+      purchaseInfo
+    );
   };
 
   return (

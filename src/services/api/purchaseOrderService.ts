@@ -19,6 +19,15 @@ export interface PurchaseOrderCancel {
 }
 
 const purchaseOrderService = {
+
+  // Create new purchase order
+  createPurchaseOrder: async (purchaseOrder: any) => {
+    const response = await httpClient.post(
+      PURCHASE_ORDER_ENDPOINTS.createPurchaseOrder,
+      purchaseOrder
+    );
+    return response.data;
+  },
   // Get PO by status and sellerId
   getPOByStatusAndSellerId: async (
     status: string,
@@ -37,15 +46,6 @@ const purchaseOrderService = {
   getPODetailsByPONumber: async (poNumber: string) => {
     const response = await httpClient.get(
       PURCHASE_ORDER_ENDPOINTS.getPODetailsByPONumber + `?poOrder=${poNumber}`
-    );
-    return response.data;
-  },
-
-  // Create new purchase order
-  createPurchaseOrder: async (purchaseOrder: PurchaseOrder) => {
-    const response = await httpClient.post(
-      PURCHASE_ORDER_ENDPOINTS.createPurchaseOrder,
-      purchaseOrder
     );
     return response.data;
   },

@@ -625,6 +625,11 @@ const purchaseOrderSlice = createSlice({
       state.purchaseOrder.contractReferenceDetails[0].projectReferenceNo =
         action.payload.projectReferenceNo;
     },
+
+
+    updateSupplierDetails:(state,action)=>{
+      state.purchaseOrder.supplierDetails=action.payload
+    },
     setLoading: (state, action: PayloadAction<boolean>) => {
       state.loading = action.payload;
     },
@@ -672,6 +677,7 @@ export const {
   setLoading,
   setError,
   resetPurchaseOrder,
+  updateSupplierDetails
 } = purchaseOrderSlice.actions;
 
 export default purchaseOrderSlice.reducer;
