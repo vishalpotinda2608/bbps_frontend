@@ -1538,7 +1538,7 @@ const InvoiceDetails = () => {
 
           {/* Action Buttons */}
           <div className="flex justify-center gap-4 p-4 mt-auto">
-            {invoiceParam?.type == "DUE_INVOICE" && (
+            {(invoice.statusTransition.currentStatus == "Partially Paid" || invoice.statusTransition.currentStatus == "Due Invoice") && (
               <Button
                 variant="outline"
                 className="flex-1 h-12 border-[var(--color-primary)] text-[var(--color-primary)] rounded-[8px]"
@@ -1547,7 +1547,7 @@ const InvoiceDetails = () => {
                 Payment
               </Button>
             )}
-            {invoiceParam?.type == "HISTORY" && (
+            {invoiceParam?.type == "SENT TO BUYER" && (
               <>
                 <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
                   <SheetTrigger asChild>
