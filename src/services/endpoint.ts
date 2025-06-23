@@ -52,6 +52,15 @@ const PROFILE_ENDPOINTS = {
   editOtherDeatils: BASE_URL + "apiPending",
 }
 
+const DASHBOARD_ENDPOINTS={
+  getProformaInvoiceCount:BASE_URL+'getProformaInvoiceCounts',
+  getInvoiceCount:BASE_URL+'getInvoiceCount',
+  getPayoutCount:BASE_URL+'getPaymentCount',
+  getPurchaseOrderCount:BASE_URL+'getPurchaseOrderCount',
+  getAllDuePayout:BASE_URL+'getAllDuePayment',
+  getLastTransaction:BASE_URL+'getLastTransaction'
+}
+
 export {
   BASE_URL,
   ONBOARDING_END_POINTS,
@@ -59,5 +68,6 @@ export {
   INVOICE_ENDPOINTS,
   PURCHASE_ORDER_ENDPOINTS,
   AUTH_TOKEN,
-  PROFILE_ENDPOINTS
+  PROFILE_ENDPOINTS,
+  DASHBOARD_ENDPOINTS
 };
