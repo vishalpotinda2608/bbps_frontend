@@ -8,7 +8,7 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import DownCaretIcon from "../ui/down-caret";
 import { SquareChevronUp, SquareChevronDown } from "lucide-react";
 import {
@@ -24,11 +24,13 @@ import { purchaseOrderService } from "@/services";
 const ReviewPO = ({
   activeStep,
   setActiveStep,
-  onSubmitEvent
+  onSubmitEvent,
+  isCompleted,
 }: {
   activeStep: number;
   setActiveStep: (step: number) => void;
-  onSubmitEvent:()=>void
+  onSubmitEvent: () => void;
+  isCompleted;
 }) => {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
@@ -36,6 +38,7 @@ const ReviewPO = ({
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [isSheetPOOpen, setIsSheetPOOpen] = useState(false);
   const [supplierDetails, setsupplierDetails] = useState(null);
+
   const purchaseInfo = useAppSelector(
     (state) => state.purchaseOrder.purchaseOrder
   );
@@ -470,9 +473,15 @@ const ReviewPO = ({
     );
   };
 
-  const onSendPOHandler =() => {
+  const onSendPOHandler = () => {
     onSubmitEvent();
   };
+
+  useEffect(() => {
+    if (isCompleted) {
+      setIsSheetPOOpen(false);
+    }
+  }, [isCompleted]);
 
   return (
     <div className="flex flex-col p-4 space-y-4 mt-20">
@@ -935,9 +944,8 @@ const ReviewPO = ({
           <div>
             <p className="text-sm text-gray-600">Receipt Advice Date</p>
             <p className="font-medium">
-              {
-                purchaseInfo.contractReferenceDetails[0].receiptAdviceDate
-               || "-"}
+              {purchaseInfo.contractReferenceDetails[0].receiptAdviceDate ||
+                "-"}
             </p>
           </div>
           <div>
@@ -949,7 +957,8 @@ const ReviewPO = ({
           <div>
             <p className="text-sm text-gray-600">Contact Reference No.</p>
             <p className="font-medium">
-              {purchaseInfo.contractReferenceDetails[0].contractReferenceNo || "-"}
+              {purchaseInfo.contractReferenceDetails[0].contractReferenceNo ||
+                "-"}
             </p>
           </div>
           <div>
@@ -961,7 +970,8 @@ const ReviewPO = ({
           <div>
             <p className="text-sm text-gray-600">Project Reference No.</p>
             <p className="font-medium">
-              {purchaseInfo.contractReferenceDetails[0].projectReferenceNo || "-"}
+              {purchaseInfo.contractReferenceDetails[0].projectReferenceNo ||
+                "-"}
             </p>
           </div>
         </div>

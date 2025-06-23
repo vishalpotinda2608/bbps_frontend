@@ -306,7 +306,7 @@ const PurchaseInformation = ({
                 mode="single"
                 onSelect={(date: Date | undefined) => {
                   if (date) {
-                    const newDate = new Date(date).toLocaleDateString();
+                    const newDate = new Date(date).toISOString().split('T')[0];
                     setFormData((prev) => ({
                       ...prev,
                       orderDate: newDate,
@@ -357,7 +357,8 @@ const PurchaseInformation = ({
                 }
                 onSelect={(date: Date | undefined) => {
                   if (date) {
-                    const newDate = new Date(date).toLocaleDateString();
+                    const newDate = new Date(date).toISOString().split('T')[0];
+                    console.log(newDate)
                     setFormData((prev) => ({
                       ...prev,
                       deliveryDate: newDate,

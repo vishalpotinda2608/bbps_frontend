@@ -7,12 +7,16 @@ import ReviewPO from "@/components/createPO/ReviewPO";
 import { FormProvider } from "@/hooks/formContext";
 import POStepper2 from "@/components/createPO/POStepper2";
 import CombinedItemForm from "@/components/createPO/CombineItemForm";
-import { useAppSelector } from "@/store/hooks";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import purchaseOrderService from "@/services/api/purchaseOrderService";
+import { updateErrorDetails } from "@/store/slices/errorSlice";
 
 const CreatePO = () => {
   const navigate = useNavigate();
   const [activeStep, setActiveStep] = useState(0);
+  const [isCompleted, setIsCompleted] = useState(false);
+  const dispatch = useAppDispatch();
+
   const handleBack = () => {
     if (activeStep == 0) {
       navigate(-1);
@@ -53,6 +57,7 @@ const CreatePO = () => {
             activeStep={activeStep}
             setActiveStep={setActiveStep}
             onSubmitEvent={sendPOHandler}
+            isCompleted={isCompleted}
           />
         );
       default:
@@ -65,6 +70,38 @@ const CreatePO = () => {
     const response = await purchaseOrderService.createPurchaseOrder(
       purchaseInfo
     );
+
+    console.log(response);
+    setIsCompleted(true);
+    if (response.statusCode == 201) {
+      dispatch(
+        updateErrorDetails({
+          title: "Success",
+          displayError: "Purchase order created sucessfully",
+          success: true,
+        })
+      );
+      setIsCompleted(false);
+    } else if (response.statusCode == 400) {
+      console.log(response.statusCode);
+      dispatch(
+        updateErrorDetails({
+          title: "Already Sent",
+          displayError: "Purchase order already sent",
+          success: false,
+        })
+      );
+      setIsCompleted(false);
+    } else {
+      dispatch(
+        updateErrorDetails({
+          title: "Failed",
+          displayError: "Failed to create purchase order",
+          success: false,
+        })
+      );
+    }
+    setIsCompleted(false);
   };
 
   return (
