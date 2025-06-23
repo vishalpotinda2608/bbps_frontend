@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import PageLayout from "../components/PageLayout";
 import { useNavigate } from "react-router-dom";
 import {
@@ -17,6 +17,7 @@ const PODetails = () => {
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [remark, setRemark] = useState("");
   const [buyerDetails, setBuyerDetails] = useState(null);
+  const [PODetails, setPODetails] = useState(null);
 
   const handleCancel = () => {
     setIsSheetOpen(false);
@@ -25,7 +26,7 @@ const PODetails = () => {
     navigate(-1);
   };
 
-  const handleReviseCost = async() => {
+  const handleReviseCost = async () => {
     const location = JSON.parse(localStorage.getItem("location"));
     const payload = {
       geoCode: `${location.latitude},${location.longitude}`,
@@ -33,10 +34,21 @@ const PODetails = () => {
       buyerAction: "CANCEL",
       buyerRemarks: remark,
     };
-    
-    const response=await purchaseOrderService.cancelPurchaseOrder(payload);
-    console.log(response)
+
+    const response = await purchaseOrderService.cancelPurchaseOrder(payload);
+    console.log(response);
     setIsSheetOpen(false);
+  };
+
+  useEffect(() => {
+    getPurchaseDetails();
+  }, []);
+
+  const getPurchaseDetails = async () => {
+    const response = await purchaseOrderService.getPurchaseOrderByPONumber(
+      "poId"
+    );
+    setPODetails(response.data);
   };
 
   return (

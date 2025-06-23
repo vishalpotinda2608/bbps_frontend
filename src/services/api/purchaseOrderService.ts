@@ -63,17 +63,18 @@ const purchaseOrderService = {
     const response = await httpClient.get(
       PURCHASE_ORDER_ENDPOINTS.getActivePurchaseOrder +
         `?status=ACTIVE&supplierId=${supplierId}&page=${page}&size=${size}`
-    );
-    return response.data;
+    );  
+    return response.data || [];
+  
   },
 
   // Get Active Purchase Order
-  getAlllPurchaseOrder: async (supplierId, page = 0, size = 10) => {
+  getAllPurchaseOrder: async (supplierId, page = 0, size = 10) => {
     const response = await httpClient.get(
       PURCHASE_ORDER_ENDPOINTS.getActivePurchaseOrder +
         `?status=ALL&supplierId=${supplierId}&page=${page}&size=${size}`
     );
-    return response.data;
+    return response.data || [];
   },
 
   // Get Purchase Order by POID
