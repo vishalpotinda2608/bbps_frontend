@@ -177,6 +177,11 @@ const purchaseOrder = {
       bearingParty: "",
       charges: 0,
     },
+    batchDetails:{
+      batchNumber:'BATCH947754',
+      expiryDate:'2025-06-06',
+      batchWarrantyDate:'2025-06-06'
+    }
   },
 };
 
@@ -304,6 +309,11 @@ interface PurchaseOrderState {
       bearingParty: string;
       charges: number;
     };
+     batchDetails:{
+      batchNumber:string
+      expiryDate:string;
+      batchWarrantyDate:string;
+    }
   };
   loading: boolean;
   error: string | null;
@@ -487,6 +497,11 @@ const initialState: PurchaseOrderState = {
       bearingParty: "",
       charges: 0,
     },
+    batchDetails:{
+      batchNumber:'',
+      expiryDate:'',
+      batchWarrantyDate:''
+    }
   },
   loading: false,
   error: null,

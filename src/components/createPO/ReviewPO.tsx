@@ -9,7 +9,6 @@ import {
 } from "@/components/ui/collapsible";
 
 import { useEffect, useState } from "react";
-import DownCaretIcon from "../ui/down-caret";
 import { SquareChevronUp, SquareChevronDown } from "lucide-react";
 import {
   Sheet,
@@ -20,7 +19,6 @@ import {
 } from "../../components/ui/sheet";
 import { Input } from "../ui/input";
 import { updateSupplierDetails } from "@/store/slices/purchaseOrderSlice";
-import { purchaseOrderService } from "@/services";
 const ReviewPO = ({
   activeStep,
   setActiveStep,
@@ -32,7 +30,6 @@ const ReviewPO = ({
   onSubmitEvent: () => void;
   isCompleted;
 }) => {
-  const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const [isSheetOpen, setIsSheetOpen] = useState(false);

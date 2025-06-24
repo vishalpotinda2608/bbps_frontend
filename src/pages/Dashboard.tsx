@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Card } from "@/components/ui/card";
 import PageLayout from "@/components/PageLayout";
@@ -12,11 +12,14 @@ import {
   PROFORMA_INVOICE,
   PURCHASE_ORDER,
 } from "@/constants/images";
+import dashboardService from "@/services/api/dashboardService";
+import PoDashboardSkeleton from "@/components/ui/skeleton/PoDashboardSkeleton";
 
 const Dashboard = () => {
   const navigate = useNavigate();
   const { mobileNumber } = useAppSelector((state) => state.auth);
-
+  const [purchaseOrderCount, setPurchaseOrderCount] = useState(0);
+  const [isPoSkeleton, setIsPoSkeleton] = useState(false);
   const cardData = [
     {
       count: 10,
@@ -32,7 +35,7 @@ const Dashboard = () => {
       bgColor: "bg-[#FFEF89]",
       borderColor: "border-[#F3E061]",
       image: INVOICE,
-      onClick: () => navigate("/invoice")
+      onClick: () => navigate("/invoice"),
     },
     {
       count: 10,
@@ -40,7 +43,7 @@ const Dashboard = () => {
       bgColor: "bg-[#A5FFC6]",
       borderColor: "border-[#8DECB0]",
       image: PAYMENT,
-      onClick: () => navigate("/payment")
+      onClick: () => navigate("/payment"),
     },
     {
       count: 10,
@@ -75,8 +78,19 @@ const Dashboard = () => {
     },
   ];
 
+  const getPurchaseOrderCount = async() => {
+    setIsPoSkeleton(true);
+    const response = await dashboardService.getPurchaseOrderCount();
+    setPurchaseOrderCount(response.data.count);
+    setIsPoSkeleton(false);
+  };
+
+  useEffect(() => {
+    getPurchaseOrderCount();
+  }, []);
+
   return (
-    <PageLayout isHeader={false}  title="" onBack={() => navigate(-1)}>
+    <PageLayout isHeader={false} title="" onBack={() => navigate(-1)}>
       <div className="px-4 py-2 pt-6">
         <DashboardHeader />
         <div style={{ height: 56 }} />
@@ -161,27 +175,31 @@ const Dashboard = () => {
                 />
               </div>
             </Card>
-            <Card
-              className={`p-3 mt-2 h-[136px] rounded-[12px] ${cardData[3].bgColor} ${cardData[3].borderColor}`}
-              onClick={cardData[3].onClick}
-            >
-              <div className="flex justify-end mr-3">
-                <img
-                  src={cardData[3].image}
-                  alt={cardData[3].title}
-                  style={{
-                    height: "60px",
-                  }}
-                  className="object-contain"
-                />
-              </div>
-              <div>
-                <p className="font-bold text-lg text-[#5A5A5A]">
-                  {cardData[3].count}
-                </p>
-                <p className="text-sm text-[#5A5A5A]">{cardData[3].title}</p>
-              </div>
-            </Card>
+            {!isPoSkeleton ? (
+              <Card
+                className={`p-3 mt-2 h-[136px] rounded-[12px] ${cardData[3].bgColor} ${cardData[3].borderColor}`}
+                onClick={cardData[3].onClick}
+              >
+                <div className="flex justify-end mr-3">
+                  <img
+                    src={cardData[3].image}
+                    alt={cardData[3].title}
+                    style={{
+                      height: "60px",
+                    }}
+                    className="object-contain"
+                  />
+                </div>
+                <div>
+                  <p className="font-bold text-lg text-[#5A5A5A]">
+                    {purchaseOrderCount}
+                  </p>
+                  <p className="text-sm text-[#5A5A5A]">{cardData[3].title}</p>
+                </div>
+              </Card>
+            ) : (
+              <PoDashboardSkeleton />
+            )}
           </div>
         </div>
 
