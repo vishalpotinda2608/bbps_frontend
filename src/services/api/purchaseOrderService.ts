@@ -200,7 +200,7 @@ const purchaseOrderService = {
             gstin: null,
             legalName: null,
             stateCode: null,
-            placeOfSupply: "ABC",
+            placeOfSupply: "India",
             address: {
               type: "REGISTERED ADDRESS",
               addressLine1: "123 MG Road",

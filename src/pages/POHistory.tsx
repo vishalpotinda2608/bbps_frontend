@@ -17,11 +17,12 @@ import { CALENDER, EDIT, RELOAD_ICON, SEARCH_ICON } from "@/constants/images";
 import { purchaseOrderService } from "@/services";
 import ListSupplierSkeleton from "@/components/ui/skeleton/ListSupplierSkeleton";
 import Empty from "@/components/ui/empty";
-
+import { useAppDispatch } from "@/store/hooks";
+import { updateIsEdit } from "@/store/slices/purchaseOrderSlice";
 
 const POHistory = () => {
   const navigate = useNavigate();
-
+  const dispatch = useAppDispatch();
   const [isCalender, setIsCalender] = useState(false);
   const [activeTab, setActiveTab] = useState("active");
   const tabsRef = useRef<HTMLDivElement>(null);
@@ -37,6 +38,7 @@ const POHistory = () => {
   const closeCalender = () => setIsCalender(false);
 
   const handleCreatePO = () => {
+    dispatch(updateIsEdit(false));
     navigate("/create-po");
   };
 

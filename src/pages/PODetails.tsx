@@ -17,9 +17,12 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 import { SquareChevronUp, SquareChevronDown } from "lucide-react";
+import { useAppDispatch } from "@/store/hooks";
+import { patchPurchaseDetails, updateIsEdit } from "@/store/slices/purchaseOrderSlice";
 
 const PODetails = () => {
   const navigate = useNavigate();
+  const dispatch=useAppDispatch();
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [remark, setRemark] = useState("");
   const [buyerDetails, setBuyerDetails] = useState(null);
@@ -79,6 +82,12 @@ const PODetails = () => {
     );
   };
 
+  const editPo = () => {
+    dispatch(updateIsEdit(true))
+    dispatch(patchPurchaseDetails(purchaseInfo))
+    navigate("/create-po");
+  };
+
   return (
     <PageLayout
       isBottom={false}
@@ -94,7 +103,7 @@ const PODetails = () => {
                 Purchase Information
               </h2>
               <div className="flex justify-between items-center">
-                <button className="text-[#09A0DC] text-sm font-bold mr-3">
+                <button onClick={editPo} className="text-[#09A0DC] text-sm font-bold mr-3">
                   Edit
                 </button>
                 <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>

@@ -1,190 +1,5 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
-
-const purchaseOrder = {
-  b2bIds: {
-    buyerB2BId: "",
-    supplierB2BId: "",
-  },
-  purchaseOrder: {
-    objectId: "",
-    buyerPONumber: "",
-    ts: "",
-    orderDate: "",
-    deliveryDate: "",
-    subject: "",
-    objectVersion: {
-      currentVersion: 0,
-      newVersion: 0,
-    },
-    poStatusTransition: {
-      currentStatus: "",
-      newStatus: "",
-    },
-    supplierDetails: {
-      b2bId: "",
-      gstin: "",
-      legalName: "",
-      tradeName: "",
-      stateCode: "",
-      address: {
-        type: "",
-        addressLine1: "",
-        addressLine2: "",
-        city: "",
-        state: "",
-        country: "",
-        pincode: "",
-      },
-      contactNumber: {
-        type: "",
-        countryCode: "",
-        phoneNumber: "",
-      },
-      email: "",
-    },
-    buyerDetails: {
-      b2bId: "",
-      gstin: "",
-      legalName: "",
-      tradeName: "",
-      stateCode: "",
-      placeOfSupply: "",
-      address: {
-        type: "",
-        addressLine1: "",
-        addressLine2: "",
-        city: "",
-        state: "",
-        country: "",
-        pincode: "",
-      },
-      contactNumber: {
-        type: "",
-        countryCode: "",
-        phoneNumber: "",
-      },
-      email: "",
-    },
-    addressDetails: [
-      {
-        addressType: "",
-        address: {
-          type: "",
-          addressLine1: "",
-          addressLine2: "",
-          city: "",
-          state: "",
-          country: "",
-          pincode: "",
-        },
-      },
-    ],
-    itemLists: [
-      {
-        serialno: "",
-
-        isService: "",
-        orderLineReference: "",
-        productSerialNumber: "",
-        itemCode: "",
-        productDescription: "",
-        hsnCode: "",
-        barCode: "",
-
-        quantity: 0,
-        freeQuantity: 0,
-        unit: "",
-
-        unitPrice: 0,
-        totalAmt: 0,
-
-        assessmentAmount: 0,
-        gstRate: 0,
-        totalItemValue: 0,
-        originCountry: "mX",
-        itemValueDetails: [
-          {
-            type: "DISCOUNT",
-            value: 0,
-          },
-        ],
-        rates: [
-          {
-            type: "CESRT",
-            value: 999.999,
-          },
-        ],
-        batchDetails: {
-          batchNumber: "",
-          expiryDate: "",
-          batchWarrantyDate: "",
-        },
-        attributeDetails: [
-          {
-            name: "",
-            value: "",
-          },
-        ],
-        otherTaxes: [
-          {
-            name: "",
-            rate: 0,
-            amount: 0,
-          },
-        ],
-      },
-    ],
-    poValueDetails: {
-      totalPOValue: 0,
-      otherValues: [
-        {
-          type: "CGSTVAL",
-          value: 0,
-        },
-      ],
-    },
-    poInfos: [
-      {
-        detailType: "",
-        detailValue: "",
-      },
-    ],
-    contractReferenceDetails: [
-      {
-        receiptAdviceNo: "",
-        receiptAdviceDate: "",
-        batchReferenceNo: "",
-        contractReferenceNo: "",
-        extraReferenceNo: "",
-        projectReferenceNo: "",
-      },
-    ],
-    additionalDocumentDetails: [
-      {
-        url: "",
-        document: "",
-        info: "",
-      },
-    ],
-    paymentMilestones: [
-      {
-        milestoneDate: "",
-        dueAmount: 0,
-      },
-    ],
-    shippingTermsDetails: {
-      terms: "",
-      bearingParty: "",
-      charges: 0,
-    },
-    batchDetails:{
-      batchNumber:'BATCH947754',
-      expiryDate:'2025-06-06',
-      batchWarrantyDate:'2025-06-06'
-    }
-  },
-};
-
+import { act } from "react";
 // Define types for our state
 interface PurchaseOrderState {
   b2bIds: {
@@ -309,19 +124,19 @@ interface PurchaseOrderState {
       bearingParty: string;
       charges: number;
     };
-     batchDetails:{
-      batchNumber:string
-      expiryDate:string;
-      batchWarrantyDate:string;
-    }
+    batchDetails: {
+      batchNumber: string;
+      expiryDate: string;
+      batchWarrantyDate: string;
+    };
   };
   loading: boolean;
+  isEdit: boolean;
   error: string | null;
 }
 
 interface ItemDetails {
   serialno: string;
-
   isService: string;
   orderLineReference: string;
   productSerialNumber: string;
@@ -497,13 +312,14 @@ const initialState: PurchaseOrderState = {
       bearingParty: "",
       charges: 0,
     },
-    batchDetails:{
-      batchNumber:'',
-      expiryDate:'',
-      batchWarrantyDate:''
-    }
+    batchDetails: {
+      batchNumber: "",
+      expiryDate: "",
+      batchWarrantyDate: "",
+    },
   },
   loading: false,
+  isEdit: false,
   error: null,
 };
 
@@ -641,9 +457,12 @@ const purchaseOrderSlice = createSlice({
         action.payload.projectReferenceNo;
     },
 
+    patchPurchaseDetails: (state, action) => {
+      state.purchaseOrder=action.payload;
+    },
 
-    updateSupplierDetails:(state,action)=>{
-      state.purchaseOrder.supplierDetails=action.payload
+    updateSupplierDetails: (state, action) => {
+      state.purchaseOrder.supplierDetails = action.payload;
     },
     setLoading: (state, action: PayloadAction<boolean>) => {
       state.loading = action.payload;
@@ -653,6 +472,10 @@ const purchaseOrderSlice = createSlice({
     },
     resetPurchaseOrder: (state) => {
       return initialState;
+    },
+
+    updateIsEdit: (state, action) => {
+      state.isEdit = action.payload;
     },
   },
 });
@@ -678,7 +501,7 @@ export const setItemValueDetails = (item) => {
     if (value !== "0" && value != "00" && value !== "") {
       itemDetails.push({ type: label, value: parseFloat(value) });
     } else {
-      itemDetails.push({ type: label, value:0 });
+      itemDetails.push({ type: label, value: 0 });
     }
   });
 
@@ -692,7 +515,9 @@ export const {
   setLoading,
   setError,
   resetPurchaseOrder,
-  updateSupplierDetails
+  updateSupplierDetails,
+  updateIsEdit,
+  patchPurchaseDetails
 } = purchaseOrderSlice.actions;
 
 export default purchaseOrderSlice.reducer;

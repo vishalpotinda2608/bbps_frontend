@@ -23,6 +23,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { updateItemsDetails } from "@/store/slices/purchaseOrderSlice";
 import { updateErrorDetails } from "@/store/slices/errorSlice";
 import { SquareChevronUp, SquareChevronDown } from "lucide-react";
+import { it } from "node:test";
 
 interface CombinedItemFormProps {
   activeStep: number;
@@ -78,43 +79,8 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
     clearFieldError,
   } = useFormContext();
 
-  const [items, setItems] = useState<ItemData[]>([
-    {
-      id: "1",
-      orderLineRef: "",
-      productAsService: false,
-      serialNumber: "",
-      itemCode: "",
-      productDescription: "",
-      hsnCode: "",
-      barCode: "",
-      batchNumber: "",
-      expiryDate: "",
-      warrantyDate: "",
-      quantity: "2",
-      freeQuantity: "",
-      units: "",
-      pricePerUnit: "",
-      totalAmount: "",
-      otherAmount: "",
-      discount: "5",
-      preTax: "10",
-      cgstAmount: "10",
-      sgstAmount: "10",
-      ugstAmount: "10",
-      igstAmount: "10",
-      cessAmount: "10",
-      cessNonAdvol: "10",
-      stateCessAmount: "10",
-      stateCessNonAdvol: "10",
-      taxName: "OTHER",
-      taxRate: "0.5",
-      taxAmount: "10",
-      sumOtherAmount: "1100",
-    },
-  ]);
+  const [items, setItems] = useState<any[]>([]);
   const [openIndex, setOpenIndex] = useState<number | null>(null);
-
   const [openItems, setOpenItems] = useState<string[]>(["1"]);
   const [unitsDrawer, setUnitsDrawer] = useState<{ [key: string]: boolean }>(
     {}
@@ -126,6 +92,93 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
     { label: "Quintal", value: "Quintal" },
     { label: "Bundle", value: "Bundle" },
   ];
+
+  useEffect(() => {
+    if (purchaseInfo.purchaseOrder.itemLists.length > 0) {
+      console.log(purchaseInfo.purchaseOrder.itemLists.length);
+      for (let item of purchaseInfo.purchaseOrder.itemLists) {
+        const itemDetails: any = {
+          serialno: "",
+          productAsService: item.isService ? "YES" : "NO",
+          orderLineRef: item.orderLineReference,
+          serialNumber: item.productSerialNumber,
+          itemCode: item.itemCode,
+          productDescription: item.productDescription,
+          hsnCode: item.hsnCode,
+          barCode: item.barCode,
+          quantity: item.quantity,
+          freeQuantity: item.freeQuantity,
+          units: item.unit,
+          pricePerUnit: item.unitPrice,
+          totalAmount: item.totalAmt,
+          assessmentAmount: 0,
+          gstRate: 0,
+          totalItemValue: 0,
+          originCountry: "",
+          itemValueDetails: [],
+          rates: [
+            {
+              type: "",
+              value: 0,
+            },
+          ],
+
+          batchNumber: item.batchDetails.batchNumber,
+          expiryDate: item.batchDetails.expiryDate,
+          warrantyDate: item.batchDetails.batchWarrantyDate,
+          taxName: item.otherTaxes[0].name,
+          taxRate: item.otherTaxes[0].rate,
+          taxAmount: item.otherTaxes[0].amount,
+          attributeDetails: [
+            {
+              name: "",
+              value: "",
+            },
+          ],
+        };
+
+        console.log(itemDetails);
+        // const additionalCharges = setItemValueDetails(item);
+        // itemDetails.itemValueDetails = additionalCharges;
+
+        items.push(itemDetails);
+      }
+    } else {
+      items.push({
+        id: "1",
+        orderLineRef: "",
+        productAsService: false,
+        serialNumber: "",
+        itemCode: "",
+        productDescription: "",
+        hsnCode: "",
+        barCode: "",
+        batchNumber: "",
+        expiryDate: "",
+        warrantyDate: "",
+        quantity: "1",
+        freeQuantity: "",
+        units: "",
+        pricePerUnit: "",
+        totalAmount: "",
+        otherAmount: "",
+        discount: "",
+        preTax: "",
+        cgstAmount: "",
+        sgstAmount: "",
+        ugstAmount: "",
+        igstAmount: "",
+        cessAmount: "",
+        cessNonAdvol: "",
+        stateCessAmount: "",
+        stateCessNonAdvol: "",
+        taxName: "",
+        taxRate: "",
+        taxAmount: "",
+        sumOtherAmount: "",
+      });
+    }
+  }, []);
 
   const toggleItem = (itemId: string) => {
     setOpenItems((prev) =>
@@ -976,7 +1029,7 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                   taxName: "",
                   taxRate: "",
                   taxAmount: "",
-                  sumOtherAmount: "1100",
+                  sumOtherAmount: "0",
                 },
               ])
             }
@@ -987,7 +1040,7 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
             className="w-full bg-[#09A0DC] hover:bg-[#0890c4] text-white rounded-[8px] h-12"
             onClick={handleNext}
           >
-            Save & Proceed
+            {!purchaseInfo.isEdit ? "Save" : "Update"} & Proceed
           </Button>
         </div>
       </div>

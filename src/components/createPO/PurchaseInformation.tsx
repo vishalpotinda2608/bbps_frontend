@@ -7,8 +7,7 @@ import { updatePurchaseInfo } from "@/store/slices/purchaseOrderSlice";
 import { CalendarIcon } from "lucide-react";
 import { useFormContext } from "@/hooks/formContext";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
-import { Calendar } from "@/components/ui/calendar"; // ✅ This should be the correct calendar
-
+import { Calendar } from "@/components/ui/calendar";
 import {
   Drawer,
   DrawerClose,
@@ -32,27 +31,23 @@ const PurchaseInformation = ({
   setActiveStep: React.Dispatch<React.SetStateAction<number>>;
 }) => {
   const dispatch = useAppDispatch();
-  const {
-    formValues,
-    formErrors,
-    setFieldValue,
-    setFieldError,
-    clearFieldError,
-  } = useFormContext();
-
-  const [placeOfSupply, setPlaceOfSupply] = useState(false);
-  const [selectedPlaceOfSupply, setSelectedPlaceOfSupply] = useState(
-    formValues.placeOfSupply || ""
-  );
-  const [stateDrawer, setStateDrawer] = useState(false);
-  const [selectedState, setSelectedState] = useState(formValues.state || "");
-  const [addressTypeDrawer, setAddressTypeDrawer] = useState(false);
-  const [selectedAddressType, setSelectedAddressType] = useState(
-    formValues.addressType || ""
-  );
- 
+  const { formValues, formErrors, setFieldValue, setFieldError, clearFieldError } =
+    useFormContext();
 
   const purchaseInfo = useAppSelector((state) => state.purchaseOrder);
+
+  // Initialize dropdown states with Redux store values if available
+  const [selectedPlaceOfSupply, setSelectedPlaceOfSupply] = useState(
+    formValues.placeOfSupply || purchaseInfo.purchaseOrder.buyerDetails.placeOfSupply || ""
+  );
+  const [selectedAddressType, setSelectedAddressType] = useState(
+    formValues.addressType || purchaseInfo.purchaseOrder.addressDetails[0]?.addressType || ""
+  );
+  const [selectedState, setSelectedState] = useState(
+    formValues.state || purchaseInfo.purchaseOrder.addressDetails[0]?.address.state || ""
+  );
+
+  // Initialize formData with Redux store values prioritized
   const [formData, setFormData] = useState({
     poNumber:
       formValues.poNumber || purchaseInfo.purchaseOrder.buyerPONumber || "",
@@ -61,38 +56,45 @@ const PurchaseInformation = ({
     deliveryDate:
       formValues.deliveryDate || purchaseInfo.purchaseOrder.deliveryDate || "",
     placeOfSupply:
-      selectedPlaceOfSupply ||
+      formValues.placeOfSupply ||
       purchaseInfo.purchaseOrder.buyerDetails.placeOfSupply ||
+      selectedPlaceOfSupply ||
       "",
     addressType:
+      formValues.addressType ||
+      purchaseInfo.purchaseOrder.addressDetails[0]?.addressType ||
       selectedAddressType ||
-      purchaseInfo.purchaseOrder.addressDetails[0].addressType ||
       "",
     addressType1:
       formValues.addressType1 ||
-      purchaseInfo.purchaseOrder.addressDetails[0].address.addressLine1 ||
+      purchaseInfo.purchaseOrder.addressDetails[0]?.address.addressLine1 ||
       "",
     addressType2:
       formValues.addressType2 ||
-      purchaseInfo.purchaseOrder.addressDetails[0].address.addressLine2 ||
+      purchaseInfo.purchaseOrder.addressDetails[0]?.address.addressLine2 ||
       "",
     city:
       formValues.city ||
-      purchaseInfo.purchaseOrder.addressDetails[0].address.city ||
+      purchaseInfo.purchaseOrder.addressDetails[0]?.address.city ||
       "",
     state:
+      formValues.state ||
+      purchaseInfo.purchaseOrder.addressDetails[0]?.address.state ||
       selectedState ||
-      purchaseInfo.purchaseOrder.addressDetails[0].address.state ||
       "",
     country:
       formValues.country ||
-      purchaseInfo.purchaseOrder.addressDetails[0].address.country ||
-      "",
+      purchaseInfo.purchaseOrder.addressDetails[0]?.address.country ||
+      "India",
     pinCode:
       formValues.pinCode ||
-      purchaseInfo.purchaseOrder.addressDetails[0].address.pincode ||
+      purchaseInfo.purchaseOrder.addressDetails[0]?.address.pincode ||
       "",
   });
+
+  const [placeOfSupplyDrawer, setPlaceOfSupplyDrawer] = useState(false);
+  const [stateDrawer, setStateDrawer] = useState(false);
+  const [addressTypeDrawer, setAddressTypeDrawer] = useState(false);
 
   // Update local state when dropdowns change
   useEffect(() => {
@@ -116,7 +118,7 @@ const PurchaseInformation = ({
       setFieldValue("state", selectedState);
       clearFieldError("state");
     }
-  }, [selectedPlaceOfSupply, selectedAddressType, selectedState]);
+  }, [selectedPlaceOfSupply, selectedAddressType, selectedState, setFieldValue, clearFieldError]);
 
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
   const [activeDate, setActiveDate] = useState<"orderDate" | "deliveryDate">(
@@ -144,14 +146,15 @@ const PurchaseInformation = ({
       ...formData,
       [name]: value,
     });
-
     setFieldValue(name, value);
     clearFieldError(name);
   };
 
   const handleDateSelect = (date: Date) => {
     const formattedDate = date.toLocaleDateString("en-US", {
-      year: "numeric",
+      year:
+
+ "numeric",
       month: "2-digit",
       day: "2-digit",
     });
@@ -226,8 +229,6 @@ const PurchaseInformation = ({
         })
       );
       setActiveStep(activeStep + 1);
-
-      console.log(purchaseInfo);
     } else {
       dispatch(
         updateErrorDetails({
@@ -283,7 +284,6 @@ const PurchaseInformation = ({
           />
         </div>
         {/* Order Date */}
-
         <div>
           <label className="block mb-2 text-base font-medium text-[#222]">
             Order Date<span className="text-[#ea384c]">*</span>
@@ -306,7 +306,7 @@ const PurchaseInformation = ({
                 mode="single"
                 onSelect={(date: Date | undefined) => {
                   if (date) {
-                    const newDate = new Date(date).toISOString().split('T')[0];
+                    const newDate = new Date(date).toISOString().split("T")[0];
                     setFormData((prev) => ({
                       ...prev,
                       orderDate: newDate,
@@ -338,7 +338,7 @@ const PurchaseInformation = ({
                 variant={"outline"}
                 className={cn(
                   "w-full text-left h-[48px] px-5 py-3 rounded-[8px] border-none text-base hover-none text-[#222] bg-transparent bg-[#f3f3f3] hover:bg-[#f3f3f3] flex items-center justify-between",
-                  !formData.orderDate && "text-[#8E9196]"
+                  !formData.deliveryDate && "text-[#8E9196]"
                 )}
               >
                 {formData.deliveryDate
@@ -357,13 +357,12 @@ const PurchaseInformation = ({
                 }
                 onSelect={(date: Date | undefined) => {
                   if (date) {
-                    const newDate = new Date(date).toISOString().split('T')[0];
-                    console.log(newDate)
+                    const newDate = new Date(date).toISOString().split("T")[0];
                     setFormData((prev) => ({
                       ...prev,
                       deliveryDate: newDate,
                     }));
-                    setFieldValue("deliveryDate", newDate);
+                    setFieldValue("deliveryDate",newDate);
                     clearFieldError("deliveryDate");
                   }
                 }}
@@ -381,15 +380,15 @@ const PurchaseInformation = ({
 
         {/* Place of Supply */}
         <div>
-          <label className="block mb-1 text-[15px] font-semibold text">
+          <label className="block mb-1 text-[15px] font-semibold">
             Place of Supply<span className="text-[#ea384c]">*</span>
           </label>
-          <Drawer open={placeOfSupply} onOpenChange={setPlaceOfSupply}>
+          <Drawer open={placeOfSupplyDrawer} onOpenChange={setPlaceOfSupplyDrawer}>
             <DrawerTrigger asChild>
               <button
                 type="button"
                 className="bg-[#F3F3F3] w-full rounded-[9px] text-[#222] text-base border-none px-3 py-3 flex justify-between items-center"
-                onClick={() => setPlaceOfSupply(true)}
+                onClick={() => setPlaceOfSupplyDrawer(true)}
               >
                 <span className={selectedPlaceOfSupply ? "" : "text-[#8E9196]"}>
                   {getPlaceOfSupplyLabel(selectedPlaceOfSupply) ||
@@ -410,7 +409,7 @@ const PurchaseInformation = ({
                       className="w-full text-left px-5 py-3 text-base text-[#222] bg-transparent hover:bg-[#f3f3f3] flex items-center justify-between"
                       onClick={() => {
                         setSelectedPlaceOfSupply(option.value);
-                        setPlaceOfSupply(false);
+                        setPlaceOfSupplyDrawer(false);
                       }}
                     >
                       <span>{option.label}</span>
@@ -669,7 +668,7 @@ const PurchaseInformation = ({
           className="w-full bg-[#09A0DC] hover:bg-[#0890c4] text-white rounded-[8px] h-12"
           onClick={handleNext}
         >
-          Save & Proceed
+          {!purchaseInfo.isEdit ? "Save" : "Update"} & Proceed
         </Button>
       </div>
 
