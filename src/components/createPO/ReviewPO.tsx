@@ -40,8 +40,9 @@ const ReviewPO = ({
     (state) => state.purchaseOrder.purchaseOrder
   );
 
-  const [searchTerm, setSearchTerm] = useState("");
+  const isEdit = useAppSelector((state) => state.purchaseOrder);
 
+  const [searchTerm, setSearchTerm] = useState("");
   const supplierData = [
     {
       b2bId: "B2B1001",
@@ -323,7 +324,6 @@ const ReviewPO = ({
     );
 
     console.log(purchaseInfo);
-    // navigate("/po-history");
   };
 
   const sumOfOtherAmount = (item, otherAmount) => {
@@ -359,7 +359,7 @@ const ReviewPO = ({
             className="w-full bg-[#09A0DC] hover:bg-[#0890c4] text-white rounded-[8px] h-12"
             onClick={() => onSubmitHandler()}
           >
-            Send PO to Supplier
+            {isEdit ? "Update" : "Send"} PO to supplier?
           </Button>
         </SheetTrigger>
         <SheetContent side="bottom" className="h-[70vh] rounded-t-[16px] p-4">
@@ -448,7 +448,7 @@ const ReviewPO = ({
         <SheetContent side="bottom" className="rounded-t-[16px] p-4">
           <SheetHeader className="text-center pb-4">
             <SheetTitle className="text-left font-medium text-gray-700">
-              Send PO to supplier?
+              {isEdit ? "Update" : "Send"} PO to supplier?
             </SheetTitle>
           </SheetHeader>
           <div className="flex flex-row gap-3 pb-6">
@@ -711,7 +711,7 @@ const ReviewPO = ({
                     Additional Charges
                   </h3>
                   <div className="grid grid-cols-2 gap-4">
-                    {item.itemValueDetails.map((additional,index) => {
+                    {item.itemValueDetails.map((additional, index) => {
                       return (
                         <div key={index}>
                           {additional.type == "DISCOUNT" && (

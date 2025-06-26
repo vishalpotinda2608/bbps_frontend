@@ -173,7 +173,7 @@ const purchaseOrderService = {
           objectId: "POICgYGxj6LMX6DXS7K9QEn7gYxABWhTKLS",
           buyerPONumber: "PO-2024-101",
           ts: "2025-06-06T11:47:50+05:30",
-          orderDate: "28/05/2025",
+          orderDate: "2025-05-28",
           deliveryDate: "2025-05-28",
           subject: "Purchase Order for Electronics",
           objectVersion: {

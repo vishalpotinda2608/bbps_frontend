@@ -320,7 +320,7 @@ const PurchaseInformation = ({
                 mode="single"
                 onSelect={(date: Date | undefined) => {
                   if (date) {
-                    const newDate = new Date(date).toISOString().split("T")[0];
+                    const newDate = new Date(date).toISOString().substring(0,10)
                     setFormData((prev) => ({
                       ...prev,
                       orderDate: newDate,
