@@ -432,8 +432,8 @@ const purchaseOrderSlice = createSlice({
       state.purchaseOrder.poInfos[0].detailValue =
         action.payload.taxDescription;
 
-      state.purchaseOrder.paymentMilestones[0].milestoneDate =
-        action.payload.orderDate;
+      state.purchaseOrder.paymentMilestones[0].milestoneDate =new Date(
+        action.payload.paymentDate).toISOString().substring(0,10);
       state.purchaseOrder.paymentMilestones[0].dueAmount =
         action.payload.dueAmount;
 
@@ -445,8 +445,7 @@ const purchaseOrderSlice = createSlice({
 
       state.purchaseOrder.contractReferenceDetails[0].receiptAdviceNo =
         action.payload.receiptAdviceNo;
-      state.purchaseOrder.contractReferenceDetails[0].receiptAdviceDate =
-        action.payload.receiptAdviceDate;
+      state.purchaseOrder.contractReferenceDetails[0].receiptAdviceDate =new Date(action.payload.receiptAdviceDate).toISOString().substring(0,10);
       state.purchaseOrder.contractReferenceDetails[0].batchReferenceNo =
         action.payload.batchReferenceNo;
       state.purchaseOrder.contractReferenceDetails[0].contractReferenceNo =

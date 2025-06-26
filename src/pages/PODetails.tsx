@@ -384,9 +384,9 @@ const PODetails = () => {
                           Additional Charges
                         </h3>
                         <div className="grid grid-cols-2 gap-4">
-                          {item.itemValueDetails.map((additional) => {
+                          {item.itemValueDetails.map((additional,index) => {
                             return (
-                              <>
+                              <div key={index}>
                                 {additional.type == "DISCOUNT" && (
                                   <div>
                                     <p className="text-sm text-gray-600">
@@ -488,7 +488,7 @@ const PODetails = () => {
                                     </p>
                                   </div>
                                 )}
-                              </>
+                              </div>
                             );
                           })}
                         </div>

@@ -501,7 +501,7 @@ const ReviewPO = ({
           </div> */}
           <div>
             <p className="text-sm text-gray-600">Order Date</p>
-            <p className="font-medium">{purchaseInfo.orderDate}</p>
+            <p className="font-medium">{purchaseInfo?.orderDate}</p>
           </div>
         </div>
       </div>
@@ -511,7 +511,7 @@ const ReviewPO = ({
         <div className="grid grid-cols-2 gap-4">
           <div>
             <p className="text-sm text-gray-600">Delivery Date</p>
-            <p className="font-medium">{purchaseInfo.deliveryDate}</p>
+            <p className="font-medium">{purchaseInfo?.deliveryDate}</p>
           </div>
           <div>
             <p className="text-sm text-gray-600">Place of Supply</p>
@@ -653,7 +653,7 @@ const ReviewPO = ({
                     <div>
                       <p className="text-sm text-gray-600">Expiry Date</p>
                       <p className="font-medium">
-                        {item.batchDetails.expiryDate || " -"}
+                        {item.batchDetails?.expiryDate || " -"}
                       </p>
                     </div>
                     <div>
@@ -661,7 +661,7 @@ const ReviewPO = ({
                         Batch Warranty Date
                       </p>
                       <p className="font-medium">
-                        {item.batchDetails.batchWarrantyDate || " -"}
+                        {item.batchDetails?.batchWarrantyDate || " -"}
                       </p>
                     </div>
                   </div>
@@ -711,9 +711,9 @@ const ReviewPO = ({
                     Additional Charges
                   </h3>
                   <div className="grid grid-cols-2 gap-4">
-                    {item.itemValueDetails.map((additional) => {
+                    {item.itemValueDetails.map((additional,index) => {
                       return (
-                        <>
+                        <div key={index}>
                           {additional.type == "DISCOUNT" && (
                             <div>
                               <p className="text-sm text-gray-600">Discount</p>
@@ -811,7 +811,7 @@ const ReviewPO = ({
                               </p>
                             </div>
                           )}
-                        </>
+                        </div>
                       );
                     })}
                   </div>
@@ -887,7 +887,7 @@ const ReviewPO = ({
           <div>
             <p className="text-sm text-gray-600">Payment Date</p>
             <p className="font-medium">
-              {purchaseInfo.paymentMilestones[0].milestoneDate || "-"}
+              {purchaseInfo?.paymentMilestones[0]?.milestoneDate || "-"}
             </p>
           </div>
           <div>
@@ -941,7 +941,7 @@ const ReviewPO = ({
           <div>
             <p className="text-sm text-gray-600">Receipt Advice Date</p>
             <p className="font-medium">
-              {purchaseInfo.contractReferenceDetails[0].receiptAdviceDate ||
+              {purchaseInfo?.contractReferenceDetails[0]?.receiptAdviceDate ||
                 "-"}
             </p>
           </div>

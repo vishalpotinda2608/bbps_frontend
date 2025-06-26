@@ -31,20 +31,31 @@ const PurchaseInformation = ({
   setActiveStep: React.Dispatch<React.SetStateAction<number>>;
 }) => {
   const dispatch = useAppDispatch();
-  const { formValues, formErrors, setFieldValue, setFieldError, clearFieldError } =
-    useFormContext();
+  const {
+    formValues,
+    formErrors,
+    setFieldValue,
+    setFieldError,
+    clearFieldError,
+  } = useFormContext();
 
   const purchaseInfo = useAppSelector((state) => state.purchaseOrder);
 
   // Initialize dropdown states with Redux store values if available
   const [selectedPlaceOfSupply, setSelectedPlaceOfSupply] = useState(
-    formValues.placeOfSupply || purchaseInfo.purchaseOrder.buyerDetails.placeOfSupply || ""
+    formValues.placeOfSupply ||
+      purchaseInfo.purchaseOrder.buyerDetails.placeOfSupply ||
+      ""
   );
   const [selectedAddressType, setSelectedAddressType] = useState(
-    formValues.addressType || purchaseInfo.purchaseOrder.addressDetails[0]?.addressType || ""
+    formValues.addressType ||
+      purchaseInfo.purchaseOrder.addressDetails[0]?.addressType ||
+      ""
   );
   const [selectedState, setSelectedState] = useState(
-    formValues.state || purchaseInfo.purchaseOrder.addressDetails[0]?.address.state || ""
+    formValues.state ||
+      purchaseInfo.purchaseOrder.addressDetails[0]?.address.state ||
+      ""
   );
 
   // Initialize formData with Redux store values prioritized
@@ -118,7 +129,11 @@ const PurchaseInformation = ({
       setFieldValue("state", selectedState);
       clearFieldError("state");
     }
-  }, [selectedPlaceOfSupply, selectedAddressType, selectedState, setFieldValue, clearFieldError]);
+  }, [
+    selectedPlaceOfSupply,
+    selectedAddressType,
+    selectedState
+  ]);
 
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
   const [activeDate, setActiveDate] = useState<"orderDate" | "deliveryDate">(
@@ -152,9 +167,7 @@ const PurchaseInformation = ({
 
   const handleDateSelect = (date: Date) => {
     const formattedDate = date.toLocaleDateString("en-US", {
-      year:
-
- "numeric",
+      year: "numeric",
       month: "2-digit",
       day: "2-digit",
     });
@@ -170,6 +183,7 @@ const PurchaseInformation = ({
 
   const validateForm = () => {
     let isValid = true;
+    
     if (!formData.poNumber.trim()) {
       setFieldError("poNumber", "PO Number is required");
       isValid = false;
@@ -362,7 +376,7 @@ const PurchaseInformation = ({
                       ...prev,
                       deliveryDate: newDate,
                     }));
-                    setFieldValue("deliveryDate",newDate);
+                    setFieldValue("deliveryDate", newDate);
                     clearFieldError("deliveryDate");
                   }
                 }}
@@ -383,7 +397,10 @@ const PurchaseInformation = ({
           <label className="block mb-1 text-[15px] font-semibold">
             Place of Supply<span className="text-[#ea384c]">*</span>
           </label>
-          <Drawer open={placeOfSupplyDrawer} onOpenChange={setPlaceOfSupplyDrawer}>
+          <Drawer
+            open={placeOfSupplyDrawer}
+            onOpenChange={setPlaceOfSupplyDrawer}
+          >
             <DrawerTrigger asChild>
               <button
                 type="button"

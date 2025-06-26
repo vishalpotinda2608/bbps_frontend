@@ -217,7 +217,7 @@ const purchaseOrderService = {
           itemLists: [
             {
               serialno: "1",
-              isService: "NO",
+              isService: "YES",
               quantity: 10.0,
               unitPrice: 100.5,
               totalAmt: 1005.0,
@@ -227,7 +227,7 @@ const purchaseOrderService = {
               hsnCode: "HSN40985",
               barCode: "1109585094805",
               freeQuantity: 32,
-              unit: 0.5,
+              unit:'Gram',
               assessmentAmount: null,
               gstRate: null,
               orderLineReference: "lfjglj49085",
@@ -302,7 +302,7 @@ const purchaseOrderService = {
               hsnCode: "HSN40985",
               barCode: "1109585094805",
               freeQuantity: 32,
-              unit: 0.5,
+              unit:'Gram',
               assessmentAmount: null,
               gstRate: null,
               orderLineReference: "lfjglj49085",
@@ -384,11 +384,16 @@ const purchaseOrderService = {
               },
             },
           ],
-          poInfos: null,
+          poInfos: [
+            {
+              detailType:'Term Description details',
+              detailValue:'Tax Description details'
+            }
+          ],
           contractReferenceDetails: [
             {
               receiptAdviceNo: "429308493",
-              receiptAdviceDate: "4239847093",
+              receiptAdviceDate: "2025-06-22",
               batchReferenceNo: "40239748093",
               contractReferenceNo: "3o482394",
               extraReferenceNo: "493240932",
