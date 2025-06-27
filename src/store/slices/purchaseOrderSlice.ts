@@ -36,7 +36,7 @@ interface PurchaseOrderState {
         country: string;
         pincode: string;
       };
-      contactNumber: {
+      ContactNumber: {
         type: string;
         countryCode: string;
         phoneNumber: string;
@@ -59,7 +59,7 @@ interface PurchaseOrderState {
         country: string;
         pincode: string;
       };
-      contactNumber: {
+      ContactNumber: {
         type: string;
         countryCode: string;
         phoneNumber: string;
@@ -224,7 +224,7 @@ const initialState: PurchaseOrderState = {
         country: "",
         pincode: "",
       },
-      contactNumber: {
+      ContactNumber: {
         type: "",
         countryCode: "",
         phoneNumber: "",
@@ -247,7 +247,7 @@ const initialState: PurchaseOrderState = {
         country: "",
         pincode: "",
       },
-      contactNumber: {
+      ContactNumber: {
         type: "",
         countryCode: "",
         phoneNumber: "",
@@ -432,8 +432,11 @@ const purchaseOrderSlice = createSlice({
       state.purchaseOrder.poInfos[0].detailValue =
         action.payload.taxDescription;
 
-      state.purchaseOrder.paymentMilestones[0].milestoneDate =new Date(
-        action.payload.paymentDate).toISOString().substring(0,10);
+      state.purchaseOrder.paymentMilestones[0].milestoneDate = action.payload.paymentDate ? new Date(
+        action.payload.paymentDate
+      )
+        .toISOString()
+        .substring(0, 10) : '';
       state.purchaseOrder.paymentMilestones[0].dueAmount =
         action.payload.dueAmount;
 
@@ -445,7 +448,10 @@ const purchaseOrderSlice = createSlice({
 
       state.purchaseOrder.contractReferenceDetails[0].receiptAdviceNo =
         action.payload.receiptAdviceNo;
-      state.purchaseOrder.contractReferenceDetails[0].receiptAdviceDate =new Date(action.payload.receiptAdviceDate).toISOString().substring(0,10);
+      state.purchaseOrder.contractReferenceDetails[0].receiptAdviceDate =action.payload.receiptAdviceDate ?
+        new Date(action.payload.receiptAdviceDate)
+          .toISOString()
+          .substring(0, 10) : '';
       state.purchaseOrder.contractReferenceDetails[0].batchReferenceNo =
         action.payload.batchReferenceNo;
       state.purchaseOrder.contractReferenceDetails[0].contractReferenceNo =
@@ -457,7 +463,7 @@ const purchaseOrderSlice = createSlice({
     },
 
     patchPurchaseDetails: (state, action) => {
-      state.purchaseOrder=action.payload;
+      state.purchaseOrder = action.payload;
     },
 
     updateSupplierDetails: (state, action) => {
@@ -471,6 +477,12 @@ const purchaseOrderSlice = createSlice({
     },
     resetPurchaseOrder: (state) => {
       return initialState;
+    },
+
+    updatePoValueDetails: (state, action) => {
+      state.purchaseOrder.poValueDetails.totalPOValue = parseFloat(
+        action.payload.totalPOValue
+      );
     },
 
     updateIsEdit: (state, action) => {
@@ -516,7 +528,8 @@ export const {
   resetPurchaseOrder,
   updateSupplierDetails,
   updateIsEdit,
-  patchPurchaseDetails
+  patchPurchaseDetails,
+  updatePoValueDetails,
 } = purchaseOrderSlice.actions;
 
 export default purchaseOrderSlice.reducer;

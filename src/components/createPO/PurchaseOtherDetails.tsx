@@ -171,9 +171,6 @@ const PurchaseOthersDetails = ({
 
   const validateForm = () => {
     let isValid = true;
-    // Clear existing errors
-    clearFieldError("paymentUnits");
-    // Add validation logic if needed
     return isValid;
   };
 
@@ -192,6 +189,7 @@ const PurchaseOthersDetails = ({
         dispatch(updateOtherDetails(dataToDispatch));
         setActiveStep(activeStep + 1);
       } catch (error) {
+        console.log(error)
         dispatch(
           updateErrorDetails({
             title: "Error",

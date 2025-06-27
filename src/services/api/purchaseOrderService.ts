@@ -161,7 +161,7 @@ const purchaseOrderService = {
       status: "TS",
       message: "SUCCESS",
       data: {
-        buyerPoNumber: "PO-2024-101",
+        buyerPoNumber: "vishal2608",
         txnId: "TNFWRPbrnBAaWMKuMZ40aygOB80rhu7XKBa",
         buyerId: "ID154181560360600360010000000010",
         supplierId: "ID20241203T194942308",
@@ -171,7 +171,7 @@ const purchaseOrderService = {
         status: "CREATION_FAILED",
         purchaseOrder: {
           objectId: "POICgYGxj6LMX6DXS7K9QEn7gYxABWhTKLS",
-          buyerPONumber: "PO-2024-101",
+          buyerPONumber: "vishal2608",
           ts: "2025-06-06T11:47:50+05:30",
           orderDate: "2025-05-28",
           deliveryDate: "2025-05-28",
@@ -191,7 +191,7 @@ const purchaseOrderService = {
             tradeName: null,
             stateCode: null,
             address: null,
-            contactNumber: null,
+            ContactNumber: null,
             email: null,
           },
           buyerDetails: {
@@ -211,7 +211,7 @@ const purchaseOrderService = {
               addressLine2: "Near Metro Station",
             },
             addressType: "REGISTERED ADDRESS",
-            contactNumber: "09880809099",
+            ContactNumber: "9880809099",
             email: "vpotind@gmail.com",
           },
           itemLists: [
@@ -367,7 +367,7 @@ const purchaseOrderService = {
             },
           ],
           poValueDetails: {
-            totalPOValue: 1005.0,
+            totalPOValue: 4045.10,
             otherValues: null,
           },
           addressDetails: [

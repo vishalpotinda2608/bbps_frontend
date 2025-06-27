@@ -39,7 +39,7 @@ const PurchaseInformation = ({
     clearFieldError,
   } = useFormContext();
 
-  const purchaseInfo = useAppSelector((state) => state.purchaseOrder);
+  const purchaseInfo: any = useAppSelector((state) => state.purchaseOrder);
 
   // Initialize dropdown states with Redux store values if available
   const [selectedPlaceOfSupply, setSelectedPlaceOfSupply] = useState(
@@ -129,11 +129,7 @@ const PurchaseInformation = ({
       setFieldValue("state", selectedState);
       clearFieldError("state");
     }
-  }, [
-    selectedPlaceOfSupply,
-    selectedAddressType,
-    selectedState
-  ]);
+  }, [selectedPlaceOfSupply, selectedAddressType, selectedState]);
 
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
   const [activeDate, setActiveDate] = useState<"orderDate" | "deliveryDate">(
@@ -183,7 +179,7 @@ const PurchaseInformation = ({
 
   const validateForm = () => {
     let isValid = true;
-    
+
     if (!formData.poNumber.trim()) {
       setFieldError("poNumber", "PO Number is required");
       isValid = false;
@@ -320,7 +316,9 @@ const PurchaseInformation = ({
                 mode="single"
                 onSelect={(date: Date | undefined) => {
                   if (date) {
-                    const newDate = new Date(date).toISOString().substring(0,10)
+                    const newDate = new Date(date)
+                      .toISOString()
+                      .substring(0, 10);
                     setFormData((prev) => ({
                       ...prev,
                       orderDate: newDate,
@@ -662,12 +660,16 @@ const PurchaseInformation = ({
             placeholder="Please Enter PIN Code"
             name="pinCode"
             value={formData.pinCode}
-            onChange={handleInputChange}
+            onChange={(e) => {
+              const val = e.target.value;
+              if (/^\d*\.?\d*$/.test(val)) {
+                handleInputChange(e);
+              }
+            }}
             error={formErrors.pinCode}
             minLength={6}
             maxLength={6}
             pattern="\d{6}"
-            inputMode="numeric"
           />
         </div>
       </div>

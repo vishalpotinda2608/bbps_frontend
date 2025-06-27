@@ -14,7 +14,6 @@ import { updateErrorDetails } from "@/store/slices/errorSlice";
 const CreatePO = () => {
   const navigate = useNavigate();
   const [activeStep, setActiveStep] = useState(0);
-  const [isCompleted, setIsCompleted] = useState(false);
   const dispatch = useAppDispatch();
 
   const handleBack = () => {
@@ -61,7 +60,6 @@ const CreatePO = () => {
             activeStep={activeStep}
             setActiveStep={setActiveStep}
             onSubmitEvent={sendPOHandler}
-            isCompleted={isCompleted}
           />
         );
       default:
@@ -85,7 +83,6 @@ const CreatePO = () => {
     );
 
     console.log(response);
-    setIsCompleted(true);
     if (response.statusCode == 201) {
       dispatch(
         updateErrorDetails({
@@ -94,7 +91,6 @@ const CreatePO = () => {
           success: true,
         })
       );
-      setIsCompleted(false);
     } else if (response.statusCode == 400) {
       console.log(response.statusCode);
       dispatch(
@@ -104,7 +100,6 @@ const CreatePO = () => {
           success: false,
         })
       );
-      setIsCompleted(false);
     } else {
       dispatch(
         updateErrorDetails({
@@ -114,7 +109,6 @@ const CreatePO = () => {
         })
       );
     }
-    setIsCompleted(false);
   };
 
   const sendSavePOHandler = async () => {
@@ -124,7 +118,6 @@ const CreatePO = () => {
     );
 
     console.log(response);
-    setIsCompleted(true);
     if (response.statusCode == 201) {
       dispatch(
         updateErrorDetails({
@@ -133,7 +126,6 @@ const CreatePO = () => {
           success: true,
         })
       );
-      setIsCompleted(false);
     } else if (response.statusCode == 400) {
       console.log(response.statusCode);
       dispatch(
@@ -143,7 +135,6 @@ const CreatePO = () => {
           success: false,
         })
       );
-      setIsCompleted(false);
     } else {
       dispatch(
         updateErrorDetails({
@@ -153,7 +144,6 @@ const CreatePO = () => {
         })
       );
     }
-    setIsCompleted(false);
   };
 
   return (

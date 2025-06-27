@@ -641,7 +641,7 @@ const PODetails = () => {
             <div className="">
               <p className="font-medium text-lg">Total Purchase Order Value</p>
               <p className="font-medium text-lg bg-[var(--color-bg-bharat-connect)] p-1 w-[90%] rounded-[5px] text-[var(--color-sec-bharat-connect)]">
-                ₹ {purchaseInfo.poValueDetails.totalPOValue}
+                ₹ {(purchaseInfo.poValueDetails.totalPOValue.toFixed(2))}
               </p>
             </div>
           </div>

@@ -18,7 +18,7 @@ import { purchaseOrderService } from "@/services";
 import ListSupplierSkeleton from "@/components/ui/skeleton/ListSupplierSkeleton";
 import Empty from "@/components/ui/empty";
 import { useAppDispatch } from "@/store/hooks";
-import { updateIsEdit } from "@/store/slices/purchaseOrderSlice";
+import { resetPurchaseOrder, updateIsEdit } from "@/store/slices/purchaseOrderSlice";
 
 const POHistory = () => {
   const navigate = useNavigate();
@@ -39,6 +39,7 @@ const POHistory = () => {
 
   const handleCreatePO = () => {
     dispatch(updateIsEdit(false));
+    dispatch(resetPurchaseOrder())
     navigate("/create-po");
   };
 
