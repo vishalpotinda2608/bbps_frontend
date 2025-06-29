@@ -15,7 +15,7 @@ const navItems = [
   },
   {
     label: "Search",
-    to: "/search",
+    to: "/transactions",
     icon: DASHBOARD_TRANSACTION,
   },
   {

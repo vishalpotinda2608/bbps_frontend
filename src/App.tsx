@@ -29,6 +29,7 @@ import StepperDemo from "./components/ui/stepers/animated-onboarding-stepper";
 import StepperDemo2 from "./components/ui/stepers/animated-onboardin-steeper2";
 import CircularIndeterminate from "./components/LoadingSpinner";
 import Payment from "./pages/Payment";
+import Transactions from "./pages/Transactions";
 
 Modal.setAppElement('#root');
 
@@ -85,6 +86,7 @@ const App = () => {
                 <Route path="/dashboard" element={<Dashboard />} />
                 <Route path="/search" element={<Search />} />
                 <Route path="/saved-supplier" element={<SavedSupplier />} />
+                <Route path="/transactions" element={<Transactions />} />
                 <Route path="/invoice" element={<Invoice />} />
                 <Route path="/invoice-details" element={<InvoiceDetails />} />
                 <Route path="/profile" element={<Profile />} />
@@ -94,7 +96,6 @@ const App = () => {
                 <Route path="/create-po" element={<CreatePO />} />
                 <Route path="/stepper" element={<StepperDemo2 />} />
                 <Route path="*" element={<NotFound />} />
-                
               </Routes>
             </BrowserRouter>
           </TooltipProvider>
