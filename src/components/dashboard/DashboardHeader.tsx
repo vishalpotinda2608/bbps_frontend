@@ -25,7 +25,9 @@ const DashboardHeader = () => {
         </div>
       </div>
       <div className="flex items-center">
-        <img src={NOTIFICATION_BAR} style={{ height: "30px" }} />
+        <Link to="/notification">
+          <img src={NOTIFICATION_BAR} style={{ height: "30px" }} />
+        </Link>
         <Link to="/profile">
           <img src={LOGOUT} className="ml-2" style={{ height: "30px" }} />
         </Link>

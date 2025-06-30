@@ -38,6 +38,7 @@ const AnimatedSteppers = () => {
       </div>
 
 
+
     </div>
   );
 };

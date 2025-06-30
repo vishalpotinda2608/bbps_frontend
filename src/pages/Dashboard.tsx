@@ -70,7 +70,7 @@ const Dashboard = () => {
       bgColor: "bg-[#FFC983]",
       borderColor: "border-[#F1B262]",
       image: PROFORMA_INVOICE,
-      onClick: () => console.log("Proforma Invoice clicked"),
+      onClick: () => navigate('/profoma-invoice'),
     },
     {
       count: 12,

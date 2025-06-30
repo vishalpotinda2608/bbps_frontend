@@ -5,7 +5,6 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import React, { useEffect } from "react";
-import Index from "./pages/Index";
 import Dashboard from "./pages/Dashboard";
 import NotFound from "./pages/NotFound";
 import Onboarding from "./pages/Onboarding";
@@ -23,13 +22,13 @@ import { httpClient } from "./services";
 import { AUTH_TOKEN } from "./services/endpoint";
 import Invoice from "./pages/Invoice";
 import InvoiceDetails from "./pages/InvoiceDetails";
-import SavedSuppliers from "./components/search/SavedSuppliers";
 import SavedSupplier from "./pages/SavedSupplier";
-import StepperDemo from "./components/ui/stepers/animated-onboarding-stepper";
-import StepperDemo2 from "./components/ui/stepers/animated-onboardin-steeper2";
-import CircularIndeterminate from "./components/LoadingSpinner";
 import Payment from "./pages/Payment";
 import Transactions from "./pages/Transactions";
+import AnimatedSteppers from "./components/ui/stepers/AnimatedSteppers";
+import ProfomaInvoice from "./pages/ProfomaInvoice";
+import ProfomaInvoiceDetails from "./pages/ProfomatInvoiceDetails";
+import Notifications from "./pages/Notifications";
 
 Modal.setAppElement('#root');
 
@@ -87,6 +86,8 @@ const App = () => {
                 <Route path="/search" element={<Search />} />
                 <Route path="/saved-supplier" element={<SavedSupplier />} />
                 <Route path="/transactions" element={<Transactions />} />
+                <Route path="/profoma-invoice" element={<ProfomaInvoice />} />
+                <Route path="/profoma-invoice-details" element={<ProfomaInvoiceDetails />} />
                 <Route path="/invoice" element={<Invoice />} />
                 <Route path="/invoice-details" element={<InvoiceDetails />} />
                 <Route path="/profile" element={<Profile />} />
@@ -94,7 +95,8 @@ const App = () => {
                 <Route path="/payment" element={<Payment />} />
                 <Route path="/po-details" element={<PODetails />} />
                 <Route path="/create-po" element={<CreatePO />} />
-                <Route path="/stepper" element={<StepperDemo2 />} />
+                <Route path="/notification" element={<Notifications />} />
+                <Route path="/stepper" element={<AnimatedSteppers />} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </BrowserRouter>

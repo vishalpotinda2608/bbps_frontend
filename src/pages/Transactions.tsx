@@ -110,10 +110,10 @@ const Transactions = () => {
 
   return (
     <PageLayout isHeader={false}>
-      <div className="px-4 py-2 pt-6">
+      <div className="px-4 py-2 pt-2">
         <DashboardHeader />
         <div style={{ height: 56 }} />
-        <div className="mb-6">
+        <div className="mb-2">
           <div className="flex justify-between items-center mb-2">
             <h2 className="font-bold opacity-80 text-lg">All Transactions</h2>
           </div>

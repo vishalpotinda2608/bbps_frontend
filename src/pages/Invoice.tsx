@@ -223,7 +223,7 @@ const Invoice = () => {
   // };
   return (
     <PageLayout
-      onBack={() => navigate("/saved-supplier")}
+      onBack={() => navigate(-1)}
       isBottom={false}
       title="Invoices"
     >
