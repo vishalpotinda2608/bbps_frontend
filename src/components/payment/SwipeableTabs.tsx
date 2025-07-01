@@ -202,10 +202,10 @@ const SwipeableTabs = ({
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
-            if (entry.target == dueInvoiceLastElementRef.current) {
+            if (entry.target == dueInvoiceLastElementRef.current && cards[0].cards.length > 1) {
               console.log("🅰️ End of List A");
               handleDueInvoice();
-            } else if (entry.target == invoiceHistoryLastElementRef.current) {
+            } else if (entry.target == invoiceHistoryLastElementRef.current && cards[1].cards.length > 1) {
               console.log("🅱️ End of List B");
               handleInvoiceHistory();
             }

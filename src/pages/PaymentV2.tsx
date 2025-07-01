@@ -83,8 +83,10 @@ const Payment = () => {
       if (isFirstRender) {
         const dueInvoiceData = await paymentService.getAllDueInvoice(0);
         setDueInvoice(dueInvoiceData);
+        initialDueInvoiceCardDetailsRef.current = dueInvoiceData
         const invoiceHistoryData = await paymentService.getInvoiceHistory(0);
         setInvoiceHistoryCart(invoiceHistoryData);
+        initialHistoryCardRef.current = invoiceHistoryData
         setIsFirstRender(false);
       } else {
         let tempDataVari;
@@ -118,7 +120,7 @@ const Payment = () => {
 
   useEffect(() => {
     if (Array.isArray(data)) {
-      if (activeTab == "History") {
+      if (activeTab == "History" && (inputRef.current.value == '' || inputRef.current.value == null || inputRef.current.value == undefined)) {
         dispatch(
           updateInvoiceHistory([...initialHistoryCardRef.current, ...data])
         );
@@ -128,7 +130,7 @@ const Payment = () => {
           ...initialHistoryCardRef.current,
           ...data,
         ];
-      } else {
+      } else if(activeTab == "Due Invoice" && (inputRef.current.value == '' || inputRef.current.value == null || inputRef.current.value == undefined)){
         dispatch(
           updateDueInvoiceCartDetails([
             ...initialDueInvoiceCardDetailsRef.current,
@@ -146,9 +148,15 @@ const Payment = () => {
   }, [data]);
 
   useEffect(() => {
-    queryClient.invalidateQueries({
-      queryKey: ["invoice-cart", "history-cart"],
-    });
+    if(inputRef.current && inputRef.current.value != null && inputRef.current.value != '' && inputRef.current.value != undefined){
+    inputRef.current.value = ""
+    // queryClient.invalidateQueries({
+    //   queryKey: ["invoice-cart", "history-cart"],
+    // });
+    setDueInvoice(initialDueInvoiceCardDetailsRef.current);
+    setInvoiceHistoryCart(initialHistoryCardRef.current)
+    }
+    
   }, [activeTab]);
 
   const { mutate } = useMutation({
@@ -204,7 +212,7 @@ const Payment = () => {
             //   "------------------------------ search invoic invoHisto",
             //   initialHistoryCardRef.current
             // );
-            queryClient.invalidateQueries({ queryKey: ["history-cart"] });
+            queryClient.invalidateQueries({ queryKey: ["invoice-cart", "history-cart"] });
           } else if (activeTabRef.current == "Due Invoice") {
             // console.log(
             //   "------------------------------ search invoic data",
@@ -217,7 +225,7 @@ const Payment = () => {
             //   "------------------------------ search invoic invoData",
             //   initialDueInvoiceCardDetailsRef.current
             // );
-            queryClient.invalidateQueries({ queryKey: ["invoice-cart"] });
+            queryClient.invalidateQueries({ queryKey: ["invoice-cart", "history-cart"] });
           }
           console.log("----------------------------- query", query);
         } else {
