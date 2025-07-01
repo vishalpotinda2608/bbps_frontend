@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import PageLayout from "../components/PageLayout";
 import { useNavigate } from "react-router-dom";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -314,21 +315,21 @@ const ProfomaInvoice = () => {
   };
 
   const onMouseUp = () => {
-    if (!touchStart || !touchEnd) return;
-    const distance = touchStart - touchEnd;
-    const isLeftSwipe = distance > 50;
-    const isRightSwipe = distance < -50;
-    const currentIndex = TABS.indexOf(activeTab);
+  if (!touchStart || !touchEnd) return;
+  const distance = touchStart - touchEnd;
+  const isLeftSwipe = distance > 50;
+  const isRightSwipe = distance < -50;
+  const currentIndex = TABS.indexOf(activeTab);
 
-    if (isLeftSwipe && currentIndex < TABS.length - 1) {
-      setActiveTab(TABS[currentIndex + 1]);
-    } else if (isRightSwipe && currentIndex > 0) {
-      setActiveTab(TABS[currentIndex - 1]);
-    }
+  if (isLeftSwipe && currentIndex < TABS.length - 1) {
+    setActiveTab(TABS[currentIndex + 1]);
+  } else if (isRightSwipe && currentIndex > 0) {
+    setActiveTab(TABS[currentIndex - 1]);
+  }
 
-    setTouchStart(null);
-    setTouchEnd(null);
-  };
+  setTouchStart(null);
+  setTouchEnd(null);
+};
 
   // Wheel event for horizontal scroll navigation
   const onWheel = (e) => {
@@ -350,34 +351,36 @@ const ProfomaInvoice = () => {
       title="Profoma Invoice"
     >
       <div className="min-h-[calc(100vh-120px)] p-4 pt-4">
-          {/* Search Bar */}
-               <div className="relative flex justify-between mb-4 gap- 2">
-                 <div
-                   className="relative flex-1 "
-                   style={{
-                     border: "1px solid #9A9CB2",
-                     borderRadius: "10px",
-                     overflow: "hidden",
-                   }}
-                 >
-                   <img
-                     src={SEARCH_ICON}
-                     className="absolute left-3 top-1/2 transform -translate-y-1/2  w-5 h-5"
-                   />
-                   <Input
-                     className="pl-10 bg-gray-50"
-                     placeholder="Search Invoice Number"
-                   />
-                 </div>
-                 <div className="ml-1">
-                   <Button variant="link" size="icon">
-                     <img src={CALENDER} className="h-5 w-5 text-[#09A0DC]" />
-                   </Button>
-                   <Button variant="link" size="icon">
-                     <img src={RELOAD_ICON} className="h-5 w-5 text-[#09A0DC]" />
-                   </Button>
-                 </div>
-               </div>
+        {/* Search Bar */}
+        <div className="relative flex justify-between mb-4 gap-2">
+          <div
+            className="relative flex-1"
+            style={{
+              border: "1px solid #9A9CB2",
+              borderRadius: "10px",
+              overflow: "hidden",
+            }}
+          >
+            <img
+              src={SEARCH_ICON}
+              className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5"
+            />
+            <Input
+              className="pl-10 bg-gray-50"
+              placeholder="Search Invoice Number"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+          </div>
+          <div className="ml-1">
+            <Button variant="link" size="icon">
+              <img src={CALENDER} className="h-5 w-5 text-[#09A0DC]" />
+            </Button>
+            <Button variant="link" size="icon">
+              <img src={RELOAD_ICON} className="h-5 w-5 text-[#09A0DC]" />
+            </Button>
+          </div>
+        </div>
         {/* Tabs */}
         <div
           ref={tabsRef}
@@ -411,94 +414,103 @@ const ProfomaInvoice = () => {
               </TabsTrigger>
             </TabsList>
 
-            <TabsContent
-              value="due-invoice"
-              className="mt-4 transition-opacity duration-300 ease-in-out"
-            >
-              <div className="overflow-y-auto" style={{ maxHeight: "calc(100vh - 200px)" }}>
-                {isLoading ? (
-                  Array(10)
-                    .fill(0)
-                    .map((_, index) => <InvoiceSkeleton key={`skeleton-${index}`} />)
-                ) : filteredInvoices.length > 0 ? (
-                  filteredInvoices.map((invoice) => (
-                    <InvoiceCard
-                      key={invoice.supplierInvoiceNumber}
-                      id={invoice.supplierInvoiceNumber}
-                      invoiceType="DUE_INVOICE"
-                      invoiceDate={invoice.invoiceDate}
-                      paymentDueDate={invoice.paymentDueDate}
-                      totalValue={invoice.totalValue}
-                      status={invoice.status}
-                      onClick={() =>
-                        handleInvoiceClick(
-                          invoice.supplierInvoiceNumber,
-                          "DUE_INVOICE"
-                        )
-                      }
-                    />
-                  ))
-                ) : (
-                  <div className="flex justify-center items-center h-[40vh]">
-                    <img src={EMPTY_DATA} className="w-20 h-20" />
-                  </div>
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeTab}
+                initial={{ opacity: 0, x: activeTab === "history" ? 100 : -100 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: activeTab === "history" ? -100 : 100 }}
+                transition={{ duration: 0.3, ease: "easeInOut" }}
+                className="mt-4"
+              >
+                {activeTab === "due-invoice" && (
+                  <TabsContent value="due-invoice" className="m-0">
+                    <div className="overflow-y-auto" style={{ maxHeight: "calc(100vh - 200px)" }}>
+                      {isLoading ? (
+                        Array(10)
+                          .fill(0)
+                          .map((_, index) => <InvoiceSkeleton key={`skeleton-${index}`} />)
+                      ) : filteredInvoices.length > 0 ? (
+                        filteredInvoices.map((invoice) => (
+                          <InvoiceCard
+                            key={invoice.supplierInvoiceNumber}
+                            id={invoice.supplierInvoiceNumber}
+                            invoiceType="DUE_INVOICE"
+                            invoiceDate={invoice.invoiceDate}
+                            paymentDueDate={invoice.paymentDueDate}
+                            totalValue={invoice.totalValue}
+                            status={invoice.status}
+                            onClick={() =>
+                              handleInvoiceClick(
+                                invoice.supplierInvoiceNumber,
+                                "DUE_INVOICE"
+                              )
+                            }
+                          />
+                        ))
+                      ) : (
+                        <div className="flex justify-center items-center h-[40vh]">
+                          <img src={EMPTY_DATA} className="w-20 h-20" />
+                        </div>
+                      )}
+                      {isLoadingMore && (
+                        <div className="mt-4">
+                          {Array(5)
+                            .fill(0)
+                            .map((_, index) => (
+                              <InvoiceSkeleton key={`more-skeleton-${index}`} />
+                            ))}
+                        </div>
+                      )}
+                      {hasMore && !isLoading && <div ref={loaderRef} className="h-10"></div>}
+                    </div>
+                  </TabsContent>
                 )}
-                {isLoadingMore && (
-                  <div className="mt-4">
-                    {Array(5)
-                      .fill(0)
-                      .map((_, index) => (
-                        <InvoiceSkeleton key={`more-skeleton-${index}`} />
-                      ))}
-                  </div>
+                {activeTab === "history" && (
+                  <TabsContent value="history" className="m-0">
+                    <div className="overflow-y-auto" style={{ maxHeight: "calc(100vh - 200px)" }}>
+                      {isLoading ? (
+                        Array(10)
+                          .fill(0)
+                          .map((_, index) => <InvoiceSkeleton key={`skeleton-${index}`} />)
+                      ) : filteredInvoices.length > 0 ? (
+                        filteredInvoices.map((invoice) => (
+                          <InvoiceCard
+                            key={invoice.supplierInvoiceNumber}
+                            id={invoice.supplierInvoiceNumber}
+                            invoiceType="HISTORY"
+                            invoiceDate={invoice.invoiceDate}
+                            paymentDueDate={invoice.paymentDueDate}
+                            totalValue={invoice.totalValue}
+                            status={invoice.status}
+                            onClick={() =>
+                              handleInvoiceClick(
+                                invoice.supplierInvoiceNumber,
+                                "HISTORY"
+                              )
+                            }
+                          />
+                        ))
+                      ) : (
+                        <div className="flex justify-center items-center h-[40vh]">
+                          <img src={EMPTY_DATA} className="w-20 h-20" />
+                        </div>
+                      )}
+                      {isLoadingMore && (
+                        <div className="mt-4">
+                          {Array(5)
+                            .fill(0)
+                            .map((_, index) => (
+                              <InvoiceSkeleton key={`more-skeleton-${index}`} />
+                            ))}
+                        </div>
+                      )}
+                      {hasMore && !isLoading && <div ref={loaderRef} className="h-10"></div>}
+                    </div>
+                  </TabsContent>
                 )}
-                {hasMore && !isLoading && <div ref={loaderRef} className="h-10"></div>}
-              </div>
-            </TabsContent>
-            <TabsContent
-              value="history"
-              className="mt-4 transition-opacity duration-300 ease-in-out"
-            >
-              <div className="overflow-y-auto" style={{ maxHeight: "calc(100vh - 200px)" }}>
-                {isLoading ? (
-                  Array(10)
-                    .fill(0)
-                    .map((_, index) => <InvoiceSkeleton key={`skeleton-${index}`} />)
-                ) : filteredInvoices.length > 0 ? (
-                  filteredInvoices.map((invoice) => (
-                    <InvoiceCard
-                      key={invoice.supplierInvoiceNumber}
-                      id={invoice.supplierInvoiceNumber}
-                      invoiceType="HISTORY"
-                      invoiceDate={invoice.invoiceDate}
-                      paymentDueDate={invoice.paymentDueDate}
-                      totalValue={invoice.totalValue}
-                      status={invoice.status}
-                      onClick={() =>
-                        handleInvoiceClick(
-                          invoice.supplierInvoiceNumber,
-                          "HISTORY"
-                        )
-                      }
-                    />
-                  ))
-                ) : (
-                  <div className="flex justify-center items-center h-[40vh]">
-                    <img src={EMPTY_DATA} className="w-20 h-20" />
-                  </div>
-                )}
-                {isLoadingMore && (
-                  <div className="mt-4">
-                    {Array(5)
-                      .fill(0)
-                      .map((_, index) => (
-                        <InvoiceSkeleton key={`more-skeleton-${index}`} />
-                      ))}
-                  </div>
-                )}
-                {hasMore && !isLoading && <div ref={loaderRef} className="h-10"></div>}
-              </div>
-            </TabsContent>
+              </motion.div>
+            </AnimatePresence>
           </Tabs>
         </div>
       </div>
