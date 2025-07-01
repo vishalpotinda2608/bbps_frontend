@@ -29,18 +29,21 @@ import StepperDemo from "./components/ui/stepers/animated-onboarding-stepper";
 import StepperDemo2 from "./components/ui/stepers/animated-onboardin-steeper2";
 import CircularIndeterminate from "./components/LoadingSpinner";
 import Payment from "./pages/Payment";
+import PaymentV2 from "./pages/PaymentV2";
 
 Modal.setAppElement('#root');
 
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      refetchOnWindowFocus: false,
-      retry: 1,
-      staleTime: 5 * 60 * 1000, // 5 minutes
-    },
-  },
-});
+// export const queryClient = new QueryClient({
+//   defaultOptions: {
+//     queries: {
+//       refetchOnWindowFocus: false,
+//       retry: 1,
+//       staleTime: 5 * 60 * 1000, // 5 minutes
+//     },
+//   },
+// });
+
+export const queryClient = new QueryClient()
 
 const App = () => {
   const { isNewUser } = useAppSelector((state) => state.auth);
@@ -89,7 +92,9 @@ const App = () => {
                 <Route path="/invoice-details" element={<InvoiceDetails />} />
                 <Route path="/profile" element={<Profile />} />
                 <Route path="/po-history" element={<POHistory />} />
-                <Route path="/payment" element={<Payment />} />
+                <Route path="/payment" element={<PaymentV2 />} />
+                {/* <Route path="/payment/due-invoice/:invoiceNumber" /> */}
+                {/* <Route path="/payment/history" /> */}
                 <Route path="/po-details" element={<PODetails />} />
                 <Route path="/create-po" element={<CreatePO />} />
                 <Route path="/stepper" element={<StepperDemo2 />} />

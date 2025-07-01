@@ -1,0 +1,395 @@
+import { resolve } from "path";
+import { PAYMENT_ENDPOINTS } from "../endpoint";
+import httpClient from "./httpClient";
+import { delay } from "rxjs";
+
+export interface searchInvoice {
+  invoiceNumber: string;
+}
+
+const someDelay = async () => {
+    return new Promise((resolve) => setTimeout(resolve, 5000));
+  }
+
+const paymentService = {
+  getAllDueInvoice: async (pageNumbe: number) => {
+    try {
+      //   const response = await httpClient.get(PAYMENT_ENDPOINTS.getDueInvoice);
+      //   return response;
+      console.log("------------------------ getAllInvoice", pageNumbe);
+      const num = Math.ceil(Math.random() * 100);
+      await someDelay();
+      if (num % 2 == 0) {
+        return [
+          {
+            supplierName: "Gopal Industries Ltd",
+            invoiceNumber: "001232",
+            creationDate: "26-01-2025",
+            dueDate: "05-08-2025",
+            paymentAmount: "10000",
+          },
+          {
+            supplierName: "Text Pvt. Ltd",
+            invoiceNumber: "001265",
+            creationDate: "26-01-2025",
+            dueDate: "05-08-2025",
+            paymentAmount: "80000",
+          },
+          {
+            supplierName: "General Industries Ltd",
+            invoiceNumber: "001298",
+            creationDate: "26-01-2025",
+            dueDate: "05-08-2025",
+            paymentAmount: "10000",
+          },
+          {
+            supplierName: "Gopal Industries Ltd",
+            invoiceNumber: "001232",
+            creationDate: "26-01-2025",
+            dueDate: "05-08-2025",
+            paymentAmount: "10000",
+          },
+          {
+            supplierName: "Text Pvt. Ltd",
+            invoiceNumber: "001265",
+            creationDate: "26-01-2025",
+            dueDate: "05-08-2025",
+            paymentAmount: "80000",
+          },
+          {
+            supplierName: "General Industries Ltd",
+            invoiceNumber: "001298",
+            creationDate: "26-01-2025",
+            dueDate: "05-08-2025",
+            paymentAmount: "10000",
+          },
+          {
+            supplierName: "Gopal Industries Ltd",
+            invoiceNumber: "001232",
+            creationDate: "26-01-2025",
+            dueDate: "05-08-2025",
+            paymentAmount: "10000",
+          },
+          {
+            supplierName: "Text Pvt. Ltd",
+            invoiceNumber: "001265",
+            creationDate: "26-01-2025",
+            dueDate: "05-08-2025",
+            paymentAmount: "80000",
+          },
+          {
+            supplierName: "General Industries Ltd",
+            invoiceNumber: "001298",
+            creationDate: "26-01-2025",
+            dueDate: "05-08-2025",
+            paymentAmount: "10000",
+          },
+          {
+            supplierName: "Gopal Industries Ltd",
+            invoiceNumber: ''+Math.random(),
+            creationDate: "26-01-2025",
+            dueDate: "05-08-2025",
+            paymentAmount: "10000",
+          },
+        ];
+      } else {
+        return [
+          {
+            supplierName: "some Industries Ltd",
+            invoiceNumber: "001239",
+            creationDate: "26-01-2025",
+            dueDate: "05-08-2025",
+            paymentAmount: "10000",
+          },
+          {
+            supplierName: "some other Industries Ltd",
+            invoiceNumber: "001250",
+            creationDate: "26-01-2025",
+            dueDate: "05-08-2025",
+            paymentAmount: "10000",
+          },
+          {
+            supplierName: "some another Industries Ltd",
+            invoiceNumber: "001260",
+            creationDate: "26-01-2025",
+            dueDate: "05-08-2025",
+            paymentAmount: "10000",
+          },
+          {
+            supplierName: "some Industries Ltd",
+            invoiceNumber: "001239",
+            creationDate: "26-01-2025",
+            dueDate: "05-08-2025",
+            paymentAmount: "10000",
+          },
+          {
+            supplierName: "some other Industries Ltd",
+            invoiceNumber: "001250",
+            creationDate: "26-01-2025",
+            dueDate: "05-08-2025",
+            paymentAmount: "10000",
+          },
+          {
+            supplierName: "some another Industries Ltd",
+            invoiceNumber: "001260",
+            creationDate: "26-01-2025",
+            dueDate: "05-08-2025",
+            paymentAmount: "10000",
+          },
+          {
+            supplierName: "some Industries Ltd",
+            invoiceNumber: "001239",
+            creationDate: "26-01-2025",
+            dueDate: "05-08-2025",
+            paymentAmount: "10000",
+          },
+          {
+            supplierName: "some other Industries Ltd",
+            invoiceNumber: "001250",
+            creationDate: "26-01-2025",
+            dueDate: "05-08-2025",
+            paymentAmount: "10000",
+          },
+          {
+            supplierName: "some another Industries Ltd",
+            invoiceNumber: "001260",
+            creationDate: "26-01-2025",
+            dueDate: "05-08-2025",
+            paymentAmount: "10000",
+          },
+          {
+            supplierName: "some Industries Ltd",
+            invoiceNumber: ''+Math.random(),
+            creationDate: "26-01-2025",
+            dueDate: "05-08-2025",
+            paymentAmount: "10000",
+          },
+        ];
+      }
+    } catch (error) {
+      if (error.message) {
+        console.log(
+          "-----------------------------------############################  profile Error"
+        );
+        // throw new Error(error.message);
+        throw error.message;
+        // return null
+      } else {
+        // throw new Error("Unable to Save data in backend");
+        throw "Unable fetch user details";
+      }
+    }
+  },
+
+  searchInvoiceByNumber: async (invoiceNumber: string) => {
+    try {
+      // const response = await httpClient.get(PAYMENT_ENDPOINTS.searchInvoice);
+      //   return response;
+      return [
+        {
+          supplierName: "Text Pvt. Ltd",
+          invoiceNumber: "001265",
+          creationDate: "26-01-2025",
+          dueDate: "05-08-2025",
+          paymentAmount: "80000",
+        },
+      ];
+      //   return [];
+    } catch (error) {
+      if (error.message) {
+        console.log(
+          "-----------------------------------############################  profile Error"
+        );
+        // throw new Error(error.message);
+        throw error.message;
+        // return null
+      } else {
+        // throw new Error("Unable to Save data in backend");
+        throw "Unable to Search invoice";
+      }
+    }
+  },
+
+  getInvoiceHistory: async (pageNumbe: number) => {
+    try {
+      // const response = await httpClient.get(
+      //   PAYMENT_ENDPOINTS.getInvoiceHistory
+      // );
+      // return response;
+      console.log(
+        "--------------------------------- getInvoiceHistory",
+        pageNumbe
+      );
+      const num = Math.ceil(Math.random() * 100);
+      await someDelay();
+      if(num % 2 == 0){
+      return [
+        {
+          invoiceNumber: "001232",
+          totalInvoiceValue: "1000",
+          status: "Successful",
+          paymentDueDate: "26-01-2025",
+        },
+        {
+          invoiceNumber: "001235",
+          totalInvoiceValue: "1000",
+          status: "Pending",
+          paymentDueDate: "26-01-2025",
+        },
+        {
+          invoiceNumber: "001236",
+          totalInvoiceValue: "1000",
+          status: "Cancelled",
+          paymentDueDate: "26-01-2025",
+        },
+        {
+          invoiceNumber: "001232",
+          totalInvoiceValue: "1000",
+          status: "Successful",
+          paymentDueDate: "26-01-2025",
+        },
+        {
+          invoiceNumber: "001235",
+          totalInvoiceValue: "1000",
+          status: "Pending",
+          paymentDueDate: "26-01-2025",
+        },
+        {
+          invoiceNumber: "001236",
+          totalInvoiceValue: "1000",
+          status: "Cancelled",
+          paymentDueDate: "26-01-2025",
+        },
+        {
+          invoiceNumber: "001232",
+          totalInvoiceValue: "1000",
+          status: "Successful",
+          paymentDueDate: "26-01-2025",
+        },
+        {
+          invoiceNumber: "001235",
+          totalInvoiceValue: "1000",
+          status: "Pending",
+          paymentDueDate: "26-01-2025",
+        },
+        {
+          invoiceNumber: "001236",
+          totalInvoiceValue: "1000",
+          status: "Cancelled",
+          paymentDueDate: "26-01-2025",
+        },
+        {
+          invoiceNumber: ""+Math.random(),
+          totalInvoiceValue: "1000",
+          status: "Successful",
+          paymentDueDate: "26-01-2025",
+        },
+      ];
+    } else {
+      return [
+        {
+          invoiceNumber: "001239",
+          totalInvoiceValue: "1000",
+          status: "Successful",
+          paymentDueDate: "26-01-2025",
+        },
+        {
+          invoiceNumber: "001235",
+          totalInvoiceValue: "1000",
+          status: "Pending",
+          paymentDueDate: "26-01-2025",
+        },
+        {
+          invoiceNumber: "001236",
+          totalInvoiceValue: "1000",
+          status: "Cancelled",
+          paymentDueDate: "26-01-2025",
+        },
+        {
+          invoiceNumber: "001232",
+          totalInvoiceValue: "1000",
+          status: "Successful",
+          paymentDueDate: "26-01-2025",
+        },
+        {
+          invoiceNumber: "001235",
+          totalInvoiceValue: "1000",
+          status: "Pending",
+          paymentDueDate: "26-01-2025",
+        },
+        {
+          invoiceNumber: "001236",
+          totalInvoiceValue: "1000",
+          status: "Cancelled",
+          paymentDueDate: "26-01-2025",
+        },
+        {
+          invoiceNumber: "001232",
+          totalInvoiceValue: "1000",
+          status: "Successful",
+          paymentDueDate: "26-01-2025",
+        },
+        {
+          invoiceNumber: "001235",
+          totalInvoiceValue: "1000",
+          status: "Pending",
+          paymentDueDate: "26-01-2025",
+        },
+        {
+          invoiceNumber: "001236",
+          totalInvoiceValue: "1000",
+          status: "Cancelled",
+          paymentDueDate: "26-01-2025",
+        },
+        {
+          invoiceNumber: ""+Math.random(),
+          totalInvoiceValue: "1000",
+          status: "Successful",
+          paymentDueDate: "26-01-2025",
+        },
+      ];
+    }
+    } catch (error) {
+      if (error.message) {
+        console.log(
+          "-----------------------------------############################  profile Error"
+        );
+        // throw new Error(error.message);
+        throw error.message;
+        // return null
+      } else {
+        // throw new Error("Unable to Save data in backend");
+        throw "Unable to Search invoice";
+      }
+    }
+  },
+  searchInvoiceHistory: async (invoiceNumber: string) => {
+    try {
+      // const response = await httpClient.get(PAYMENT_ENDPOINTS.searchInvoiceHistory);
+      //   return response;
+      return [
+        {
+          invoiceNumber: "001232",
+          totalInvoiceValue: "1000",
+          status: "Successful",
+          paymentDueDate: "26-01-2025",
+        },
+      ];
+      //   return [];
+    } catch (error) {
+      if (error.message) {
+        console.log(
+          "-----------------------------------############################  profile Error"
+        );
+        // throw new Error(error.message);
+        throw error.message;
+        // return null
+      } else {
+        // throw new Error("Unable to Save data in backend");
+        throw "Unable to Search invoice";
+      }
+    }
+  },
+};
+
+export default paymentService;

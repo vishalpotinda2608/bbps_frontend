@@ -1,0 +1,481 @@
+import React, { useState, useRef, useEffect } from "react";
+import InvoiceCardSkeleton from "./InvoiceCardSkeleton";
+import InvoiceHistoryCardSkeleton from "./invoiceHistoryCardSkeleton";
+
+const SwipeableTabs = ({
+  cards,
+  activeTab,
+  setActiveTab,
+  handleDueInvoice,
+  handleInvoiceHistory,
+  isFetching,
+}: {
+  cards: any;
+  activeTab: string;
+  setActiveTab: (currActi: string) => void;
+  handleDueInvoice: () => void;
+  handleInvoiceHistory: () => void;
+  isFetching: boolean;
+}) => {
+  //   const [activeTab, setActiveTab] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+  const [startX, setStartX] = useState(0);
+  const [translateX, setTranslateX] = useState(0);
+  const containerRef = useRef(null);
+  const currIndexValu = cards.findIndex((valu) => valu.title == activeTab);
+  const dueInvoiceLastElementRef = useRef(null);
+  const invoiceHistoryLastElementRef = useRef(null);
+  const [isTriggeringEvent, setIsTriggeringEvent] = useState(false);
+  //   const tabs = [
+  //     {
+  //       id: 0,
+  //       title: "Featured",
+  //       cards: [
+  //         {
+  //           id: 1,
+  //           title: "Amazing Product",
+  //           description: "This is an incredible product with amazing features",
+  //           price: "$99",
+  //           image: "🎯",
+  //         },
+  //         {
+  //           id: 2,
+  //           title: "Cool Gadget",
+  //           description: "A revolutionary gadget that will change your life",
+  //           price: "$149",
+  //           image: "📱",
+  //         },
+  //         {
+  //           id: 3,
+  //           title: "Awesome Item",
+  //           description: "An awesome item with premium quality materials",
+  //           price: "$79",
+  //           image: "⭐",
+  //         },
+  //         {
+  //           id: 4,
+  //           title: "Premium Tool",
+  //           description: "Professional-grade tool for serious users",
+  //           price: "$199",
+  //           image: "🔧",
+  //         },
+  //         {
+  //           id: 5,
+  //           title: "Smart Device",
+  //           description: "Intelligent device with AI capabilities",
+  //           price: "$299",
+  //           image: "🤖",
+  //         },
+  //         {
+  //           id: 6,
+  //           title: "Luxury Watch",
+  //           description: "Elegant timepiece with Swiss movement",
+  //           price: "$599",
+  //           image: "⌚",
+  //         },
+  //       ],
+  //     },
+  //     {
+  //       id: 1,
+  //       title: "Popular",
+  //       cards: [
+  //         {
+  //           id: 7,
+  //           title: "Trending Now",
+  //           description: "The hottest item everyone is talking about",
+  //           price: "$129",
+  //           image: "🔥",
+  //         },
+  //         {
+  //           id: 8,
+  //           title: "Best Seller",
+  //           description: "Our number one selling product this month",
+  //           price: "$89",
+  //           image: "🏆",
+  //         },
+  //         {
+  //           id: 9,
+  //           title: "Customer Favorite",
+  //           description: "Highly rated by thousands of customers",
+  //           price: "$159",
+  //           image: "❤️",
+  //         },
+  //         {
+  //           id: 10,
+  //           title: "Editor's Choice",
+  //           description: "Handpicked by our expert team",
+  //           price: "$249",
+  //           image: "✨",
+  //         },
+  //         {
+  //           id: 11,
+  //           title: "Limited Edition",
+  //           description: "Exclusive item with limited availability",
+  //           price: "$399",
+  //           image: "💎",
+  //         },
+  //         {
+  //           id: 12,
+  //           title: "New Arrival",
+  //           description: "Fresh from the manufacturer",
+  //           price: "$179",
+  //           image: "🎉",
+  //         },
+  //       ],
+  //     },
+  //   ];
+
+  console.log(
+    "--------------------##################### isEvent Triggered",
+    isTriggeringEvent
+  );
+
+  if (isTriggeringEvent) {
+    console.log(
+      "-----------------------------************************** The Event Is Triggering",
+      isTriggeringEvent
+    );
+  }
+
+  const handleTouchStart = (e) => {
+    setIsDragging(true);
+    setStartX(e.touches[0].clientX);
+  };
+
+  const handleMouseDown = (e) => {
+    e.preventDefault();
+    setIsDragging(true);
+    setStartX(e.clientX);
+  };
+
+  const handleTouchMove = (e) => {
+    if (!isDragging) return;
+    const currentX = e.touches[0].clientX;
+    const diff = currentX - startX;
+    setTranslateX(Math.max(-100, Math.min(100, diff)));
+  };
+
+  const handleMouseMove = (e) => {
+    if (!isDragging) return;
+    const currentX = e.clientX;
+    const diff = currentX - startX;
+    setTranslateX(Math.max(-100, Math.min(100, diff)));
+  };
+
+  const handleEnd = () => {
+    if (!isDragging) return;
+    setIsDragging(false);
+
+    if (Math.abs(translateX) > 50) {
+      const indexValu = cards.findIndex((valu) => valu.title == activeTab);
+      console.log("------------------ index Value Is", indexValu);
+      if (translateX < 0 && indexValu < cards.length - 1) {
+        setActiveTab(cards[indexValu + 1].title);
+      } else if (translateX > 0 && indexValu > 0) {
+        setActiveTab(cards[indexValu - 1].title);
+      }
+    }
+
+    setTranslateX(0);
+  };
+
+  useEffect(() => {
+    const handleMouseUp = () => handleEnd();
+    const handleMouseMoveGlobal = (e) => handleMouseMove(e);
+
+    if (isDragging) {
+      document.addEventListener("mousemove", handleMouseMoveGlobal);
+      document.addEventListener("mouseup", handleMouseUp);
+    }
+
+    return () => {
+      document.removeEventListener("mousemove", handleMouseMoveGlobal);
+      document.removeEventListener("mouseup", handleMouseUp);
+    };
+  }, [isDragging, translateX, activeTab]);
+
+  useEffect(() => {
+    // if (!dueInvoiceLastElementRef.current) return;
+
+    // console.log('---------------------------- lastElementRef',dueInvoiceLastElementRef)
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            if (entry.target == dueInvoiceLastElementRef.current) {
+              console.log("🅰️ End of List A");
+              handleDueInvoice();
+            } else if (entry.target == invoiceHistoryLastElementRef.current) {
+              console.log("🅱️ End of List B");
+              handleInvoiceHistory();
+            }
+          }
+        });
+        // if (entry.isIntersecting) {
+        //   console.log("🚀 Last card is visible!");
+        //   // Load more or trigger event
+        // }
+      },
+      {
+        root: null, // or scroll container if not window
+        threshold: 0.1,
+      }
+    );
+
+    // observer.observe(lastElementRef.current);
+    if (dueInvoiceLastElementRef.current)
+      observer.observe(dueInvoiceLastElementRef.current);
+    if (invoiceHistoryLastElementRef.current)
+      observer.observe(invoiceHistoryLastElementRef.current);
+
+    return () => observer.disconnect();
+  }, [cards]);
+
+  // const Card = ({ card }) => (
+  //   <div className="bg-white rounded-xl shadow-md hover:shadow-lg transition-all duration-300 p-6 min-w-0 transform hover:scale-105 border border-gray-100">
+  //     <div className="text-4xl mb-4 text-center">{card.image}</div>
+  //     <h3 className="text-xl font-bold text-gray-800 mb-2">{card.title}</h3>
+  //     <p className="text-gray-600 mb-4 text-sm leading-relaxed">
+  //       {card.description}
+  //     </p>
+  //     <div className="flex justify-between items-center">
+  //       <span className="text-2xl font-bold text-blue-600">{card.price}</span>
+  //       <button className="bg-gradient-to-r from-blue-500 to-purple-600 text-white px-4 py-2 rounded-lg hover:from-blue-600 hover:to-purple-700 transition-all duration-200 transform hover:scale-105 shadow-md">
+  //         Add to Cart
+  //       </button>
+  //     </div>
+  //   </div>
+  // );
+
+  return (
+    <div
+      className="WebkitUserDrag:none userSelect:none min-h-screen"
+      draggable={false}
+      onDragStart={(e) => e.preventDefault()}
+    >
+      {/* <div className="absolute inset-0 overflow-y-auto"> */}
+        {/* <div className="min-h-screen px-4 py-6"> */}
+          {/* Tab Headers */}
+          {/* <div className="flex justify-center mb-8">
+        <div className="bg-white rounded-full p-1 shadow-lg border border-gray-200">
+          {cards.map((tab, index) => (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(index)}
+              className={`px-8 py-3 rounded-full font-semibold transition-all duration-300 relative ${
+                activeTab === index
+                  ? "bg-gradient-to-r from-blue-500 to-purple-600 text-white shadow-md transform scale-105"
+                  : "text-gray-600 hover:text-gray-800 hover:bg-gray-50"
+              }`}
+            >
+              {tab.title}
+            </button>
+          ))}
+        </div>
+      </div> */}
+
+          {/* Swipe Indicator */}
+          {/* <div className="text-center mb-6">
+        <p className="text-gray-500 text-sm">
+          👆 Tap tabs above or swipe left/right to switch
+        </p>
+      </div> */}
+
+          {/* Tab Content Container */}
+          <div
+            ref={containerRef}
+            // className="relative overflow-hidden rounded-2xl bg-white/30 backdrop-blur-sm border border-white/20 shadow-xl"
+            className="bg-white/30 mt-[5rem] overflow-hidden border border-white/20 min-h-screen"
+            onTouchStart={handleTouchStart}
+            onTouchMove={handleTouchMove}
+            onTouchEnd={handleEnd}
+            onMouseDown={handleMouseDown}
+            style={{ touchAction: "pan-y" }}
+          >
+            <div
+              className="flex transition-transform duration-300 ease-out h-full"
+              style={{
+                transform: `translateX(${
+                  -currIndexValu * 100 + translateX * 0.3
+                }%)`,
+                // height: '700px',
+                cursor: isDragging ? "grabbing" : "grab",
+              }}
+            >
+              <div className="w-full flex-shrink-0 h-full bg-red-500 overflow-hidden">
+                <div
+                  // ref={usersScrollRef}
+                  className="h-full overflow-y-auto p-6"
+                >
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-1">
+                    {/* This below line is commented */}
+                    {/* {...tab.cards} */}
+                    {/* This above line is commented */}
+                    {cards[0].cards.map((card, index) => (
+                      <div
+                        key={index}
+                        ref={
+                          index == cards[0].cards.length - 1
+                            ? cards[0].title == "Due Invoice"
+                              ? dueInvoiceLastElementRef
+                              : invoiceHistoryLastElementRef
+                            : null
+                        }
+                      >
+                        {card}
+                      </div>
+                    ))}
+                  </div>
+
+                  {isFetching && activeTab == "Due Invoice" ? (
+                    <div className="w-full flex-shrink-0 px-8 mt-0">
+                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-1">
+                        <InvoiceCardSkeleton />
+                      </div>
+                    </div>
+                  ) : null}
+                </div>
+
+                {/* {cards.map((tab, tabIndex) => (
+            <div key={tab.id} className="w-full flex-shrink-0 px-8 pt-8">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-1 overflow:hidden"> */}
+                {/* This below line is commented */}
+                {/* {...tab.cards} */}
+                {/* This above line is commented */}
+                {/* {tab.cards.map((card, index) => (
+                  <div
+                    key={index}
+                    ref={
+                      index == tab.cards.length - 1
+                        ? tab.title == "Due Invoice"
+                          ? dueInvoiceLastElementRef
+                          : invoiceHistoryLastElementRef
+                        : null
+                    }
+                  >
+                    {card}
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))} */}
+              </div>
+
+              <div className="w-full flex-shrink-0 h-full bg-green-500 overflow-hidden">
+                <div
+                  // ref={usersScrollRef}
+                  className="h-full overflow-y-auto p-6"
+                >
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-1">
+                    {/* This below line is commented */}
+                    {/* {...tab.cards} */}
+                    {/* This above line is commented */}
+                    {cards[1].cards.map((card, index) => (
+                      <div
+                        key={index}
+                        ref={
+                          index == cards[1].cards.length - 1
+                            ? cards[1].title == "Due Invoice"
+                              ? dueInvoiceLastElementRef
+                              : invoiceHistoryLastElementRef
+                            : null
+                        }
+                      >
+                        {card}
+                      </div>
+                    ))}
+                  </div>
+
+                  {isFetching && activeTab == "History" ? (
+                    <div className="w-full flex-shrink-0 px-8 mt-0">
+                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-1">
+                        <InvoiceHistoryCardSkeleton />
+                      </div>
+                    </div>
+                  ) : null}
+                </div>
+
+                {/* {cards.map((tab, tabIndex) => (
+            <div key={tab.id} className="w-full flex-shrink-0 px-8 pt-8">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-1 overflow:hidden"> */}
+                {/* This below line is commented */}
+                {/* {...tab.cards} */}
+                {/* This above line is commented */}
+                {/* {tab.cards.map((card, index) => (
+                  <div
+                    key={index}
+                    ref={
+                      index == tab.cards.length - 1
+                        ? tab.title == "Due Invoice"
+                          ? dueInvoiceLastElementRef
+                          : invoiceHistoryLastElementRef
+                        : null
+                    }
+                  >
+                    {card}
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))} */}
+              {/* </div> */}
+            </div>
+
+            {/* Swipe Overlay */}
+            {isDragging && (
+              <div className="absolute inset-0 bg-black/5 pointer-events-none" />
+            )}
+          </div>
+
+          {/* Tab Indicators */}
+          {/* <div className="flex justify-center mt-8">
+        <div className="flex space-x-2">
+          {tabs.map((_, index) => (
+            <div
+              key={index}
+              className={`w-3 h-3 rounded-full transition-all duration-300 ${
+                activeTab === index
+                  ? 'bg-gradient-to-r from-blue-500 to-purple-600 shadow-md'
+                  : 'bg-gray-300'
+              }`}
+            />
+          ))}
+        </div>
+      </div> */}
+
+          {/* Navigation Arrows */}
+          {/* <div className="flex justify-between items-center mt-8">
+        <button
+          onClick={() => setActiveTab(Math.max(0, activeTab - 1))}
+          disabled={activeTab === 0}
+          className={`flex items-center space-x-2 px-6 py-3 rounded-full font-semibold transition-all duration-300 ${
+            activeTab === 0
+              ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
+              : 'bg-gradient-to-r from-blue-500 to-purple-600 text-white hover:from-blue-600 hover:to-purple-700 shadow-md hover:scale-105'
+          }`}
+        >
+          <span>←</span>
+          <span>Previous</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab(Math.min(tabs.length - 1, activeTab + 1))}
+          disabled={activeTab === tabs.length - 1}
+          className={`flex items-center space-x-2 px-6 py-3 rounded-full font-semibold transition-all duration-300 ${
+            activeTab === tabs.length - 1
+              ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
+              : 'bg-gradient-to-r from-blue-500 to-purple-600 text-white hover:from-blue-600 hover:to-purple-700 shadow-md hover:scale-105'
+          }`}
+        >
+          <span>Next</span>
+          <span>→</span>
+        </button>
+      </div> */}
+          {/* {isTriggeringEvent && <p>Triggered Event</p>} */}
+        {/* </div> */}
+      </div>
+    </div>
+  );
+};
+
+export default SwipeableTabs;

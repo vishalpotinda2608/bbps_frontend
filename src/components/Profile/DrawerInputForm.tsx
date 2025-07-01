@@ -1,3 +1,4 @@
+import { NewGroupFields } from "@/constants/ProfileBusinessDetalis";
 import DownCaretIcon from "../ui/down-caret";
 import {
   Drawer,
@@ -29,6 +30,7 @@ const DrawerInputForm = ({
   return (
     // <Drawer open={addressTypeDrawer} onOpenChange={setAddressTypeDrawer}>
     <div>
+      {Object.keys(NewGroupFields).includes(label) ? <label className="block font-semibold mb-1 text-[15px] px-4">{NewGroupFields[label]}</label> : null}
       <label className="block font-semibold mb-1 text-[15px] px-4">
         {label}
         <span className="text-[#ea384c] ml-1">*</span>

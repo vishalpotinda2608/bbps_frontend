@@ -43,6 +43,23 @@ export interface BankAccount {
   defaultAccount: boolean;
 }
 
+export interface EditProfile {
+  brandName: string;
+  addressType: string;
+  addressLine1: string;
+  addressLine2: string;
+  city: string;
+  state: string;
+  country: string;
+  pincode: string;
+  businessVpa: string;
+  accountType: string;
+  ifsc: string;
+  accountNumber: string;
+  beneficiaryName: string;
+  alternateContNum: string;
+}
+
 const profileService = {
   editBusinessDetails: async (businessDetails: BusinessDetails) => {
     try {
@@ -156,6 +173,28 @@ const profileService = {
       }
     }
   },
+
+  editProfile: async (editProfile: EditProfile) => {
+     try {
+        // const response = await httpClient.put(
+        //   PROFILE_ENDPOINTS.editProfile,
+        //   editProfile
+        // );
+        console.log('------------------ editProfilePayload',editProfile)
+      // return null;
+      //   return response.data;
+    } catch (error) {
+      if (error.message) {
+        console.log(
+          "-----------------------------------############################  "
+        );
+        throw error.message;
+        // return null
+      } else {
+        throw "Unable to Save data in backend";
+      }
+    }
+  }
 };
 
 export default profileService;

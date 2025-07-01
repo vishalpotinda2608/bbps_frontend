@@ -1,4 +1,10 @@
-import { updateAddress, updateBankAccountDetails, updateBusinessDetails, updateBusinessIdentifier, updateOtherDetails } from "@/store/slices/onboardingSlice";
+import {
+  updateAddress,
+  updateBankAccountDetails,
+  updateBusinessDetails,
+  updateBusinessIdentifier,
+  updateOtherDetails,
+} from "@/store/slices/onboardingSlice";
 import {
   BUSINESS_TYPE_OPTIONS,
   LINE_OF_BUSINESS_OPTIONS,
@@ -79,7 +85,7 @@ export const REGEX_PATTERN = {
   primaryEmail: EMAIL_REGEX,
   cin: CIN_REGEX,
   din: DIN_REGEX,
-  city: ALPHABET_REGEX
+  city: ALPHABET_REGEX,
 };
 
 export const DrawerFields = [
@@ -111,7 +117,7 @@ export const dispatchName = {
   address: updateAddress,
   bankAccountDetails: updateBankAccountDetails,
   otherDetails: updateOtherDetails,
-}
+};
 
 export const isRequiredFields = [
   "legalBusinessName",
@@ -129,8 +135,8 @@ export const isRequiredFields = [
   "ifsc",
   "accountNumber",
   "beneficiaryName",
-  "primaryEmail"
-]
+  "primaryEmail",
+];
 
 export const DrawerFieldAllVals = {
   businessType: BUSINESS_TYPE_OPTIONS,
@@ -141,3 +147,25 @@ export const DrawerFieldAllVals = {
   state: STATE_OPTIONS,
   typeOfAccount: accountTypeOptions,
 };
+
+export const EditableFields = {
+  brandName:'businessDetails',
+  addressType: "address",
+  addressLine1: "address",
+  addressLine2: "address",
+  city: "address",
+  state: "address",
+  country: "address",
+  pincode: "address",
+  businessVpa: "bankAccountDetails",
+  typeOfAccount: "bankAccountDetails",
+  ifsc: "bankAccountDetails",
+  accountNumber: "bankAccountDetails",
+  beneficiaryName: "bankAccountDetails",
+  alternateContNum: "otherDetails",
+};
+
+export const NewGroupFields = {
+  "Address Type": "Address",
+  "Business VPA": "Bank Account"
+}

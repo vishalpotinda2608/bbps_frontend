@@ -45,7 +45,7 @@ const InvoiceCard: React.FC<InvoiceCardProps> = ({
       CANCELLED: [CANCELLED_ICON, "#E21B1B"],
       REJECTED: [CANCELLED_ICON, "#E21B1B"],
       Closed: [CIRCLE_CHECK, "#02AE47"],
-      CREATED:[CIRCLE_CHECK, "#02AE47"],
+      CREATED: [CIRCLE_CHECK, "#02AE47"],
       "SENT TO BUYER": [SENT_ICON, "#568EFF"],
       "UNDER REVIEW": [WARNING_ICON, "#F6DD00"],
       Abandoned: [WARNING_ICON, "#F6DD00"],
@@ -265,6 +265,7 @@ const Invoice = () => {
           onMouseDown={onMouseDown}
           onMouseMove={onMouseMove}
           onMouseUp={onMouseUp}
+          // onWheel={onWheel}
           className="select-none"
         >
           <Tabs

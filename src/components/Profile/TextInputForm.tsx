@@ -1,3 +1,4 @@
+import { NewGroupFields } from "@/constants/ProfileBusinessDetalis";
 import { ValidatedInput } from "../ui/validated-input";
 
 const TextInputForm = ({
@@ -25,6 +26,7 @@ const TextInputForm = ({
   console.log("----------------------############## RegExp ", pattern)
   return (
     <div>
+      {Object.keys(NewGroupFields).includes(label) ? <label className="block font-semibold mb-1 text-[15px] px-4">{NewGroupFields[label]}</label> : null}
       <label className="font-semibold pl-4">{label}</label>{isRequired ? <span className="text-[#ea384c] ml-1">*</span>: null }
       <ValidatedInput
         className="bg-[#F3F3F3] text-[#222] my-2 mx-4 w-[90%] placeholder:text"

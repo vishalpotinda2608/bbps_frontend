@@ -47,7 +47,16 @@ const PROFILE_ENDPOINTS = {
   editBusinessIdentifier: BASE_URL + "onboard/edit-business-identifier",
   editBusinessAddress: BASE_URL + "onboard/edit-address",
   editAccountInfo: BASE_URL + "onboard/edit-account-info",
-  editOtherDeatils: BASE_URL + "apiPending"
+  editOtherDeatils: BASE_URL + "apiPending",
+  editProfile: BASE_URL + ""
+}
+
+const PAYMENT_ENDPOINTS = {
+  getDueInvoice: BASE_URL + "",
+  getInvoiceDetails: BASE_URL + "",
+  searchInvoice: BASE_URL + "",
+  getInvoiceHistory: BASE_URL + "",
+  searchInvoiceHistory: BASE_URL + "",
 }
 
 export {
@@ -57,5 +66,6 @@ export {
   INVOICE_ENDPOINTS,
   PURCHASE_ORDER_ENDPOINTS,
   AUTH_TOKEN,
-  PROFILE_ENDPOINTS
+  PROFILE_ENDPOINTS,
+  PAYMENT_ENDPOINTS
 };

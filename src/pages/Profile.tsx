@@ -26,6 +26,7 @@ import EditProfile from "@/components/Profile/EditProfile";
 import { PROFILE_ENDPOINTS } from "@/services/endpoint";
 import profileService from "@/services/api/profileService";
 import profileHandleApiRequest from "@/services/api/profileHandleApiRequest";
+import EditProfileV2 from "@/components/Profile/EditProfileV2";
 
 const NUMBER_OF_STAGES = 5;
 
@@ -337,12 +338,12 @@ const Profile = () => {
               <img src={EDIT} style={{ height: "16px" }} />
               <span className="ml-1">Edit Profile</span>
             </button>
-            <EditProfile
+            <EditProfileV2
               drawerState={isEdit}
               setDrawerState={setIsEdit}
-              editPage={currentStage}
-              apiEndPoints={EditApi}
-              businId = {businessDetails.businessId}
+              // editPage={currentStage}
+              // apiEndPoints={EditApi}
+              // businId = {businessDetails.businessId}
             />
             <Link
               to=""
