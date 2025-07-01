@@ -15,6 +15,12 @@ const dashboardService = {
     return response.data;
   },
 
+    // Get Dashboard service
+  getInvoiceCount: async () => {
+    const response = await httpClient.get(DASHBOARD_ENDPOINTS.getInvoiceCount);
+    return response.data;
+  },
+
   
 };
 

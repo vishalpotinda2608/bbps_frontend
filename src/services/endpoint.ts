@@ -62,12 +62,11 @@ const PROFILE_ENDPOINTS = {
 }
 
 const DASHBOARD_ENDPOINTS={
-  getProformaInvoiceCount:BASE_URL+'getProformaInvoiceCounts',
-  getInvoiceCount:BASE_URL+'getInvoiceCount',
   getPayoutDetails:BASE_URL+'payments/summary?buyerId=',
   getPurchaseOrderCount:BASE_URL+'purchaseOrder/count',
-  getAllDuePayout:BASE_URL+'getAllDuePayment',
-  getLastTransaction:BASE_URL+'getLastTransaction'
+  getInvoiceCount:BASE_URL+'invoice/count',
+
+  getProformaInvoiceCount:BASE_URL+'getProformaInvoiceCounts',
 }
 
 export {
