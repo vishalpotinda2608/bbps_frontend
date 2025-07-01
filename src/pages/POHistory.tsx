@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import PageLayout from "../components/PageLayout";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
@@ -14,55 +14,32 @@ import { useNavigate } from "react-router-dom";
 import CalendarModal from "@/components/ui/CalenderModel";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { CALENDER, EDIT, RELOAD_ICON, SEARCH_ICON } from "@/constants/images";
-
-interface PurchaseOrder {
-  id: string;
-  date: string;
-  value: number;
-  status: string;
-}
-
-const MOCK_POS: PurchaseOrder[] = [
-  {
-    id: "PO2024003",
-    date: "26 - 01 - 2025",
-    value: 3000.0,
-    status: "Under Review",
-  },
-  {
-    id: "PO2024002",
-    date: "26 - 01 - 2025",
-    value: 2800.0,
-    status: "PO Accepted",
-  },
-  {
-    id: "PO2024001",
-    date: "26 - 01 - 2025",
-    value: 2600.0,
-    status: "PO Accepted",
-  },
-  {
-    id: "PO2024000",
-    date: "26 - 01 - 2025",
-    value: 2000.0,
-    status: "PO Accepted",
-  },
-];
+import { purchaseOrderService } from "@/services";
+import ListSupplierSkeleton from "@/components/ui/skeleton/ListSupplierSkeleton";
+import Empty from "@/components/ui/empty";
+import { useAppDispatch } from "@/store/hooks";
+import { resetPurchaseOrder, updateIsEdit } from "@/store/slices/purchaseOrderSlice";
 
 const POHistory = () => {
   const navigate = useNavigate();
-
-  const [selectedPO, setSelectedPO] = useState<string | null>(null);
+  const dispatch = useAppDispatch();
   const [isCalender, setIsCalender] = useState(false);
   const [activeTab, setActiveTab] = useState("active");
   const tabsRef = useRef<HTMLDivElement>(null);
   const [touchStart, setTouchStart] = useState<number | null>(null);
   const [touchEnd, setTouchEnd] = useState<number | null>(null);
+  const [purchaseActiveOrders, setPurchaseActiveOrders] = useState([]);
+  const [purchaseAllOrders, setPurchaseAllOrders] = useState([]);
+  const [isSkeleton, setIsSkeleton] = useState(false);
+  const [page, setPage] = useState(0);
+  const [size, setSize] = useState(10);
 
   const openCalender = () => setIsCalender(true);
   const closeCalender = () => setIsCalender(false);
 
   const handleCreatePO = () => {
+    dispatch(updateIsEdit(false));
+    dispatch(resetPurchaseOrder())
     navigate("/create-po");
   };
 
@@ -132,10 +109,47 @@ const POHistory = () => {
       e.preventDefault();
       if (e.deltaX > 0 && activeTab === "active") {
         setActiveTab("completed");
+        getAllPurchaseOrder();
       } else if (e.deltaX < 0 && activeTab === "completed") {
         setActiveTab("active");
+        getActivePurchaseOrder();
       }
     }
+  };
+
+  useEffect(() => {
+    if (activeTab === "active") {
+      getActivePurchaseOrder();
+    } else if (activeTab === "completed") {
+      getAllPurchaseOrder();
+    }
+  }, [activeTab]);
+
+  const getActivePurchaseOrder = async () => {
+    setIsSkeleton(true);
+    setTimeout(async () => {
+      const response = await purchaseOrderService.getActivePurchaseOrder(
+        "supplier12",
+        page,
+        size
+      );
+      setPurchaseActiveOrders(response.data.responseList);
+      setIsSkeleton(false);
+    }, 2000);
+  };
+
+  const getAllPurchaseOrder = async () => {
+    setIsSkeleton(true);
+    setTimeout(async () => {
+      const response = await purchaseOrderService.getAllPurchaseOrder(
+        "supplier12",
+        page,
+        size
+      );
+      console.log(response);
+      setPurchaseAllOrders(response.data.responseList);
+      setIsSkeleton(false);
+    }, 2000);
   };
 
   return (
@@ -217,62 +231,62 @@ const POHistory = () => {
                 </div>
               </div>
 
-              <div className="space-y-4">
-                {MOCK_POS.map((po) => (
-                  <div
-                    key={po.id}
-                    onClick={() => handleEditPO(po.id)}
-                    className={`rounded-[15px] p-4 shadow cursor-pointer relative`}
-                  >
-                    <div>
-                      <div className="cursor-pointer flex justify-between">
-                        <div className="flex justify-between">
-                          <div className="font-medium">{po.id}</div>
-                        </div>
+              {!isSkeleton ? (
+                <div className="space-y-4">
+                  {purchaseActiveOrders.length > 0 ? (
+                    purchaseActiveOrders.map((po) => (
+                      <div
+                        key={po.buyerPONumber}
+                        onClick={() => handleEditPO(po.buyerPONumber)}
+                        className={`rounded-[15px] p-4 shadow cursor-pointer relative`}
+                      >
+                        <div>
+                          <div className="cursor-pointer flex justify-between">
+                            <div className="flex justify-between">
+                              <div className="font-medium">
+                                {po.buyerPONumber}
+                              </div>
+                            </div>
 
-                        <div className="flex justify-between ">
-                          <p className="font-sm mr-1">{po.date}</p>
-                          <img
-                            src={EDIT}
-                            className=" ml-1 h-5 w-5 text-[#09A0DC]"
-                          />
-                        </div>
-                      </div>
-                    </div>
-                    <div className="flex justify-between items-start mt-2">
-                      <div>
-                        <div className="text-sm text-gray-600">
-                          Total PO Value
-                        </div>
-                        <div className="font-medium mt-1">
-                          ₹ {po.value.toFixed(2)}
-                        </div>
-                      </div>
-                      <div className="">
-                        <div className="text-sm text-gray-600">Status</div>
-                        {po.status == "PO Accepted" && (
-                          <div className=" flex items-center font-medium mt-1 ">
-                            <CircleCheck
-                              fill="#02AE47"
-                              className="text-[#fff] w-5 h-5"
-                            />
-                            <p className="ml-1 text-[#02AE47]">{po.status}</p>
+                            <div className="flex justify-between ">
+                              <p className="font-sm mr-1">{po.orderDate}</p>
+                              {/* <img
+                              src={EDIT}
+                              className=" ml-1 h-5 w-5 text-[#09A0DC]"
+                            /> */}
+                            </div>
                           </div>
-                        )}
-                        {po.status == "Under Review" && (
-                          <div className="flex items-center font-medium mt-1 text-[#fff]">
-                            <CircleAlert
-                              fill="#F6DD00"
-                              className="text-[##fff] w-5 h-5"
-                            />
-                            <p className="ml-1 text-[#F6DD00]">{po.status}</p>
+                        </div>
+                        <div className="flex justify-between items-start mt-2">
+                          <div>
+                            <div className="text-sm text-gray-600">
+                              Total PO Value
+                            </div>
+                            <div className="font-medium mt-1">
+                              ₹ {po.totalPOValue || 0}
+                            </div>
                           </div>
-                        )}
+                          <div className="">
+                            <div className="text-sm text-gray-600">Status</div>
+
+                            <div className=" flex items-center font-medium mt-1 ">
+                              <CircleCheck
+                                fill="#02AE47"
+                                className="text-[#fff] w-5 h-5"
+                              />
+                              <p className="ml-1 text-[#02AE47]">{po.status}</p>
+                            </div>
+                          </div>
+                        </div>
                       </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
+                    ))
+                  ) : (
+                    <Empty />
+                  )}
+                </div>
+              ) : (
+                <ListSupplierSkeleton />
+              )}
             </TabsContent>
 
             <TabsContent
@@ -294,7 +308,7 @@ const POHistory = () => {
                   />
                   <Input
                     className="pl-10 bg-gray-50"
-                    placeholder="Search PO Number"
+                    placeholder="Search Purchase Order No."
                   />
                 </div>
                 <div className="ml-1">
@@ -307,62 +321,76 @@ const POHistory = () => {
                 </div>
               </div>
 
-              <div className="space-y-4">
-                {MOCK_POS.map((po) => (
-                  <div
-                    key={po.id}
-                    onClick={() => handleEditPO(po.id)}
-                    className={`rounded-[15px] p-4 shadow cursor-pointer relative`}
-                  >
-                    <div>
-                      <div className="cursor-pointer flex justify-between">
-                        <div className="flex justify-between">
-                          <div className="font-medium">{po.id}</div>
-                        </div>
+              {!isSkeleton ? (
+                <div className="space-y-4">
+                  {purchaseAllOrders.length > 0 ? (
+                    purchaseAllOrders.map((po) => (
+                      <div
+                        key={po.buyerPONumber}
+                        onClick={() => handleEditPO(po.buyerPONumber)}
+                        className={`rounded-[15px] p-4 shadow cursor-pointer relative`}
+                      >
+                        <div>
+                          <div className="cursor-pointer flex justify-between">
+                            <div className="flex justify-between">
+                              <div className="font-medium">
+                                {po.buyerPONumber}
+                              </div>
+                            </div>
 
-                        <div className="flex justify-between ">
-                          <p className="font-sm mr-1">{po.date}</p>
-                          <img
-                            src={EDIT}
-                            className=" ml-1 h-5 w-5 text-[#09A0DC]"
-                          />
-                        </div>
-                      </div>
-                    </div>
-                    <div className="flex justify-between items-start mt-2">
-                      <div>
-                        <div className="text-sm text-gray-600">
-                          Total PO Value
-                        </div>
-                        <div className="font-medium mt-1">
-                          ₹ {po.value.toFixed(2)}
-                        </div>
-                      </div>
-                      <div className="">
-                        <div className="text-sm text-gray-600">Status</div>
-                        {po.status == "PO Accepted" && (
-                          <div className=" flex items-center font-medium mt-1 ">
-                            <CircleCheck
-                              fill="#02AE47"
-                              className="text-[#fff] w-5 h-5"
-                            />
-                            <p className="ml-1 text-[#02AE47]">{po.status}</p>
+                            <div className="flex justify-between ">
+                              <p className="font-sm mr-1">{po.orderDate}</p>
+                              {/* <img
+                              src={EDIT}
+                              className=" ml-1 h-5 w-5 text-[#09A0DC]"
+                            /> */}
+                            </div>
                           </div>
-                        )}
-                        {po.status == "Under Review" && (
-                          <div className="flex items-center font-medium mt-1 text-[#fff]">
-                            <CircleAlert
-                              fill="#F6DD00"
-                              className="text-[##fff] w-5 h-5"
-                            />
-                            <p className="ml-1 text-[#F6DD00]">{po.status}</p>
+                        </div>
+                        <div className="flex justify-between items-start mt-2">
+                          <div>
+                            <div className="text-sm text-gray-600">
+                              Total PO Value
+                            </div>
+                            <div className="font-medium mt-1">
+                              ₹ {po.totalPOValue || 0}
+                            </div>
                           </div>
-                        )}
+                          <div className="">
+                            <div className="text-sm text-gray-600">Status</div>
+                            {po.status == "PO Accepted" && (
+                              <div className=" flex items-center font-medium mt-1 ">
+                                <CircleCheck
+                                  fill="#02AE47"
+                                  className="text-[#fff] w-5 h-5"
+                                />
+                                <p className="ml-1 text-[#02AE47]">
+                                  {po.status}
+                                </p>
+                              </div>
+                            )}
+                            {po.status == "Under Review" && (
+                              <div className="flex items-center font-medium mt-1 text-[#fff]">
+                                <CircleAlert
+                                  fill="#ee9025"
+                                  className="text-[##fff] w-5 h-5"
+                                />
+                                <p className="ml-1 text-[#ee9025]">
+                                  {po.status}
+                                </p>
+                              </div>
+                            )}
+                          </div>
+                        </div>
                       </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
+                    ))
+                  ) : (
+                    <Empty />
+                  )}
+                </div>
+              ) : (
+                <ListSupplierSkeleton />
+              )}
             </TabsContent>
           </Tabs>
         </div>

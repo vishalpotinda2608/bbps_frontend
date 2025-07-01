@@ -39,8 +39,8 @@ interface ItemData {
   hsnCode: string;
   barCode: string;
   batchNumber: string;
-  expiryDate: string | any;
-  warrantyDate: string | any;
+  expiryDate: string | undefined;
+  warrantyDate: string | undefined;
   quantity: string;
   freeQuantity: string;
   units: string;
@@ -78,44 +78,9 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
     clearFieldError,
   } = useFormContext();
 
-  const [items, setItems] = useState<ItemData[]>([
-    {
-      id: "1",
-      orderLineRef: "",
-      productAsService: false,
-      serialNumber: "",
-      itemCode: "",
-      productDescription: "",
-      hsnCode: "",
-      barCode: "",
-      batchNumber: "",
-      expiryDate: "",
-      warrantyDate: "",
-      quantity: "2",
-      freeQuantity: "",
-      units: "",
-      pricePerUnit: "",
-      totalAmount: "",
-      otherAmount: "",
-      discount: "5",
-      preTax: "10",
-      cgstAmount: "10",
-      sgstAmount: "10",
-      ugstAmount: "10",
-      igstAmount: "10",
-      cessAmount: "10",
-      cessNonAdvol: "10",
-      stateCessAmount: "10",
-      stateCessNonAdvol: "10",
-      taxName: "OTHER",
-      taxRate: "0.5",
-      taxAmount: "10",
-      sumOtherAmount: "1100",
-    },
-  ]);
+  const [items, setItems] = useState<ItemData[]>([]);
   const [openIndex, setOpenIndex] = useState<number | null>(null);
-
-  const [openItems, setOpenItems] = useState<string[]>(["1"]);
+  const [openItems, setOpenItems] = useState<string[]>([]);
   const [unitsDrawer, setUnitsDrawer] = useState<{ [key: string]: boolean }>(
     {}
   );
@@ -126,6 +91,98 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
     { label: "Quintal", value: "Quintal" },
     { label: "Bundle", value: "Bundle" },
   ];
+
+  useEffect(() => {
+    const newItems: ItemData[] = [];
+    const newOpenItems: string[] = [];
+
+    if (purchaseInfo.purchaseOrder.itemLists.length > 0) {
+      purchaseInfo.purchaseOrder.itemLists.forEach(
+        (item: any, index: number) => {
+          const itemId = item.id || `${index + 1}`;
+          console.log(item.unit);
+          const itemDetails: ItemData = {
+            id: itemId,
+            productAsService: item.isService == "NO" ? false : true,
+            orderLineRef: item.orderLineReference || "",
+            serialNumber: item.productSerialNumber || "",
+            itemCode: item.itemCode || "",
+            productDescription: item.productDescription || "",
+            hsnCode: item.hsnCode || "",
+            barCode: item.barCode || "",
+            batchNumber: item.batchDetails?.batchNumber || "",
+            expiryDate: item.batchDetails?.expiryDate || undefined,
+            warrantyDate: item.batchDetails?.batchWarrantyDate || undefined,
+            quantity: item.quantity || "",
+            freeQuantity: item.freeQuantity || "",
+            units: item.unit || "",
+            pricePerUnit: item.unitPrice || "",
+            totalAmount: item.totalAmt || "",
+            otherAmount: "",
+            discount: "",
+            preTax: "",
+            cgstAmount: "",
+            sgstAmount: "",
+            ugstAmount: "",
+            igstAmount: "",
+            cessAmount: "",
+            cessNonAdvol: "",
+            stateCessAmount: "",
+            stateCessNonAdvol: "",
+            taxName: item.otherTaxes?.[0]?.name || "",
+            taxRate: item.otherTaxes?.[0]?.rate || "",
+            taxAmount: item.otherTaxes?.[0]?.amount || "",
+            sumOtherAmount: "",
+          };
+
+          const additionalCharges = setItemValueDetails(
+            item.itemValueDetails || []
+          );
+          newItems.push({ ...itemDetails, ...additionalCharges });
+          newOpenItems.push(itemId);
+        }
+      );
+    } else {
+      const defaultItem: ItemData = {
+        id: "1",
+        orderLineRef: "",
+        productAsService: false,
+        serialNumber: "",
+        itemCode: "",
+        productDescription: "",
+        hsnCode: "",
+        barCode: "",
+        batchNumber: "",
+        expiryDate: undefined,
+        warrantyDate: undefined,
+        quantity: "",
+        freeQuantity: "",
+        units: "",
+        pricePerUnit: "",
+        totalAmount: "",
+        otherAmount: "",
+        discount: "",
+        preTax: "",
+        cgstAmount: "",
+        sgstAmount: "",
+        ugstAmount: "",
+        igstAmount: "",
+        cessAmount: "",
+        cessNonAdvol: "",
+        stateCessAmount: "",
+        stateCessNonAdvol: "",
+        taxName: "",
+        taxRate: "",
+        taxAmount: "",
+        sumOtherAmount: "",
+      };
+      newItems.push(defaultItem);
+      newOpenItems.push("1");
+    }
+
+    setItems(newItems);
+    setOpenItems(newOpenItems);
+  }, [purchaseInfo.purchaseOrder.itemLists]);
 
   const toggleItem = (itemId: string) => {
     setOpenItems((prev) =>
@@ -153,7 +210,7 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
       freeQuantity: "",
       units: "",
       pricePerUnit: "",
-      totalAmount: "1000.00",
+      totalAmount: "",
       otherAmount: "",
       discount: "",
       preTax: "",
@@ -168,7 +225,7 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
       taxName: "",
       taxRate: "",
       taxAmount: "",
-      sumOtherAmount: "1100",
+      sumOtherAmount: "",
     };
 
     setItems((prev) => [...prev, newItem]);
@@ -182,6 +239,11 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
 
     setItems((prev) => prev.filter((item) => item.id !== itemId));
     setOpenItems((prev) => prev.filter((id) => id !== itemId));
+    setUnitsDrawer((prev) => {
+      const newDrawerState = { ...prev };
+      delete newDrawerState[itemId];
+      return newDrawerState;
+    });
   };
 
   const getLabel = (
@@ -189,13 +251,12 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
     optionsArray: { label: string; value: string }[]
   ) => {
     const found = optionsArray.find((opt) => opt.value === val);
-    return found ? found.label : "";
+    return found ? found.label : "Select Units";
   };
 
   const validateForm = () => {
     let isValid = true;
 
-    // Clear all previous field errors before validating
     items.forEach((item) => {
       clearFieldError(`itemCode_${item.id}`);
       clearFieldError(`quantity_${item.id}`);
@@ -209,17 +270,17 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
         isValid = false;
       }
 
-      if (!item.quantity.trim()) {
+      if (!item.quantity) {
         setFieldError(`quantity_${item.id}`, "Quantity is required");
         isValid = false;
       }
 
-      if (!item.units) {
+      if (!item.units.trim()) {
         setFieldError(`units_${item.id}`, "Units is required");
         isValid = false;
       }
 
-      if (!item.pricePerUnit.trim()) {
+      if (!item.pricePerUnit) {
         setFieldError(`pricePerUnit_${item.id}`, "Price Per Unit is required");
         isValid = false;
       }
@@ -228,7 +289,6 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
     return isValid;
   };
 
-  // In `updateItem`, clear error if field is valid now
   const updateItem = (itemId: string, field: keyof ItemData, value: any) => {
     setItems((prev) =>
       prev.map((item) =>
@@ -236,34 +296,60 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
       )
     );
 
-    // Clear error if now valid
     if (field === "itemCode" && value.trim())
       clearFieldError(`itemCode_${itemId}`);
     if (field === "quantity" && value.trim())
       clearFieldError(`quantity_${itemId}`);
-    if (field === "units" && value) clearFieldError(`units_${itemId}`);
+    if (field === "units" && value.trim()) {
+      clearFieldError(`units_${itemId}`);
+    }
     if (field === "pricePerUnit" && value.trim())
       clearFieldError(`pricePerUnit_${itemId}`);
   };
 
-  const sumOfOtherAmount = (item) => {
-    const totalTax =
-      parseFloat(item.cgstAmount) +
-      parseFloat(item.sgstAmount) +
-      parseFloat(item.ugstAmount) +
-      parseFloat(item.igstAmount) +
-      parseFloat(item.cessAmount) +
-      parseFloat(item.cessNonAdvol) +
-      parseFloat(item.stateCessAmount) +
-      parseFloat(item.stateCessNonAdvol) +
-      parseFloat(item.taxAmount);
+  const setItemValueDetails = (items: any[] = []) => {
+    const typeMap = {
+      DISCOUNT: "discount",
+      PRETAXVAL: "preTax",
+      CGSTAMT: "cgstAmount",
+      SGSTAMT: "sgstAmount",
+      UGSTAMT: "ugstAmount",
+      IGSTAMT: "igstAmount",
+      CESAMT: "cessAmount",
+      CESNONADVLAMT: "cessNonAdvol",
+      STATECESAMT: "stateCessAmount",
+      STATECESNONADVLAMT: "stateCessNonAdvol",
+    };
 
-    return (
-      parseFloat(item.preTax) +
-      totalTax -
-      ((parseFloat(item.preTax) + totalTax) * item.discount) / 100
-    ).toFixed(2);
+    const output: Partial<ItemData> = {};
+
+    items.forEach(({ type, value }) => {
+      const key = typeMap[type as keyof typeof typeMap];
+      if (key) {
+        output[key as keyof any] = value?.toString() || "";
+      }
+    });
+
+    return output;
   };
+
+  const sumOfOtherAmount = (item: ItemData) => {
+    const totalTax =
+      parseFloat(item.cgstAmount || "0") +
+      parseFloat(item.sgstAmount || "0") +
+      parseFloat(item.ugstAmount || "0") +
+      parseFloat(item.igstAmount || "0") +
+      parseFloat(item.cessAmount || "0") +
+      parseFloat(item.cessNonAdvol || "0") +
+      parseFloat(item.stateCessAmount || "0") +
+      parseFloat(item.stateCessNonAdvol || "0") +
+      parseFloat(item.taxAmount || "0");
+
+    const preTaxAmount = parseFloat(item.preTax || "0");
+
+    return (preTaxAmount + totalTax).toFixed(2);
+  };
+
   const handleNext = () => {
     if (validateForm()) {
       dispatch(updateItemsDetails(items));
@@ -324,13 +410,13 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
             <div className="p-4 space-y-6">
               {/* Item Details Section */}
               <div className="space-y-4">
-                <h3 className="text-md font-semibold  text-[var(--color-bharat-connect)] border-b pb-2">
+                <h3 className="text-md font-semibold text-[var(--color-bharat-connect)] border-b pb-2">
                   Item Details
                 </h3>
                 {/* Product as a Service */}
                 <div className="flex items-center space-x-2 pb-2">
                   <Checkbox
-                    id="productAsService"
+                    id={`productAsService_${item.id}`}
                     checked={item.productAsService}
                     onCheckedChange={(checked) => {
                       const isChecked = checked === true;
@@ -338,7 +424,7 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                     }}
                   />
                   <label
-                    htmlFor="productAsService"
+                    htmlFor={`productAsService_${item.id}`}
                     className="text-sm font-medium"
                   >
                     Product as a Service
@@ -346,7 +432,7 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                   </label>
                 </div>
                 <div>
-                  <label className="block text-base  text-md font-medium text-[#222] mb-2">
+                  <label className="block text-base font-medium text-[#222] mb-2">
                     Order Line Reference
                   </label>
                   <InputWithValidation
@@ -464,9 +550,7 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                               !item.expiryDate && "text-[#8E9196]"
                             )}
                           >
-                            {item.expiryDate != undefined
-                              ? item.expiryDate
-                              : "Select Expiry Date"}
+                            {item.expiryDate || "Select Expiry Date"}
                             <CalendarIcon className="ml-auto h-4 w-4 text-[#09A0DC]" />
                           </Button>
                         </PopoverTrigger>
@@ -476,9 +560,15 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                         >
                           <Calendar
                             mode="single"
-                            selected={item.expiryDate}
+                            selected={
+                              item.expiryDate
+                                ? new Date(item.expiryDate)
+                                : undefined
+                            }
                             onSelect={(date) => {
-                              let newDate = new Date(date).toLocaleDateString();
+                              const newDate = date
+                                ? new Date(date).toLocaleDateString()
+                                : undefined;
                               updateItem(item.id, "expiryDate", newDate);
                             }}
                             initialFocus
@@ -500,10 +590,7 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                               !item.warrantyDate && "text-[#8E9196]"
                             )}
                           >
-                            {item.warrantyDate != undefined
-                              ? item.warrantyDate
-                              : "Select Warranty Date"}
-
+                            {item.warrantyDate || "Select Warranty Date"}
                             <CalendarIcon className="ml-auto h-4 w-4 text-[#09A0DC]" />
                           </Button>
                         </PopoverTrigger>
@@ -513,9 +600,15 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                         >
                           <Calendar
                             mode="single"
-                            selected={item.warrantyDate}
+                            selected={
+                              item.warrantyDate
+                                ? new Date(item.warrantyDate)
+                                : undefined
+                            }
                             onSelect={(date) => {
-                              let newDate = new Date(date).toLocaleDateString();
+                              const newDate = date
+                                ? new Date(date).toLocaleDateString()
+                                : undefined;
                               updateItem(item.id, "warrantyDate", newDate);
                             }}
                             initialFocus
@@ -541,11 +634,18 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                     <InputWithValidation
                       value={item.quantity}
                       onChange={(e) => {
-                        const totalAmount =
-                          parseFloat(e.target.value) *
-                            parseFloat(items[index].pricePerUnit) || 0;
-                        updateItem(item.id, "quantity", e.target.value);
-                        updateItem(item.id, "totalAmount", totalAmount);
+                        const val = e.target.value;
+                        if (/^\d*\.?\d*$/.test(val)) {
+                          const totalAmount =
+                            parseFloat(e.target.value || "0") *
+                            parseFloat(item.pricePerUnit || "0");
+                          updateItem(item.id, "quantity", e.target.value);
+                          updateItem(
+                            item.id,
+                            "totalAmount",
+                            totalAmount.toFixed(2)
+                          );
+                        }
                       }}
                       className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
                       placeholder="Enter Quantity"
@@ -558,9 +658,12 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                     </label>
                     <InputWithValidation
                       value={item.freeQuantity}
-                      onChange={(e) =>
-                        updateItem(item.id, "freeQuantity", e.target.value)
-                      }
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        if (/^\d*\.?\d*$/.test(val)) {
+                          updateItem(item.id, "freeQuantity", e.target.value);
+                        }
+                      }}
                       className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
                       placeholder="Enter Quantity"
                     />
@@ -572,21 +675,22 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                     Unit<span className="text-red-500">*</span>
                   </label>
                   <Drawer
-                    open={unitsDrawer[item.id]}
+                    open={unitsDrawer[item.id] || false}
                     onOpenChange={(isOpen) =>
                       setUnitsDrawer((prev) => ({ ...prev, [item.id]: isOpen }))
                     }
                   >
                     <DrawerTrigger asChild>
-                      <button
-                        type="button"
-                        className="bg-[#F3F3F3] w-full rounded-[9px] text-[#222] text-base border-none px-3 py-3 flex justify-between items-center"
+                      <Button
+                        variant="outline"
+                        className={cn(
+                          "bg-[#F3F3F3] w-full rounded-[9px] text-[#222] text-base border-none px-3 py-3 h-[48px] flex justify-between items-center",
+                          !item.units && "text-[#8E9196]"
+                        )}
                       >
-                        <span className={item.units ? "" : "text-[#8E9196]"}>
-                          {getLabel(item.units, units) || "Select Units"}
-                        </span>
+                        <span>{getLabel(item.units, units)}</span>
                         <DownCaretIcon />
-                      </button>
+                      </Button>
                     </DrawerTrigger>
                     <DrawerContent className="max-h-[90vh] pb-4 bg-white">
                       <div className="pt-4 px-4">
@@ -597,12 +701,16 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                       <div className="flex flex-col divide-y max-h-[70vh] overflow-y-auto mt-4">
                         {units.map((option) => (
                           <DrawerClose asChild key={option.value}>
-                            <button
-                              type="button"
+                            <Button
+                              variant="ghost"
                               className="w-full text-left px-5 py-3 text-base text-[#222] bg-transparent hover:bg-[#f3f3f3] flex items-center justify-between"
                               onClick={() => {
                                 updateItem(item.id, "units", option.value);
                                 clearFieldError(`units_${item.id}`);
+                                setUnitsDrawer((prev) => ({
+                                  ...prev,
+                                  [item.id]: false,
+                                }));
                               }}
                             >
                               <span>{option.label}</span>
@@ -629,7 +737,7 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                                   />
                                 </svg>
                               )}
-                            </button>
+                            </Button>
                           </DrawerClose>
                         ))}
                       </div>
@@ -658,11 +766,18 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                     className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
                     value={item.pricePerUnit}
                     onChange={(e) => {
-                      const totalAmount =
-                        parseFloat(e.target.value) *
-                          parseFloat(items[index].quantity) || 0;
-                      updateItem(item.id, "pricePerUnit", e.target.value);
-                      updateItem(item.id, "totalAmount", totalAmount);
+                      const val = e.target.value;
+                      if (/^\d*\.?\d*$/.test(val)) {
+                        const totalAmount =
+                          parseFloat(e.target.value || "0") *
+                          parseFloat(item.quantity || "0");
+                        updateItem(item.id, "pricePerUnit", e.target.value);
+                        updateItem(
+                          item.id,
+                          "totalAmount",
+                          totalAmount.toFixed(2)
+                        );
+                      }
                     }}
                     error={formErrors[`pricePerUnit_${item.id}`]}
                   />
@@ -674,23 +789,9 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                   </label>
                   <div className="bg-[#d1ebe8] rounded-[9px] h-[48px] px-3 py-2 text-base bg-[var(--color-bg-bharat-connect)] flex items-center">
                     <IndianRupee className="h-4 w-4 mr-1 text-[#222]" />{" "}
-                    {item.totalAmount || 0}
+                    {item.totalAmount || "0.00"}
                   </div>
                 </div>
-
-                {/* <div>
-               <label className="block text-sm font-medium text-[#222] mb-1">
-                 Other Amount
-               </label>
-               <InputWithValidation
-                 placeholder="₹0.00"
-                 className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
-                 value={item.otherAmount}
-                 onChange={(e) =>
-                   updateItem(item.id, "otherAmount", e.target.value)
-                 }
-               />
-             </div> */}
               </div>
 
               {/* Additional Details */}
@@ -708,10 +809,12 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                       className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
                       name="discount"
                       value={item.discount}
-                      type={"number"}
-                      onChange={(e) =>
-                        updateItem(item.id, "discount", e.target.value)
-                      }
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        if (/^\d*\.?\d*$/.test(val)) {
+                          updateItem(item.id, "discount", e.target.value);
+                        }
+                      }}
                     />
                   </div>
                   <div>
@@ -723,9 +826,12 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                       className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
                       name="preTax"
                       value={item.preTax}
-                      onChange={(e) =>
-                        updateItem(item.id, "preTax", e.target.value)
-                      }
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        if (/^\d*\.?\d*$/.test(val)) {
+                          updateItem(item.id, "preTax", e.target.value);
+                        }
+                      }}
                     />
                   </div>
                 </div>
@@ -741,9 +847,12 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                     className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
                     name="cgstAmount"
                     value={item.cgstAmount}
-                    onChange={(e) =>
-                      updateItem(item.id, "cgstAmount", e.target.value)
-                    }
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      if (/^\d*\.?\d*$/.test(val)) {
+                        updateItem(item.id, "cgstAmount", e.target.value);
+                      }
+                    }}
                   />
                 </div>
                 <div>
@@ -755,9 +864,12 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                     className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
                     name="sgstAmount"
                     value={item.sgstAmount}
-                    onChange={(e) =>
-                      updateItem(item.id, "sgstAmount", e.target.value)
-                    }
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      if (/^\d*\.?\d*$/.test(val)) {
+                        updateItem(item.id, "sgstAmount", e.target.value);
+                      }
+                    }}
                   />
                 </div>
               </div>
@@ -772,9 +884,12 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                     className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
                     name="ugstAmount"
                     value={item.ugstAmount}
-                    onChange={(e) =>
-                      updateItem(item.id, "ugstAmount", e.target.value)
-                    }
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      if (/^\d*\.?\d*$/.test(val)) {
+                        updateItem(item.id, "ugstAmount", e.target.value);
+                      }
+                    }}
                   />
                 </div>
                 <div>
@@ -786,9 +901,12 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                     className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
                     name="igstAmount"
                     value={item.igstAmount}
-                    onChange={(e) =>
-                      updateItem(item.id, "igstAmount", e.target.value)
-                    }
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      if (/^\d*\.?\d*$/.test(val)) {
+                        updateItem(item.id, "igstAmount", e.target.value);
+                      }
+                    }}
                   />
                 </div>
               </div>
@@ -803,9 +921,12 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                     className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
                     name="cessAmount"
                     value={item.cessAmount}
-                    onChange={(e) =>
-                      updateItem(item.id, "cessAmount", e.target.value)
-                    }
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      if (/^\d*\.?\d*$/.test(val)) {
+                        updateItem(item.id, "cessAmount", e.target.value);
+                      }
+                    }}
                   />
                 </div>
                 <div>
@@ -817,9 +938,12 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                     className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
                     name="cessNonAdvol"
                     value={item.cessNonAdvol}
-                    onChange={(e) =>
-                      updateItem(item.id, "cessNonAdvol", e.target.value)
-                    }
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      if (/^\d*\.?\d*$/.test(val)) {
+                        updateItem(item.id, "cessNonAdvol", e.target.value);
+                      }
+                    }}
                   />
                 </div>
               </div>
@@ -834,9 +958,12 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                     className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
                     name="stateCessAmount"
                     value={item.stateCessAmount}
-                    onChange={(e) =>
-                      updateItem(item.id, "stateCessAmount", e.target.value)
-                    }
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      if (/^\d*\.?\d*$/.test(val)) {
+                        updateItem(item.id, "stateCessAmount", e.target.value);
+                      }
+                    }}
                   />
                 </div>
                 <div>
@@ -848,9 +975,16 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                     className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
                     name="stateCessNonAdvol"
                     value={item.stateCessNonAdvol}
-                    onChange={(e) =>
-                      updateItem(item.id, "stateCessNonAdvol", e.target.value)
-                    }
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      if (/^\d*\.?\d*$/.test(val)) {
+                        updateItem(
+                          item.id,
+                          "stateCessNonAdvol",
+                          e.target.value
+                        );
+                      }
+                    }}
                   />
                 </div>
               </div>
@@ -865,7 +999,7 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                       Tax Name
                     </label>
                     <InputWithValidation
-                      placeholder="5.00%"
+                      placeholder="Tax Name"
                       className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
                       name="taxName"
                       value={item.taxName}
@@ -879,13 +1013,16 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                       Rate
                     </label>
                     <InputWithValidation
-                      placeholder="₹10.00"
+                      placeholder="Rate"
                       className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
                       name="taxRate"
                       value={item.taxRate}
-                      onChange={(e) =>
-                        updateItem(item.id, "taxRate", e.target.value)
-                      }
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        if (/^\d*\.?\d*$/.test(val)) {
+                          updateItem(item.id, "taxRate", e.target.value);
+                        }
+                      }}
                     />
                   </div>
                 </div>
@@ -899,9 +1036,12 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                       className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
                       name="taxAmount"
                       value={item.taxAmount}
-                      onChange={(e) =>
-                        updateItem(item.id, "taxAmount", e.target.value)
-                      }
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        if (/^\d*\.?\d*$/.test(val)) {
+                          updateItem(item.id, "taxAmount", e.target.value);
+                        }
+                      }}
                     />
                   </div>
                 </div>
@@ -927,7 +1067,7 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
     <div className="px-4 py-2 mt-20">
       <div className="space-y-6 mt-4">
         <div className="flex items-center justify-between">
-          <div className="]"></div>
+          <div className=""></div>
           <button
             onClick={addItem}
             className="text-[#09A0DC] underline text-lg"
@@ -946,7 +1086,7 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
             onClick={() =>
               setItems([
                 {
-                  id: "",
+                  id: "1",
                   orderLineRef: "",
                   productAsService: false,
                   serialNumber: "",
@@ -961,7 +1101,7 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                   freeQuantity: "",
                   units: "",
                   pricePerUnit: "",
-                  totalAmount: "1000.00",
+                  totalAmount: "",
                   otherAmount: "",
                   discount: "",
                   preTax: "",
@@ -976,7 +1116,7 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                   taxName: "",
                   taxRate: "",
                   taxAmount: "",
-                  sumOtherAmount: "1100",
+                  sumOtherAmount: "",
                 },
               ])
             }
@@ -987,7 +1127,7 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
             className="w-full bg-[#09A0DC] hover:bg-[#0890c4] text-white rounded-[8px] h-12"
             onClick={handleNext}
           >
-            Save & Proceed
+            {!purchaseInfo.isEdit ? "Save" : "Update"} & Proceed
           </Button>
         </div>
       </div>

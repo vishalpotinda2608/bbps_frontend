@@ -54,6 +54,11 @@ const Search = () => {
           dispatch(updateLoadingDetails({ isLoading: false }));
           setIsSheetOpen(true);
         }
+
+        if (res.statusCode == 201) {
+          dispatch(updateLoadingDetails({ isLoading: false }));
+          setIsSheetOpen(true);
+        }
       })
       .catch((error) => {
         console.log(error);

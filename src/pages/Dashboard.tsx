@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { Card } from "@/components/ui/card";
 import PageLayout from "@/components/PageLayout";
@@ -12,11 +12,25 @@ import {
   PROFORMA_INVOICE,
   PURCHASE_ORDER,
 } from "@/constants/images";
+import dashboardService from "@/services/api/dashboardService";
+import PoDashboardSkeleton from "@/components/ui/skeleton/PoDashboardSkeleton";
+import { CheckCircle } from "lucide-react";
 
 const Dashboard = () => {
   const navigate = useNavigate();
   const { mobileNumber } = useAppSelector((state) => state.auth);
-
+  const [purchaseOrderCount, setPurchaseOrderCount] = useState(0);
+  const [paymentCount, setPaymentCount] = useState(0);
+  const [invoiceCount, setInvoiceCount] = useState(0);
+  const [isPoSkeleton, setIsPoSkeleton] = useState(false);
+  const [isPaymentSkeleton, setIsPaymentSkeleton] = useState(false);
+  const [isInvoiceSkeleton, setIsInvoiceSkeleton] = useState(false);
+  const [activeDuePaymentIndex, setActiveDuePaymentIndex] = useState(0);
+  const [activeTransactionIndex, setActiveTransactionIndex] = useState(0);
+  const [transactions, setTransactions] = useState([]);
+  const [duePayments, setDuePayment] = useState([]);
+  const duePaymentCarouselRef = useRef(null);
+  const transactionCarouselRef = useRef(null);
   const cardData = [
     {
       count: 10,
@@ -24,7 +38,7 @@ const Dashboard = () => {
       bgColor: "bg-[#FFC983]",
       borderColor: "border-[#F1B262]",
       image: PROFORMA_INVOICE,
-      onClick: () => console.log("Proforma Invoice clicked"),
+      onClick: () => navigate("/profoma-invoice"),
     },
     {
       count: 12,
@@ -32,7 +46,7 @@ const Dashboard = () => {
       bgColor: "bg-[#FFEF89]",
       borderColor: "border-[#F3E061]",
       image: INVOICE,
-      onClick: () => navigate("/invoice")
+      onClick: () => navigate("/invoice"),
     },
     {
       count: 10,
@@ -40,7 +54,7 @@ const Dashboard = () => {
       bgColor: "bg-[#A5FFC6]",
       borderColor: "border-[#8DECB0]",
       image: PAYMENT,
-      onClick: () => navigate("/payment")
+      onClick: () => navigate("/payment"),
     },
     {
       count: 10,
@@ -52,31 +66,173 @@ const Dashboard = () => {
     },
   ];
 
-  const duePayment = {
-    date: "Wed, 5 Jul 2024, 11:00pm",
-    amount: "₹ 5,00,000/-",
-    invoiceNumber: "123",
+  const getPurchaseOrderCount = async () => {
+    setIsPoSkeleton(true);
+    const response = await dashboardService.getPurchaseOrderCount();
+    setPurchaseOrderCount(response.data.count);
+    setIsPoSkeleton(false);
   };
 
-  const transactions = [
-    {
-      supplierName: "Diwakar Patel",
-      date: "Wed, 5 Jul 2024, 11:00pm",
-      invoiceNumber: "123",
-      amount: "₹ 1,50,000/-",
-      transactionId: "f1e4d49a-563x-5678",
-    },
-    {
-      supplierName: "Diwakar Patel",
-      date: "Wed, 5 Jul 2024, 11:00pm",
-      invoiceNumber: "001232",
-      amount: "₹ 1,50,000/-",
-      transactionId: "f1e4d49a-563x-5678",
-    },
-  ];
+  const getPaymentDetails = async () => {
+    setIsPaymentSkeleton(true);
+    const response = await dashboardService.getPaymentDetails("buyer1");
+    const latestTransactions = response.data.latestTransactions || [];
+    const dueInvoices = [response.data.duePayment];
+    const paymentCount = response.data.totalPaymentsCount;
+    setPaymentCount(paymentCount);
+    setTransactions(latestTransactions);
+    setDuePayment(dueInvoices);
+    setIsPaymentSkeleton(false);
+  };
+
+  const getInvoiceCounts = async () => {
+    setIsInvoiceSkeleton(true);
+    const response = await dashboardService.getInvoiceCount();
+    const invoiceCount = response.data.count || 0;
+    setInvoiceCount(invoiceCount);
+    setIsInvoiceSkeleton(false);
+  };
+
+  useEffect(() => {
+    getPurchaseOrderCount();
+    getPaymentDetails();
+    getInvoiceCounts();
+  }, []);
+
+  // Handle scroll for Due Payment carousel
+  const handleDuePaymentScroll = () => {
+    const carousel = duePaymentCarouselRef.current;
+    if (carousel) {
+      const scrollLeft = carousel.scrollLeft;
+      const itemWidth =
+        carousel.querySelector(".carousel-item").offsetWidth + 16; // Including margin (space-x-4 = 16px)
+      const newIndex = Math.min(
+        Math.round(scrollLeft / itemWidth),
+        duePayments.length - 1
+      );
+      setActiveDuePaymentIndex(newIndex);
+    }
+  };
+
+  // Handle scroll for Transaction carousel
+  const handleTransactionScroll = () => {
+    const carousel = transactionCarouselRef.current;
+    if (carousel) {
+      const scrollLeft = carousel.scrollLeft;
+      const itemWidth =
+        carousel.querySelector(".carousel-item").offsetWidth + 16; // Including margin (space-x-4 = 16px)
+      const newIndex = Math.min(
+        Math.round(scrollLeft / itemWidth),
+        transactions.length - 1
+      );
+      setActiveTransactionIndex(newIndex);
+    }
+  };
+
+  useEffect(() => {
+    const dueCarousel = duePaymentCarouselRef.current;
+    const transactionCarousel = transactionCarouselRef.current;
+    if (dueCarousel) {
+      dueCarousel.addEventListener("scroll", handleDuePaymentScroll);
+    }
+    if (transactionCarousel) {
+      transactionCarousel.addEventListener("scroll", handleTransactionScroll);
+    }
+    return () => {
+      if (dueCarousel) {
+        dueCarousel.removeEventListener("scroll", handleDuePaymentScroll);
+      }
+      if (transactionCarousel) {
+        transactionCarousel.removeEventListener(
+          "scroll",
+          handleTransactionScroll
+        );
+      }
+    };
+  }, []);
+
+  const Loadder = () => {
+    return (
+      <div role="status">
+        <svg
+          aria-hidden="true"
+          className={`inline w-8 h-8 text-gray-200 animate-spin dark:text-gray-600 fill-purple-500`}
+          viewBox="0 0 100 101"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M100 50.5908C100 78.2051 77.6142 100.591 50 100.591C22.3858 100.591 0 78.2051 0 50.5908C0 22.9766 22.3858 0.59082 50 0.59082C77.6142 0.59082 100 22.9766 100 50.5908ZM9.08144 50.5908C9.08144 73.1895 27.4013 91.5094 50 91.5094C72.5987 91.5094 90.9186 73.1895 90.9186 50.5908C90.9186 27.9921 72.5987 9.67226 50 9.67226C27.4013 9.67226 9.08144 27.9921 9.08144 50.5908Z"
+            fill="currentColor"
+          />
+          <path
+            d="M93.9676 39.0409C96.393 38.4038 97.8624 35.9116 97.0079 33.5539C95.2932 28.8227 92.871 24.3692 89.8167 20.348C85.8452 15.1192 80.8826 10.7238 75.2124 7.41289C69.5422 4.10194 63.2754 1.94025 56.7698 1.05124C51.7666 0.367541 46.6976 0.446843 41.7345 1.27873C39.2613 1.69328 37.813 4.19778 38.4501 6.62326C39.0873 9.04874 41.5694 10.4717 44.0505 10.1071C47.8511 9.54855 51.7191 9.52689 55.5402 10.0491C60.8642 10.7766 65.9928 12.5457 70.6331 15.2552C75.2735 17.9648 79.3347 21.5619 82.5849 25.841C84.9175 28.9121 86.7997 32.2913 88.1811 35.8758C89.083 38.2158 91.5421 39.6781 93.9676 39.0409Z"
+            fill="currentFill"
+          />
+        </svg>
+        <span className="sr-only">Loading...</span>
+      </div>
+    );
+  };
+
+  const duePaymentSkeletonUI = () => {
+    return (
+      <Card className="p-4 rounded-[9px] inset-shadow-2xs w-full animate-pulse">
+        <div className="flex justify-between mb-1">
+          <div className="h-4 bg-gray-300 rounded w-20"></div>
+          <div className="h-4 bg-gray-300 rounded w-24"></div>
+        </div>
+        <div className="flex justify-between mb-3">
+          <div className="h-4 bg-gray-300 rounded w-28"></div>
+          <div className="h-4 bg-gray-300 rounded w-20"></div>
+        </div>
+        <div className="flex justify-between mb-1">
+          <div>
+            <div className="h-4 bg-gray-300 rounded w-24 mb-1"></div>
+            <div className="h-4 bg-gray-300 rounded w-32"></div>
+          </div>
+          <div>
+            <div className="h-8 bg-gray-300 rounded-full px-6"></div>
+          </div>
+        </div>
+      </Card>
+    );
+  };
+
+  const latestTransSkeletonUI = () => {
+    return (
+      <Card className="p-4 rounded-[9px] inset-shadow-2xs w-full animate-pulse">
+        <div className="flex justify-between mb-1">
+          <div>
+            <div className="h-4 bg-gray-300 rounded w-28 mb-1"></div>
+            <div className="h-4 bg-gray-300 rounded w-36"></div>
+          </div>
+          <div className="h-4 bg-green-200 rounded w-24"></div>
+        </div>
+
+        <div className="flex w-full justify-between">
+          <div className="mb-1">
+            <div className="h-4 bg-gray-300 rounded w-24 mb-1"></div>
+            <div className="h-4 bg-gray-300 rounded w-32"></div>
+          </div>
+          <div className="mb-2">
+            <div className="h-4 bg-gray-300 rounded w-20 mb-1"></div>
+            <div className="h-4 bg-gray-300 rounded w-24"></div>
+          </div>
+        </div>
+
+        <div className="flex w-full justify-between">
+          <div className="mb-1">
+            <div className="h-4 bg-gray-300 rounded w-28 mb-1"></div>
+            <div className="h-4 bg-gray-300 rounded w-40"></div>
+          </div>
+        </div>
+      </Card>
+    );
+  };
 
   return (
-    <PageLayout isHeader={false}  title="" onBack={() => navigate(-1)}>
+    <PageLayout isHeader={false} title="" onBack={() => navigate(-1)}>
       <div className="px-4 py-2 pt-6">
         <DashboardHeader />
         <div style={{ height: 56 }} />
@@ -100,7 +256,6 @@ const Dashboard = () => {
 
         <div className="grid grid-cols-2 gap-4 mb-6">
           <div>
-            {/* {cardData.map((card, index) => ( */}
             <Card
               className={`p-3 h-[136px] rounded-[12px] ${cardData[0].bgColor} ${cardData[0].borderColor}`}
               onClick={cardData[0].onClick}
@@ -125,12 +280,14 @@ const Dashboard = () => {
               onClick={cardData[2].onClick}
             >
               <div>
-                <p className="font-bold text-lg text-[#5A5A5A]">
-                  {cardData[2].count}
-                </p>
-                <p className="tex bg-[#09A0DC]t-sm text-[#5A5A5A]">
-                  {cardData[2].title}
-                </p>
+                {!isPaymentSkeleton ? (
+                  <p className="font-bold text-lg text-[#5A5A5A]">
+                    {paymentCount}
+                  </p>
+                ) : (
+                  Loadder()
+                )}
+                <p className="text-sm text-[#5A5A5A]">{cardData[2].title}</p>
               </div>
               <div className="flex">
                 <img
@@ -142,15 +299,18 @@ const Dashboard = () => {
             </Card>
           </div>
           <div>
-            {/* {cardData.map((card, index) => ( */}
             <Card
               className={`p-3 h-[78px] flex justify-between rounded-[12px] ${cardData[1].bgColor} ${cardData[1].borderColor}`}
               onClick={cardData[1].onClick}
             >
               <div>
-                <p className="font-bold text-lg text-[#5A5A5A]">
-                  {cardData[1].count}
-                </p>
+                {!isInvoiceSkeleton ? (
+                  <p className="font-bold text-lg text-[#5A5A5A]">
+                    {invoiceCount}
+                  </p>
+                ) : (
+                  Loadder()
+                )}
                 <p className="text-sm text-[#5A5A5A]">{cardData[1].title}</p>
               </div>
               <div className="flex">
@@ -169,16 +329,18 @@ const Dashboard = () => {
                 <img
                   src={cardData[3].image}
                   alt={cardData[3].title}
-                  style={{
-                    height: "60px",
-                  }}
+                  style={{ height: "60px" }}
                   className="object-contain"
                 />
               </div>
               <div>
-                <p className="font-bold text-lg text-[#5A5A5A]">
-                  {cardData[3].count}
-                </p>
+                {!isPoSkeleton ? (
+                  <p className="font-bold text-lg text-[#5A5A5A]">
+                    {purchaseOrderCount}
+                  </p>
+                ) : (
+                  Loadder()
+                )}
                 <p className="text-sm text-[#5A5A5A]">{cardData[3].title}</p>
               </div>
             </Card>
@@ -192,43 +354,107 @@ const Dashboard = () => {
               All Due Payment
             </a>
           </div>
-          <Card className="p-4 rounded-[9px]  inset-shadow-2xs">
-            <div className="flex justify-between mb-1">
-              <p className="text-sm text-gray-500">Date</p>
-              <p className="text-sm text-gray-500">Amount Due</p>
-            </div>
-            <div className="flex justify-between mb-3">
-              <p className="text-sm font-medium">{duePayment.date}</p>
-              <p className="text-sm font-medium text-[#E8D100]">
-                {duePayment.amount}
-              </p>
-            </div>
-            <div className="flex justify-between mb-1">
-              <div>
-                <p className="text-sm text-gray-500">Invoice Number</p>
-                <p className="text-sm font-medium">
-                  {duePayment.invoiceNumber}
-                </p>
-              </div>
-              <div className="">
-                <Button className="rounded-full bg-[var(--color-primary)]  px-6 pt-1 pb-1">
-                  Pay Now
-                </Button>
-              </div>
-            </div>
-          </Card>
-        </div>
+          <div
+            className="flex  overflow-x-auto space-x-4 pb-4 snap-x snap-mandatory"
+            ref={duePaymentCarouselRef}
+          >
+            {duePayments.length > 0 &&
+              duePayments.map((duePayment, index) => (
+                <div
+                  key={index}
+                  className="flex-none w-full carousel-item snap-start"
+                >
+                  {!isPaymentSkeleton ? (
+                    <Card className="p-4 rounded-[9px] inset-shadow-2xs w-full">
+                      <div className="flex justify-between mb-1">
+                        <p className="text-sm text-gray-500">Date</p>
+                        <p className="text-sm text-gray-500">Amount Due</p>
+                      </div>
+                      <div className="flex justify-between mb-3">
+                        <p className="text-sm font-medium">
+                          {duePayment.dueDate}
+                          
+                        </p>
+                        <p className="text-sm font-medium text-[#E8D100]">
+                          {duePayment.amountDue}
+                        </p>
+                      </div>
+                      <div className="flex justify-between mb-1">
+                        <div>
+                          <p className="text-sm text-gray-500">
+                            Invoice Number
+                          </p>
+                          <p className="text-sm font-medium">
+                            {duePayment.invoiceNumber}
+                          </p>
+                        </div>
+                        <div>
+                          <Button
+                            className="rounded-full bg-[var(--color-primary)] px-6 pt-1 pb-1"
+                            onClick={() =>
+                              console.log(
+                                `Pay Now for ${duePayment.invoiceNumber}`
+                              )
+                            }
+                          >
+                            Pay Now
+                          </Button>
+                        </div>
+                      </div>
+                    </Card>
+                  ) : (
+                    duePaymentSkeletonUI()
+                  )}
+                </div>
+              ))}
 
-        <div className="flex justify-center mb-4">
-          <div className="flex space-x-1">
-            <Badge className="bg-[var(--color-primary)] w-2 h-2 rounded-full p-0" />
-            <Badge className="bg-gray-300 w-2 h-2 rounded-full p-0" />
-            <Badge className="bg-gray-300 w-2 h-2 rounded-full p-0" />
-            <Badge className="bg-gray-300 w-2 h-2 rounded-full p-0" />
+            {duePayments.length <= 0 && (
+              <div
+                className="w-full flex overflow-x-auto space-x-4 pb-4 snap-x snap-mandatory scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100"
+                role="region"
+                aria-label="Due payments carousel"
+              >
+                <div
+                  className="flex-none w-80 sm:w-96 max-w-full snap-start"
+                  role="group"
+                  aria-label="No due payments"
+                >
+                  <div className="p-6 rounded-2xl shadow-md bg-white text-center border border-gray-200">
+                    <div className="flex flex-col items-center space-y-4">
+                      {/* Lucide CheckCircle Icon */}
+                      <div className="w-14 h-14 flex items-center justify-center bg-green-100 rounded-full">
+                        <CheckCircle className="w-8 h-8 text-green-600" />
+                      </div>
+
+                      <p className="text-base text-gray-700 font-semibold">
+                        You're all caught up!
+                      </p>
+                      <p className="text-sm text-gray-500">
+                        No due payments at the moment.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+          <div className="flex justify-center mt-2">
+            <div className="flex space-x-1">
+              {duePayments.map((_, index) => (
+                <Badge
+                  key={index}
+                  className={`w-2 h-2 rounded-full p-0 ${
+                    index === activeDuePaymentIndex
+                      ? "bg-[var(--color-primary)]"
+                      : "bg-gray-300"
+                  }`}
+                />
+              ))}
+            </div>
           </div>
         </div>
 
-        <div className="mb-6 ">
+        <div className="mb-6">
           <div className="flex justify-between items-center mb-2">
             <h2 className="font-bold opacity-80 text-lg">
               Latest Transactions
@@ -237,38 +463,69 @@ const Dashboard = () => {
               All Transactions
             </a>
           </div>
-          <div className="rounded-[12px] border  inset-shadow-2xs">
+          <div
+            className="flex overflow-x-auto space-x-4 pb-4 snap-x snap-mandatory"
+            ref={transactionCarouselRef}
+          >
             {transactions.map((transaction, index) => (
-              <Card key={index} className="p-4 mb-3 border-none  shadow-sm">
-                <div className="flex justify-between mb-1">
-                  <div>
-                    <p className="text-sm text-gray-500">Supplier Name:</p>
-                    <p className="text-sm font-medium">
-                      {transaction.supplierName}
-                    </p>
-                  </div>
-                  <p className="text-green-500 font-medium">
-                    {transaction.amount}
-                  </p>
-                </div>
-                <div className="mb-2">
-                  <p className="text-sm text-gray-500">Date:</p>
-                  <p className="text-sm font-medium">{transaction.date}</p>
-                </div>
-                <div className="flex w-full justify-between">
-                  <div className="mb-1">
-                    <p className="text-sm text-gray-500">Invoice Number:</p>
-                    <p className="text-sm font-medium">
-                      {transaction.invoiceNumber}
-                    </p>
-                  </div>
-                  <div className="mb-1">
-                    <p className="text-sm text-gray-500">Transaction ID:</p>
-                    <p className="text-sm">{transaction.transactionId}</p>
-                  </div>
-                </div>
-              </Card>
+              <div
+                key={index}
+                className="flex-none w-full carousel-item snap-start"
+              >
+                {!isPaymentSkeleton ? (
+                  <Card className="p-4 rounded-[9px] inset-shadow-2xs w-full">
+                    <div className="flex justify-between mb-1">
+                      <div>
+                        <p className="text-sm text-gray-500">Supplier Name:</p>
+                        <p className="text-sm font-medium">
+                          {transaction.supplierName}
+                        </p>
+                      </div>
+                      <p className="text-green-500 font-medium">
+                        ₹ {transaction.amountPaid} /-
+                      </p>
+                    </div>
+
+                    <div className="flex w-full justify-between">
+                      <div className="mb-1">
+                        <p className="text-sm text-gray-500">Invoice Number:</p>
+                        <p className="text-sm font-medium">
+                          {transaction.invoiceNumber}
+                        </p>
+                      </div>
+                      <div className="mb-2">
+                        <p className="text-sm text-gray-500">Date:</p>
+                        <p className="text-sm font-medium">
+                          {transaction.paymentDate}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex w-full justify-between">
+                      <div className="mb-1">
+                        <p className="text-sm text-gray-500">Transaction ID:</p>
+                        <p className="text-sm">{transaction.transactionId}</p>
+                      </div>
+                    </div>
+                  </Card>
+                ) : (
+                  latestTransSkeletonUI()
+                )}
+              </div>
             ))}
+          </div>
+          <div className="flex justify-center mt-2">
+            <div className="flex space-x-1">
+              {transactions.map((_, index) => (
+                <Badge
+                  key={index}
+                  className={`w-2 h-2 rounded-full p-0 ${
+                    index === activeTransactionIndex
+                      ? "bg-[var(--color-primary)]"
+                      : "bg-gray-300"
+                  }`}
+                />
+              ))}
+            </div>
           </div>
         </div>
       </div>

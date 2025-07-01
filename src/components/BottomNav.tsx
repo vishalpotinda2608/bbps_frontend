@@ -15,7 +15,7 @@ const navItems = [
   },
   {
     label: "Search",
-    to: "/search",
+    to: "/transactions",
     icon: DASHBOARD_TRANSACTION,
   },
   {
@@ -35,12 +35,12 @@ const BottomNav = () => {
           marginBottom: -2,
         }}
       >
-        {navItems.map((item) => {
+        {navItems.map((item,index) => {
           const isActive = location.pathname === item.to;
           return (
             <>
               <Link
-                key={item.to}
+                key={index}
                 to={item.to}
                 className={`flex flex-col items-center flex-1 ${
                   isActive ? "text-white font-bold" : "text-white"

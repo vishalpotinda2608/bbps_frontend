@@ -14,7 +14,6 @@ import { updateErrorDetails } from "@/store/slices/errorSlice";
 const CreatePO = () => {
   const navigate = useNavigate();
   const [activeStep, setActiveStep] = useState(0);
-  const [isCompleted, setIsCompleted] = useState(false);
   const dispatch = useAppDispatch();
 
   const handleBack = () => {
@@ -26,6 +25,10 @@ const CreatePO = () => {
   const purchaseInfo = useAppSelector(
     (state) => state.purchaseOrder.purchaseOrder
   );
+   const isEdit = useAppSelector(
+    (state) => state.purchaseOrder.isEdit
+  );
+
 
   const renderStep = () => {
     switch (activeStep) {
@@ -57,7 +60,6 @@ const CreatePO = () => {
             activeStep={activeStep}
             setActiveStep={setActiveStep}
             onSubmitEvent={sendPOHandler}
-            isCompleted={isCompleted}
           />
         );
       default:
@@ -66,13 +68,21 @@ const CreatePO = () => {
   };
 
   const sendPOHandler = async () => {
+    if(isEdit){
+      await sendUpdatePOHandler();
+    }else{
+      await sendSavePOHandler();
+    }
+  };
+
+  const sendUpdatePOHandler = async () => {
     console.log(purchaseInfo);
-    const response = await purchaseOrderService.createPurchaseOrder(
+    const response = await purchaseOrderService.updatePurchaseOrder(
+      purchaseInfo.buyerPONumber,
       purchaseInfo
     );
 
     console.log(response);
-    setIsCompleted(true);
     if (response.statusCode == 201) {
       dispatch(
         updateErrorDetails({
@@ -81,7 +91,6 @@ const CreatePO = () => {
           success: true,
         })
       );
-      setIsCompleted(false);
     } else if (response.statusCode == 400) {
       console.log(response.statusCode);
       dispatch(
@@ -91,7 +100,6 @@ const CreatePO = () => {
           success: false,
         })
       );
-      setIsCompleted(false);
     } else {
       dispatch(
         updateErrorDetails({
@@ -101,7 +109,41 @@ const CreatePO = () => {
         })
       );
     }
-    setIsCompleted(false);
+  };
+
+  const sendSavePOHandler = async () => {
+    console.log(purchaseInfo);
+    const response = await purchaseOrderService.createPurchaseOrder(
+      purchaseInfo
+    );
+
+    console.log(response);
+    if (response.statusCode == 201) {
+      dispatch(
+        updateErrorDetails({
+          title: "Success",
+          displayError: "Purchase order created sucessfully",
+          success: true,
+        })
+      );
+    } else if (response.statusCode == 400) {
+      console.log(response.statusCode);
+      dispatch(
+        updateErrorDetails({
+          title: "Already Sent",
+          displayError: "Purchase order already sent",
+          success: false,
+        })
+      );
+    } else {
+      dispatch(
+        updateErrorDetails({
+          title: "Failed",
+          displayError: "Failed to create purchase order",
+          success: false,
+        })
+      );
+    }
   };
 
   return (
