@@ -23,10 +23,19 @@ const ONBOARDING_END_POINTS = {
 const SERACH_ENDPOINTS = {
   searchBusiness: BASE_URL + "search/entity/search",
   mapBusiness: BASE_URL + "search/entity/map",
-  mappedList: BASE_URL + "search/entity/map/list?supplierId=",
+  mappedList: BASE_URL + "search/entity/map/list?buyerId=",
 };
 
 const INVOICE_ENDPOINTS = {
+  invoiceDetails: BASE_URL + "invoice/details/",
+  getAllInvoices: BASE_URL + "invoice/list/",
+  getAllDueInvoces: BASE_URL + "invoice/list/due-invoices/",
+  getInvoiceByPaymentStatus: BASE_URL + "invoice/payment-status/",
+  confirmInvoice: BASE_URL + "invoice/confirm-invoice",
+};
+
+
+const PERFORMA_ENDPOINTS = {
   invoiceDetails: BASE_URL + "invoice/details/",
   getAllInvoices: BASE_URL + "invoice/list/",
   getAllDueInvoces: BASE_URL + "invoice/list/due-invoices/",
@@ -69,5 +78,6 @@ export {
   PURCHASE_ORDER_ENDPOINTS,
   AUTH_TOKEN,
   PROFILE_ENDPOINTS,
-  DASHBOARD_ENDPOINTS
+  DASHBOARD_ENDPOINTS,
+  PERFORMA_ENDPOINTS
 };

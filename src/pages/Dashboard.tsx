@@ -260,7 +260,7 @@ const Dashboard = () => {
                 />
               </div>
             </Card>
-            {isPoSkeleton ? (
+            {!isPoSkeleton ? (
               <Card
                 className={`p-3 mt-2 h-[136px] rounded-[12px] ${cardData[3].bgColor} ${cardData[3].borderColor}`}
                 onClick={cardData[3].onClick}

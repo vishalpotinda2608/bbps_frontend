@@ -67,7 +67,7 @@ const SavedSupplier = () => {
   };
 
   const getMappedSupplier = async () => {
-    const response = await searchService.getMappedSuppliers("Vishal12379");
+    const response = await searchService.getMappedSuppliers("B2B-TECH-AJO-SO-250613-363",0,10);
     console.log(response);
     setSavedSuppliers(response.responseList);
     setInvitedSuppliers(response.responseList);
@@ -290,8 +290,8 @@ const SavedSupplier = () => {
                 value="saved"
                 className="mt-4 transition-opacity duration-300 ease-in-out"
               >
-                {!isSkeleton &&
-                  savedSuppliers.map((supplier) =>
+                {!isSkeleton && savedSuppliers?.length > 0 &&
+                  savedSuppliers?.map((supplier) =>
                     renderSupplierCard(
                       supplier,
                       selectedSupplier === supplier.id,
@@ -306,7 +306,7 @@ const SavedSupplier = () => {
                 className="mt-4 transition-opacity duration-300 ease-in-out"
               >
                 {!isSkeleton &&
-                  invitedSuppliers.map((supplier) =>
+                  invitedSuppliers?.map((supplier) =>
                     renderSupplierCard(
                       supplier,
                       selectedSupplier === supplier.id,
