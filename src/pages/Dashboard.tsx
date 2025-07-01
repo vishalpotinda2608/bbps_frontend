@@ -14,55 +14,21 @@ import {
 } from "@/constants/images";
 import dashboardService from "@/services/api/dashboardService";
 import PoDashboardSkeleton from "@/components/ui/skeleton/PoDashboardSkeleton";
-
-const duePayments = [
-  {
-    date: "2025-06-01",
-    amount: "₹2,500",
-    invoiceNumber: "INV-001",
-  },
-  {
-    date: "2025-06-05",
-    amount: "₹1,800",
-    invoiceNumber: "INV-002",
-  },
-  {
-    date: "2025-06-10",
-    amount: "₹3,200",
-    invoiceNumber: "INV-003",
-  },
-  {
-    date: "2025-06-15",
-    amount: "₹950",
-    invoiceNumber: "INV-004",
-  },
-  {
-    date: "2025-06-20",
-    amount: "₹4,750",
-    invoiceNumber: "INV-005",
-  },
-  {
-    date: "2025-06-25",
-    amount: "₹2,150",
-    invoiceNumber: "INV-006",
-  },
-  {
-    date: "2025-06-28",
-    amount: "₹3,900",
-    invoiceNumber: "INV-007",
-  },
-];
+import { CheckCircle } from "lucide-react";
 
 const Dashboard = () => {
   const navigate = useNavigate();
   const { mobileNumber } = useAppSelector((state) => state.auth);
   const [purchaseOrderCount, setPurchaseOrderCount] = useState(0);
+  const [paymentCount, setPaymentCount] = useState(0);
   const [isPoSkeleton, setIsPoSkeleton] = useState(false);
+  const [isPaymentSkeleton, setIsPaymentSkeleton] = useState(false);
   const [activeDuePaymentIndex, setActiveDuePaymentIndex] = useState(0);
   const [activeTransactionIndex, setActiveTransactionIndex] = useState(0);
+  const [transactions, setTransactions] = useState([]);
+  const [duePayments, setDuePayment] = useState([]);
   const duePaymentCarouselRef = useRef(null);
   const transactionCarouselRef = useRef(null);
-
   const cardData = [
     {
       count: 10,
@@ -70,7 +36,7 @@ const Dashboard = () => {
       bgColor: "bg-[#FFC983]",
       borderColor: "border-[#F1B262]",
       image: PROFORMA_INVOICE,
-      onClick: () => navigate('/profoma-invoice'),
+      onClick: () => navigate("/profoma-invoice"),
     },
     {
       count: 12,
@@ -98,23 +64,6 @@ const Dashboard = () => {
     },
   ];
 
-  const transactions = [
-    {
-      supplierName: "Diwakar Patel",
-      date: "Wed, 5 Jul 2024, 11:00pm",
-      invoiceNumber: "123",
-      amount: "₹ 1,50,000/-",
-      transactionId: "f1e4d49a-563x-5678",
-    },
-    {
-      supplierName: "Diwakar Patel",
-      date: "Wed, 5 Jul 2024, 11:00pm",
-      invoiceNumber: "001232",
-      amount: "₹ 1,50,000/-",
-      transactionId: "f1e4d49a-563x-5678",
-    },
-  ];
-
   const getPurchaseOrderCount = async () => {
     setIsPoSkeleton(true);
     const response = await dashboardService.getPurchaseOrderCount();
@@ -122,8 +71,21 @@ const Dashboard = () => {
     setIsPoSkeleton(false);
   };
 
+  const getPaymentDetails = async () => {
+    setIsPaymentSkeleton(true);
+    const response = await dashboardService.getPaymentDetails("buyer1");
+    const latestTransactions = response.data.latestTransactions || [];
+    const dueInvoices = [response.data.duePayment];
+    const paymentCount = response.data.totalPaymentsCount;
+    setPaymentCount(paymentCount);
+    setTransactions(latestTransactions);
+    setDuePayment(dueInvoices);
+    setIsPaymentSkeleton(false);
+  };
+
   useEffect(() => {
     getPurchaseOrderCount();
+    getPaymentDetails();
   }, []);
 
   // Handle scroll for Due Payment carousel
@@ -178,6 +140,74 @@ const Dashboard = () => {
     };
   }, []);
 
+  const Loadder = () => {
+    return (
+      <div className="mb-2">
+        <div
+          className="h-6 w-8 bg-gray-200 rounded animate-pulse"
+          role="status"
+          aria-label="Loading purchase order count"
+        ></div>
+      </div>
+    );
+  };
+
+  const duePaymentSkeletonUI = () => {
+    return (
+      <Card className="p-4 rounded-[9px] inset-shadow-2xs w-full animate-pulse">
+        <div className="flex justify-between mb-1">
+          <div className="h-4 bg-gray-300 rounded w-20"></div>
+          <div className="h-4 bg-gray-300 rounded w-24"></div>
+        </div>
+        <div className="flex justify-between mb-3">
+          <div className="h-4 bg-gray-300 rounded w-28"></div>
+          <div className="h-4 bg-gray-300 rounded w-20"></div>
+        </div>
+        <div className="flex justify-between mb-1">
+          <div>
+            <div className="h-4 bg-gray-300 rounded w-24 mb-1"></div>
+            <div className="h-4 bg-gray-300 rounded w-32"></div>
+          </div>
+          <div>
+            <div className="h-8 bg-gray-300 rounded-full px-6"></div>
+          </div>
+        </div>
+      </Card>
+    );
+  };
+
+  const latestTransSkeletonUI = () => {
+    return (
+      <Card className="p-4 rounded-[9px] inset-shadow-2xs w-full animate-pulse">
+        <div className="flex justify-between mb-1">
+          <div>
+            <div className="h-4 bg-gray-300 rounded w-28 mb-1"></div>
+            <div className="h-4 bg-gray-300 rounded w-36"></div>
+          </div>
+          <div className="h-4 bg-green-200 rounded w-24"></div>
+        </div>
+
+        <div className="flex w-full justify-between">
+          <div className="mb-1">
+            <div className="h-4 bg-gray-300 rounded w-24 mb-1"></div>
+            <div className="h-4 bg-gray-300 rounded w-32"></div>
+          </div>
+          <div className="mb-2">
+            <div className="h-4 bg-gray-300 rounded w-20 mb-1"></div>
+            <div className="h-4 bg-gray-300 rounded w-24"></div>
+          </div>
+        </div>
+
+        <div className="flex w-full justify-between">
+          <div className="mb-1">
+            <div className="h-4 bg-gray-300 rounded w-28 mb-1"></div>
+            <div className="h-4 bg-gray-300 rounded w-40"></div>
+          </div>
+        </div>
+      </Card>
+    );
+  };
+
   return (
     <PageLayout isHeader={false} title="" onBack={() => navigate(-1)}>
       <div className="px-4 py-2 pt-6">
@@ -227,9 +257,13 @@ const Dashboard = () => {
               onClick={cardData[2].onClick}
             >
               <div>
-                <p className="font-bold text-lg text-[#5A5A5A]">
-                  {cardData[2].count}
-                </p>
+                {!isPaymentSkeleton ? (
+                  <p className="font-bold text-lg text-[#5A5A5A]">
+                    {paymentCount}
+                  </p>
+                ) : (
+                  <Loadder />
+                )}
                 <p className="text-sm text-[#5A5A5A]">{cardData[2].title}</p>
               </div>
               <div className="flex">
@@ -260,29 +294,29 @@ const Dashboard = () => {
                 />
               </div>
             </Card>
-            {!isPoSkeleton ? (
-              <Card
-                className={`p-3 mt-2 h-[136px] rounded-[12px] ${cardData[3].bgColor} ${cardData[3].borderColor}`}
-                onClick={cardData[3].onClick}
-              >
-                <div className="flex justify-end mr-3">
-                  <img
-                    src={cardData[3].image}
-                    alt={cardData[3].title}
-                    style={{ height: "60px" }}
-                    className="object-contain"
-                  />
-                </div>
-                <div>
+            <Card
+              className={`p-3 mt-2 h-[136px] rounded-[12px] ${cardData[3].bgColor} ${cardData[3].borderColor}`}
+              onClick={cardData[3].onClick}
+            >
+              <div className="flex justify-end mr-3">
+                <img
+                  src={cardData[3].image}
+                  alt={cardData[3].title}
+                  style={{ height: "60px" }}
+                  className="object-contain"
+                />
+              </div>
+              <div>
+                {!isPoSkeleton ? (
                   <p className="font-bold text-lg text-[#5A5A5A]">
                     {purchaseOrderCount}
                   </p>
-                  <p className="text-sm text-[#5A5A5A]">{cardData[3].title}</p>
-                </div>
-              </Card>
-            ) : (
-              <PoDashboardSkeleton />
-            )}
+                ) : (
+                  Loadder()
+                )}
+                <p className="text-sm text-[#5A5A5A]">{cardData[3].title}</p>
+              </div>
+            </Card>
           </div>
         </div>
 
@@ -294,46 +328,87 @@ const Dashboard = () => {
             </a>
           </div>
           <div
-            className="flex overflow-x-auto space-x-4 pb-4 snap-x snap-mandatory"
+            className="flex  overflow-x-auto space-x-4 pb-4 snap-x snap-mandatory"
             ref={duePaymentCarouselRef}
           >
-            {duePayments.map((duePayment, index) => (
+            {duePayments.length > 0 &&
+              duePayments.map((duePayment, index) => (
+                <div
+                  key={index}
+                  className="flex-none w-full carousel-item snap-start"
+                >
+                  {!isPaymentSkeleton ? (
+                    <Card className="p-4 rounded-[9px] inset-shadow-2xs w-full">
+                      <div className="flex justify-between mb-1">
+                        <p className="text-sm text-gray-500">Date</p>
+                        <p className="text-sm text-gray-500">Amount Due</p>
+                      </div>
+                      <div className="flex justify-between mb-3">
+                        <p className="text-sm font-medium">
+                          {duePayment.dueDate}
+                        </p>
+                        <p className="text-sm font-medium text-[#E8D100]">
+                          {duePayment.amountDue}
+                        </p>
+                      </div>
+                      <div className="flex justify-between mb-1">
+                        <div>
+                          <p className="text-sm text-gray-500">
+                            Invoice Number
+                          </p>
+                          <p className="text-sm font-medium">
+                            {duePayment.invoiceNumber}
+                          </p>
+                        </div>
+                        <div>
+                          <Button
+                            className="rounded-full bg-[var(--color-primary)] px-6 pt-1 pb-1"
+                            onClick={() =>
+                              console.log(
+                                `Pay Now for ${duePayment.invoiceNumber}`
+                              )
+                            }
+                          >
+                            Pay Now
+                          </Button>
+                        </div>
+                      </div>
+                    </Card>
+                  ) : (
+                    duePaymentSkeletonUI()
+                  )}
+                </div>
+              ))}
+
+            {duePayments.length <= 0 && (
               <div
-                key={index}
-                className="flex-none w-80 carousel-item snap-start"
+                className="w-full flex overflow-x-auto space-x-4 pb-4 snap-x snap-mandatory scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100"
+                role="region"
+                aria-label="Due payments carousel"
               >
-                <Card className="p-4 rounded-[9px] inset-shadow-2xs w-full">
-                  <div className="flex justify-between mb-1">
-                    <p className="text-sm text-gray-500">Date</p>
-                    <p className="text-sm text-gray-500">Amount Due</p>
-                  </div>
-                  <div className="flex justify-between mb-3">
-                    <p className="text-sm font-medium">{duePayment.date}</p>
-                    <p className="text-sm font-medium text-[#E8D100]">
-                      {duePayment.amount}
-                    </p>
-                  </div>
-                  <div className="flex justify-between mb-1">
-                    <div>
-                      <p className="text-sm text-gray-500">Invoice Number</p>
-                      <p className="text-sm font-medium">
-                        {duePayment.invoiceNumber}
+                <div
+                  className="flex-none w-80 sm:w-96 max-w-full snap-start"
+                  role="group"
+                  aria-label="No due payments"
+                >
+                  <div className="p-6 rounded-2xl shadow-md bg-white text-center border border-gray-200">
+                    <div className="flex flex-col items-center space-y-4">
+                      {/* Lucide CheckCircle Icon */}
+                      <div className="w-14 h-14 flex items-center justify-center bg-green-100 rounded-full">
+                        <CheckCircle className="w-8 h-8 text-green-600" />
+                      </div>
+
+                      <p className="text-base text-gray-700 font-semibold">
+                        You're all caught up!
+                      </p>
+                      <p className="text-sm text-gray-500">
+                        No due payments at the moment.
                       </p>
                     </div>
-                    <div>
-                      <Button
-                        className="rounded-full bg-[var(--color-primary)] px-6 pt-1 pb-1"
-                        onClick={() =>
-                          console.log(`Pay Now for ${duePayment.invoiceNumber}`)
-                        }
-                      >
-                        Pay Now
-                      </Button>
-                    </div>
                   </div>
-                </Card>
+                </div>
               </div>
-            ))}
+            )}
           </div>
           <div className="flex justify-center mt-2">
             <div className="flex space-x-1">
@@ -367,9 +442,9 @@ const Dashboard = () => {
             {transactions.map((transaction, index) => (
               <div
                 key={index}
-                className="flex-none w-80 carousel-item snap-start"
+                className="flex-none w-full carousel-item snap-start"
               >
-                <Card className="p-4 rounded-[9px] inset-shadow-2xs w-full">
+                {!isPaymentSkeleton ? <Card className="p-4 rounded-[9px] inset-shadow-2xs w-full">
                   <div className="flex justify-between mb-1">
                     <div>
                       <p className="text-sm text-gray-500">Supplier Name:</p>
@@ -378,13 +453,10 @@ const Dashboard = () => {
                       </p>
                     </div>
                     <p className="text-green-500 font-medium">
-                      {transaction.amount}
+                      ₹ {transaction.amountPaid}
                     </p>
                   </div>
-                  <div className="mb-2">
-                    <p className="text-sm text-gray-500">Date:</p>
-                    <p className="text-sm font-medium">{transaction.date}</p>
-                  </div>
+
                   <div className="flex w-full justify-between">
                     <div className="mb-1">
                       <p className="text-sm text-gray-500">Invoice Number:</p>
@@ -392,12 +464,22 @@ const Dashboard = () => {
                         {transaction.invoiceNumber}
                       </p>
                     </div>
+                    <div className="mb-2">
+                      <p className="text-sm text-gray-500">Date:</p>
+                      <p className="text-sm font-medium">
+                        {transaction.paymentDate}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex w-full justify-between">
                     <div className="mb-1">
                       <p className="text-sm text-gray-500">Transaction ID:</p>
                       <p className="text-sm">{transaction.transactionId}</p>
                     </div>
                   </div>
-                </Card>
+                </Card>:
+                latestTransSkeletonUI()
+                }
               </div>
             ))}
           </div>

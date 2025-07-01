@@ -8,6 +8,14 @@ const dashboardService = {
     const response = await httpClient.get(DASHBOARD_ENDPOINTS.getPurchaseOrderCount);
     return response.data;
   },
+
+   // Get Dashboard service
+  getPaymentDetails: async (buyerId:string) => {
+    const response = await httpClient.get(DASHBOARD_ENDPOINTS.getPayoutDetails+buyerId);
+    return response.data;
+  },
+
+  
 };
 
 export default dashboardService;
