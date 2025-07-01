@@ -9,12 +9,14 @@ import {
   SheetTrigger,
 } from "../components/ui/sheet";
 import { Button } from "../components/ui/button";
-import { InputWithValidation } from "@/components/ui/InputWithValidation";
 import { Input } from "@/components/ui/input";
+import { purchaseOrderService } from "@/services";
 
 const PODetails = () => {
   const navigate = useNavigate();
   const [isSheetOpen, setIsSheetOpen] = useState(false);
+  const [remark, setRemark] = useState("");
+  const [buyerDetails, setBuyerDetails] = useState(null);
 
   const handleCancel = () => {
     setIsSheetOpen(false);
@@ -23,14 +25,26 @@ const PODetails = () => {
     navigate(-1);
   };
 
-  const handleReviseCost = () => {
+  const handleReviseCost = async() => {
+    const location = JSON.parse(localStorage.getItem("location"));
+    const payload = {
+      geoCode: `${location.latitude},${location.longitude}`,
+      buyerPONumber: "",
+      buyerAction: "CANCEL",
+      buyerRemarks: remark,
+    };
+    
+    const response=await purchaseOrderService.cancelPurchaseOrder(payload);
+    console.log(response)
     setIsSheetOpen(false);
-    // Add your revise cost logic here
-    console.log("Revise Cost");
   };
 
   return (
-    <PageLayout isBottom={false} title="View Purchase Order" onBack={() => navigate(-1)}>
+    <PageLayout
+      isBottom={false}
+      title="View Purchase Order"
+      onBack={() => navigate(-1)}
+    >
       <div className="flex flex-col p-4 space-y-4">
         {/* Purchase Information */}
         <div>
@@ -42,7 +56,7 @@ const PODetails = () => {
               <button className="text-[#09A0DC] text-sm font-bold mr-3">
                 Edit
               </button>
-              <Sheet open={isSheetOpen}  onOpenChange={setIsSheetOpen}>
+              <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
                 <SheetTrigger asChild>
                   <button className="text-[var(--color-error)] text-sm font-bold">
                     Cancel
@@ -56,19 +70,22 @@ const PODetails = () => {
                   </SheetHeader>
                   <Input
                     className="bg-[#F3F3F3] h-[100px] rounded-[12px] mb-4 text-[#222]"
-                  />                  <div className="flex flex-row gap-3 pb-6">
+                    value={remark}
+                    onChange={(e) => setRemark(e.target.value)}
+                  />
+                  <div className="flex flex-row gap-3 pb-6">
                     <Button
-                      onClick={handleReviseCost}
+                      onClick={handleCancel}
                       variant="outline"
                       className="bg-gray-200 text-[#979797] border-[#979797] hover:bg-gray-300  rounded-[12px] h-12 w-full"
                     >
-                      Save Changes
+                      Cancel
                     </Button>
                     <Button
-                      onClick={handleCancel}
+                      onClick={handleReviseCost}
                       className="bg-[#09A0DC] text-white hover:bg-[#09A0DC]/90 rounded-[12px] h-12 w-full"
                     >
-                      Cancel
+                      Save Changes
                     </Button>
                   </div>
                 </SheetContent>
@@ -136,7 +153,9 @@ const PODetails = () => {
 
         {/* Item Details-1 */}
         <div className="">
-          <h3 className=" text-lg font-medium mb-2 text-[var(--color-bharat-connect)]">Item Details</h3>
+          <h3 className=" text-lg font-medium mb-2 text-[var(--color-bharat-connect)]">
+            Item Details
+          </h3>
           <div className="grid grid-cols-2 gap-4">
             <div>
               <p className="text-sm text-gray-600">Order Line Reference</p>
@@ -167,7 +186,9 @@ const PODetails = () => {
 
         {/* Batch Details-1 */}
         <div className="">
-          <h3 className=" text-lg font-medium mb-2 text-[var(--color-bharat-connect)]">Batch Details</h3>
+          <h3 className=" text-lg font-medium mb-2 text-[var(--color-bharat-connect)]">
+            Batch Details
+          </h3>
           <div className="grid grid-cols-2 gap-4">
             <div>
               <p className="text-sm text-gray-600">Batch Number</p>
@@ -186,7 +207,9 @@ const PODetails = () => {
 
         {/* Item Details-2 */}
         <div className="">
-          <h3 className=" text-lg font-medium mb-2 text-[var(--color-bharat-connect)]">Item Details</h3>
+          <h3 className=" text-lg font-medium mb-2 text-[var(--color-bharat-connect)]">
+            Item Details
+          </h3>
           <div className="grid grid-cols-2 gap-4">
             <div>
               <p className="text-sm text-gray-600">Quantity</p>
@@ -256,7 +279,9 @@ const PODetails = () => {
 
         {/* Other Taxes */}
         <div className="">
-          <h3 className=" text-lg font-medium mb-2 text-[var(--color-bharat-connect)]">Other Taxes</h3>
+          <h3 className=" text-lg font-medium mb-2 text-[var(--color-bharat-connect)]">
+            Other Taxes
+          </h3>
           <div className="grid grid-cols-2 gap-4">
             <div>
               <p className="text-sm text-gray-600">Tax Name</p>
@@ -272,14 +297,18 @@ const PODetails = () => {
             </div>
             <div>
               <p className="text-sm text-gray-600">Sum of Other Amount</p>
-              <p className="font-medium bg-[var(--color-bg-bharat-connect)] p-1 w-[90%] rounded-[5px] text-[var(--color-sec-bharat-connect)]">₹ 1100</p>
+              <p className="font-medium bg-[var(--color-bg-bharat-connect)] p-1 w-[90%] rounded-[5px] text-[var(--color-sec-bharat-connect)]">
+                ₹ 1100
+              </p>
             </div>
           </div>
         </div>
 
         {/* Other Details */}
         <div className="">
-          <h3 className=" text-lg font-medium mb-2 text-[var(--color-bharat-connect)]">Other Details</h3>
+          <h3 className=" text-lg font-medium mb-2 text-[var(--color-bharat-connect)]">
+            Other Details
+          </h3>
           <div className="grid grid-cols-2 gap-4">
             <div>
               <p className="text-sm text-gray-600">Team Description</p>
@@ -310,7 +339,9 @@ const PODetails = () => {
 
         {/* Payment Milestone */}
         <div className="">
-          <h3 className=" text-lg font-medium mb-2 text-[var(--color-bharat-connect)]">Payment Milestone</h3>
+          <h3 className=" text-lg font-medium mb-2 text-[var(--color-bharat-connect)]">
+            Payment Milestone
+          </h3>
           <div className="grid grid-cols-2 gap-4">
             <div>
               <p className="text-sm text-gray-600">Payment Date</p>
@@ -329,7 +360,9 @@ const PODetails = () => {
 
         {/* Shipping Terms */}
         <div className="">
-          <h3 className=" text-lg font-medium mb-2 text-[var(--color-bharat-connect)]">Shipping Terms</h3>
+          <h3 className=" text-lg font-medium mb-2 text-[var(--color-bharat-connect)]">
+            Shipping Terms
+          </h3>
           <div className="grid grid-cols-2 gap-4">
             <div>
               <p className="text-sm text-gray-600">Description</p>
@@ -383,7 +416,9 @@ const PODetails = () => {
         <div className="mt-4 pt-4">
           <div className="">
             <p className="font-medium text-lg">Total Purchase Order Value</p>
-            <p className="font-medium text-lg bg-[var(--color-bg-bharat-connect)] p-1 w-[90%] rounded-[5px] text-[var(--color-sec-bharat-connect)]">₹ 3000.00</p>
+            <p className="font-medium text-lg bg-[var(--color-bg-bharat-connect)] p-1 w-[90%] rounded-[5px] text-[var(--color-sec-bharat-connect)]">
+              ₹ 3000.00
+            </p>
           </div>
         </div>
       </div>

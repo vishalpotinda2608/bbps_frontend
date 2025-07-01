@@ -35,11 +35,13 @@ const INVOICE_ENDPOINTS = {
 };
 
 const PURCHASE_ORDER_ENDPOINTS = {
-  getPOByStatusAndSellerId: BASE_URL + "purchaseOrder",
-  getPODetailsByPONumber: BASE_URL + "purchaseOrder/detail",
   createPurchaseOrder: BASE_URL + "purchaseOrder/create",
   updatePurchaseOrder: BASE_URL + "purchaseOrder/edit",
   cancelPurchaseOrder: BASE_URL + "purchaseOrder/cancel",
+  confirmPurchaseOrder:BASE_URL+'req-confirm-purchase-order',
+  getActivePurchaseOrder:BASE_URL+"purchaseOrder",
+  getAllPurchaseOrder:BASE_URL+"purchaseOrder",
+  getPurchaseOrderDetails:BASE_URL+'purchaseOrder'
 };
 
 const PROFILE_ENDPOINTS = {

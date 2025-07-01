@@ -371,10 +371,10 @@ const initialState: PurchaseOrderState = {
   },
   purchaseOrder: {
     objectId: "",
-    buyerPONumber: "PO97349873894",
+    buyerPONumber: "",
     ts: "",
-    orderDate: "20-06-2025",
-    deliveryDate: "20-06-2025",
+    orderDate: "",
+    deliveryDate: "",
     subject: "",
     objectVersion: {
       currentVersion: 0,
@@ -412,7 +412,7 @@ const initialState: PurchaseOrderState = {
       legalName: "",
       tradeName: "",
       stateCode: "",
-      placeOfSupply: "India",
+      placeOfSupply: "",
       address: {
         type: "",
         addressLine1: "",
@@ -625,6 +625,11 @@ const purchaseOrderSlice = createSlice({
       state.purchaseOrder.contractReferenceDetails[0].projectReferenceNo =
         action.payload.projectReferenceNo;
     },
+
+
+    updateSupplierDetails:(state,action)=>{
+      state.purchaseOrder.supplierDetails=action.payload
+    },
     setLoading: (state, action: PayloadAction<boolean>) => {
       state.loading = action.payload;
     },
@@ -672,6 +677,7 @@ export const {
   setLoading,
   setError,
   resetPurchaseOrder,
+  updateSupplierDetails
 } = purchaseOrderSlice.actions;
 
 export default purchaseOrderSlice.reducer;

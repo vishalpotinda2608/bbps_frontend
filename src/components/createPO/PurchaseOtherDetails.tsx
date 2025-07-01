@@ -107,19 +107,10 @@ const PurchaseOthersDetails = ({
     setFieldValue(name, value);
     clearFieldError(name);
   };
-
-  const getLabel = (
-    val: string,
-    optionsArray: { label: string; value: string }[]
-  ) => {
-    const found = optionsArray.find((opt) => opt.value === val);
-    return found ? found.label : "";
-  };
-
   const handlePaymentDateChange = (date: Date | undefined) => {
     setOrderDate(date);
     if (date) {
-      setFieldValue("paymentDate", date.toISOString());
+      setFieldValue("paymentDate", format(date, "dd/MM/yyyy")); // formatted value
       clearFieldError("paymentDate");
     } else {
       setFieldValue("paymentDate", "");
@@ -129,34 +120,38 @@ const PurchaseOthersDetails = ({
   const handleReceiptAdviceDateChange = (date: Date | undefined) => {
     setReceiptAdviceDate(date);
     if (date) {
-      setFieldValue("receiptAdviceDate", date.toISOString());
+      setFieldValue("receiptAdviceDate", format(date, "dd/MM/yyyy")); // formatted value
       clearFieldError("receiptAdviceDate");
     } else {
       setFieldValue("receiptAdviceDate", "");
     }
   };
-
   const handleSkip = () => {
     setActiveStep(activeStep + 1);
   };
 
   const handleNext = () => {
-    dispatch(updateOtherDetails({...formData,orderDate,receiptAdviceDate}))
-    dispatch(
-      updateErrorDetails({
-        title: "Success",
-        displayError: "Other details saved successfully",
-        success: true,
-      })
-    );
+    try {
+      console.log({ ...formData, orderDate, receiptAdviceDate });
+      dispatch(
+        updateOtherDetails({
+          ...formData,
+          orderDate: orderDate?.toISOString() || "",
+          receiptAdviceDate: receiptAdviceDate?.toISOString() || "",
+        })
+      );
+      dispatch(
+        updateErrorDetails({
+          title: "Success",
+          displayError: "Other details saved successfully",
+          success: true,
+        })
+      );
 
-    setActiveStep(activeStep + 1);
-  };
-
-  const handleAddMilestone = () => {
-    toast({
-      description: "Milestone functionality will be added soon",
-    });
+      setActiveStep(activeStep + 1);
+    } catch (error) {
+      console.log(error);
+    }
   };
 
   const handleClear = () => {
@@ -304,7 +299,12 @@ const PurchaseOthersDetails = ({
             id="dueAmount"
             name="dueAmount"
             value={formData.dueAmount}
-            onChange={handleInputChange}
+            onChange={(e) => {
+              const val = e.target.value;
+              if (/^\d*\.?\d*$/.test(val)) {
+                handleInputChange(e);
+              }
+            }}
             className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
             placeholder="Enter Due Amount"
             error={formErrors.dueAmount}
@@ -365,7 +365,12 @@ const PurchaseOthersDetails = ({
             id="charges"
             name="charges"
             value={formData.charges}
-            onChange={handleInputChange}
+            onChange={(e) => {
+              const val = e.target.value;
+              if (/^\d*\.?\d*$/.test(val)) {
+                handleInputChange(e);
+              }
+            }}
             className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
             placeholder="Enter Charges"
             error={formErrors.charges}

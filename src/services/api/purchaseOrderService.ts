@@ -19,30 +19,8 @@ export interface PurchaseOrderCancel {
 }
 
 const purchaseOrderService = {
-  // Get PO by status and sellerId
-  getPOByStatusAndSellerId: async (
-    status: string,
-    sellerId: string,
-    page: number,
-    size: number
-  ) => {
-    const params = `?status=${status}&sellerId=${sellerId}&page=${page}&size=${size}`;
-    const response = await httpClient.get(
-      PURCHASE_ORDER_ENDPOINTS.getPOByStatusAndSellerId + params
-    );
-    return response.data;
-  },
-
-  // Get PO details by Number
-  getPODetailsByPONumber: async (poNumber: string) => {
-    const response = await httpClient.get(
-      PURCHASE_ORDER_ENDPOINTS.getPODetailsByPONumber + `?poOrder=${poNumber}`
-    );
-    return response.data;
-  },
-
   // Create new purchase order
-  createPurchaseOrder: async (purchaseOrder: PurchaseOrder) => {
+  createPurchaseOrder: async (purchaseOrder: any) => {
     const response = await httpClient.post(
       PURCHASE_ORDER_ENDPOINTS.createPurchaseOrder,
       purchaseOrder
@@ -62,11 +40,46 @@ const purchaseOrderService = {
     return response.data;
   },
 
-  // Delete purchase order
+  // cancel purchase order
   cancelPurchaseOrder: async (cancelPo: PurchaseOrderCancel) => {
     const response = await httpClient.post(
       PURCHASE_ORDER_ENDPOINTS.cancelPurchaseOrder,
       cancelPo
+    );
+    return response.data;
+  },
+
+  // Confirm Purchase Order
+  confirmPurchaseOrder: async (purchaseOrder: any) => {
+    const response = await httpClient.post(
+      PURCHASE_ORDER_ENDPOINTS.confirmPurchaseOrder,
+      purchaseOrder
+    );
+    return response.data;
+  },
+
+  // Get Active Purchase Order
+  getActivePurchaseOrder: async (supplierId, page = 0, size = 10) => {
+    const response = await httpClient.get(
+      PURCHASE_ORDER_ENDPOINTS.getActivePurchaseOrder +
+        `?status=ACTIVE&supplierId=${supplierId}&page=${page}&size=${size}`
+    );
+    return response.data;
+  },
+
+  // Get Active Purchase Order
+  getAlllPurchaseOrder: async (supplierId, page = 0, size = 10) => {
+    const response = await httpClient.get(
+      PURCHASE_ORDER_ENDPOINTS.getActivePurchaseOrder +
+        `?status=ALL&supplierId=${supplierId}&page=${page}&size=${size}`
+    );
+    return response.data;
+  },
+
+  // Get Purchase Order by POID
+  getPurchaseOrderByPONumber: async (poID) => {
+    const response = await httpClient.get(
+      PURCHASE_ORDER_ENDPOINTS.getPurchaseOrderDetails + `/${poID}/detail`
     );
     return response.data;
   },

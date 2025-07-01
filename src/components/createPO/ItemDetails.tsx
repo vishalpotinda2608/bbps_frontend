@@ -9,7 +9,7 @@ import { InputWithValidation } from "../ui/InputWithValidation";
 import { useFormContext } from "@/hooks/formContext";
 import { toast } from "@/hooks/use-toast";
 import { useAppDispatch } from "@/store/hooks";
-import { updateItemDetails } from "@/store/slices/purchaseOrderSlice";
+import { updateItemsDetails } from "@/store/slices/purchaseOrderSlice";
 import { updateErrorDetails } from "@/store/slices/errorSlice";
 
 const ItemDetails = ({
@@ -125,7 +125,7 @@ const ItemDetails = ({
       };
 
       // Update redux store
-      dispatch(updateItemDetails(itemDetailsData));
+      dispatch(updateItemsDetails(itemDetailsData));
 
       dispatch(
         updateErrorDetails({

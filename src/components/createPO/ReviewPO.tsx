@@ -8,20 +8,312 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import DownCaretIcon from "../ui/down-caret";
+import { SquareChevronUp, SquareChevronDown } from "lucide-react";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "../../components/ui/sheet";
+import { Input } from "../ui/input";
+import { updateSupplierDetails } from "@/store/slices/purchaseOrderSlice";
+import { purchaseOrderService } from "@/services";
 const ReviewPO = ({
   activeStep,
   setActiveStep,
+  onSubmitEvent,
+  isCompleted,
 }: {
   activeStep: number;
   setActiveStep: (step: number) => void;
+  onSubmitEvent: () => void;
+  isCompleted;
 }) => {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const [isSheetOpen, setIsSheetOpen] = useState(false);
+  const [isSheetPOOpen, setIsSheetPOOpen] = useState(false);
+  const [supplierDetails, setsupplierDetails] = useState(null);
 
   const purchaseInfo = useAppSelector(
     (state) => state.purchaseOrder.purchaseOrder
+  );
+
+  const [searchTerm, setSearchTerm] = useState("");
+
+  const supplierData = [
+    {
+      b2bId: "B2B1001",
+      gstin: "27AACCG1234F1Z2",
+      legalName: "Ace Industrial Solutions Pvt Ltd",
+      tradeName: "Ace Solutions",
+      stateCode: "27",
+      address: {
+        type: "Head Office",
+        addressLine1: "Plot No. 21, Sector 10",
+        addressLine2: "MIDC Industrial Area",
+        city: "Navi Mumbai",
+        state: "Maharashtra",
+        country: "India",
+        pincode: "400701",
+      },
+      contactNumber: {
+        type: "Mobile",
+        countryCode: "+91",
+        phoneNumber: "9876543210",
+      },
+      email: "info@acesolutions.in",
+    },
+    {
+      b2bId: "B2B1002",
+      gstin: "29AAACD4321E1Z9",
+      legalName: "Bright Tools Ltd",
+      tradeName: "Bright Tools",
+      stateCode: "29",
+      address: {
+        type: "Branch",
+        addressLine1: "12/1 Industrial Layout",
+        addressLine2: "Whitefield",
+        city: "Bangalore",
+        state: "Karnataka",
+        country: "India",
+        pincode: "560066",
+      },
+      contactNumber: {
+        type: "Landline",
+        countryCode: "+91",
+        phoneNumber: "08012345678",
+      },
+      email: "sales@brighttools.com",
+    },
+    {
+      b2bId: "B2B1001",
+      gstin: "27AACCG1234F1Z2",
+      legalName: "Ace Industrial Solutions Pvt Ltd",
+      tradeName: "Ace Solutions",
+      stateCode: "27",
+      address: {
+        type: "Head Office",
+        addressLine1: "Plot No. 21, Sector 10",
+        addressLine2: "MIDC Industrial Area",
+        city: "Navi Mumbai",
+        state: "Maharashtra",
+        country: "India",
+        pincode: "400701",
+      },
+      contactNumber: {
+        type: "Mobile",
+        countryCode: "+91",
+        phoneNumber: "9876543210",
+      },
+      email: "info@acesolutions.in",
+    },
+    {
+      b2bId: "B2B1002",
+      gstin: "29AAACD4321E1Z9",
+      legalName: "Bright Tools Ltd",
+      tradeName: "Bright Tools",
+      stateCode: "29",
+      address: {
+        type: "Branch",
+        addressLine1: "12/1 Industrial Layout",
+        addressLine2: "Whitefield",
+        city: "Bangalore",
+        state: "Karnataka",
+        country: "India",
+        pincode: "560066",
+      },
+      contactNumber: {
+        type: "Landline",
+        countryCode: "+91",
+        phoneNumber: "08012345678",
+      },
+      email: "sales@brighttools.com",
+    },
+    {
+      b2bId: "B2B1001",
+      gstin: "27AACCG1234F1Z2",
+      legalName: "Ace Industrial Solutions Pvt Ltd",
+      tradeName: "Ace Solutions",
+      stateCode: "27",
+      address: {
+        type: "Head Office",
+        addressLine1: "Plot No. 21, Sector 10",
+        addressLine2: "MIDC Industrial Area",
+        city: "Navi Mumbai",
+        state: "Maharashtra",
+        country: "India",
+        pincode: "400701",
+      },
+      contactNumber: {
+        type: "Mobile",
+        countryCode: "+91",
+        phoneNumber: "9876543210",
+      },
+      email: "info@acesolutions.in",
+    },
+    {
+      b2bId: "B2B1002",
+      gstin: "29AAACD4321E1Z9",
+      legalName: "Bright Tools Ltd",
+      tradeName: "Bright Tools",
+      stateCode: "29",
+      address: {
+        type: "Branch",
+        addressLine1: "12/1 Industrial Layout",
+        addressLine2: "Whitefield",
+        city: "Bangalore",
+        state: "Karnataka",
+        country: "India",
+        pincode: "560066",
+      },
+      contactNumber: {
+        type: "Landline",
+        countryCode: "+91",
+        phoneNumber: "08012345678",
+      },
+      email: "sales@brighttools.com",
+    },
+    {
+      b2bId: "B2B1001",
+      gstin: "27AACCG1234F1Z2",
+      legalName: "Ace Industrial Solutions Pvt Ltd",
+      tradeName: "Ace Solutions",
+      stateCode: "27",
+      address: {
+        type: "Head Office",
+        addressLine1: "Plot No. 21, Sector 10",
+        addressLine2: "MIDC Industrial Area",
+        city: "Navi Mumbai",
+        state: "Maharashtra",
+        country: "India",
+        pincode: "400701",
+      },
+      contactNumber: {
+        type: "Mobile",
+        countryCode: "+91",
+        phoneNumber: "9876543210",
+      },
+      email: "info@acesolutions.in",
+    },
+    {
+      b2bId: "B2B1002",
+      gstin: "29AAACD4321E1Z9",
+      legalName: "Bright Tools Ltd",
+      tradeName: "Bright Tools",
+      stateCode: "29",
+      address: {
+        type: "Branch",
+        addressLine1: "12/1 Industrial Layout",
+        addressLine2: "Whitefield",
+        city: "Bangalore",
+        state: "Karnataka",
+        country: "India",
+        pincode: "560066",
+      },
+      contactNumber: {
+        type: "Landline",
+        countryCode: "+91",
+        phoneNumber: "08012345678",
+      },
+      email: "sales@brighttools.com",
+    },
+    {
+      b2bId: "B2B1001",
+      gstin: "27AACCG1234F1Z2",
+      legalName: "Ace Industrial Solutions Pvt Ltd",
+      tradeName: "Ace Solutions",
+      stateCode: "27",
+      address: {
+        type: "Head Office",
+        addressLine1: "Plot No. 21, Sector 10",
+        addressLine2: "MIDC Industrial Area",
+        city: "Navi Mumbai",
+        state: "Maharashtra",
+        country: "India",
+        pincode: "400701",
+      },
+      contactNumber: {
+        type: "Mobile",
+        countryCode: "+91",
+        phoneNumber: "9876543210",
+      },
+      email: "info@acesolutions.in",
+    },
+    {
+      b2bId: "B2B1002",
+      gstin: "29AAACD4321E1Z9",
+      legalName: "Bright Tools Ltd",
+      tradeName: "Bright Tools",
+      stateCode: "29",
+      address: {
+        type: "Branch",
+        addressLine1: "12/1 Industrial Layout",
+        addressLine2: "Whitefield",
+        city: "Bangalore",
+        state: "Karnataka",
+        country: "India",
+        pincode: "560066",
+      },
+      contactNumber: {
+        type: "Landline",
+        countryCode: "+91",
+        phoneNumber: "08012345678",
+      },
+      email: "sales@brighttools.com",
+    },
+    {
+      b2bId: "B2B1001",
+      gstin: "27AACCG1234F1Z2",
+      legalName: "Ace Industrial Solutions Pvt Ltd",
+      tradeName: "Ace Solutions",
+      stateCode: "27",
+      address: {
+        type: "Head Office",
+        addressLine1: "Plot No. 21, Sector 10",
+        addressLine2: "MIDC Industrial Area",
+        city: "Navi Mumbai",
+        state: "Maharashtra",
+        country: "India",
+        pincode: "400701",
+      },
+      contactNumber: {
+        type: "Mobile",
+        countryCode: "+91",
+        phoneNumber: "9876543210",
+      },
+      email: "info@acesolutions.in",
+    },
+    {
+      b2bId: "B2B1002",
+      gstin: "29AAACD4321E1Z9",
+      legalName: "Bright Tools Ltd",
+      tradeName: "Bright Tools",
+      stateCode: "29",
+      address: {
+        type: "Branch",
+        addressLine1: "12/1 Industrial Layout",
+        addressLine2: "Whitefield",
+        city: "Bangalore",
+        state: "Karnataka",
+        country: "India",
+        pincode: "560066",
+      },
+      contactNumber: {
+        type: "Landline",
+        countryCode: "+91",
+        phoneNumber: "08012345678",
+      },
+      email: "sales@brighttools.com",
+    },
+  ];
+
+  const filteredSuppliers = supplierData.filter((supplier) =>
+    supplier.legalName.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   const onSubmitHandler = () => {
@@ -37,11 +329,159 @@ const ReviewPO = ({
     // navigate("/po-history");
   };
 
-  const getPreTaxAmount = (
-    addtionalCharges: { type: string; value: number }[]
-  ) => {
-    return addtionalCharges.find((add) => add.type == "PRETAXVAL").value || 0;
+  const sumOfOtherAmount = (item, otherAmount) => {
+    const excludeTypes = ["DISCOUNT", "PRETAXVAL"];
+    const totalTax = item.itemValueDetails.reduce((sum, item) => {
+      if (!excludeTypes.includes(item.type)) {
+        return sum + item.value;
+      }
+      return sum;
+    }, 0);
+
+    const discount = item.itemValueDetails.find(
+      (item) => item.type == "DISCOUNT"
+    ).value;
+    const preTax = item.itemValueDetails.find(
+      (item) => item.type == "PRETAXVAL"
+    ).value;
+    console.log(totalTax, discount, preTax);
+    return (
+      preTax +
+      totalTax +
+      parseFloat(otherAmount) -
+      ((preTax + totalTax + parseFloat(otherAmount)) * discount) / 100
+    );
   };
+
+  const SupplierList = () => {
+    const [Selected, setSelected] = useState(null);
+    return (
+      <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
+        <SheetTrigger asChild>
+          <Button
+            className="w-full bg-[#09A0DC] hover:bg-[#0890c4] text-white rounded-[8px] h-12"
+            onClick={() => onSubmitHandler()}
+          >
+            Send PO to Supplier
+          </Button>
+        </SheetTrigger>
+        <SheetContent side="bottom" className="h-[70vh] rounded-t-[16px] p-4">
+          <SheetHeader>
+            <SheetTitle className="text-left font-semibold text-gray-700">
+              Select Supplier
+            </SheetTitle>
+          </SheetHeader>
+
+          {/* 🔍 Search Input */}
+          <div className="mt-4">
+            <Input
+              placeholder="Search supplier..."
+              value={searchTerm}
+              type={"search"}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full bg-[#f3f3f3] rounded-lg px-4 py-2"
+            />
+          </div>
+
+          {/* 📋 Supplier List */}
+          <div className="mt-4 space-y-3 max-h-[45vh] overflow-y-auto pr-1">
+            {filteredSuppliers.length === 0 ? (
+              <p className="text-sm text-gray-500">No suppliers found.</p>
+            ) : (
+              filteredSuppliers.map((supplier, index) => (
+                <div
+                  key={index}
+                  onClick={() => {
+                    setSelected(index);
+                    setsupplierDetails(supplier);
+                  }}
+                  className={`p-3 cursor-pointer border rounded-lg transition-all ${
+                    index === Selected
+                      ? "border-[#09A0DC] bg-blue-50 shadow"
+                      : "border-gray-200 hover:border-blue-300"
+                  }`}
+                >
+                  <div>
+                    <p className="font-medium text-gray-800">
+                      {supplier.legalName}
+                    </p>
+                    <p className="text-sm text-gray-500">
+                      {supplier.tradeName}
+                    </p>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <p className="font-medium text-gray-800">
+                      {supplier.address.state}
+                    </p>
+                    <p className="text-sm text-gray-500">
+                      {supplier.address.pincode}
+                    </p>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <p>📞 {supplier.contactNumber.phoneNumber}</p>
+                    <p>📧 {supplier.email}</p>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+          <div className="flex float-right mt-4">
+            <Button
+              disabled={false}
+              variant="outline"
+              className="border-[#09A0DC] text-[#09A0DC] hover:bg-blue-50"
+              onClick={() => {
+                setIsSheetOpen(false);
+                setIsSheetPOOpen(true);
+                dispatch(updateSupplierDetails(supplierDetails));
+              }}
+            >
+              Continue
+            </Button>
+          </div>
+        </SheetContent>
+      </Sheet>
+    );
+  };
+
+  const SupplierSendPO = () => {
+    return (
+      <Sheet open={isSheetPOOpen} onOpenChange={setIsSheetPOOpen}>
+        <SheetTrigger asChild></SheetTrigger>
+        <SheetContent side="bottom" className="rounded-t-[16px] p-4">
+          <SheetHeader className="text-center pb-4">
+            <SheetTitle className="text-left font-medium text-gray-700">
+              Send PO to supplier?
+            </SheetTitle>
+          </SheetHeader>
+          <div className="flex flex-row gap-3 pb-6">
+            <Button
+              variant="outline"
+              className="bg-gray-200 text-[#979797] border-[#979797] hover:bg-gray-300  rounded-[12px] h-12 w-full"
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={onSendPOHandler}
+              className="bg-[#09A0DC] text-white hover:bg-[#09A0DC]/90 rounded-[12px] h-12 w-full"
+            >
+              Confirm
+            </Button>
+          </div>
+        </SheetContent>
+      </Sheet>
+    );
+  };
+
+  const onSendPOHandler = () => {
+    onSubmitEvent();
+  };
+
+  useEffect(() => {
+    if (isCompleted) {
+      setIsSheetPOOpen(false);
+    }
+  }, [isCompleted]);
 
   return (
     <div className="flex flex-col p-4 space-y-4 mt-20">
@@ -143,7 +583,14 @@ const ReviewPO = ({
             }}
           >
             <CollapsibleTrigger className="w-full px-4 py-2 bg-gray-100 border rounded text-left font-medium">
-              Item {index + 1}
+              <div className="flex w-full justify-between items-center gap-2">
+                <div>Item {index + 1}</div>
+                {isOpen ? (
+                  <SquareChevronDown className="text-[var(--color-bharat-connect)]" />
+                ) : (
+                  <SquareChevronUp className="text-[var(--color-bharat-connect)]" />
+                )}
+              </div>
             </CollapsibleTrigger>
             <CollapsibleContent className="p-4 border border-t-0 bg-white">
               <div className="" key={index}>
@@ -402,9 +849,7 @@ const ReviewPO = ({
                         Sum of Other Amount
                       </p>
                       <p className="font-medium text-lg pt-2 rounded-[5px] p-1 bg-[var(--color-bg-bharat-connect)]">
-                        ₹{" "}
-                        {getPreTaxAmount(item.itemValueDetails) +
-                          item.otherTaxes[0].amount * 1}
+                        ₹ {sumOfOtherAmount(item, item.otherTaxes[0].amount)}
                       </p>
                     </div>
                   </div>
@@ -493,27 +938,27 @@ const ReviewPO = ({
           <div>
             <p className="text-sm text-gray-600">Receipt Advice No.</p>
             <p className="font-medium">
-              {purchaseInfo.contractReferenceDetails[0].receiptAdviceNo}
+              {purchaseInfo.contractReferenceDetails[0].receiptAdviceNo || "-"}
             </p>
           </div>
           <div>
             <p className="text-sm text-gray-600">Receipt Advice Date</p>
             <p className="font-medium">
-              {new Date(
-                purchaseInfo.contractReferenceDetails[0].receiptAdviceDate
-              ).toLocaleDateString()}
+              {purchaseInfo.contractReferenceDetails[0].receiptAdviceDate ||
+                "-"}
             </p>
           </div>
           <div>
             <p className="text-sm text-gray-600">Batch Reference No.</p>
             <p className="font-medium">
-              {purchaseInfo.contractReferenceDetails[0].batchReferenceNo}
+              {purchaseInfo.contractReferenceDetails[0].batchReferenceNo || "-"}
             </p>
           </div>
           <div>
             <p className="text-sm text-gray-600">Contact Reference No.</p>
             <p className="font-medium">
-              {purchaseInfo.contractReferenceDetails[0].contractReferenceNo}
+              {purchaseInfo.contractReferenceDetails[0].contractReferenceNo ||
+                "-"}
             </p>
           </div>
           <div>
@@ -525,7 +970,8 @@ const ReviewPO = ({
           <div>
             <p className="text-sm text-gray-600">Project Reference No.</p>
             <p className="font-medium">
-              {purchaseInfo.contractReferenceDetails[0].projectReferenceNo}
+              {purchaseInfo.contractReferenceDetails[0].projectReferenceNo ||
+                "-"}
             </p>
           </div>
         </div>
@@ -550,12 +996,8 @@ const ReviewPO = ({
         >
           Edit
         </Button>
-        <Button
-          className="w-full bg-[#09A0DC] hover:bg-[#0890c4] text-white rounded-[8px] h-12"
-          onClick={() => onSubmitHandler()}
-        >
-          Send PO to Supplier
-        </Button>
+        {SupplierList()}
+        {!isSheetOpen && SupplierSendPO()}
       </div>
     </div>
   );
