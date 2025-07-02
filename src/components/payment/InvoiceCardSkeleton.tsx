@@ -3,8 +3,12 @@ const InvoiceCardSkeleton = () => {
     <div className="bg-white rounded-lg mb-4 overflow-hidden shadow-md animate-pulse">
       <div className="p-4">
         <div className="mb-3">
-          <p className="text-sm text-gray-500">Supplier Name:</p>
-          <div className="h-4 bg-gray-300 rounded w-1/3"></div>
+          <div className="mb-3">
+            <p className="text-sm text-gray-500">
+              Supplier Name:{" "}
+              <span className="inline-block h-4 bg-gray-300 rounded w-24 align-middle animate-pulse"></span>
+            </p>
+          </div>
         </div>
 
         <div className="flex justify-between mb-4">

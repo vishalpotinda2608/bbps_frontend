@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import InvoiceCardSkeleton from "./InvoiceCardSkeleton";
 import InvoiceHistoryCardSkeleton from "./invoiceHistoryCardSkeleton";
+import { isPending } from "@reduxjs/toolkit";
 
 const SwipeableTabs = ({
   cards,
@@ -9,6 +10,8 @@ const SwipeableTabs = ({
   handleDueInvoice,
   handleInvoiceHistory,
   isFetching,
+  isPending,
+  // handleClick
 }: {
   cards: any;
   activeTab: string;
@@ -16,6 +19,8 @@ const SwipeableTabs = ({
   handleDueInvoice: () => void;
   handleInvoiceHistory: () => void;
   isFetching: boolean;
+  isPending: boolean;
+  // handleClick: (invoNumb: string) => void
 }) => {
   //   const [activeTab, setActiveTab] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
@@ -26,7 +31,17 @@ const SwipeableTabs = ({
   const dueInvoiceLastElementRef = useRef(null);
   const invoiceHistoryLastElementRef = useRef(null);
   const [isTriggeringEvent, setIsTriggeringEvent] = useState(false);
-  //   const tabs = [
+  const dueInvoiceScrool = useRef(null);
+  const invoiceHistoryScrool = useRef(null);
+  // const [isBothActive, setIsBothActive] = useState(false);
+  const [showDueInvoice, setShowDueInvoice] = useState(true);
+  const dueInvoiceScrollInViewRef = useRef(null);
+  // if (activeTab == "Due Invoice") {
+  //   dueInvoiceScrool.current = window.scrollY;
+  // } else if (activeTab == "History") {
+  //   invoiceHistoryScrool.current = window.scrollY;
+  // }
+  // //   const tabs = [
   //     {
   //       id: 0,
   //       title: "Featured",
@@ -125,6 +140,52 @@ const SwipeableTabs = ({
   //     },
   //   ];
 
+  useEffect(() => {
+    console.log("----------------- The active tab is", activeTab);
+    if (activeTab == "Due Invoice") {
+      if (invoiceHistoryScrool != null) {
+        invoiceHistoryScrool.current = window.scrollY;
+      }
+      window.scrollTo({ top: dueInvoiceScrool.current, behavior: "auto" });
+      // setShowDueInvoice(true);
+    } else if (activeTab == "History") {
+      if (invoiceHistoryScrool == null) {
+        invoiceHistoryScrool.current = 0;
+      }
+      dueInvoiceScrool.current = window.scrollY;
+      window.scrollTo({ top: invoiceHistoryScrool.current, behavior: "auto" });
+      // setShowDueInvoice(false);
+    }
+  }, [activeTab]);
+
+  useEffect(() => {
+    if (isPending && activeTab == "Due Invoice") {
+      // dueInvoiceScrool.current = 0;
+      // window.scrollTo({ top: dueInvoiceScrool.current, behavior: "auto" });
+      // containerRef.current?.scrollIntoView({ top: 0, behavior: "auto" });
+      // containerRef.current.scrollTop = containerRef.current.scrollHeight;
+      // containerRef.current.scrollTo({
+      //   top: containerRef.current.scrollHeight,
+      //   behavior: "auto",
+      // });
+      containerRef.current?.scrollIntoView({
+        behavior: "smooth",
+        top: 0,
+      });
+      containerRef.current?.scrollBy(-550, -550);
+    } else if (isPending && activeTab == "History") {
+      // invoiceHistoryScrool.current = 0;
+      // window.scrollTo({ top: invoiceHistoryScrool.current, behavior: "auto" });
+      // containerRef.current?.scrollIntoView({ top: 0, behavior: "auto" });
+      // containerRef.current.scrollTop = containerRef.current.scrollHeight;
+      containerRef.current?.scrollIntoView({
+        behavior: "smooth",
+        top: "start",
+      });
+      containerRef.current?.scrollBy(0, -104);
+    }
+  }, [isPending]);
+
   console.log(
     "--------------------##################### isEvent Triggered",
     isTriggeringEvent
@@ -156,6 +217,7 @@ const SwipeableTabs = ({
   };
 
   const handleMouseMove = (e) => {
+    // setIsBothActive(true);
     if (!isDragging) return;
     const currentX = e.clientX;
     const diff = currentX - startX;
@@ -163,6 +225,7 @@ const SwipeableTabs = ({
   };
 
   const handleEnd = () => {
+    // setIsBothActive(false);
     if (!isDragging) return;
     setIsDragging(false);
 
@@ -202,10 +265,16 @@ const SwipeableTabs = ({
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
-            if (entry.target == dueInvoiceLastElementRef.current && cards[0].cards.length > 1) {
+            if (
+              entry.target == dueInvoiceLastElementRef.current &&
+              cards[0].cards.length > 1
+            ) {
               console.log("🅰️ End of List A");
               handleDueInvoice();
-            } else if (entry.target == invoiceHistoryLastElementRef.current && cards[1].cards.length > 1) {
+            } else if (
+              entry.target == invoiceHistoryLastElementRef.current &&
+              cards[1].cards.length > 1
+            ) {
               console.log("🅱️ End of List B");
               handleInvoiceHistory();
             }
@@ -231,6 +300,30 @@ const SwipeableTabs = ({
     return () => observer.disconnect();
   }, [cards]);
 
+  // useEffect(() => {
+  //   const handleScroll = () => {
+  //     console.log("Window is scrolling, scrollY:", window.scrollY);
+  //   };
+
+  //   window.addEventListener("scroll", handleScroll);
+
+  //   return () => window.removeEventListener("scroll", handleScroll);
+  // }, []);
+
+  // const scrollRef = useRef(null);
+
+  // useEffect(() => {
+  //   const node = scrollRef.current;
+
+  //   const handleScroll = () => {
+  //     console.log('Component is scrolling, scrollTop:', node.scrollTop);
+  //   };
+
+  //   node.addEventListener('scroll', handleScroll);
+
+  //   return () => node.removeEventListener('scroll', handleScroll);
+  // }, []);
+
   // const Card = ({ card }) => (
   //   <div className="bg-white rounded-xl shadow-md hover:shadow-lg transition-all duration-300 p-6 min-w-0 transform hover:scale-105 border border-gray-100">
   //     <div className="text-4xl mb-4 text-center">{card.image}</div>
@@ -254,9 +347,9 @@ const SwipeableTabs = ({
       onDragStart={(e) => e.preventDefault()}
     >
       {/* <div className="absolute inset-0 overflow-y-auto"> */}
-        {/* <div className="min-h-screen px-4 py-6"> */}
-          {/* Tab Headers */}
-          {/* <div className="flex justify-center mb-8">
+      {/* <div className="min-h-screen px-4 py-6"> */}
+      {/* Tab Headers */}
+      {/* <div className="flex justify-center mb-8">
         <div className="bg-white rounded-full p-1 shadow-lg border border-gray-200">
           {cards.map((tab, index) => (
             <button
@@ -274,75 +367,91 @@ const SwipeableTabs = ({
         </div>
       </div> */}
 
-          {/* Swipe Indicator */}
-          {/* <div className="text-center mb-6">
+      {/* Swipe Indicator */}
+      {/* <div className="text-center mb-6">
         <p className="text-gray-500 text-sm">
           👆 Tap tabs above or swipe left/right to switch
         </p>
       </div> */}
 
-          {/* Tab Content Container */}
-          <div
-            ref={containerRef}
-            // className="relative overflow-hidden rounded-2xl bg-white/30 backdrop-blur-sm border border-white/20 shadow-xl"
-            className="bg-white/30 mt-[5rem] overflow-hidden border border-white/20 min-h-screen"
-            onTouchStart={handleTouchStart}
-            onTouchMove={handleTouchMove}
-            onTouchEnd={handleEnd}
-            onMouseDown={handleMouseDown}
-            style={{ touchAction: "pan-y" }}
-          >
+      {/* Tab Content Container */}
+      <div
+        ref={containerRef}
+        // className="relative overflow-hidden rounded-2xl bg-white/30 backdrop-blur-sm border border-white/20 shadow-xl"
+        className="bg-white/30 mt-[5rem] overflow-hidden border border-white/20 min-h-screen"
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleEnd}
+        onMouseDown={handleMouseDown}
+        style={{ touchAction: "pan-y" }}
+      >
+        <div
+          className="relative flex transition-transform duration-300 ease-out h-full"
+          style={{
+            transform: `translateX(${
+              -currIndexValu * 100 + translateX * 0.3
+            }%)`,
+            // height: '700px',
+            cursor: isDragging ? "grabbing" : "grab",
+          }}
+          // ref={scrollRef}
+        >
+          {/* Due Invoice Cards */}
+          <div className="w-1 relative w-full flex-shrink-0 h-full bg-red-500 overflow-hidden">
             <div
-              className="flex transition-transform duration-300 ease-out h-full"
-              style={{
-                transform: `translateX(${
-                  -currIndexValu * 100 + translateX * 0.3
-                }%)`,
-                // height: '700px',
-                cursor: isDragging ? "grabbing" : "grab",
-              }}
+              // ref={usersScrollRef}
+              className={`${
+                activeTab == "Due Invoice"
+                  ? "opacity-100 z-10 relative"
+                  : "opacity-0 z-0 pointer-events-none absolute"
+              } absolute top-0 left-0 w-full transition-opacity duration-300 h-full overflow-y-auto p-6`}
             >
-              <div className="w-full flex-shrink-0 h-full bg-red-500 overflow-hidden">
-                <div
-                  // ref={usersScrollRef}
-                  className="h-full overflow-y-auto p-6"
-                >
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-1">
-                    {/* This below line is commented */}
-                    {/* {...tab.cards} */}
-                    {/* This above line is commented */}
-                    {cards[0].cards.map((card, index) => (
-                      <div
-                        key={index}
-                        ref={
-                          index == cards[0].cards.length - 1
-                            ? cards[0].title == "Due Invoice"
-                              ? dueInvoiceLastElementRef
-                              : invoiceHistoryLastElementRef
-                            : null
-                        }
-                      >
-                        {card}
-                      </div>
-                    ))}
-                  </div>
-
-                  {isFetching && activeTab == "Due Invoice" ? (
-                    <div className="w-full flex-shrink-0 px-8 mt-0">
-                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-1">
-                        <InvoiceCardSkeleton />
-                      </div>
-                    </div>
-                  ) : null}
+              {isPending ? (
+                <div className="grid grid-cols-1 md: || isBothActivegrid-cols-2 lg:grid-cols-3 gap-1">
+                  <InvoiceCardSkeleton />
+                  {/* </div> */}
                 </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-1">
+                  {/* This below line is commented */}
+                  {/* {...tab.cards} */}
+                  {/* This above line is commented */}
+                  {cards[0].cards.map((card, index) => (
+                    <div
+                      key={index}
+                      ref={
+                        index == cards[0].cards.length - 1
+                          ? cards[0].title == "Due Invoice"
+                            ? dueInvoiceLastElementRef
+                            : invoiceHistoryLastElementRef
+                          : null
+                      }
+                      // onClick={(e) => handleClick(card.invoiceNumber)}
+                    >
+                      {card}
+                    </div>
+                  ))}
+                </div>
+              )}
+              {isFetching && !isPending && activeTab == "Due Invoice" ? (
+                // <div className="w-full flex-shrink-0 px-8 mt-0">
+                <div
+                  className="grid grid-cols-1 md: || isBothActivegrid-cols-2 lg:grid-cols-3 gap-1"
+                  ref={dueInvoiceScrollInViewRef}
+                >
+                  <InvoiceCardSkeleton />
+                  {/* </div> */}
+                </div>
+              ) : null}
+            </div>
 
-                {/* {cards.map((tab, tabIndex) => (
+            {/* {cards.map((tab, tabIndex) => (
             <div key={tab.id} className="w-full flex-shrink-0 px-8 pt-8">
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-1 overflow:hidden"> */}
-                {/* This below line is commented */}
-                {/* {...tab.cards} */}
-                {/* This above line is commented */}
-                {/* {tab.cards.map((card, index) => (
+            {/* This below line is commented */}
+            {/* {...tab.cards} */}
+            {/* This above line is commented */}
+            {/* {tab.cards.map((card, index) => (
                   <div
                     key={index}
                     ref={
@@ -359,49 +468,60 @@ const SwipeableTabs = ({
               </div>
             </div>
           ))} */}
-              </div>
-
-              <div className="w-full flex-shrink-0 h-full bg-green-500 overflow-hidden">
-                <div
-                  // ref={usersScrollRef}
-                  className="h-full overflow-y-auto p-6"
-                >
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-1">
-                    {/* This below line is commented */}
-                    {/* {...tab.cards} */}
-                    {/* This above line is commented */}
-                    {cards[1].cards.map((card, index) => (
-                      <div
-                        key={index}
-                        ref={
-                          index == cards[1].cards.length - 1
-                            ? cards[1].title == "Due Invoice"
-                              ? dueInvoiceLastElementRef
-                              : invoiceHistoryLastElementRef
-                            : null
-                        }
-                      >
-                        {card}
-                      </div>
-                    ))}
-                  </div>
-
-                  {isFetching && activeTab == "History" ? (
-                    <div className="w-full flex-shrink-0 px-8 mt-0">
-                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-1">
-                        <InvoiceHistoryCardSkeleton />
-                      </div>
-                    </div>
-                  ) : null}
+          </div>
+          {/* Invoice History Cards */}
+          <div className="w-1 relative w-full flex-shrink-0 h-full bg-green-500 overflow-hidden">
+            <div
+              // ref={usersScrollRef}
+              className={`${
+                activeTab == "History"
+                  ? "opacity-100 z-10 relative"
+                  : "opacity-0 z-0 pointer-events-none absolute"
+              } absolute top-0 left-0 w-full transition-opacity duration-300 h-full overflow-y-auto p-6`}
+            >
+              {isPending ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-1">
+                  <InvoiceHistoryCardSkeleton />
                 </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-1">
+                  {/* This below line is commented */}
+                  {/* {...tab.cards} */}
+                  {/* This above line is commented */}
+                  {cards[1].cards.map((card, index) => (
+                    <div
+                      key={index}
+                      ref={
+                        index == cards[1].cards.length - 1
+                          ? cards[1].title == "Due Invoice"
+                            ? dueInvoiceLastElementRef
+                            : invoiceHistoryLastElementRef
+                          : null
+                      }
+                      // onClick={(e) => handleClick(card.invoiceNumber)}
+                    >
+                      {card}
+                    </div>
+                  ))}
+                </div>
+              )}
 
-                {/* {cards.map((tab, tabIndex) => (
+              {isFetching && !isPending && activeTab == "History" ? (
+                // <div className="w-full flex-shrink-0 px-8 mt-0">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-1">
+                  <InvoiceHistoryCardSkeleton />
+                </div>
+              ) : // </div>
+              null}
+            </div>
+
+            {/* {cards.map((tab, tabIndex) => (
             <div key={tab.id} className="w-full flex-shrink-0 px-8 pt-8">
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-1 overflow:hidden"> */}
-                {/* This below line is commented */}
-                {/* {...tab.cards} */}
-                {/* This above line is commented */}
-                {/* {tab.cards.map((card, index) => (
+            {/* This below line is commented */}
+            {/* {...tab.cards} */}
+            {/* This above line is commented */}
+            {/* {tab.cards.map((card, index) => (
                   <div
                     key={index}
                     ref={
@@ -418,17 +538,17 @@ const SwipeableTabs = ({
               </div>
             </div>
           ))} */}
-              {/* </div> */}
-            </div>
-
-            {/* Swipe Overlay */}
-            {isDragging && (
-              <div className="absolute inset-0 bg-black/5 pointer-events-none" />
-            )}
+            {/* </div> */}
           </div>
 
-          {/* Tab Indicators */}
-          {/* <div className="flex justify-center mt-8">
+          {/* Swipe Overlay */}
+          {isDragging && (
+            <div className="absolute inset-0 bg-black/5 pointer-events-none" />
+          )}
+        </div>
+
+        {/* Tab Indicators */}
+        {/* <div className="flex justify-center mt-8">
         <div className="flex space-x-2">
           {tabs.map((_, index) => (
             <div
@@ -443,8 +563,8 @@ const SwipeableTabs = ({
         </div>
       </div> */}
 
-          {/* Navigation Arrows */}
-          {/* <div className="flex justify-between items-center mt-8">
+        {/* Navigation Arrows */}
+        {/* <div className="flex justify-between items-center mt-8">
         <button
           onClick={() => setActiveTab(Math.max(0, activeTab - 1))}
           disabled={activeTab === 0}
@@ -471,7 +591,7 @@ const SwipeableTabs = ({
           <span>→</span>
         </button>
       </div> */}
-          {/* {isTriggeringEvent && <p>Triggered Event</p>} */}
+        {/* {isTriggeringEvent && <p>Triggered Event</p>} */}
         {/* </div> */}
       </div>
     </div>

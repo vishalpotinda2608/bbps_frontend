@@ -28,8 +28,9 @@ import SavedSupplier from "./pages/SavedSupplier";
 import StepperDemo from "./components/ui/stepers/animated-onboarding-stepper";
 import StepperDemo2 from "./components/ui/stepers/animated-onboardin-steeper2";
 import CircularIndeterminate from "./components/LoadingSpinner";
-import Payment from "./pages/Payment";
+// import Payment from "./pages/Payment";
 import PaymentV2 from "./pages/PaymentV2";
+import PaymentMethodSelection from "./pages/PaymentMethodSelection";
 
 Modal.setAppElement('#root');
 
@@ -93,7 +94,7 @@ const App = () => {
                 <Route path="/profile" element={<Profile />} />
                 <Route path="/po-history" element={<POHistory />} />
                 <Route path="/payment" element={<PaymentV2 />} />
-                {/* <Route path="/payment/due-invoice/:invoiceNumber" /> */}
+                <Route path="/payment/due-invoice/:invoiceNumber" element={<PaymentMethodSelection/>}/>
                 {/* <Route path="/payment/history" /> */}
                 <Route path="/po-details" element={<PODetails />} />
                 <Route path="/create-po" element={<CreatePO />} />

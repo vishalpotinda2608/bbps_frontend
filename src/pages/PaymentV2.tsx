@@ -37,6 +37,8 @@ import { useSwipeable } from "react-swipeable";
 import { title } from "process";
 import SwipeableTabs from "@/components/payment/SwipeableTabs";
 import PaymentTabs from "@/components/payment/PaymentTabs";
+import InvoiceCardSkeleton from "@/components/payment/InvoiceCardSkeleton";
+import InvoiceHistoryCardSkeleton from "@/components/payment/invoiceHistoryCardSkeleton";
 
 // let initialDueInvoiceCardDetails;
 // let initialHistoryCard;
@@ -83,10 +85,10 @@ const Payment = () => {
       if (isFirstRender) {
         const dueInvoiceData = await paymentService.getAllDueInvoice(0);
         setDueInvoice(dueInvoiceData);
-        initialDueInvoiceCardDetailsRef.current = dueInvoiceData
+        initialDueInvoiceCardDetailsRef.current = dueInvoiceData;
         const invoiceHistoryData = await paymentService.getInvoiceHistory(0);
         setInvoiceHistoryCart(invoiceHistoryData);
-        initialHistoryCardRef.current = invoiceHistoryData
+        initialHistoryCardRef.current = invoiceHistoryData;
         setIsFirstRender(false);
       } else {
         let tempDataVari;
@@ -120,7 +122,12 @@ const Payment = () => {
 
   useEffect(() => {
     if (Array.isArray(data)) {
-      if (activeTab == "History" && (inputRef.current.value == '' || inputRef.current.value == null || inputRef.current.value == undefined)) {
+      if (
+        activeTab == "History" &&
+        (inputRef.current.value == "" ||
+          inputRef.current.value == null ||
+          inputRef.current.value == undefined)
+      ) {
         dispatch(
           updateInvoiceHistory([...initialHistoryCardRef.current, ...data])
         );
@@ -130,7 +137,12 @@ const Payment = () => {
           ...initialHistoryCardRef.current,
           ...data,
         ];
-      } else if(activeTab == "Due Invoice" && (inputRef.current.value == '' || inputRef.current.value == null || inputRef.current.value == undefined)){
+      } else if (
+        activeTab == "Due Invoice" &&
+        (inputRef.current.value == "" ||
+          inputRef.current.value == null ||
+          inputRef.current.value == undefined)
+      ) {
         dispatch(
           updateDueInvoiceCartDetails([
             ...initialDueInvoiceCardDetailsRef.current,
@@ -148,23 +160,29 @@ const Payment = () => {
   }, [data]);
 
   useEffect(() => {
-    if(inputRef.current && inputRef.current.value != null && inputRef.current.value != '' && inputRef.current.value != undefined){
-    inputRef.current.value = ""
-    // queryClient.invalidateQueries({
-    //   queryKey: ["invoice-cart", "history-cart"],
-    // });
-    setDueInvoice(initialDueInvoiceCardDetailsRef.current);
-    setInvoiceHistoryCart(initialHistoryCardRef.current)
+    if (
+      inputRef.current &&
+      inputRef.current.value != null &&
+      inputRef.current.value != "" &&
+      inputRef.current.value != undefined
+    ) {
+      inputRef.current.value = "";
+      // queryClient.invalidateQueries({
+      //   queryKey: ["invoice-cart", "history-cart"],
+      // });
+      setDueInvoice(initialDueInvoiceCardDetailsRef.current);
+      setInvoiceHistoryCart(initialHistoryCardRef.current);
     }
-    
   }, [activeTab]);
 
-  const { mutate } = useMutation({
+  const { mutate, isPending } = useMutation({
     mutationFn: async (invoiceNumber: string) => {
       if (activeTab == "History") {
-        return await paymentService.searchInvoiceHistory(invoiceNumber);
+        const data = await paymentService.searchInvoiceHistory(invoiceNumber);
+        return data;
       } else {
-        return await paymentService.searchInvoiceByNumber(invoiceNumber);
+        const data = await paymentService.searchInvoiceByNumber(invoiceNumber);
+        return data;
       }
     },
     onSuccess: (data) => {
@@ -212,7 +230,9 @@ const Payment = () => {
             //   "------------------------------ search invoic invoHisto",
             //   initialHistoryCardRef.current
             // );
-            queryClient.invalidateQueries({ queryKey: ["invoice-cart", "history-cart"] });
+            queryClient.invalidateQueries({
+              queryKey: ["invoice-cart", "history-cart"],
+            });
           } else if (activeTabRef.current == "Due Invoice") {
             // console.log(
             //   "------------------------------ search invoic data",
@@ -225,7 +245,9 @@ const Payment = () => {
             //   "------------------------------ search invoic invoData",
             //   initialDueInvoiceCardDetailsRef.current
             // );
-            queryClient.invalidateQueries({ queryKey: ["invoice-cart", "history-cart"] });
+            queryClient.invalidateQueries({
+              queryKey: ["invoice-cart", "history-cart"],
+            });
           }
           console.log("----------------------------- query", query);
         } else {
@@ -294,10 +316,10 @@ const Payment = () => {
 
   return (
     <PageLayout title="Payment" isBottom={false} onBack={() => navigate(-1)}>
-        {/* Search Bar */}
-        <div className="w-full p-4 fixed z-[5] bg-white">
-          <SearchBox ref={inputRef} />
-        </div>
+      {/* Search Bar */}
+      <div className="w-full p-4 fixed z-[5] bg-white">
+        <SearchBox ref={inputRef} />
+      </div>
       <div className=" min-h-[calc(100vh-120px)] pt-4  z-[5]">
         {/* Tabs */}
         {/* <div
@@ -359,6 +381,8 @@ const Payment = () => {
           handleDueInvoice={handleDueInvoice}
           handleInvoiceHistory={handleInvoiceHistory}
           isFetching={isFetching}
+          isPending = {isPending}
+          // handleClick = {handleClick}
         />
 
         {/* {dueInvoice?.length > 0 ? (

@@ -185,6 +185,7 @@ const paymentService = {
     try {
       // const response = await httpClient.get(PAYMENT_ENDPOINTS.searchInvoice);
       //   return response;
+      await someDelay()
       return [
         {
           supplierName: "Text Pvt. Ltd",
@@ -367,6 +368,7 @@ const paymentService = {
     try {
       // const response = await httpClient.get(PAYMENT_ENDPOINTS.searchInvoiceHistory);
       //   return response;
+      await someDelay();
       return [
         {
           invoiceNumber: "001232",
@@ -390,6 +392,33 @@ const paymentService = {
       }
     }
   },
+  getInvoiceDetails: async (invoiceNumber: string) => {
+    try{
+      // const response = await httpClient.get(PAYMENT_ENDPOINTS.getInvoiceDetails+"/"+invoiceNumber)
+      return {
+        supplierName: "Gopal Industries Ltd",
+        totalAmount: "1000.00",
+        creationDate: "26-01-2015",
+        poStatus: "PO Accepted",
+        invoiceNumber: "INV12234",
+        poNumber: "PO12234",
+        poDate: "05-05-2025",
+        dueDate: "05-05-2025",
+      }
+    } catch(error){
+      if (error.message) {
+        console.log(
+          "-----------------------------------############################  profile Error"
+        );
+        // throw new Error(error.message);
+        throw error.message;
+        // return null
+      } else {
+        // throw new Error("Unable to Save data in backend");
+        throw "Unable to Search invoice";
+      }
+    }
+  }
 };
 
 export default paymentService;
