@@ -11,7 +11,7 @@ import { InputWithValidation } from "../ui/InputWithValidation";
 import { useFormContext } from "@/hooks/formContext";
 import { toast } from "@/hooks/use-toast";
 import { useAppDispatch } from "@/store/hooks";
-import { updateQualityDetails } from "@/store/slices/purchaseOrderSlice";
+// import { updateQualityDetails } from "@/store/slices/purchaseOrderSlice";
 import { updateErrorDetails } from "@/store/slices/errorSlice";
 
 const QualityDetails = ({
@@ -101,7 +101,7 @@ const QualityDetails = ({
       };
 
       // Update redux store
-      dispatch(updateQualityDetails(qualityDetailsData));
+      // dispatch(updateQualityDetails(qualityDetailsData));
 
       // Update item details with unit information
       const itemDetailsData = {

@@ -1,25 +1,17 @@
 import { useState, useEffect } from "react";
 import { Button } from "../ui/button";
 import {
-  Drawer,
-  DrawerClose,
-  DrawerContent,
-  DrawerTrigger,
-} from "@/components/ui/drawer";
-import DownCaretIcon from "@/components/ui/down-caret";
-import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@radix-ui/react-popover";
 import { cn } from "@/lib/utils";
 import { CalendarIcon } from "lucide-react";
-import { format } from "date-fns";
+import { format, parseISO } from "date-fns"; // Ensure parseISO is imported
 import { Calendar } from "../ui/calendar";
 import { InputWithValidation } from "../ui/InputWithValidation";
 import { useFormContext } from "@/hooks/formContext";
-import { toast } from "@/hooks/use-toast";
-import { useAppDispatch } from "@/store/hooks";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { updateErrorDetails } from "@/store/slices/errorSlice";
 import { updateOtherDetails } from "@/store/slices/purchaseOrderSlice";
 
@@ -31,6 +23,7 @@ const PurchaseOthersDetails = ({
   setActiveStep: (step: number) => void;
 }) => {
   const dispatch = useAppDispatch();
+  const purchaseInfo = useAppSelector((state) => state.purchaseOrder);
   const {
     formValues,
     formErrors,
@@ -39,37 +32,6 @@ const PurchaseOthersDetails = ({
     clearFieldError,
   } = useFormContext();
 
-  const [unitsDrawer, setUnitsDrawer] = useState(false);
-  const [selectedUnits, setSelectedUnits] = useState(
-    formValues.paymentUnits || ""
-  );
-  const [orderDate, setOrderDate] = useState<Date | undefined>(
-    formValues.paymentDate ? new Date(formValues.paymentDate) : undefined
-  );
-  const [receiptAdviceDate, setReceiptAdviceDate] = useState<Date | undefined>(
-    formValues.receiptAdviceDate
-      ? new Date(formValues.receiptAdviceDate)
-      : undefined
-  );
-
-  const [formData, setFormData] = useState({
-    termDescription: formValues.termDescription || "",
-    taxDescription: formValues.taxDescription || "",
-
-    paymentAmount: formValues.paymentAmount || "",
-    dueAmount: formValues.dueAmount || "",
-
-    shippingDescription: formValues.shippingDescription || "",
-    bearingParty: formValues.bearingParty || "",
-    charges: formValues.charges || "",
-
-    receiptAdviceNo: formValues.receiptAdviceNo || "",
-    batchReferenceNo: formValues.batchReferenceNo || "",
-    contractRefNo: formValues.contractRefNo || "",
-    otherRefNo: formValues.otherRefNo || "",
-    projectReferenceNo: formValues.projectReferenceNo || "",
-  });
-
   const units = [
     { label: "Kilogram", value: "Kilogram" },
     { label: "Gram", value: "Gram" },
@@ -77,40 +39,104 @@ const PurchaseOthersDetails = ({
     { label: "Bundle", value: "Bundle" },
   ];
 
-  // Update form context when form data changes
-  useEffect(() => {
-    Object.entries(formData).forEach(([key, value]) => {
-      setFieldValue(key, value.toString());
-    });
+  // Initialize dates, ensuring they are Date objects
+  const [formData, setFormData] = useState({
+    termDescription:
+      formValues.termDescription ||
+      purchaseInfo.purchaseOrder.poInfos[0].detailType ||
+      "",
+    taxDescription:
+      formValues.taxDescription ||
+      purchaseInfo.purchaseOrder.poInfos[0].detailValue ||
+      "",
+    paymentAmount: formValues.paymentAmount || "",
+    dueAmount:
+      formValues.dueAmount ||
+      purchaseInfo.purchaseOrder.paymentMilestones[0]?.dueAmount ||
+      "",
+    shippingDescription:
+      formValues.shippingDescription ||
+      purchaseInfo.purchaseOrder.shippingTermsDetails.terms ||
+      "",
+    bearingParty:
+      formValues.bearingParty ||
+      purchaseInfo.purchaseOrder.shippingTermsDetails.bearingParty ||
+      "",
+    charges:
+      formValues.charges ||
+      purchaseInfo.purchaseOrder.shippingTermsDetails.charges ||
+      "",
+    receiptAdviceNo:
+      formValues.receiptAdviceNo ||
+      purchaseInfo.purchaseOrder.contractReferenceDetails[0]?.receiptAdviceNo ||
+      "",
+    batchReferenceNo:
+      formValues.batchReferenceNo ||
+      purchaseInfo.purchaseOrder.contractReferenceDetails[0]
+        ?.batchReferenceNo ||
+      "",
+    contractRefNo:
+      formValues.contractRefNo ||
+      purchaseInfo.purchaseOrder.contractReferenceDetails[0]
+        ?.contractReferenceNo ||
+      "",
+    otherRefNo:
+      formValues.otherRefNo ||
+      purchaseInfo.purchaseOrder.contractReferenceDetails[0]
+        ?.extraReferenceNo ||
+      "",
+    projectReferenceNo:
+      formValues.projectReferenceNo ||
+      purchaseInfo.purchaseOrder.contractReferenceDetails[0]
+        ?.projectReferenceNo ||
+      "",
+  });
 
-    // Set dates and units in form context
-    if (orderDate) {
-      setFieldValue("paymentDate", orderDate.toISOString());
+  // Initialize dates as Date objects, handling string or undefined cases
+  const [orderDate, setOrderDate] = useState<Date | undefined>(() => {
+    const initialDate =
+      formValues.paymentDate ||
+      purchaseInfo.purchaseOrder.paymentMilestones[0]?.milestoneDate;
+    if (initialDate) {
+      return typeof initialDate === "string"
+        ? parseISO(initialDate)
+        : new Date(initialDate);
     }
+    return undefined;
+  });
 
-    if (receiptAdviceDate) {
-      setFieldValue("receiptAdviceDate", receiptAdviceDate.toISOString());
+  const [receiptAdviceDate, setReceiptAdviceDate] = useState<Date | undefined>(
+    () => {
+      const initialDate =
+        formValues.receiptAdviceDate ||
+        purchaseInfo.purchaseOrder.contractReferenceDetails[0]
+          ?.receiptAdviceDate;
+      if (initialDate) {
+        return typeof initialDate === "string"
+          ? parseISO(initialDate)
+          : new Date(initialDate);
+      }
+      return undefined;
     }
+  );
 
-    if (selectedUnits) {
-      setFieldValue("paymentUnits", selectedUnits);
-    }
-  }, [formData, orderDate, receiptAdviceDate, selectedUnits]);
+  const [unitsDrawerOpen, setUnitsDrawerOpen] = useState(false);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
-    setFormData({
-      ...formData,
+    setFormData((prev) => ({
+      ...prev,
       [name]: value,
-    });
-
+    }));
     setFieldValue(name, value);
     clearFieldError(name);
   };
+
   const handlePaymentDateChange = (date: Date | undefined) => {
     setOrderDate(date);
     if (date) {
-      setFieldValue("paymentDate", format(date, "dd/MM/yyyy")); // formatted value
+      const formattedDate = format(date, "dd/MM/yyyy");
+      setFieldValue("paymentDate", formattedDate);
       clearFieldError("paymentDate");
     } else {
       setFieldValue("paymentDate", "");
@@ -120,42 +146,71 @@ const PurchaseOthersDetails = ({
   const handleReceiptAdviceDateChange = (date: Date | undefined) => {
     setReceiptAdviceDate(date);
     if (date) {
-      setFieldValue("receiptAdviceDate", format(date, "dd/MM/yyyy")); // formatted value
+      const formattedDate = format(date, "dd/MM/yyyy");
+      setFieldValue("receiptAdviceDate", formattedDate);
       clearFieldError("receiptAdviceDate");
     } else {
       setFieldValue("receiptAdviceDate", "");
     }
   };
+
+  const handleUnitsChange = (value: string) => {
+    setFormData((prev) => ({
+      ...prev,
+      paymentUnits: value,
+    }));
+    setFieldValue("paymentUnits", value);
+    clearFieldError("paymentUnits");
+    setUnitsDrawerOpen(false);
+  };
+
+  const getUnitLabel = (value: string) => {
+    const unit = units.find((u) => u.value === value);
+    return unit ? unit.label : "Select Units";
+  };
+
+  const validateForm = () => {
+    let isValid = true;
+    return isValid;
+  };
+
   const handleSkip = () => {
     setActiveStep(activeStep + 1);
   };
 
   const handleNext = () => {
-    try {
-      console.log({ ...formData, orderDate, receiptAdviceDate });
-      dispatch(
-        updateOtherDetails({
+    if (validateForm()) {
+      try {
+        const dataToDispatch = {
           ...formData,
-          orderDate: orderDate?.toISOString() || "",
-          receiptAdviceDate: receiptAdviceDate?.toISOString() || "",
-        })
-      );
+          paymentDate:orderDate,
+          receiptAdviceDate: receiptAdviceDate
+        };
+        dispatch(updateOtherDetails(dataToDispatch));
+        setActiveStep(activeStep + 1);
+      } catch (error) {
+        console.log(error)
+        dispatch(
+          updateErrorDetails({
+            title: "Error",
+            displayError: "Failed to save other details",
+            success: false,
+          })
+        );
+      }
+    } else {
       dispatch(
         updateErrorDetails({
-          title: "Success",
-          displayError: "Other details saved successfully",
-          success: true,
+          title: "Validation Error",
+          displayError: "Please fill in all required fields.",
+          success: false,
         })
       );
-
-      setActiveStep(activeStep + 1);
-    } catch (error) {
-      console.log(error);
     }
   };
 
   const handleClear = () => {
-    setFormData({
+    const clearedFormData = {
       termDescription: "",
       taxDescription: "",
       paymentAmount: "",
@@ -168,24 +223,25 @@ const PurchaseOthersDetails = ({
       contractRefNo: "",
       otherRefNo: "",
       projectReferenceNo: "",
-    });
+      paymentUnits: "",
+    };
 
+    setFormData(clearedFormData);
     setOrderDate(undefined);
     setReceiptAdviceDate(undefined);
-    setSelectedUnits("");
+    setUnitsDrawerOpen(false);
 
-    // Clear form context
-    Object.keys(formData).forEach((key) => {
+    Object.keys(clearedFormData).forEach((key) => {
       setFieldValue(key, "");
     });
     setFieldValue("paymentDate", "");
     setFieldValue("receiptAdviceDate", "");
-    setFieldValue("paymentUnits", "");
   };
 
   return (
     <div className="flex flex-col p-4 space-y-6 mt-20">
       <div className="space-y-4">
+        {/* Term Description */}
         <div>
           <label
             htmlFor="termDescription"
@@ -270,30 +326,12 @@ const PurchaseOthersDetails = ({
           )}
         </div>
 
-        {/* <div>
-          <label
-            htmlFor="paymentAmount"
-            className="block text-sm font-medium text-[#222] mb-1"
-          >
-            Payment Amount
-          </label>
-          <InputWithValidation
-            id="paymentAmount"
-            name="paymentAmount"
-            value={formData.paymentAmount}
-            onChange={handleInputChange}
-            className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
-            placeholder="Enter Payment Amount"
-            error={formErrors.paymentAmount}
-          />
-        </div> */}
-
         <div>
           <label
             htmlFor="dueAmount"
             className="block text-sm font-medium text-[#222] mb-1"
           >
-            Enter Due Amount
+            Due Amount
           </label>
           <InputWithValidation
             id="dueAmount"
@@ -310,13 +348,6 @@ const PurchaseOthersDetails = ({
             error={formErrors.dueAmount}
           />
         </div>
-
-        {/* <button
-          className="text-[#09A0DC] font-bold text-sm"
-          onClick={handleAddMilestone}
-        >
-          + Add Milestone
-        </button> */}
 
         {/* Shipping Terms */}
         <h1 className="text-lg font-bold">Shipping Terms</h1>
@@ -377,7 +408,7 @@ const PurchaseOthersDetails = ({
           />
         </div>
 
-        {/* Shipping Terms-2 */}
+        {/* Contract Reference Details */}
         <h1 className="text-lg font-bold">Contract Reference Details</h1>
         <div>
           <label
@@ -519,7 +550,7 @@ const PurchaseOthersDetails = ({
             className="w-full bg-[#09A0DC] hover:bg-[#0890c4] text-white rounded-[8px] h-12"
             onClick={handleNext}
           >
-            Save & Proceed
+            {purchaseInfo.isEdit ? 'Upadate' : 'Save'} & Proceed
           </Button>
         </div>
       </div>

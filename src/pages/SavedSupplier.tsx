@@ -1,14 +1,14 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import PageLayout from "../components/PageLayout";
 import {
   Tabs,
-  TabsContent,
   TabsList,
   TabsTrigger,
+  TabsContent,
 } from "../components/ui/tabs";
 import { Button } from "../components/ui/button";
 import { Card } from "../components/ui/card";
-import { Search } from "lucide-react";
+import { Search, MapPin, Phone, Mail, Building } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { useNavigate } from "react-router-dom";
@@ -16,61 +16,145 @@ import { INVOICE_ICON, PO_ICON, SECURE_PAYMENT } from "@/constants/images";
 import searchService from "@/services/api/searchSupplierService";
 import { setIsSkeleton } from "@/store/slices/searchSlice";
 import ListSupplierSkeleton from "@/components/ui/skeleton/ListSupplierSkeleton";
+import Empty from "@/components/ui/empty";
 
 export enum TabType {
-  "INVITED" = "INVITED",
-  "SAVED" = "SAVED",
+  INVITED = "INVITED",
+  SAVED = "SAVED",
 }
 
 interface Supplier {
-  id: number;
+  id: string;
   name: string;
-  alias: string;
+  alias: string | null;
   mobile: string;
-  email: string;
-  businessLine: string;
+  emailId: string | null;
+  lineOfBusiness: string | null;
   b2bIds: string[];
   state: string;
   pincode: string;
   entityStatus: string;
   mccCode: string;
+  contactNumber: string | null;
 }
+
+const PAGE_SIZE = 10;
 
 const SavedSupplier = () => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
-  const [selectedSupplier, setSelectedSupplier] = useState<number | null>(null);
+  const [selectedSupplier, setSelectedSupplier] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState("saved");
+  const [savedSuppliers, setSavedSuppliers] = useState<Supplier[]>([]);
+  const [invitedSuppliers, setInvitedSuppliers] = useState<Supplier[]>([]);
+  const [savedPage, setSavedPage] = useState(0);
+  const [invitedPage, setInvitedPage] = useState(0);
+  const [hasMoreSaved, setHasMoreSaved] = useState(true);
+  const [hasMoreInvited, setHasMoreInvited] = useState(true);
+  const [isFetching, setIsFetching] = useState(false);
   const tabsRef = useRef<HTMLDivElement>(null);
+  const observerRef = useRef<IntersectionObserver | null>(null);
+  const loadMoreRef = useRef<HTMLDivElement>(null);
   const [touchStart, setTouchStart] = useState<number | null>(null);
   const [touchEnd, setTouchEnd] = useState<number | null>(null);
 
   const { suppliers } = useAppSelector((state) => state.supplier);
-  const { searchResults, isSkeleton, isSearch } = useAppSelector(
-    (state) => state.search
+  const { searchResults, isSkeleton } = useAppSelector((state) => state.search);
+
+  // Fetch suppliers for the given tab and page
+  const getMappedSupplier = useCallback(
+    async (tab: string, page: number) => {
+      if (
+        isFetching ||
+        (tab === "saved" && !hasMoreSaved) ||
+        (tab === "invited" && !hasMoreInvited)
+      ) {
+        return;
+      }
+      setIsFetching(true);
+      dispatch(setIsSkeleton(true));
+      try {
+        const response = await searchService.getMappedSuppliers(
+          "B2B-TECH-AJO-SO-250613-363",
+          page,
+          PAGE_SIZE
+        );
+        console.log("API Response:", response);
+        const supplierList = response.data.responseList;
+
+        if (tab === "saved") {
+          setSavedSuppliers((prev) =>
+            page === 0 ? supplierList : [...prev, ...supplierList]
+          );
+          setHasMoreSaved(supplierList.length === PAGE_SIZE);
+          setSavedPage(page);
+        } else {
+          setInvitedSuppliers((prev) =>
+            page === 0 ? supplierList : [...prev, ...supplierList]
+          );
+          setHasMoreInvited(supplierList.length === PAGE_SIZE);
+          setInvitedPage(page);
+        }
+      } catch (error) {
+        console.error("Error fetching suppliers:", error);
+      } finally {
+        setIsFetching(false);
+        dispatch(setIsSkeleton(false));
+      }
+    },
+    [dispatch, isFetching, hasMoreSaved, hasMoreInvited]
   );
 
-  const [savedSuppliers, setSavedSuppliers] = useState([]);
-  const [invitedSuppliers, setInvitedSuppliers] = useState([]);
-
-  // Initialize suppliers in Redux store
+  // Initial load and tab switch handling
   useEffect(() => {
-    dispatch(setIsSkeleton(true));
-    setTimeout(() => {
-      getMappedSupplier();
-      dispatch(setIsSkeleton(false));
-    }, 2000);
-  }, []);
+    if (activeTab === "saved" && savedSuppliers.length === 0) {
+      getMappedSupplier("saved", 0);
+    } else if (activeTab === "invited" && invitedSuppliers.length === 0) {
+      getMappedSupplier("invited", 0);
+    }
+  }, [
+    activeTab,
+    getMappedSupplier,
+    savedSuppliers.length,
+    invitedSuppliers.length,
+  ]);
+
+  // Set up Intersection Observer for infinite scroll
+  useEffect(() => {
+    if (observerRef.current) observerRef.current.disconnect();
+
+    observerRef.current = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && !isFetching) {
+          if (activeTab === "saved" && hasMoreSaved) {
+            getMappedSupplier("saved", savedPage + 1);
+          } else if (activeTab === "invited" && hasMoreInvited) {
+            getMappedSupplier("invited", invitedPage + 1);
+          }
+        }
+      },
+      { threshold: 0.1 }
+    );
+
+    if (loadMoreRef.current) {
+      observerRef.current.observe(loadMoreRef.current);
+    }
+
+    return () => {
+      if (observerRef.current) observerRef.current.disconnect();
+    };
+  }, [
+    activeTab,
+    savedPage,
+    invitedPage,
+    hasMoreSaved,
+    hasMoreInvited,
+    isFetching,
+    getMappedSupplier,
+  ]);
 
   const handleSearchSupplier = () => {
     navigate("/search");
-  };
-
-  const getMappedSupplier = async () => {
-    const response = await searchService.getMappedSuppliers("Vishal12379");
-    console.log(response);
-    setSavedSuppliers(response.responseList);
-    setInvitedSuppliers(response.responseList);
   };
 
   // Handle touch events for swipe functionality
@@ -85,7 +169,6 @@ const SavedSupplier = () => {
 
   const onTouchEnd = () => {
     if (!touchStart || !touchEnd) return;
-
     const distance = touchStart - touchEnd;
     const isLeftSwipe = distance > 50;
     const isRightSwipe = distance < -50;
@@ -111,7 +194,6 @@ const SavedSupplier = () => {
 
   const onMouseUp = () => {
     if (!touchStart || !touchEnd) return;
-
     const distance = touchStart - touchEnd;
     const isLeftSwipe = distance > 50;
     const isRightSwipe = distance < -50;
@@ -122,7 +204,6 @@ const SavedSupplier = () => {
     if (isRightSwipe && activeTab === "invited") {
       setActiveTab("saved");
     }
-
     setTouchStart(null);
     setTouchEnd(null);
   };
@@ -133,18 +214,8 @@ const SavedSupplier = () => {
       e.preventDefault();
       if (e.deltaX > 0 && activeTab === "saved") {
         setActiveTab("invited");
-        dispatch(setIsSkeleton(true));
-        setTimeout(() => {
-          getMappedSupplier();
-          dispatch(setIsSkeleton(false));
-        }, 2000);
       } else if (e.deltaX < 0 && activeTab === "invited") {
         setActiveTab("saved");
-        dispatch(setIsSkeleton(true));
-        setTimeout(() => {
-          getMappedSupplier();
-          dispatch(setIsSkeleton(false));
-        }, 2000);
       }
     }
   };
@@ -152,92 +223,103 @@ const SavedSupplier = () => {
   const renderSupplierCard = (
     supplier: Supplier,
     isSelected: boolean,
-    tabType: string
+    tabType: TabType
   ) => (
     <Card
       key={supplier.id}
-      className={`mb-3 cursor-pointer transition-all ${
-        isSelected ? "border-[#09A0DC] border-2 bg-blue-50" : "hover:shadow-md"
-      }`}
+      className={`mb-4 p-4 rounded-lg shadow-sm hover:shadow-lg transition-shadow duration-200 ${
+        isSelected
+          ? "border-2 border-blue-500 bg-blue-50"
+          : "border border-gray-200"
+      } cursor-pointer`}
       onClick={() => setSelectedSupplier(isSelected ? null : supplier.id)}
+      role="button"
+      aria-label={`Select supplier ${supplier.name}`}
     >
-      <div className="p-4">
-        <div className="grid grid-cols-2 gap-y-4 mt-2">
-          <div>
-            <p className="text-medium text-gray-600">{supplier.name}</p>
+      <div className="flex flex-col space-y-3">
+        <div className="flex justify-between items-start">
+          <h3 className="text-lg font-semibold text-gray-800">
+            {supplier.name}
+          </h3>
+          <span
+            className={`text-sm px-2 py-1 rounded-full ${
+              supplier.entityStatus === "ACTIVE"
+                ? "bg-green-100 text-green-700"
+                : "bg-orange-100 text-orange-700"
+            }`}
+          >
+            {supplier.entityStatus}
+          </span>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="flex items-center space-x-2">
+            <Building className="h-4 w-4 text-gray-500" />
+            <p className="text-sm text-gray-600">{supplier.alias || "N/A"}</p>
           </div>
-          <div>
-            <p className="text-medium ">{supplier.alias}</p>
+          <div className="flex items-center space-x-2">
+            <MapPin className="h-4 w-4 text-gray-500" />
+            <p className="text-sm text-gray-600">
+              {supplier.state}, {supplier.pincode}
+            </p>
+          </div>
+          <div className="flex items-center space-x-2">
+            <Phone className="h-4 w-4 text-gray-500" />
+            <p className="text-sm text-gray-600">
+              {supplier.contactNumber || supplier.mobile || "N/A"}
+            </p>
+          </div>
+          <div className="flex items-center space-x-2">
+            <Mail className="h-4 w-4 text-gray-500" />
+            <p className="text-sm text-gray-600">{supplier.emailId || "N/A"}</p>
           </div>
         </div>
-
-        <div className="grid grid-cols-2 gap-y-4 mt-2">
-          <div>
-            <p className="text-medium text-gray-600">+91-{supplier.mobile}</p>
-          </div>
-          <div>
-            <p className="text-medium ">{supplier.b2bIds[0]}</p>
-          </div>
-        </div>
-
         {isSelected && (
-          <div className="space-y-1 text-sm">
-            <div className="grid grid-cols-2 gap-y-4 mt-2 mb-2">
-              <div>
-                <p className="text-medium text-gray-600">
-                  {supplier.businessLine || "FMCG"}
-                </p>
-              </div>
-              <div>
-                <p className="text-medium ">{supplier.state}</p>
-              </div>
+          <div className="mt-4 pt-3 border-t border-gray-200">
+            <div className="flex flex-col space-y-2">
+              <p className="text-sm text-gray-600">
+                <span className="font-medium">Line of Business: </span>
+                {supplier.lineOfBusiness || "N/A"}
+              </p>
+              <p className="text-sm text-gray-600">
+                <span className="font-medium">B2B IDs: </span>
+                {supplier.b2bIds.join(", ") || "N/A"}
+              </p>
+              <p className="text-sm text-gray-600">
+                <span className="font-medium">MCC Code: </span>
+                {supplier.mccCode || "N/A"}
+              </p>
             </div>
-
-            <div className="grid grid-cols-2 gap-y-4 mt-2 mb-2">
-              <div>
-                <p className="text-medium text-gray-600">
-                  {activeTab == "saved" && (
-                    <p>
-                      <span className="font-medium text-gray-900">
-                        {supplier.pincode}
-                      </span>
-                    </p>
-                  )}
-                </p>
-              </div>
-              <div>
-                <p>
-                  <span
-                    className={
-                      supplier.entityStatus === "ACTIVE"
-                        ? "text-green-600"
-                        : "text-orange-600"
-                    }
-                  >
-                    {supplier.entityStatus}
-                  </span>
-                </p>
-              </div>
-            </div>
-            {activeTab == "saved" && (
-              <div className="flex justify-between items-center mt-4 pt-3 border-t">
+            {tabType === TabType.SAVED && (
+              <div className="flex flex-wrap gap-4 mt-4">
                 <Link
                   to="/po-history"
-                  className="flex items-center text-[#09A0DC] text-sm"
+                  className="flex items-center text-[var(--color-primary)] hover:underline text-sm"
                 >
-                  <img src={PO_ICON} style={{ height: "12px" }} />
-                  <span className="ml-1 underline">Purchase Order</span>
+                  <img
+                    src={PO_ICON}
+                    className="h-4 w-4 mr-1"
+                    alt="Purchase Order"
+                  />
+                  Purchase Order
                 </Link>
                 <Link
                   to="/invoice"
-                  className="flex items-center text-[#09A0DC] text-sm"
+                  className="flex items-center text-[var(--color-primary)] hover:underline text-sm"
                 >
-                  <img src={INVOICE_ICON} style={{ height: "12px" }} />
-                  <span className="ml-1 underline">Invoice</span>
+                  <img
+                    src={INVOICE_ICON}
+                    className="h-4 w-4 mr-1"
+                    alt="Invoice"
+                  />
+                  Invoice
                 </Link>
-                <button className="flex items-center text-[#09A0DC] text-sm">
-                  <img src={SECURE_PAYMENT} style={{ height: "12px" }} />
-                  <span className="ml-1 underline">Payments</span>
+                <button className="flex items-center text-[var(--color-primary)] hover:underline text-sm">
+                  <img
+                    src={SECURE_PAYMENT}
+                    className="h-4 w-4 mr-1"
+                    alt="Payments"
+                  />
+                  Payments
                 </button>
               </div>
             )}
@@ -253,76 +335,116 @@ const SavedSupplier = () => {
       isBottom={false}
       title="Supplier List"
     >
-      <div className="flex flex-col h-full min-h-[calc(100vh-120px)] relative">
-        <div className="px-4 pt-4">
-          <div
-            ref={tabsRef}
-            onTouchStart={onTouchStart}
-            onTouchMove={onTouchMove}
-            onTouchEnd={onTouchEnd}
-            onMouseDown={onMouseDown}
-            onMouseMove={onMouseMove}
-            onMouseUp={onMouseUp}
-            onWheel={onWheel}
-            className="select-none"
+      <div className="flex flex-col h-full min-h-[calc(100vh-120px)] px-4 pt-4 relative">
+        <div
+          ref={tabsRef}
+          onTouchStart={onTouchStart}
+          onTouchMove={onTouchMove}
+          onTouchEnd={onTouchEnd}
+          onMouseDown={onMouseDown}
+          onMouseMove={onMouseMove}
+          onMouseUp={onMouseUp}
+          onWheel={onWheel}
+          className="select-none"
+        >
+          <Tabs
+            value={activeTab}
+            onValueChange={setActiveTab}
+            className="w-full"
           >
-            <Tabs
-              value={activeTab}
-              onValueChange={setActiveTab}
-              className="w-full"
-            >
-              <TabsList className="w-full h-12 bg-transparent p-0 flex border-b border-gray-200">
-                <TabsTrigger
-                  value="saved"
-                  className="flex-1 h-full data-[state=active]:border-b-4 border-b-2 data-[state=active]:border-[#09A0DC] data-[state=active]:font-semibold rounded-none data-[state=active]:bg-transparent bg-transparent"
-                >
-                  Saved
-                </TabsTrigger>
-                <TabsTrigger
-                  value="invited"
-                  className="flex-1 h-full data-[state=active]:border-b-4 border-b-2 data-[state=active]:border-[#09A0DC] data-[state=active]:font-semibold rounded-none data-[state=active]:bg-transparent bg-transparent"
-                >
-                  Invited
-                </TabsTrigger>
-              </TabsList>
-
-              <TabsContent
+            <TabsList className="w-full h-12 bg-white border-b border-gray-200 flex">
+              <TabsTrigger
                 value="saved"
-                className="mt-4 transition-opacity duration-300 ease-in-out"
+                className="flex-1 h-full text-gray-700 font-medium text-sm data-[state=active]:text-[var(--color-primary)] data-[state=active]:border-b-2 data-[state=active]:border-[var(--color-primary)] transition-all duration-200"
+                aria-label="Saved Suppliers Tab"
               >
-                {!isSkeleton &&
-                  savedSuppliers.map((supplier) =>
-                    renderSupplierCard(
-                      supplier,
-                      selectedSupplier === supplier.id,
-                      TabType.SAVED
-                    )
-                  )}
-                {isSkeleton && <ListSupplierSkeleton />}
-              </TabsContent>
-
-              <TabsContent
+                Saved
+              </TabsTrigger>
+              <TabsTrigger
                 value="invited"
-                className="mt-4 transition-opacity duration-300 ease-in-out"
+                className="flex-1 h-full text-gray-700 font-medium text-sm data-[state=active]:text-[var(--color-primary)] data-[state=active]:border-b-2 data-[state=active]:border-[var(--color-primary)] transition-all duration-200"
+                aria-label="Invited Suppliers Tab"
               >
-                {!isSkeleton &&
-                  invitedSuppliers.map((supplier) =>
-                    renderSupplierCard(
-                      supplier,
-                      selectedSupplier === supplier.id,
-                      TabType.INVITED
-                    )
-                  )}
-                {isSkeleton && <ListSupplierSkeleton />}
-              </TabsContent>
-            </Tabs>
-          </div>
+                Invited
+              </TabsTrigger>
+            </TabsList>
+
+            <TabsContent
+              value="saved"
+              className="mt-6 transition-opacity duration-300 ease-in-out"
+            >
+              {isSkeleton && savedSuppliers.length === 0 ? (
+                <ListSupplierSkeleton />
+              ) : savedSuppliers.length > 0 ? (
+                savedSuppliers.map((supplier) =>
+                  renderSupplierCard(
+                    supplier,
+                    selectedSupplier === supplier.id,
+                    TabType.SAVED
+                  )
+                )
+              ) : (
+                <div className="text-center py-8">
+                  <Empty />
+                  <Button
+                    onClick={handleSearchSupplier}
+                    className="mt-2 bg-[var(--color-primary)] hover:bg-blue-700 text-white"
+                  >
+                    Search Suppliers
+                  </Button>
+                </div>
+              )}
+              {isFetching && <ListSupplierSkeleton />}
+              {!isFetching && !hasMoreSaved && savedSuppliers.length > 0 && (
+               <p className="text-center text-gray-500 text-sm py-4">
+                    No more saved suppliers to load.
+                  </p>
+              )}
+            </TabsContent>
+
+            <TabsContent
+              value="invited"
+              className="mt-6 transition-opacity duration-300 ease-in-out"
+            >
+              {isSkeleton && invitedSuppliers.length === 0 ? (
+                <ListSupplierSkeleton />
+              ) : invitedSuppliers.length > 0 ? (
+                invitedSuppliers.map((supplier) =>
+                  renderSupplierCard(
+                    supplier,
+                    selectedSupplier === supplier.id,
+                    TabType.INVITED
+                  )
+                )
+              ) : (
+                <div className="text-center py-8">
+                  <Empty />
+                  <Button
+                    onClick={handleSearchSupplier}
+                    className="mt-2 bg-[var(--color-primary)] hover:bg-blue-700 text-white"
+                  >
+                    Search Suppliers
+                  </Button>
+                </div>
+              )}
+              {isFetching && <ListSupplierSkeleton />}
+              {!isFetching &&
+                !hasMoreInvited &&
+                invitedSuppliers.length > 0 && (
+                  <p className="text-center text-gray-500 text-sm py-4">
+                    No more invited suppliers to load.
+                  </p>
+                )}
+            </TabsContent>
+          </Tabs>
         </div>
+        <div ref={loadMoreRef} className="h-1" />
         <Button
           onClick={handleSearchSupplier}
-          className="bg-[#09A0DC] w-12 h-12 fixed bottom-6 right-6 hover:bg-[#0882B3] text-white rounded-full px-4 py-2 flex items-center gap-2"
+          className="fixed bottom-6 right-6 bg-[var(--color-primary)] hover:bg-blue-700 text-white w-12 h-12 rounded-full flex items-center justify-center shadow-lg"
+          aria-label="Search Suppliers"
         >
-          <Search size={16} />
+          <Search size={20} />
         </Button>
       </div>
     </PageLayout>
