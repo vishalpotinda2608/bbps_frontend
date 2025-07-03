@@ -376,7 +376,7 @@ const Dashboard = () => {
                           
                         </p>
                         <p className="text-sm font-medium text-[#E8D100]">
-                          {duePayment.amountDue}
+                         ₹ {duePayment.amountDue} /-
                         </p>
                       </div>
                       <div className="flex justify-between mb-1">
