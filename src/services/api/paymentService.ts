@@ -418,6 +418,27 @@ const paymentService = {
         throw "Unable to Search invoice";
       }
     }
+  },
+
+  recordPayment: async () => {
+    try{
+      // const response = await httpClient.get(PAYMENT_ENDPOINTS.recordPayment)
+      return {
+        success: true
+      }
+    } catch(error){
+      if (error.message) {
+        console.log(
+          "-----------------------------------############################  profile Error"
+        );
+        // throw new Error(error.message);
+        throw error.message;
+        // return null
+      } else {
+        // throw new Error("Unable to Save data in backend");
+        throw "Unable to Search invoice";
+      }
+    }
   }
 };
 

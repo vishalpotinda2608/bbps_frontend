@@ -68,6 +68,7 @@ const PAYMENT_ENDPOINTS = {
   searchInvoice: BASE_URL + "",
   getInvoiceHistory: BASE_URL + "",
   searchInvoiceHistory: BASE_URL + "",
+  recordPayment: BASE_URL + ""
 }
 
 const DASHBOARD_ENDPOINTS={
