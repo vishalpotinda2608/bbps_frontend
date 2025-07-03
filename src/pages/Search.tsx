@@ -18,13 +18,33 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { updateErrorDetails } from "@/store/slices/errorSlice";
 import { updateLoadingDetails } from "@/store/slices/LoadingSlice";
+
 const Search = () => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const { suppliers } = useAppSelector((state) => state.supplier);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
+  const [isInviteSheetOpen, setIsInviteSheetOpen] = useState(false);
+  const [searchValue, setsearchValue] = useState({
+    searchType: "",
+    value: "",
+  });
+  const [inviteForm, setInviteForm] = useState({
+    registeredName: "",
+    countryCode: "+91",
+    phoneNumber: "",
+    primaryEmail: "",
+  });
+  const [formErrors, setFormErrors] = useState({
+    registeredName: false,
+    countryCode: false,
+    phoneNumber: false,
+    primaryEmail: false,
+  });
 
   useEffect(() => {
     dispatch(setIsSearch(false));
@@ -37,6 +57,8 @@ const Search = () => {
       searchType: identifier,
       value: supplierId,
     };
+
+    setsearchValue(searchSupplier);
     await searchService
       .searchSupplier(searchSupplier)
       .then((res: any) => {
@@ -50,12 +72,7 @@ const Search = () => {
           }, 2000);
         }
 
-        if (res.statusCode == 404) {
-          dispatch(updateLoadingDetails({ isLoading: false }));
-          setIsSheetOpen(true);
-        }
-
-        if (res.statusCode == 201) {
+        if (res.statusCode == 404 || res.statusCode == 201) {
           dispatch(updateLoadingDetails({ isLoading: false }));
           setIsSheetOpen(true);
         }
@@ -68,7 +85,7 @@ const Search = () => {
       });
   };
 
-  // Save Suppplier
+  // Save Supplier
   const mapSupplierDetails = async (supplierDetails) => {
     dispatch(setIsSkeleton(false));
     dispatch(updateLoadingDetails({ isLoading: true }));
@@ -79,7 +96,7 @@ const Search = () => {
           dispatch(
             updateErrorDetails({
               title: "Success",
-              displayError: "Supplier saved sucessfully",
+              displayError: "Supplier saved successfully",
               success: true,
             })
           );
@@ -93,11 +110,34 @@ const Search = () => {
       });
   };
 
-  //Invite Supplier
-  const inviteSupplier = async (supplierDetails) => {
+  // Validate form
+  const validateForm = () => {
+    const errors = {
+      registeredName: !inviteForm.registeredName.trim(),
+      countryCode: !inviteForm.countryCode.trim(),
+      phoneNumber: !inviteForm.phoneNumber.trim(),
+      primaryEmail: !inviteForm.primaryEmail.trim(),
+    };
+    setFormErrors(errors);
+    return !Object.values(errors).some((error) => error);
+  };
+
+  // Invite Supplier
+  const inviteSupplier = async () => {
+    if (!validateForm()) {
+      dispatch(
+        updateErrorDetails({
+          title: "Error",
+          displayError: "Please fill in all required fields",
+          success: false,
+        })
+      );
+      return;
+    }
+
     dispatch(updateLoadingDetails({ isLoading: true }));
     await searchService
-      .sendInvireSupplier(supplierDetails)
+      .sendInvireSupplier(inviteForm)
       .then((res) => {
         setTimeout(() => {
           dispatch(
@@ -114,13 +154,43 @@ const Search = () => {
         console.log(error);
       })
       .finally(() => {
+        setIsInviteSheetOpen(false);
         setIsSheetOpen(false);
       });
   };
 
-  // Other Handler Function
+  // Handle form input changes
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setInviteForm((prev) => ({ ...prev, [name]: value }));
+    // Clear error for the field being edited
+    setFormErrors((prev) => ({ ...prev, [name]: !value.trim() }));
+  };
+
+  // Other Handler Functions
   const inviteSupplierCancel = () => {
     setIsSheetOpen(false);
+  };
+
+  const inviteFormCancel = () => {
+    setIsInviteSheetOpen(false);
+    // Reset form errors on cancel
+    setFormErrors({
+      registeredName: false,
+      countryCode: false,
+      phoneNumber: false,
+      primaryEmail: false,
+    });
+  };
+
+  // Check if all fields are filled to enable/disable Send Invite button
+  const isFormValid = () => {
+    return (
+      inviteForm.registeredName.trim() &&
+      inviteForm.countryCode.trim() &&
+      inviteForm.phoneNumber.trim() &&
+      inviteForm.primaryEmail.trim()
+    );
   };
 
   return (
@@ -139,7 +209,7 @@ const Search = () => {
           }
         />
 
-        {/* Invite Suppliper */}
+        {/* Supplier Not Found Sheet */}
         <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
           <SheetTrigger asChild></SheetTrigger>
           <SheetContent side="bottom" className="h-auto rounded-t-[16px]">
@@ -153,15 +223,144 @@ const Search = () => {
               <Button
                 onClick={inviteSupplierCancel}
                 variant="outline"
-                className="bg-gray-200 text-[#979797] border-[#979797] hover:bg-gray-300  rounded-[12px] h-12 w-full"
+                className="bg-gray-200 text-[#979797] border-[#979797] hover:bg-gray-300 rounded-[12px] h-12 w-full"
               >
-                cancel
+                Cancel
               </Button>
               <Button
-                onClick={inviteSupplier}
+                onClick={() => setIsInviteSheetOpen(true)}
                 className="bg-[#09A0DC] text-white hover:bg-[#09A0DC]/90 rounded-[12px] h-12 w-full"
               >
                 Invite Supplier
+              </Button>
+            </div>
+          </SheetContent>
+        </Sheet>
+
+        {/* Invite Supplier Form Sheet */}
+        <Sheet open={isInviteSheetOpen} onOpenChange={setIsInviteSheetOpen}>
+          <SheetTrigger asChild></SheetTrigger>
+          <SheetContent side="bottom" className="h-auto rounded-t-[16px]">
+            <SheetHeader className="text-center pb-2">
+              <SheetTitle className="text-left font-medium text-gray-700">
+                Invite Supplier
+              </SheetTitle>
+            </SheetHeader>
+            <div className="flex flex-col gap-4">
+                <div>
+                <Label htmlFor="countryCode">
+                  Supplier Identifer <span className="text-red-500">*</span>
+                </Label>
+                <Input
+                  id="supplierIdentifer"
+                  name="supplierIdentifer"
+                  value={searchValue.searchType}
+                  disabled={true}
+                />
+              
+              </div>
+                <div>
+                <Label htmlFor="countryCode">
+                  {searchValue.searchType} <span className="text-red-500">*</span>
+                </Label>
+                <Input
+                  id="documentValue"
+                  name="documentValue"
+                  value={searchValue.value}
+                  disabled={true}
+                />
+                
+              </div>
+              <div>
+                <Label htmlFor="registeredName">
+                  Registered Name <span className="text-red-500">*</span>
+                </Label>
+                <Input
+                  id="registeredName"
+                  name="registeredName"
+                  value={inviteForm.registeredName}
+                  onChange={handleInputChange}
+                  placeholder="Enter registered name"
+                  className={formErrors.registeredName ? "border-red-500" : ""}
+                />
+                {formErrors.registeredName && (
+                  <p className="text-red-500 text-sm mt-1">
+                    Registered Name is required
+                  </p>
+                )}
+              </div>
+              <div>
+                <Label htmlFor="countryCode">
+                  Country Code <span className="text-red-500">*</span>
+                </Label>
+                <Input
+                  id="countryCode"
+                  name="countryCode"
+                  value={inviteForm.countryCode}
+                  disabled={true}
+                  onChange={handleInputChange}
+                  placeholder="Enter country code"
+                  className={formErrors.countryCode ? "border-red-500" : ""}
+                />
+                {formErrors.countryCode && (
+                  <p className="text-red-500 text-sm mt-1">
+                    Country Code is required
+                  </p>
+                )}
+              </div>
+              <div>
+                <Label htmlFor="phoneNumber">
+                  Phone Number <span className="text-red-500">*</span>
+                </Label>
+                <Input
+                  id="phoneNumber"
+                  name="phoneNumber"
+                  value={inviteForm.phoneNumber}
+                  onChange={handleInputChange}
+                  placeholder="Enter phone number"
+                  className={formErrors.phoneNumber ? "border-red-500" : ""}
+                />
+                {formErrors.phoneNumber && (
+                  <p className="text-red-500 text-sm mt-1">
+                    Phone Number is required
+                  </p>
+                )}
+              </div>
+              <div>
+                <Label htmlFor="primaryEmail">
+                  Primary Email <span className="text-red-500">*</span>
+                </Label>
+                <Input
+                  id="primaryEmail"
+                  name="primaryEmail"
+                  value={inviteForm.primaryEmail}
+                  onChange={handleInputChange}
+                  placeholder="Enter primary email"
+                  className={formErrors.primaryEmail ? "border-red-500" : ""}
+                />
+                {formErrors.primaryEmail && (
+                  <p className="text-red-500 text-sm mt-1">
+                    Primary Email is required
+                  </p>
+                )}
+              </div>
+            </div>
+            <div className="flex flex-row mt-4 gap-3">
+              <Button
+                onClick={inviteFormCancel}
+                variant="outline"
+                className="bg-gray-200 text-[#979797] border-[#979797] hover:bg-gray-300 rounded-[12px] h-12 w-full"
+              >
+                Cancel
+              </Button>
+              <Button
+                onClick={inviteSupplier}
+                disabled={!isFormValid()}
+                className={`bg-[#09A0DC] text-white hover:bg-[#09A0DC]/90 rounded-[12px] h-12 w-full ${
+                  !isFormValid() ? "opacity-50 cursor-not-allowed" : ""
+                }`}
+              >
+                Send Invite
               </Button>
             </div>
           </SheetContent>
