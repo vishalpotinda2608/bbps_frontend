@@ -17,12 +17,17 @@ import { CALENDER, EDIT, RELOAD_ICON, SEARCH_ICON } from "@/constants/images";
 import { purchaseOrderService } from "@/services";
 import ListSupplierSkeleton from "@/components/ui/skeleton/ListSupplierSkeleton";
 import Empty from "@/components/ui/empty";
-import { useAppDispatch } from "@/store/hooks";
-import { resetPurchaseOrder, updateIsEdit } from "@/store/slices/purchaseOrderSlice";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import {
+  resetPurchaseOrder,
+  updateIsEdit,
+} from "@/store/slices/purchaseOrderSlice";
 
 const POHistory = () => {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
+  const { buyerDeails } = useAppSelector((state) => state.dashboard);
+
   const [isCalender, setIsCalender] = useState(false);
   const [activeTab, setActiveTab] = useState("active");
   const tabsRef = useRef<HTMLDivElement>(null);
@@ -39,7 +44,7 @@ const POHistory = () => {
 
   const handleCreatePO = () => {
     dispatch(updateIsEdit(false));
-    dispatch(resetPurchaseOrder())
+    dispatch(resetPurchaseOrder());
     navigate("/create-po");
   };
 
@@ -127,29 +132,28 @@ const POHistory = () => {
 
   const getActivePurchaseOrder = async () => {
     setIsSkeleton(true);
-    setTimeout(async () => {
-      const response = await purchaseOrderService.getActivePurchaseOrder(
-        "supplier12",
-        page,
-        size
-      );
-      setPurchaseActiveOrders(response.data.responseList);
-      setIsSkeleton(false);
-    }, 2000);
+    const buyerId = buyerDeails.pan.businesses[0].b2bId;
+    console.log(buyerId)
+    const response = await purchaseOrderService.getActivePurchaseOrder(
+      buyerId,
+      page,
+      size
+    );
+    setPurchaseActiveOrders(response.data.responseList);
+    setIsSkeleton(false);
   };
 
   const getAllPurchaseOrder = async () => {
     setIsSkeleton(true);
-    setTimeout(async () => {
-      const response = await purchaseOrderService.getAllPurchaseOrder(
-        "supplier12",
-        page,
-        size
-      );
-      console.log(response);
-      setPurchaseAllOrders(response.data.responseList);
-      setIsSkeleton(false);
-    }, 2000);
+    const buyerId = buyerDeails.pan.businesses[0].b2bId;
+    const response = await purchaseOrderService.getAllPurchaseOrder(
+      buyerId,
+      page,
+      size
+    );
+    const allPOList = response?.data?.responseList || [];
+    setPurchaseAllOrders(allPOList);
+    setIsSkeleton(false);
   };
 
   return (

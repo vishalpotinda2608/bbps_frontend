@@ -619,7 +619,7 @@ const onBoardingService = {
     };
   },
 
-  getReviewDetails: async (reviewDetailsPayload: ReviewDetailsPayload) => {
+  getReviewDetails: async () => {
     try {
       const response = await httpClient.get(
         ONBOARDING_END_POINTS.fetchUserData

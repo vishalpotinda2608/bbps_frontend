@@ -15,6 +15,86 @@ interface DuePayment {
   invoiceNumber: string;
 }
 
+export interface BuyerDetails {
+  mobile: string;
+  alternateMobile: string | null;
+  primaryEmail: string | null;
+  contactDetails: ContactDetail[];
+  profileStatus: string;
+  userStatus: string;
+  appName: string;
+  created: string;
+  createdBy: string | null;
+  updated: string;
+  updatedBy: string | null;
+  deviceId: string;
+  stage: string;
+  pan: PanDetails;
+}
+
+export interface ContactDetail {
+  contactType: string;
+  countryCode: string;
+  phoneNumber: string;
+  email: string;
+  primaryContact: boolean;
+}
+
+export interface PanDetails {
+  panNumber: string;
+  panType: string;
+  registeredName: string;
+  panVerified: boolean;
+  created: string;
+  updated: string;
+  businesses: Business[];
+}
+
+export interface Business {
+  businessId: string;
+  legalBusinessName: string;
+  brandName: string;
+  contactNumber: string;
+  businessType: string;
+  lineOfBusiness: string;
+  b2bId: string | null;
+  businessVerified: boolean;
+  cin: string | null;
+  din: string | null;
+  created: string;
+  updated: string;
+  address: Address;
+  b2BIds: B2BId[];
+  bankAccounts: any[]; // Specify structure if known
+  identifiers: any[];  // Specify structure if known
+  documents: any[];    // Specify structure if known
+}
+
+export interface Address {
+  addressType: string;
+  addressLine1: string;
+  addressLine2: string;
+  city: string;
+  state: string;
+  country: string;
+  pincode: string;
+  businessAddressVerified: boolean;
+  created: string;
+  updated: string;
+}
+
+export interface B2BId {
+  b2bId: string;
+  primaryIdentifier: string | null;
+  type: string;
+  status: string;
+  bankAccount: any | null; 
+  created: string;
+  lastUpdated: string;
+  default: boolean;
+}
+
+
 interface DashboardState {
   proformaInvoiceCount: number;
   invoiceCount: number;
@@ -22,6 +102,7 @@ interface DashboardState {
   purchaseOrderCount: number;
   duePayments: DuePayment[];
   transactions: Transaction[];
+  buyerDeails?:BuyerDetails;
 }
 
 const initialState: DashboardState = {
@@ -86,9 +167,13 @@ const dashboardSlice = createSlice({
     setTransactions: (state, action: PayloadAction<Transaction[]>) => {
       state.transactions = action.payload;
     },
+
+    setBuyerDetails:(state,action:PayloadAction<BuyerDetails>)=>{
+      state.buyerDeails=action.payload;
+    }
   },
 });
 
-export const { updateDashboardCounts, setDuePayments, setTransactions } = dashboardSlice.actions;
+export const { updateDashboardCounts, setDuePayments, setTransactions,setBuyerDetails } = dashboardSlice.actions;
 
 export default dashboardSlice.reducer;

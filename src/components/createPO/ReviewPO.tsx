@@ -2,6 +2,7 @@ import { useNavigate } from "react-router-dom";
 import { Button } from "../ui/button";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import {
+  updateBuyerDeails,
   updatePoValueDetails,
   updateSupplierDetails,
 } from "@/store/slices/purchaseOrderSlice";
@@ -21,6 +22,7 @@ import {
 } from "../../components/ui/sheet";
 import { Input } from "../ui/input";
 import { updateErrorDetails } from "@/store/slices/errorSlice";
+import searchService from "@/services/api/searchSupplierService";
 
 const ReviewPO = ({
   activeStep,
@@ -33,6 +35,7 @@ const ReviewPO = ({
 }) => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
+  const { buyerDeails } = useAppSelector((state) => state.dashboard);
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [isSheetPOOpen, setIsSheetPOOpen] = useState(false);
@@ -43,57 +46,6 @@ const ReviewPO = ({
     (state) => state.purchaseOrder.purchaseOrder
   );
   const isEdit = useAppSelector((state) => state.purchaseOrder.isEdit);
-
-  const supplierData = [
-    {
-      b2bId: "B2B1001",
-      gstin: "27AACCG1234F1Z2",
-      legalName: "Ace Industrial Solutions Pvt Ltd",
-      tradeName: "Ace Solutions",
-      stateCode: "27",
-      address: {
-        type: "Head Office",
-        addressLine1: "Plot No. 21, Sector 10",
-        addressLine2: "MIDC Industrial Area",
-        city: "Navi Mumbai",
-        state: "Maharashtra",
-        country: "India",
-        pincode: "400701",
-      },
-      ContactNumber: {
-        type: "Mobile",
-        countryCode: "+91",
-        phoneNumber: "9876543210",
-      },
-      email: "info@acesolutions.in",
-    },
-    {
-      b2bId: "B2B1002",
-      gstin: "29AAACD4321E1Z9",
-      legalName: "Bright Tools Ltd",
-      tradeName: "Bright Tools",
-      stateCode: "29",
-      address: {
-        type: "Branch",
-        addressLine1: "12/1 Industrial Layout",
-        addressLine2: "Whitefield",
-        city: "Bangalore",
-        state: "Karnataka",
-        country: "India",
-        pincode: "560066",
-      },
-      ContactNumber: {
-        type: "Landline",
-        countryCode: "+91",
-        phoneNumber: "08012345678",
-      },
-      email: "sales@brighttools.com",
-    },
-  ];
-
-  const filteredSuppliers = supplierData.filter((supplier) =>
-    supplier.legalName.toLowerCase().includes(searchTerm.toLowerCase())
-  );
 
   const sumOfOtherAmount = (item: any) => {
     const excludeTypes = ["DISCOUNT", "PRETAXVAL"];
@@ -138,13 +90,6 @@ const ReviewPO = ({
   };
 
   const onSubmitHandler = () => {
-    dispatch(
-      updateErrorDetails({
-        title: "Success",
-        displayError: "PO to Supplier sent successfully",
-        success: true,
-      })
-    );
     setIsSheetOpen(true);
   };
 
@@ -167,7 +112,21 @@ const ReviewPO = ({
   };
 
   const SupplierList = () => {
+    const [filteredSuppliers, setFilteredSuppliers] = useState([]);
     const [selected, setSelected] = useState<number | null>(null);
+
+    useEffect(() => {
+      getSupplierList();
+    }, []);
+
+    const getSupplierList = async () => {
+      // const buyerId=buyerDeails.pan.businesses[0].b2bId;
+      const buyerId = "B2B-TECH-AJO-SO-250613-363";
+      const response= await searchService.getMappedSuppliers(buyerId, 0, 10);
+      console.log(response.data.responseList)
+      response.statusCode==200 && setFilteredSuppliers(response.data.responseList)
+    };
+
     return (
       <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
         <SheetTrigger asChild>
@@ -184,7 +143,7 @@ const ReviewPO = ({
               Select Supplier
             </SheetTitle>
           </SheetHeader>
-          <div className="mt-4">
+          {/* <div className="mt-4">
             <Input
               placeholder="Search supplier..."
               value={searchTerm}
@@ -192,7 +151,7 @@ const ReviewPO = ({
               onChange={(e) => setSearchTerm(e.target.value)}
               className="w-full bg-[#f3f3f3] rounded-lg px-4 py-2"
             />
-          </div>
+          </div> */}
           <div className="mt-4 space-y-3 max-h-[45vh] overflow-y-auto pr-1">
             {filteredSuppliers.length === 0 ? (
               <p className="text-sm text-gray-500">No suppliers found.</p>
@@ -203,6 +162,7 @@ const ReviewPO = ({
                   onClick={() => {
                     setSelected(index);
                     setSupplierDetails(supplier);
+
                   }}
                   className={`p-3 cursor-pointer border rounded-lg transition-all ${
                     index === selected
@@ -212,23 +172,23 @@ const ReviewPO = ({
                 >
                   <div>
                     <p className="font-medium text-gray-800">
-                      {supplier.legalName}
+                      {supplier.name}
                     </p>
                     <p className="text-sm text-gray-500">
-                      {supplier.tradeName}
+                      {supplier.alias}
                     </p>
                   </div>
                   <div className="flex items-center justify-between">
                     <p className="font-medium text-gray-800">
-                      {supplier.address.state}
+                      {supplier.state}
                     </p>
                     <p className="text-sm text-gray-500">
-                      {supplier.address.pincode}
+                      {supplier.pincode}
                     </p>
                   </div>
                   <div className="flex items-center justify-between">
-                    <p>📞 {supplier.ContactNumber.phoneNumber}</p>
-                    <p>📧 {supplier.email}</p>
+                    <p>📞 {supplier.contactNumber || ''}</p>
+                    <p>📧 {supplier.emailId || ''}</p>
                   </div>
                 </div>
               ))
@@ -243,6 +203,7 @@ const ReviewPO = ({
                 setIsSheetOpen(false);
                 setIsSheetPOOpen(true);
                 dispatch(updateSupplierDetails(supplierDetails));
+                dispatch(updateBuyerDeails(buyerDeails))
               }}
             >
               Continue
