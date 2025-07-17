@@ -32,6 +32,7 @@ const INVOICE_ENDPOINTS = {
   getAllDueInvoces: BASE_URL + "invoice/list/due-invoices/",
   getInvoiceByPaymentStatus: BASE_URL + "invoice/payment-status/",
   confirmInvoice: BASE_URL + "invoice/confirm-invoice",
+  searchInvoice:BASE_URL+'invoice/filter-invoice/'
 };
 
 const PERFORMA_ENDPOINTS = {

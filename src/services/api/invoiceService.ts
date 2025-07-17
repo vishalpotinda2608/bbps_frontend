@@ -22,7 +22,7 @@ export interface B2BID {
 
 const invoiceService = {
   // Get Due Invoices
-  getDueInvoices: async (buyerId: string,page=0,size=10) => {
+  getDueInvoices: async (buyerId: string, page = 0, size = 10) => {
     const response = await httpClient.get(
       INVOICE_ENDPOINTS.getAllDueInvoces + `${buyerId}`
     );
@@ -333,7 +333,11 @@ const invoiceService = {
   },
 
   // Get Invoice Details
-  getAllInvoices: async (buyerId: string,page:number=0,size:number=10) => {
+  getAllInvoices: async (
+    buyerId: string,
+    page: number = 0,
+    size: number = 10
+  ) => {
     const response = await httpClient.get(
       INVOICE_ENDPOINTS.getAllInvoices + `${buyerId}`
     );
@@ -2148,6 +2152,14 @@ const invoiceService = {
     const response = await httpClient.get(
       INVOICE_ENDPOINTS.getInvoiceByPaymentStatus +
         `${buyerId}/${invoiceId}/${status}`
+    );
+    return response.data;
+  },
+
+  // Search Invoice
+  searchInvoiceDetails: async (buyerId: string, invoiceId: string) => {
+    const response = await httpClient.get(
+      INVOICE_ENDPOINTS.searchInvoice + `${buyerId}?InvoiceNumber=${invoiceId}`
     );
     return response.data;
   },
