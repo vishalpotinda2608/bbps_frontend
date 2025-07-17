@@ -6,7 +6,13 @@ import { Edit, Camera } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { Card } from "@/components/ui/card";
 import { Link, useNavigate } from "react-router-dom";
-import { DEACTIVATE, EDIT, PO_ICON, POWERDBY_NPST } from "@/constants/images";
+import {
+  DEACTIVATE,
+  EDIT,
+  PO_ICON,
+  POWERDBY_NPST,
+  ACTIVATE,
+} from "@/constants/images";
 import { MobileCarousel } from "@/components/Profile/CarouselCustomArrows";
 import { useSwipeable } from "react-swipeable";
 import BusinessDetails from "@/components/onboarding/BusinessDetails";
@@ -27,6 +33,10 @@ import { PROFILE_ENDPOINTS } from "@/services/endpoint";
 import profileService from "@/services/api/profileService";
 import profileHandleApiRequest from "@/services/api/profileHandleApiRequest";
 import EditProfileV2 from "@/components/Profile/EditProfileV2";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { updateErrorDetails } from "@/store/slices/errorSlice";
+import ProfileStatusChange from "@/components/Profile/ProfileStatusChange";
+import { updateLoadingDetails } from "@/store/slices/LoadingSlice";
 
 const NUMBER_OF_STAGES = 5;
 
@@ -38,11 +48,15 @@ const STAGE_NAME_ARRAY = [
   "otherDetails",
 ];
 
-const EditApi = profileHandleApiRequest
+const EditApi = profileHandleApiRequest;
+
 
 const Profile = () => {
-  const navigate = useNavigate();
   const { businessDetails } = useAppSelector((state) => state.onboarding);
+  
+  const [profileStatus, setProfileStatus] = useState(null);
+  const navigate = useNavigate();
+  // const { businessDetails } = useAppSelector((state) => state.onboarding);
   // const [currStage, setCurrStage] = useState(0);
   // const displayDetails = useAppSelector(
   //   (state) => state.onboarding[STAGE_NAME_ARRAY[currStage]]
@@ -50,11 +64,71 @@ const Profile = () => {
   const dispatch = useAppDispatch();
   const [isEdit, setIsEdit] = useState(false);
   const [currentStage, setCurrentStage] = useState("Business Details");
+  const [profileStatusChangeClicked, setProfileStatusChangeClicked] =
+    useState(false);
 
   console.log(
     "--------------------***************** currentstage: ",
     currentStage
   );
+
+  const { mutate, isPending } = useMutation({
+    mutationFn: async (b2bId: string) => {
+      if (profileStatus == "ACTIVE") {
+        const data = await profileService.deactivateProfile(
+          businessDetails.b2bId[0].b2bId
+        );
+        return data;
+      } else {
+        const data = await profileService.reactivateProfile(
+          businessDetails.b2bId[0].b2bId
+        );
+        return data;
+      }
+    },
+    onSettled: (data) => {
+      dispatch(updateLoadingDetails({isLoading: false}))
+      if (data.success) {
+        setProfileStatus((preValu) =>
+          preValu == "ACTIVE" ? "INACTIVE" : "ACTIVE"
+        );
+        dispatch(
+          updateErrorDetails({
+            title: "Success",
+            displayError:
+              "Your Profile is " +
+              (data.status == "ACTIVE" ? "activated" : "deactivated") +
+              " successfully",
+            success: true,
+          })
+        );
+        dispatch(
+          updateBusinessDetails({
+            b2bId: businessDetails.b2bId.map((preValu, index) =>
+              index == 0
+                ? {
+                    ...preValu,
+                    status: preValu.status == "ACTIVE" ? "INACTIVE" : "ACTIVE",
+                  }
+                : { ...preValu }
+            ),
+          })
+        );
+      } else {
+        dispatch(
+          updateErrorDetails({
+            title: "Error",
+            displayError:
+              "There was an issue in " +
+              (profileStatus == "ACTIVE" ? "deactivating" : "reactivating") +
+              " your profile please try again later",
+            success: false,
+          })
+        );
+      }
+      console.log('----------------------------------- b2bId are ',businessDetails)
+    },
+  });
 
   // const [isDragging, setIsDragging] = useState(false);
   // const [startX, setStartX] = useState(0);
@@ -252,6 +326,17 @@ const Profile = () => {
     getDetails();
   }, []);
 
+  useEffect(() => {
+    console.log('----------------------------------- b2bId are ',businessDetails)
+    if(profileStatus == null && businessDetails && businessDetails.b2bId && businessDetails.b2bId != ''){
+      setProfileStatus(businessDetails.b2bId[0].status)
+    }    
+  },[businessDetails])
+
+  const handleProfileButtonClick = () => {
+    setProfileStatusChangeClicked(true)
+  }
+
   // let vriableName = STAGE_NAME_ARRAY[currStage];
 
   // const displayDetails = useAppSelector(
@@ -302,8 +387,14 @@ const Profile = () => {
   //   d
   // }
 
+  const changeStatusHandle = () => {
+    mutate(businessDetails.b2bId[0].b2bId)
+    setProfileStatusChangeClicked(false)
+    dispatch(updateLoadingDetails({isLoading: true}))
+  };
+
   return (
-    <PageLayout title="My Profile" isBottom={false} onBack={() => navigate(-1)}>
+    <PageLayout title="My Profile" isBottom={false} onBack={() => navigate('/dashboard')}>
       <div className="flex flex-col items-center pt-4 pl-4 pr-4">
         <Card className="w-full rounded-xl  overflow-hidden mt-24 shadow mb-0 p-4">
           {/* Profile Avatar */}
@@ -345,13 +436,25 @@ const Profile = () => {
               // apiEndPoints={EditApi}
               // businId = {businessDetails.businessId}
             />
-            <Link
-              to=""
-              className="flex items-center ml-4 text-[#09A0DC] text-sm"
+            <button
+              // className="flex items-center ml-4 text-[#09A0DC] text-sm"
+              className="flex items-center mr-4 text-[#09A0DC] text-sm"
+              onClick={handleProfileButtonClick}
             >
-              <img src={DEACTIVATE} style={{ height: "16px" }} />
-              <span className="ml-1 underline">Deactivate</span>
-            </Link>
+              <img
+                src={profileStatus == "ACTIVE" ? DEACTIVATE : ACTIVATE}
+                style={{ height: "16px" }}
+              />
+              <span className="ml-1">
+                {profileStatus == "ACTIVE" ? "Deactivate" : "Activate"}
+              </span>
+            </button>
+            <ProfileStatusChange
+              actionName={profileStatus == "ACTIVE" ? "activate" : "deactivate"}
+              drawerState={profileStatusChangeClicked}
+              onOpenChange={changeStatusHandle}
+              cancleHandle={setProfileStatusChangeClicked}
+            />
           </div>
 
           {/* Business Details */}

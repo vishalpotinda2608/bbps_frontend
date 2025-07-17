@@ -34,7 +34,6 @@ const INVOICE_ENDPOINTS = {
   confirmInvoice: BASE_URL + "invoice/confirm-invoice",
 };
 
-
 const PERFORMA_ENDPOINTS = {
   invoiceDetails: BASE_URL + "invoice/details/",
   getAllInvoices: BASE_URL + "invoice/list/",
@@ -47,10 +46,10 @@ const PURCHASE_ORDER_ENDPOINTS = {
   createPurchaseOrder: BASE_URL + "purchaseOrder/create",
   updatePurchaseOrder: BASE_URL + "purchaseOrder/edit",
   cancelPurchaseOrder: BASE_URL + "purchaseOrder/cancel",
-  confirmPurchaseOrder:BASE_URL+'req-confirm-purchase-order',
-  getActivePurchaseOrder:BASE_URL+"purchaseOrder",
-  getAllPurchaseOrder:BASE_URL+"purchaseOrder",
-  getPurchaseOrderDetails:BASE_URL+'purchaseOrder'
+  confirmPurchaseOrder: BASE_URL + "req-confirm-purchase-order",
+  getActivePurchaseOrder: BASE_URL + "purchaseOrder",
+  getAllPurchaseOrder: BASE_URL + "purchaseOrder",
+  getPurchaseOrderDetails: BASE_URL + "purchaseOrder",
 };
 
 const PROFILE_ENDPOINTS = {
@@ -59,8 +58,10 @@ const PROFILE_ENDPOINTS = {
   editBusinessAddress: BASE_URL + "onboard/edit-address",
   editAccountInfo: BASE_URL + "onboard/edit-account-info",
   editOtherDeatils: BASE_URL + "apiPending",
-  editProfile: BASE_URL + ""
-}
+  editProfile: BASE_URL + "profile/edit",
+  deactivateUser: BASE_URL + "onboard/deactivate",
+  reactivateUser: BASE_URL + "onboard/reactivate"
+};
 
 const PAYMENT_ENDPOINTS = {
   getDueInvoice: BASE_URL + "",
@@ -68,16 +69,17 @@ const PAYMENT_ENDPOINTS = {
   searchInvoice: BASE_URL + "",
   getInvoiceHistory: BASE_URL + "",
   searchInvoiceHistory: BASE_URL + "",
-  recordPayment: BASE_URL + ""
-}
+  recordPayment: BASE_URL + "",
+  getInvoiceHistoryDetails: BASE_URL + "",
+};
 
-const DASHBOARD_ENDPOINTS={
-  getPayoutDetails:BASE_URL+'payments/summary?buyerId=',
-  getPurchaseOrderCount:BASE_URL+'purchaseOrder/count',
-  getInvoiceCount:BASE_URL+'invoice/count',
+const DASHBOARD_ENDPOINTS = {
+  getPayoutDetails: BASE_URL + "payments/summary?buyerId=",
+  getPurchaseOrderCount: BASE_URL + "purchaseOrder/count",
+  getInvoiceCount: BASE_URL + "invoice/count",
 
-  getProformaInvoiceCount:BASE_URL+'getProformaInvoiceCounts',
-}
+  getProformaInvoiceCount: BASE_URL + "getProformaInvoiceCounts",
+};
 
 export {
   BASE_URL,
@@ -89,5 +91,5 @@ export {
   PROFILE_ENDPOINTS,
   PAYMENT_ENDPOINTS,
   DASHBOARD_ENDPOINTS,
-  PERFORMA_ENDPOINTS
+  PERFORMA_ENDPOINTS,
 };

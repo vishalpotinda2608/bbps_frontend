@@ -52,8 +52,12 @@ const Payment = () => {
   // const [invoice, setInvoice] = useState([])
   const { dueInvoiceCartDetails } = useAppSelector((state) => state.payment);
   const { invoiceHistory } = useAppSelector((state) => state.payment);
-  const [dueInvoice, setDueInvoice] = useState(dueInvoiceCartDetails);
-  const [invoiceHistoryCart, setInvoiceHistoryCart] = useState(invoiceHistory);
+  const [dueInvoice, setDueInvoice] = useState(
+    Array.isArray(dueInvoiceCartDetails) ? dueInvoiceCartDetails : []
+  );
+  const [invoiceHistoryCart, setInvoiceHistoryCart] = useState(
+    Array.isArray(invoiceHistory) ? invoiceHistory : []
+  );
   const dispatch = useAppDispatch();
   const activeTabRef = useRef(activeTab);
   const [isFirstRender, setIsFirstRender] = useState(true);
@@ -263,6 +267,8 @@ const Payment = () => {
     return () => subscription.unsubscribe();
   }, []);
 
+  console.log("-----------------------------------", invoiceHistoryCart);
+
   const cardTabs = [
     {
       id: 0,
@@ -315,14 +321,19 @@ const Payment = () => {
   };
 
   return (
-    <PageLayout title="Payment" isBottom={false} onBack={() => navigate(-1)}>
-      {/* Search Bar */}
-      <div className="w-full p-4 fixed z-[5] bg-white">
-        <SearchBox ref={inputRef} />
-      </div>
-      <div className=" min-h-[calc(100vh-120px)] pt-4  z-[5]">
-        {/* Tabs */}
-        {/* <div
+    // <div className="h-screen overflow-hidden">
+      <PageLayout
+        title="Payment"
+        isBottom={false}
+        onBack={() => navigate("/dashboard")}
+      >
+        {/* Search Bar */}
+        <div className="w-full p-4 fixed z-[5] bg-white">
+          <SearchBox ref={inputRef} />
+        </div>
+        <div className=" min-h-[calc(100vh-120px)] pt-4  z-[5]">
+          {/* Tabs */}
+          {/* <div
           ref={tabsRef}
           onTouchStart={onTouchStart}
           onTouchMove={onTouchMove}
@@ -333,7 +344,7 @@ const Payment = () => {
           // onWheel={onWheel}
           className="select-none"
         > */}
-        {/* <Tabs
+          {/* <Tabs
           defaultValue="Due Invoice"
           className="w-full"
           value={activeTab}
@@ -352,40 +363,40 @@ const Payment = () => {
             >
               HISTORY
             </TabsTrigger> */}
-        {/* <TabsTrigger
+          {/* <TabsTrigger
                 value="history"
                 className="flex-1 h-full data-[state=active]:border-b-4 border-b-2 data-[state=active]:border-[#09A0DC] data-[state=active]:font-semibold rounded-none data-[state=active]:bg-transparent bg-transparent"
               >
                 All
               </TabsTrigger> */}
-        {/* </TabsList> */}
+          {/* </TabsList> */}
 
-        {/* <TabsContent
+          {/* <TabsContent
             value="Due Invoice"
             className="transition-opacity duration-300 ease-in-out px-4 pt-[6rem]"
           > */}
 
-        <div className="w-full h-12 bg-white p-0 flex border-b border-gray-200 fixed mt-[3rem] ml-0 mr-0 px-4 z-[5]">
-          {TABS_NAME.map((tabName) => (
-            <PaymentTabs
-              currActiveTab={activeTab}
-              tabName={tabName}
-              onClick={onClick}
-            />
-          ))}
-        </div>
-        <SwipeableTabs
-          cards={cardTabs}
-          activeTab={activeTab}
-          setActiveTab={setActiveTab}
-          handleDueInvoice={handleDueInvoice}
-          handleInvoiceHistory={handleInvoiceHistory}
-          isFetching={isFetching}
-          isPending = {isPending}
-          // handleClick = {handleClick}
-        />
+          <div className="w-full h-12 bg-white p-0 flex border-b border-gray-200 fixed mt-[3rem] ml-0 mr-0 px-4 z-[5]">
+            {TABS_NAME.map((tabName) => (
+              <PaymentTabs
+                currActiveTab={activeTab}
+                tabName={tabName}
+                onClick={onClick}
+              />
+            ))}
+          </div>
+          <SwipeableTabs
+            cards={cardTabs}
+            activeTab={activeTab}
+            setActiveTab={setActiveTab}
+            handleDueInvoice={handleDueInvoice}
+            handleInvoiceHistory={handleInvoiceHistory}
+            isFetching={isFetching}
+            isPending={isPending}
+            // handleClick = {handleClick}
+          />
 
-        {/* {dueInvoice?.length > 0 ? (
+          {/* {dueInvoice?.length > 0 ? (
               dueInvoice.map((invoice, index) => (
                 <InvoiceCard
                   key={invoice.invoiceNumber}
@@ -426,8 +437,9 @@ const Payment = () => {
             )}
           </TabsContent>
         </Tabs> */}
-      </div>
-    </PageLayout>
+        </div>
+      </PageLayout>
+    // </div>
   );
 };
 

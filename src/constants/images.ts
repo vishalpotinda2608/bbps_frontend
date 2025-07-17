@@ -27,6 +27,7 @@ import PO_ICON from '../assets/purchase_order.svg'
 import POWERDBY_NPST from '../assets/power_by_npst.svg'
 import DEACTIVATE from '../assets/deactivate_ic.svg'
 import EMPTY_DATA from '../assets/empty-box.png'
+import ACTIVATE from '../assets/activate_ic.svg'
 
 export {
 BHARAT_CONNECT,
@@ -57,5 +58,6 @@ INVOICE_ICON,
 PO_ICON,
 POWERDBY_NPST,
 DEACTIVATE,
-EMPTY_DATA
+EMPTY_DATA,
+ACTIVATE
 }

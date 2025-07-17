@@ -171,7 +171,7 @@ const PaymentMethodSelection = () =>
     };
 
     return (
-      <PageLayout title="Payment" isBottom={false} onBack={() => navigate(-1)}>
+      <PageLayout title="Payment" isBottom={false} onBack={() => navigate('/payment')}>
         <PaymentMethodSelectionDrawer
           drawerState={payNowDrawerState}
           selectedPaymentMethod={selectedPaymentMethod}

@@ -80,8 +80,10 @@ export interface BankDetails {
 }
 
 export interface otheDetails {
-  alternateMobile: string;
-  primaryEmail: string;
+  businessId: string;
+  countryCode: string;
+  alternateContact: string;
+  alternateEmail: string;
   cin: string;
   din: string;
 }
@@ -438,7 +440,7 @@ const userPreviousDetails = {
 const onBoardingService = {
   // Check User
   checkUser: async () => {
-    const response = await httpClient.get(ONBOARDING_END_POINTS.checkUser)
+    const response = await httpClient.get(ONBOARDING_END_POINTS.checkUser);
     // return response.data
     return {
       data: {
@@ -531,11 +533,10 @@ const onBoardingService = {
 
   enquireBusiness: async (requestId: string) => {
     // FIXME:
-    const response = await httpClient.get(
-      `/api/enquiry/${requestId}`);
+    const response = await httpClient.get(`/api/enquiry/${requestId}`);
 
     // FIXME:
-    return response.data
+    return response.data;
     return {
       txnId: "txn-20250423-0001",
       status: "TI/TS/TF",
@@ -572,8 +573,11 @@ const onBoardingService = {
   },
 
   generateCustomId: async (custIdPayload: CustIdPayload) => {
-    const response = await httpClient.post("/api/v1/onboard/custom-b2bid",custIdPayload);
-    return response
+    const response = await httpClient.post(
+      "/api/v1/onboard/custom-b2bid",
+      custIdPayload
+    );
+    return response;
     console.log(custIdPayload);
   },
 
@@ -643,8 +647,8 @@ const onBoardingService = {
 
   getCuurentProgress: async (reviewDetailsPayload: ReviewDetailsPayload) => {
     try {
-        const response = await httpClient.get(
-        ONBOARDING_END_POINTS.fetchUserData,
+      const response = await httpClient.get(
+        ONBOARDING_END_POINTS.fetchUserData
       );
       // return null;
       // return response.data;

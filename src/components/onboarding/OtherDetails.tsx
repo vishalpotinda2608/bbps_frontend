@@ -26,7 +26,8 @@ const OtherDetails = ({
   activeStep: number;
   setActiveStep: (step: number) => void;
 }) => {
-  const {otherDetails} = useAppSelector((state) => state.onboarding)
+  const { otherDetails } = useAppSelector((state) => state.onboarding);
+  const { businessDetails } = useAppSelector((state) => state.onboarding);
   const [formVals, setFormVals] = React.useState({
     contactNumber: otherDetails.alternateContNum || "",
     secondaryEmail: otherDetails.secondaryEmail || "",
@@ -106,7 +107,7 @@ const OtherDetails = ({
       //     ...formVals
       //   })
       // );
-      dispatch(updateLoadingDetails({isLoading: true}))
+      dispatch(updateLoadingDetails({ isLoading: true }));
       dispatch(
         updateOtherDetails({
           alternateContNum: formVals.contactNumber,
@@ -116,11 +117,13 @@ const OtherDetails = ({
         })
       );
       // setDisplayError(null);
-      updateErrorDetails({ title: null, displayError: null, success: null })
+      updateErrorDetails({ title: null, displayError: null, success: null });
 
       const res = await onBoardingService.addOtherDetails({
-        alternateMobile: formVals.contactNumber,
-        primaryEmail: formVals.secondaryEmail,
+        businessId: businessDetails.businessId,
+        countryCode: "+91",
+        alternateContact: formVals.contactNumber,
+        alternateEmail: formVals.secondaryEmail,
         cin: formVals.cin,
         din: formVals.din,
       });
@@ -135,10 +138,14 @@ const OtherDetails = ({
         error
       );
       // setDisplayError(error);
-      updateErrorDetails({ title: "Error", displayError: error, success: false })
+      updateErrorDetails({
+        title: "Error",
+        displayError: error,
+        success: false,
+      });
       return;
-    } finally{
-      dispatch(updateLoadingDetails({isLoading: false}))
+    } finally {
+      dispatch(updateLoadingDetails({ isLoading: false }));
     }
 
     // Update Redux store
@@ -161,9 +168,9 @@ const OtherDetails = ({
   // };
 
   const skipHandler = () => {
-    setActiveStep(5)
-    dispatch(setCurrentStep(5))
-  }
+    setActiveStep(5);
+    dispatch(setCurrentStep(5));
+  };
 
   return (
     <form

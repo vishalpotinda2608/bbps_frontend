@@ -341,6 +341,7 @@ const SwipeableTabs = ({
   // );
 
   return (
+    // <div className="h-screen overflow-hidden">
     <div
       className="WebkitUserDrag:none userSelect:none min-h-screen"
       draggable={false}
@@ -397,7 +398,7 @@ const SwipeableTabs = ({
           // ref={scrollRef}
         >
           {/* Due Invoice Cards */}
-          <div className="w-1 relative w-full flex-shrink-0 h-full bg-red-500 overflow-hidden">
+          <div className="w-1 relative w-full flex-shrink-0 h-full bg-white overflow-hidden">
             <div
               // ref={usersScrollRef}
               className={`${
@@ -416,7 +417,7 @@ const SwipeableTabs = ({
                   {/* This below line is commented */}
                   {/* {...tab.cards} */}
                   {/* This above line is commented */}
-                  {cards[0].cards.map((card, index) => (
+                  {cards[0]?.cards.map((card, index) => (
                     <div
                       key={index}
                       ref={
@@ -470,7 +471,7 @@ const SwipeableTabs = ({
           ))} */}
           </div>
           {/* Invoice History Cards */}
-          <div className="w-1 relative w-full flex-shrink-0 h-full bg-green-500 overflow-hidden">
+          <div className="w-1 relative w-full flex-shrink-0 h-full bg-white overflow-hidden">
             <div
               // ref={usersScrollRef}
               className={`${
@@ -488,7 +489,7 @@ const SwipeableTabs = ({
                   {/* This below line is commented */}
                   {/* {...tab.cards} */}
                   {/* This above line is commented */}
-                  {cards[1].cards.map((card, index) => (
+                  {cards[1]?.cards.map((card, index) => (
                     <div
                       key={index}
                       ref={
@@ -595,6 +596,7 @@ const SwipeableTabs = ({
         {/* </div> */}
       </div>
     </div>
+    // </div>
   );
 };
 

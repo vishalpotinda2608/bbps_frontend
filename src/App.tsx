@@ -36,6 +36,7 @@ import AnimatedSteppers from "./components/ui/stepers/AnimatedSteppers";
 import ProfomaInvoice from "./pages/ProfomaInvoice";
 import ProfomaInvoiceDetails from "./pages/ProfomatInvoiceDetails";
 import Notifications from "./pages/Notifications";
+import PaymentHistory from "./pages/paymentHistory";
 
 Modal.setAppElement('#root');
 
@@ -103,7 +104,7 @@ const App = () => {
                 <Route path="/po-history" element={<POHistory />} />
                 <Route path="/payment" element={<PaymentV2 />} />
                 <Route path="/payment/due-invoice/:invoiceNumber" element={<PaymentMethodSelection/>}/>
-                {/* <Route path="/payment/history" /> */}
+                <Route path="/payment/history/:invoiceNumber" element={<PaymentHistory />}/>
                 <Route path="/po-details" element={<PODetails />} />
                 <Route path="/create-po" element={<CreatePO />} />
                 <Route path="/notification" element={<Notifications />} />

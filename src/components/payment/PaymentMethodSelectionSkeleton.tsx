@@ -34,7 +34,7 @@ const PaymentMethodSelectionSkeleton = () => {
       </div>
 
       {/* Submit Button Skeleton */}
-      <div className="flex z-4 pb-2 fixed bottom-0 self-center bg-white border border-white justify-center w-full">
+      <div className="flex z-4 pb-2 fixed bottom-0 left-0 self-center bg-white border border-white justify-center w-full">
         <div className="bg-gray-300 rounded-[8px] w-[90%] mt-4 py-6" />
       </div>
     </div>
