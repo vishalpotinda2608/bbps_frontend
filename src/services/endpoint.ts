@@ -74,8 +74,7 @@ const DASHBOARD_ENDPOINTS={
   getPayoutDetails:BASE_URL+'payments/summary?buyerId=',
   getPurchaseOrderCount:BASE_URL+'purchaseOrder/count',
   getInvoiceCount:BASE_URL+'invoice/count',
-
-  getProformaInvoiceCount:BASE_URL+'getProformaInvoiceCounts',
+  getProformaInvoiceCount:BASE_URL+'proforma_invoice/count_PI',
 }
 
 export {
