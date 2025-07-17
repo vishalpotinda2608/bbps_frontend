@@ -60,7 +60,11 @@ const searchService = {
   },
 
   // Mapped Suppliers
-  getMappedSuppliers: async (buyerId: string,page:number=0,size:number=1) => {
+  getMappedSuppliers: async (
+    buyerId: string,
+    page: number = 0,
+    size: number = 1
+  ) => {
     const response = await httpClient.get(
       SERACH_ENDPOINTS.mappedList + `${buyerId}&page=${page}&size=${size}`
     );
@@ -108,7 +112,7 @@ const searchService = {
     //   requestId: "",
     // };
 
-    // return response.data;
+    // return response;
   },
 
   // Map Supplier
@@ -118,9 +122,7 @@ const searchService = {
       mapSupplier
     );
     return response.data;
-
   },
-
 };
 
 export default searchService;

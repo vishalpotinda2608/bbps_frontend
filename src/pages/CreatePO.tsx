@@ -20,15 +20,13 @@ const CreatePO = () => {
     if (activeStep == 0) {
       navigate(-1);
     }
+    console.log(activeStep);
     if (activeStep > 0) setActiveStep(activeStep - 1);
   };
   const purchaseInfo = useAppSelector(
     (state) => state.purchaseOrder.purchaseOrder
   );
-   const isEdit = useAppSelector(
-    (state) => state.purchaseOrder.isEdit
-  );
-
+  const isEdit = useAppSelector((state) => state.purchaseOrder.isEdit);
 
   const renderStep = () => {
     switch (activeStep) {
@@ -68,9 +66,9 @@ const CreatePO = () => {
   };
 
   const sendPOHandler = async () => {
-    if(isEdit){
+    if (isEdit) {
       await sendUpdatePOHandler();
-    }else{
+    } else {
       await sendSavePOHandler();
     }
   };
@@ -91,6 +89,7 @@ const CreatePO = () => {
           success: true,
         })
       );
+      navigate("/po-history");
     } else if (response.statusCode == 400) {
       console.log(response.statusCode);
       dispatch(
@@ -126,6 +125,7 @@ const CreatePO = () => {
           success: true,
         })
       );
+      navigate('/po-history')
     } else if (response.statusCode == 400) {
       console.log(response.statusCode);
       dispatch(

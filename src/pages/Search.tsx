@@ -92,18 +92,29 @@ const Search = () => {
     await searchService
       .mapSupplier(supplierDetails)
       .then((res) => {
-        setTimeout(() => {
+        if (res.statusCode == 200) {
           dispatch(
             updateErrorDetails({
               title: "Success",
-              displayError: "Supplier saved successfully",
+              displayError: res.message,
               success: true,
             })
           );
           dispatch(setSearchResults([res]));
           dispatch(updateLoadingDetails({ isLoading: false }));
           navigate("/saved-supplier");
-        }, 3000);
+        }
+         if (res.statusCode == 404) {
+          dispatch(
+            updateErrorDetails({
+              title: "Failed",
+              displayError: res.message,
+              success: false,
+            })
+          );
+          dispatch(updateLoadingDetails({ isLoading: false }));
+        }
+        
       })
       .catch((error) => {
         console.log(error);
@@ -247,7 +258,7 @@ const Search = () => {
               </SheetTitle>
             </SheetHeader>
             <div className="flex flex-col gap-4">
-                <div>
+              <div>
                 <Label htmlFor="countryCode">
                   Supplier Identifer <span className="text-red-500">*</span>
                 </Label>
@@ -257,11 +268,11 @@ const Search = () => {
                   value={searchValue.searchType}
                   disabled={true}
                 />
-              
               </div>
-                <div>
+              <div>
                 <Label htmlFor="countryCode">
-                  {searchValue.searchType} <span className="text-red-500">*</span>
+                  {searchValue.searchType}{" "}
+                  <span className="text-red-500">*</span>
                 </Label>
                 <Input
                   id="documentValue"
@@ -269,7 +280,6 @@ const Search = () => {
                   value={searchValue.value}
                   disabled={true}
                 />
-                
               </div>
               <div>
                 <Label htmlFor="registeredName">

@@ -17,7 +17,7 @@ import {
 } from "@/constants/images";
 import { Button } from "@/components/ui/button";
 import invoiceService from "@/services/api/invoiceService";
-import { useAppDispatch } from "@/store/hooks";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { setInvoiceParams } from "@/store/slices/invoiceSlice";
 
 interface InvoiceCardProps {
@@ -100,7 +100,7 @@ const InvoiceCard: React.FC<InvoiceCardProps> = ({
 const Invoice = () => {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
-
+  const { buyerDeails } = useAppSelector((state) => state.dashboard);
   const [searchTerm, setSearchTerm] = useState("");
   const [activeTab, setActiveTab] = useState("due-invoice");
   const tabsRef = useRef<HTMLDivElement>(null);
@@ -118,17 +118,20 @@ const Invoice = () => {
   }, []);
 
   const fetchDueInvoice = async () => {
-    let response = await invoiceService.getDueInvoices("buyer1");
+    const buyerId = buyerDeails.pan.businesses[0].b2bId;
+    let response = await invoiceService.getDueInvoices(buyerId);
     setDueInvoice(response.data.responseList);
   };
 
   const fetchPendingInvoice = async () => {
-    let response = await invoiceService.getPendingInvoices("buyer2");
+    const buyerId = buyerDeails.pan.businesses[0].b2bId;
+    let response = await invoiceService.getPendingInvoices(buyerId);
     setDueInvoice(response.data.responseList);
   };
 
   const fetchAllInvoice = async () => {
-    let response = await invoiceService.getAllInvoices("buyer3");
+    const buyerId = buyerDeails.pan.businesses[0].b2bId;
+    let response = await invoiceService.getAllInvoices(buyerId);;
     setDueInvoice(response.data.responseList);
   };
 
@@ -222,11 +225,7 @@ const Invoice = () => {
   //   }
   // };
   return (
-    <PageLayout
-      onBack={() => navigate(-1)}
-      isBottom={false}
-      title="Invoices"
-    >
+    <PageLayout onBack={() => navigate(-1)} isBottom={false} title="Invoices">
       <div className="min-h-[calc(100vh-120px)] p-4 pt-4">
         {/* Search Bar */}
         <div className="relative flex justify-between mb-4 gap- 2">

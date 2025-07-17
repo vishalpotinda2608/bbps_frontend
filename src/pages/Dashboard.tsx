@@ -2,7 +2,7 @@ import React, { useEffect, useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { Card } from "@/components/ui/card";
 import PageLayout from "@/components/PageLayout";
-import { useAppSelector } from "@/store/hooks";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import DashboardHeader from "@/components/dashboard/DashboardHeader";
@@ -15,16 +15,22 @@ import {
 import dashboardService from "@/services/api/dashboardService";
 import PoDashboardSkeleton from "@/components/ui/skeleton/PoDashboardSkeleton";
 import { CheckCircle } from "lucide-react";
+import { onBoardingService } from "@/services";
+import { BuyerDetails, setBuyerDetails } from "@/store/slices/dashboardSlice";
 
 const Dashboard = () => {
   const navigate = useNavigate();
+  const dispatch = useAppDispatch();
   const { mobileNumber } = useAppSelector((state) => state.auth);
   const [purchaseOrderCount, setPurchaseOrderCount] = useState(0);
   const [paymentCount, setPaymentCount] = useState(0);
   const [invoiceCount, setInvoiceCount] = useState(0);
+  const [proformaInvoiceCount, setProformaInvoiceCount] = useState(0);
   const [isPoSkeleton, setIsPoSkeleton] = useState(false);
   const [isPaymentSkeleton, setIsPaymentSkeleton] = useState(false);
   const [isInvoiceSkeleton, setIsInvoiceSkeleton] = useState(false);
+  const [isProformaInvoiceSkeleton, setIsProformaInvoiceSkeleton] =
+    useState(false);
   const [activeDuePaymentIndex, setActiveDuePaymentIndex] = useState(0);
   const [activeTransactionIndex, setActiveTransactionIndex] = useState(0);
   const [transactions, setTransactions] = useState([]);
@@ -93,10 +99,37 @@ const Dashboard = () => {
     setIsInvoiceSkeleton(false);
   };
 
+  const getProformaInvoiceCounts = async () => {
+    setIsProformaInvoiceSkeleton(true);
+    const response = await dashboardService.getProformaInvoiceCount();
+    let invoiceCount = 0;
+    if (response.statusCode == 200) {
+      invoiceCount = response.data.count;
+    }
+
+    if (response.statusCode == 500) {
+      invoiceCount = 0;
+    }
+
+    setProformaInvoiceCount(invoiceCount);
+    setIsProformaInvoiceSkeleton(false);
+  };
+
+  const getBuyerDetails = async () => {
+    const response = await onBoardingService.getReviewDetails();
+    if (response.statusCode == 200) {
+      console.log(response.data);
+      const buyerDetails: any = response.data;
+      dispatch(setBuyerDetails(buyerDetails));
+    }
+  };
+
   useEffect(() => {
     getPurchaseOrderCount();
     getPaymentDetails();
     getInvoiceCounts();
+    getProformaInvoiceCounts();
+    getBuyerDetails();
   }, []);
 
   // Handle scroll for Due Payment carousel
@@ -269,9 +302,13 @@ const Dashboard = () => {
                 />
               </div>
               <div>
-                <p className="font-bold text-lg text-[#5A5A5A]">
-                  {cardData[0].count}
-                </p>
+                {!isProformaInvoiceSkeleton ? (
+                  <p className="font-bold text-lg text-[#5A5A5A]">
+                    {proformaInvoiceCount}
+                  </p>
+                ) : (
+                  Loadder()
+                )}
                 <p className="text-sm text-[#5A5A5A]">{cardData[0].title}</p>
               </div>
             </Card>
@@ -373,10 +410,9 @@ const Dashboard = () => {
                       <div className="flex justify-between mb-3">
                         <p className="text-sm font-medium">
                           {duePayment.dueDate}
-                          
                         </p>
                         <p className="text-sm font-medium text-[#E8D100]">
-                         ₹ {duePayment.amountDue} /-
+                          ₹ {duePayment.amountDue} /-
                         </p>
                       </div>
                       <div className="flex justify-between mb-1">

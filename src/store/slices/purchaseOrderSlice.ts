@@ -1,5 +1,6 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { act } from "react";
+import { identity } from "rxjs";
 // Define types for our state
 interface PurchaseOrderState {
   b2bIds: {
@@ -432,11 +433,10 @@ const purchaseOrderSlice = createSlice({
       state.purchaseOrder.poInfos[0].detailValue =
         action.payload.taxDescription;
 
-      state.purchaseOrder.paymentMilestones[0].milestoneDate = action.payload.paymentDate ? new Date(
-        action.payload.paymentDate
-      )
-        .toISOString()
-        .substring(0, 10) : '';
+      state.purchaseOrder.paymentMilestones[0].milestoneDate = action.payload
+        .paymentDate
+        ? new Date(action.payload.paymentDate).toISOString().substring(0, 10)
+        : "";
       state.purchaseOrder.paymentMilestones[0].dueAmount =
         action.payload.dueAmount;
 
@@ -448,10 +448,12 @@ const purchaseOrderSlice = createSlice({
 
       state.purchaseOrder.contractReferenceDetails[0].receiptAdviceNo =
         action.payload.receiptAdviceNo;
-      state.purchaseOrder.contractReferenceDetails[0].receiptAdviceDate =action.payload.receiptAdviceDate ?
-        new Date(action.payload.receiptAdviceDate)
-          .toISOString()
-          .substring(0, 10) : '';
+      state.purchaseOrder.contractReferenceDetails[0].receiptAdviceDate = action
+        .payload.receiptAdviceDate
+        ? new Date(action.payload.receiptAdviceDate)
+            .toISOString()
+            .substring(0, 10)
+        : "";
       state.purchaseOrder.contractReferenceDetails[0].batchReferenceNo =
         action.payload.batchReferenceNo;
       state.purchaseOrder.contractReferenceDetails[0].contractReferenceNo =
@@ -467,7 +469,63 @@ const purchaseOrderSlice = createSlice({
     },
 
     updateSupplierDetails: (state, action) => {
-      state.purchaseOrder.supplierDetails = action.payload;
+      console.log(action.payload);
+      const supplierDetails = {
+        b2bId: action.payload.b2bIds[0],
+        gstin: "",
+        legalName: action.payload.name,
+        tradeName: action.payload.alias,
+        stateCode: "",
+        address: {
+          type: "",
+          addressLine1: "",
+          addressLine2: "",
+          city: "",
+          state: action.payload.state,
+          country: "",
+          pincode: action.payload.pincode,
+        },
+        ContactNumber: {
+          type: "MOBILE",
+          countryCode: "+91",
+          phoneNumber: action.payload.contactNumber,
+        },
+        email: action.payload.emailId,
+      };
+      state.purchaseOrder.supplierDetails = supplierDetails;
+    },
+
+    updateBuyerDeails: (state, action) => {
+      console.log(action.payload?.pan.businesses[0]);
+
+      const gstIn =
+        action.payload?.pan.businesses[0].identifiers.filter(
+          (identity) => identity.documentType === "GSTIN"
+        )["GSTIN"] || "";
+      const buyerDetails = {
+        b2bId: action.payload?.pan.businesses[0].b2bId,
+        gstin: gstIn,
+        legalName: action.payload?.pan.businesses[0].legalBusinessName,
+        tradeName: action.payload?.pan.businesses[0].brandName,
+        stateCode: "",
+        placeOfSupply: "India",
+        address: {
+          type: action.payload?.pan.businesses[0].addresses?.addressType,
+          addressLine1: action.payload?.pan.businesses[0].addresses?.addressLine1,
+          addressLine2: action.payload?.pan.businesses[0].addresses?.addressLine2,
+          city: action.payload?.pan.businesses[0].addresses?.city,
+          state: action.payload?.pan.businesses[0].addresses?.state,
+          country: action.payload?.pan.businesses[0].addresses?.country,
+          pincode: action.payload?.pan.businesses[0].addresses?.pincode,
+        },
+        ContactNumber: {
+          type: "MOBILE",
+          countryCode: "+91",
+          phoneNumber: action.payload?.pan.businesses[0].contactNumber,
+        },
+        email: action.payload.primaryEmail,
+      };
+      state.purchaseOrder.buyerDetails = buyerDetails;
     },
     setLoading: (state, action: PayloadAction<boolean>) => {
       state.loading = action.payload;
@@ -530,6 +588,7 @@ export const {
   updateIsEdit,
   patchPurchaseDetails,
   updatePoValueDetails,
+  updateBuyerDeails,
 } = purchaseOrderSlice.actions;
 
 export default purchaseOrderSlice.reducer;

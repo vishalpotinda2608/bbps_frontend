@@ -73,13 +73,12 @@ const PAYMENT_ENDPOINTS = {
   getInvoiceHistoryDetails: BASE_URL + "",
 };
 
-const DASHBOARD_ENDPOINTS = {
-  getPayoutDetails: BASE_URL + "payments/summary?buyerId=",
-  getPurchaseOrderCount: BASE_URL + "purchaseOrder/count",
-  getInvoiceCount: BASE_URL + "invoice/count",
-
-  getProformaInvoiceCount: BASE_URL + "getProformaInvoiceCounts",
-};
+const DASHBOARD_ENDPOINTS={
+  getPayoutDetails:BASE_URL+'payments/summary?buyerId=',
+  getPurchaseOrderCount:BASE_URL+'purchaseOrder/count',
+  getInvoiceCount:BASE_URL+'invoice/count',
+  getProformaInvoiceCount:BASE_URL+'proforma_invoice/count_PI',
+}
 
 export {
   BASE_URL,

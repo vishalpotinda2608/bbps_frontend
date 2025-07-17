@@ -3,7 +3,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useNavigate } from "react-router-dom";
 import React, { useEffect } from "react";
 import Dashboard from "./pages/Dashboard";
 import NotFound from "./pages/NotFound";
@@ -62,7 +62,7 @@ const App = () => {
         const response = await httpClient.post(
           AUTH_TOKEN,
           {
-            mobileNumber: "9989540398",
+            mobileNumber: "7018551505",
             requestToken: "sample-token-123",
             deviceId: "device-abc-123",
           },
@@ -79,6 +79,7 @@ const App = () => {
         window.localStorage.setItem("auth_token", response.data.data.accessToken);
       };
       getToken();
+      
     }, [location.isLocationSet]);
   
   return (
