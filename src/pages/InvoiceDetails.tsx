@@ -223,7 +223,7 @@ const InvoiceDetails = () => {
 
   const saveConfirmInvoice = async () => {
     console.log(invoice);
-    const payload: ConfirmInvoice = {
+    const payload = {
       invoiceConfirmation: {
         objectId: invoice.objectId,
         buyerResponse: actionStatus,

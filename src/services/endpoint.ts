@@ -35,12 +35,11 @@ const INVOICE_ENDPOINTS = {
   searchInvoice:BASE_URL+'invoice/filter-invoice/'
 };
 
-const PERFORMA_ENDPOINTS = {
-  invoiceDetails: BASE_URL + "invoice/details/",
-  getAllInvoices: BASE_URL + "invoice/list/",
-  getAllDueInvoces: BASE_URL + "invoice/list/due-invoices/",
-  getInvoiceByPaymentStatus: BASE_URL + "invoice/payment-status/",
-  confirmInvoice: BASE_URL + "invoice/confirm-invoice",
+const PROFORMA_ENDPOINTS = {
+  getAllInvoices: BASE_URL + "proforma_invoice/list/", // /buyerId
+  getAllPendingInvoices: BASE_URL + "invoice/list/due-invoices/",
+  invoiceDetails: BASE_URL + "proforma_invoice/details/", // /invoiceId or ObjectId
+  confirmInvoice: BASE_URL + "proforma_invoice/confirm-invoice",
 };
 
 const PURCHASE_ORDER_ENDPOINTS = {
@@ -91,5 +90,5 @@ export {
   PROFILE_ENDPOINTS,
   PAYMENT_ENDPOINTS,
   DASHBOARD_ENDPOINTS,
-  PERFORMA_ENDPOINTS,
+  PROFORMA_ENDPOINTS,
 };
