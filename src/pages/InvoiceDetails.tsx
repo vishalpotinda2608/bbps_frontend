@@ -204,14 +204,14 @@ const InvoiceDetails = () => {
   const [actionStatus, setActionStatus] = useState("");
   const [buyerRemarks, setBuyerRemarks] = useState("");
   const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const getInvoiceDetails = async () => {
-      const response = await invoiceService.getInvoiceDetails(
-        invoiceParam?.invoiceId
-      );
-      setInvoice(response.invoice);
-      console.log(invoice);
+      setLoading(true);
+      const invoiceData = await invoiceService.getInvoiceDetails(invoiceParam?.invoiceId);
+      setInvoice(invoiceData);
+      setLoading(false);
     };
     getInvoiceDetails();
   }, []);
@@ -261,29 +261,16 @@ const InvoiceDetails = () => {
   const handleCancel = () => {
     setIsSheetOpen(false);
   };
-  // const sumOfOtherAmount = (item, otherAmount) => {
-  //   const excludeTypes = ["DISCOUNT", "PRETAXVAL"];
-  //   const totalTax = item.itemValueDetails.reduce((sum, item) => {
-  //     if (!excludeTypes.includes(item.type)) {
-  //       return sum + item.value;
-  //     }
-  //     return sum;
-  //   }, 0);
 
-  //   const discount = item.itemValueDetails.find(
-  //     (item) => item.type == "DISCOUNT"
-  //   ).value || 0;
-  //   const preTax = item.itemValueDetails.find(
-  //     (item) => item.type == "PRETAXVAL"
-  //   ).value || 0;
-  //   console.log(totalTax, discount, preTax);
-  //   return (
-  //     preTax +
-  //     totalTax +
-  //     parseFloat(otherAmount) -
-  //     ((preTax + totalTax + parseFloat(otherAmount)) * discount) / 100
-  //   );
-  // };
+  if (loading) {
+    return (
+      <PageLayout onBack={() => navigate(-1)} isBottom={false} title="Invoice">
+        <div className="flex justify-center items-center min-h-[calc(100vh-120px)]">
+          <span>Loading...</span>
+        </div>
+      </PageLayout>
+    );
+  }
 
   return (
     <PageLayout onBack={() => navigate(-1)} isBottom={false} title="Invoice">
@@ -304,13 +291,13 @@ const InvoiceDetails = () => {
                   <div>
                     <p className="text-gray-500 text-sm">Invoice Number</p>
                     <p className="font-medium">
-                      {invoice.supplierInvoiceNumber}
+                      {invoice?.supplierInvoiceNumber ?? 'N/A'}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Version</p>
                     <p className="font-medium">
-                      {invoice.objectVersion.currentVersion}
+                      {invoice.objectVersion?.currentVersion ?? 'N/A'}
                     </p>
                   </div>
                   <div>
@@ -318,56 +305,56 @@ const InvoiceDetails = () => {
                     <div className="flex items-center">
                       <div className="w-3 h-3 rounded-full bg-blue-500 mr-1"></div>
                       <span className="text-blue-500 text-sm">
-                        {invoice.statusTransition.currentStatus}
+                        {invoice.statusTransition.currentStatus ?? 'N/A'}
                       </span>
                     </div>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Creation Date</p>
                     <p className="font-medium">
-                      {invoiceData.invoiceDetails.creationDate}
+                      {invoiceData.invoiceDetails?.creationDate ?? 'N/A'}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Start Date</p>
                     <p className="font-medium">
-                      {invoice.invoiceReferenceDetails.invoiceStartDate}
+                      {invoice.invoiceReferenceDetails?.invoiceStartDate ?? 'N/A'}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">End Date</p>
                     <p className="font-medium">
-                      {invoice.invoiceReferenceDetails.invoiceEndDate}
+                      {invoice.invoiceReferenceDetails?.invoiceEndDate ?? 'N/A'}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Tax Scheme</p>
                     <p className="font-medium">
-                      {invoice.transactionDetails.taxScheme}
+                      {invoice.transactionDetails?.taxScheme ?? 'N/A'}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Supply Type</p>
                     <p className="font-medium">
-                      {invoice.transactionDetails.supplyType}
+                      {invoice.transactionDetails?.supplyType ?? 'N/A'}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Tax Liability</p>
                     <p className="font-medium">
-                      {invoice.transactionDetails.reverseChargeTax}
+                      {invoice.transactionDetails?.reverseChargeTax ?? 'N/A'}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">E-Commerce GSTIN</p>
                     <p className="font-medium">
-                      {invoice.transactionDetails.eCommerceGstin}
+                      {invoice.transactionDetails?.eCommerceGstin ?? 'N/A'}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">IGST Chargeable</p>
                     <p className="font-medium">
-                      {invoice.transactionDetails.igstChargable}
+                      {invoice.transactionDetails?.igstChargable ?? 'N/A'}
                     </p>
                   </div>
                   <div>
@@ -394,19 +381,19 @@ const InvoiceDetails = () => {
                   <div>
                     <p className="text-gray-500 text-sm">Remarks</p>
                     <p className="font-medium">
-                      {invoice.invoiceReferenceDetails.invoiceRemarks}
+                      {invoice.invoiceReferenceDetails?.invoiceRemarks ?? 'N/A'}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Start Date</p>
                     <p className="font-medium">
-                      {invoice.invoiceReferenceDetails.invoiceStartDate}
+                      {invoice.invoiceReferenceDetails?.invoiceStartDate  ?? 'N/A'}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">End Date</p>
                     <p className="font-medium">
-                      {invoice.invoiceReferenceDetails.invoiceEndDate}
+                      {invoice.invoiceReferenceDetails?.invoiceEndDate  ?? 'N/A'}
                     </p>
                   </div>
                 </div>
@@ -427,13 +414,13 @@ const InvoiceDetails = () => {
                   <div>
                     <p className="text-gray-500 text-sm">Invoice Number</p>
                     <p className="font-medium">
-                      {invoice.precedingInvoiceDetails[0].invoiceNumber}
+                      {invoice.precedingInvoiceDetails?.[0]?.invoiceNumber ?? 'N/A'}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Date</p>
                     <p className="font-medium">
-                      {invoice.precedingInvoiceDetails[0].date}
+                      {invoice.precedingInvoiceDetails?.[0]?.date ?? 'N/A'}
                     </p>
                   </div>
                   <div>
@@ -441,7 +428,7 @@ const InvoiceDetails = () => {
                       Other Reference Details
                     </p>
                     <p className="font-medium">
-                      {invoice.precedingInvoiceDetails[0].otherReferenceNo}
+                      {invoice.precedingInvoiceDetails?.[0]?.otherReferenceNo ?? 'N/A'}
                     </p>
                   </div>
                 </div>
@@ -462,12 +449,12 @@ const InvoiceDetails = () => {
                   <div>
                     <p className="text-gray-500 text-sm">PO ID</p>
                     <p className="font-medium">
-                      {invoice.poDetails[0].poObjId}
+                      {invoice.poDetails?.[0]?.poObjId ?? 'N/A'}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Date</p>
-                    <p className="font-medium">{invoice.poDetails[0].poDate}</p>
+                    <p className="font-medium">{invoice.poDetails?.[0]?.poDate ?? 'N/A'}</p>
                   </div>
                 </div>
               </AccordionContent>
@@ -488,19 +475,19 @@ const InvoiceDetails = () => {
                     <div>
                       <p className="text-gray-500 text-sm">B2B ID</p>
                       <p className="font-medium">
-                        {invoice.supplierDetails.b2bId}
+                        {invoice.supplierDetails?.b2bId  ?? 'N/A'}
                       </p>
                     </div>
                     <div>
                       <p className="text-gray-500 text-sm">GSTIN</p>
                       <p className="font-medium">
-                        {invoice.supplierDetails.gstin}
+                        {invoice.supplierDetails?.gstin  ?? 'N/A'}
                       </p>
                     </div>
                     <div>
                       <p className="text-gray-500 text-sm">Legal Name</p>
                       <p className="font-medium">
-                        {invoice.supplierDetails.legalName}
+                        {invoice.supplierDetails?.legalName ?? 'N/A'}
                       </p>
                     </div>
                   </div>
@@ -511,43 +498,43 @@ const InvoiceDetails = () => {
                       <div>
                         <p className="text-gray-500 text-sm">Address Type</p>
                         <p className="font-medium">
-                          {invoice.supplierDetails.address.type}
+                          {invoice.supplierDetails?.address?.type  ?? 'N/A'}
                         </p>
                       </div>
                       <div>
                         <p className="text-gray-500 text-sm">Address Line 1</p>
                         <p className="font-medium">
-                          {invoice.supplierDetails.address.addressLine1}
+                          {invoice.supplierDetails?.address?.addressLine1  ?? 'N/A'}
                         </p>
                       </div>
                       <div>
                         <p className="text-gray-500 text-sm">Address Line 2</p>
                         <p className="font-medium">
-                          {invoice.supplierDetails.address.addressLine2}
+                          {invoice.supplierDetails?.address?.addressLine2  ?? 'N/A'}
                         </p>
                       </div>
                       <div>
                         <p className="text-gray-500 text-sm">State</p>
                         <p className="font-medium">
-                          {invoice.supplierDetails.address.state}
+                          {invoice.supplierDetails?.address?.state  ?? 'N/A'}
                         </p>
                       </div>
                       <div>
                         <p className="text-gray-500 text-sm">Country</p>
                         <p className="font-medium">
-                          {invoice.supplierDetails.address.country}
+                          {invoice.supplierDetails?.address?.country  ?? 'N/A'}
                         </p>
                       </div>
                       <div>
                         <p className="text-gray-500 text-sm">City</p>
                         <p className="font-medium">
-                          {invoice.supplierDetails.address.city}
+                          {invoice.supplierDetails?.address?.city  ?? 'N/A'}
                         </p>
                       </div>
                       <div>
                         <p className="text-gray-500 text-sm">Pin Code</p>
                         <p className="font-medium">
-                          {invoice.supplierDetails.address.pinCode}
+                          {invoice.supplierDetails?.address?.pinCode  ?? 'N/A'}
                         </p>
                       </div>
                     </div>
@@ -559,13 +546,13 @@ const InvoiceDetails = () => {
                       <div>
                         <p className="text-gray-500 text-sm">Mobile No</p>
                         <p className="font-medium">
-                          {invoiceData.supplierDetails.contactDetails.mobileNo}
+                          {invoiceData.supplierDetails?.contactDetails?.mobileNo  ?? 'N/A'}
                         </p>
                       </div>
                       <div>
                         <p className="text-gray-500 text-sm">Email</p>
                         <p className="font-medium">
-                          {invoiceData.supplierDetails.contactDetails.email}
+                          {invoiceData.supplierDetails?.contactDetails?.email  ?? 'N/A'}
                         </p>
                       </div>
                     </div>
@@ -578,15 +565,14 @@ const InvoiceDetails = () => {
                         <p className="text-gray-500 text-sm">Account Number</p>
                         <p className="font-medium">
                           {
-                            invoiceData.supplierDetails.bankAccountDetails
-                              .accountNumber
+                            invoiceData.supplierDetails?.bankAccountDetails?.accountNumber  ?? 'N/A'
                           }
                         </p>
                       </div>
                       <div>
                         <p className="text-gray-500 text-sm">IFSC</p>
                         <p className="font-medium">
-                          {invoiceData.supplierDetails.bankAccountDetails.ifsc}
+                          {invoiceData.supplierDetails?.bankAccountDetails?.ifsc  ?? 'N/A'}
                         </p>
                       </div>
                       <div>
@@ -595,8 +581,7 @@ const InvoiceDetails = () => {
                         </p>
                         <p className="font-medium">
                           {
-                            invoiceData.supplierDetails.bankAccountDetails
-                              .beneficiaryName
+                            invoiceData.supplierDetails?.bankAccountDetails?.beneficiaryName  ?? 'N/A'
                           }
                         </p>
                       </div>
@@ -604,8 +589,7 @@ const InvoiceDetails = () => {
                         <p className="text-gray-500 text-sm">Nick Name</p>
                         <p className="font-medium">
                           {
-                            invoiceData.supplierDetails.bankAccountDetails
-                              .nickName
+                            invoiceData.supplierDetails?.bankAccountDetails?.nickName  ?? 'N/A'
                           }
                         </p>
                       </div>
@@ -629,12 +613,12 @@ const InvoiceDetails = () => {
                 </span>
               </AccordionTrigger>
               <AccordionContent className="px-4 pb-4">
-                {invoice.itemLists.map((item, index) => {
+                {invoice.itemLists?.map((item, index) => {
                   const isOpen = openIndex === index;
 
                   return (
                     <Collapsible
-                      key={index}
+                      key={item.serialno || index}
                       open={isOpen}
                       onOpenChange={(open) => {
                         setOpenIndex(open ? index : null);
@@ -668,7 +652,7 @@ const InvoiceDetails = () => {
                                 Order Line Reference
                               </p>
                               <p className="font-medium">
-                                {item.orderLineReference || " -"}
+                                {item.orderLineReference ?? 'N/A'}
                               </p>
                             </div>
                             <div>
@@ -676,13 +660,13 @@ const InvoiceDetails = () => {
                                 Product Serial Number
                               </p>
                               <p className="font-medium">
-                                {item.productSerialNumber || " -"}
+                                {item.productSerialNumber ?? 'N/A'}
                               </p>
                             </div>
                             <div>
                               <p className="text-sm text-gray-600">Item Code</p>
                               <p className="font-medium">
-                                {item.itemCode || " -"}
+                                {item.itemCode ?? 'N/A'}
                               </p>
                             </div>
                             <div>
@@ -690,19 +674,19 @@ const InvoiceDetails = () => {
                                 Description
                               </p>
                               <p className="font-medium">
-                                {item.productDescription || " -"}
+                                {item.productDescription ?? 'N/A'}
                               </p>
                             </div>
                             <div>
                               <p className="text-sm text-gray-600">HSN Code</p>
                               <p className="font-medium">
-                                {item.hsnCode || " -"}
+                                {item.hsnCode ?? 'N/A'}
                               </p>
                             </div>
                             <div>
                               <p className="text-sm text-gray-600">Bar Code</p>
                               <p className="font-medium">
-                                {item.barCode || " -"}
+                                {item.barCode ?? 'N/A'}
                               </p>
                             </div>
                           </div>
@@ -718,7 +702,7 @@ const InvoiceDetails = () => {
                                   Batch Number
                                 </p>
                                 <p className="font-medium">
-                                  {item.batchDetails.batchNumber || "-"}
+                                  {item.batchDetails?.batchNumber ?? 'N/A'}
                                 </p>
                               </div>
                               <div>
@@ -726,7 +710,7 @@ const InvoiceDetails = () => {
                                   Expiry Date
                                 </p>
                                 <p className="font-medium">
-                                  {item.batchDetails.expiryDate || " -"}
+                                  {item.batchDetails?.expiryDate ?? 'N/A'}
                                 </p>
                               </div>
                               <div>
@@ -734,7 +718,7 @@ const InvoiceDetails = () => {
                                   Batch Warranty Date
                                 </p>
                                 <p className="font-medium">
-                                  {item.batchDetails.batchWarrantyDate || " -"}
+                                  {item.batchDetails?.batchWarrantyDate ?? 'N/A'}
                                 </p>
                               </div>
                             </div>
@@ -751,7 +735,7 @@ const InvoiceDetails = () => {
                                   Quantity
                                 </p>
                                 <p className="font-medium">
-                                  {item.quantity || " -"}
+                                  {item.quantity ?? 'N/A'}
                                 </p>
                               </div>
                               <div>
@@ -759,13 +743,13 @@ const InvoiceDetails = () => {
                                   Free Quantity
                                 </p>
                                 <p className="font-medium">
-                                  {item.freeQuantity || " -"}
+                                  {item.freeQuantity ?? 'N/A'}
                                 </p>
                               </div>
                               <div>
                                 <p className="text-sm text-gray-600">Units</p>
                                 <p className="font-medium">
-                                  {item.unit || " -"}
+                                  {item.unit ?? 'N/A'}
                                 </p>
                               </div>
                             </div>
@@ -782,7 +766,7 @@ const InvoiceDetails = () => {
                                   Price Per Unit
                                 </p>
                                 <p className="font-medium">
-                                  ₹ {item.unitPrice || "0"}
+                                  ₹ {item.unitPrice ?? 'N/A'}
                                 </p>
                               </div>
                               <div>
@@ -790,7 +774,7 @@ const InvoiceDetails = () => {
                                   Total Amount
                                 </p>
                                 <p className="font-medium">
-                                  ₹ {item.totalAmt || "0"}
+                                  ₹ {item.totalAmt ?? 'N/A'}
                                 </p>
                               </div>
                             </div>
@@ -802,114 +786,111 @@ const InvoiceDetails = () => {
                               Additional Charges
                             </h3>
                             <div className="grid grid-cols-2 gap-4">
-                              {item.itemValueDetails.map((additional) => {
-                                return (
-                                  <>
-                                    {additional.type == "DISCOUNT" && (
-                                      <div>
-                                        <p className="text-sm text-gray-600">
-                                          Discount
-                                        </p>
-                                        <p className="font-medium">
-                                          {" "}
-                                          {additional.value} %
-                                        </p>
-                                      </div>
-                                    )}
-                                    {additional.type == "PRETAXVAL" && (
-                                      <div>
-                                        <p className="text-sm text-gray-600">
-                                          Pre-Tax
-                                        </p>
-                                        <p className="font-medium">
-                                          ₹ {additional.value}
-                                        </p>
-                                      </div>
-                                    )}
-                                    {additional.type == "CGSTAMT" && (
-                                      <div>
-                                        <p className="text-sm text-gray-600">
-                                          CGST Amount
-                                        </p>
-                                        <p className="font-medium">
-                                          ₹ {additional.value}
-                                        </p>
-                                      </div>
-                                    )}
-                                    {additional.type == "SGSTAMT" && (
-                                      <div>
-                                        <p className="text-sm text-gray-600">
-                                          SGST Amount
-                                        </p>
-                                        <p className="font-medium">
-                                          ₹ {additional.value}
-                                        </p>
-                                      </div>
-                                    )}
-                                    {additional.type == "UGSTAMT" && (
-                                      <div>
-                                        <p className="text-sm text-gray-600">
-                                          UGST Amount
-                                        </p>
-                                        <p className="font-medium">
-                                          ₹ {additional.value}
-                                        </p>
-                                      </div>
-                                    )}
-                                    {additional.type == "IGSTAMT" && (
-                                      <div>
-                                        <p className="text-sm text-gray-600">
-                                          IGST Amount
-                                        </p>
-                                        <p className="font-medium">
-                                          ₹ {additional.value}
-                                        </p>
-                                      </div>
-                                    )}
-                                    {additional.type == "CESAMT" && (
-                                      <div>
-                                        <p className="text-sm text-gray-600">
-                                          CESS Amount
-                                        </p>
-                                        <p className="font-medium">
-                                          ₹ {additional.value}
-                                        </p>
-                                      </div>
-                                    )}
-                                    {additional.type == "CESNONADVLAMT" && (
-                                      <div>
-                                        <p className="text-sm text-gray-600">
-                                          CESS Non-Advol Amount
-                                        </p>
-                                        <p className="font-medium">
-                                          ₹ {additional.value}
-                                        </p>
-                                      </div>
-                                    )}
-                                    {additional.type == "STATECESAMT" && (
-                                      <div>
-                                        <p className="text-sm text-gray-600">
-                                          STATE CESS Amount
-                                        </p>
-                                        <p className="font-medium">
-                                          ₹ {additional.value}
-                                        </p>
-                                      </div>
-                                    )}
-                                    {additional.type ==
-                                      "STATECESNONADVLAMT" && (
-                                      <div>
-                                        <p className="text-sm text-gray-600">
-                                          STATE CESS Non-Advol Amount
-                                        </p>
-                                        <p className="font-medium">
-                                          ₹ {additional.value}
-                                        </p>
-                                      </div>
-                                    )}
-                                  </>
-                                );
-                              })}
+                              {item.itemValueDetails?.map((additional, idx) => (
+                                <React.Fragment key={`${additional.type ?? 'unknown'}-${idx}`}>
+                                  {additional.type == "DISCOUNT" && (
+                                    <div>
+                                      <p className="text-sm text-gray-600">
+                                        Discount
+                                      </p>
+                                      <p className="font-medium">
+                                        {" "}
+                                        {additional.value} %
+                                      </p>
+                                    </div>
+                                  )}
+                                  {additional.type == "PRETAXVAL" && (
+                                    <div>
+                                      <p className="text-sm text-gray-600">
+                                        Pre-Tax
+                                      </p>
+                                      <p className="font-medium">
+                                        ₹ {additional.value}
+                                      </p>
+                                    </div>
+                                  )}
+                                  {additional.type == "CGSTAMT" && (
+                                    <div>
+                                      <p className="text-sm text-gray-600">
+                                        CGST Amount
+                                      </p>
+                                      <p className="font-medium">
+                                        ₹ {additional.value}
+                                      </p>
+                                    </div>
+                                  )}
+                                  {additional.type == "SGSTAMT" && (
+                                    <div>
+                                      <p className="text-sm text-gray-600">
+                                        SGST Amount
+                                      </p>
+                                      <p className="font-medium">
+                                        ₹ {additional.value}
+                                      </p>
+                                    </div>
+                                  )}
+                                  {additional.type == "UGSTAMT" && (
+                                    <div>
+                                      <p className="text-sm text-gray-600">
+                                        UGST Amount
+                                      </p>
+                                      <p className="font-medium">
+                                        ₹ {additional.value}
+                                      </p>
+                                    </div>
+                                  )}
+                                  {additional.type == "IGSTAMT" && (
+                                    <div>
+                                      <p className="text-sm text-gray-600">
+                                        IGST Amount
+                                      </p>
+                                      <p className="font-medium">
+                                        ₹ {additional.value}
+                                      </p>
+                                    </div>
+                                  )}
+                                  {additional.type == "CESAMT" && (
+                                    <div>
+                                      <p className="text-sm text-gray-600">
+                                        CESS Amount
+                                      </p>
+                                      <p className="font-medium">
+                                        ₹ {additional.value}
+                                      </p>
+                                    </div>
+                                  )}
+                                  {additional.type == "CESNONADVLAMT" && (
+                                    <div>
+                                      <p className="text-sm text-gray-600">
+                                        CESS Non-Advol Amount
+                                      </p>
+                                      <p className="font-medium">
+                                        ₹ {additional.value}
+                                      </p>
+                                    </div>
+                                  )}
+                                  {additional.type == "STATECESAMT" && (
+                                    <div>
+                                      <p className="text-sm text-gray-600">
+                                        STATE CESS Amount
+                                      </p>
+                                      <p className="font-medium">
+                                        ₹ {additional.value}
+                                      </p>
+                                    </div>
+                                  )}
+                                  {additional.type == "STATECESNONADVLAMT" && (
+                                    <div>
+                                      <p className="text-sm text-gray-600">
+                                        STATE CESS Non-Advol Amount
+                                      </p>
+                                      <p className="font-medium">
+                                        ₹ {additional.value}
+                                      </p>
+                                    </div>
+                                  )}
+                                </React.Fragment>
+                              ))}
                             </div>
                           </div>
 
@@ -919,34 +900,38 @@ const InvoiceDetails = () => {
                               Other Taxes
                             </h3>
                             <div className="grid grid-cols-2 gap-4">
-                              <div>
-                                <p className="text-sm text-gray-600">
-                                  Tax Name
-                                </p>
-                                <p className="font-medium">
-                                  {item.otherTaxes[0].name || 0}
-                                </p>
-                              </div>
-                              <div>
-                                <p className="text-sm text-gray-600">Rate</p>
-                                <p className="font-medium">
-                                  ₹ {item.otherTaxes[0].rate || 0}
-                                </p>
-                              </div>
-                              <div>
-                                <p className="text-sm text-gray-600">Amount</p>
-                                <p className="font-medium">
-                                  ₹ {item.otherTaxes[0].amount || 0}
-                                </p>
-                              </div>
-                              <div>
-                                <p className="text-sm text-gray-600">
-                                  Sum of Other Amount
-                                </p>
-                                <p className="font-medium text-lg pt-2 rounded-[5px] p-1 bg-[var(--color-bg-bharat-connect)]">
-                                  {'0'}
-                                </p>
-                              </div>
+                              {item.otherTaxes?.map((tax, idx) => (
+                                <React.Fragment key={`${tax.name ?? 'tax'}-${idx}`}>
+                                  <div>
+                                    <p className="text-sm text-gray-600">
+                                      Tax Name
+                                    </p>
+                                    <p className="font-medium">
+                                      {tax.name ?? 'N/A'}
+                                    </p>
+                                  </div>
+                                  <div>
+                                    <p className="text-sm text-gray-600">Rate</p>
+                                    <p className="font-medium">
+                                      ₹ {tax.rate ?? 'N/A'}
+                                    </p>
+                                  </div>
+                                  <div>
+                                    <p className="text-sm text-gray-600">Amount</p>
+                                    <p className="font-medium">
+                                      ₹ {tax.amount ?? 'N/A'}
+                                    </p>
+                                  </div>
+                                  <div>
+                                    <p className="text-sm text-gray-600">
+                                      Sum of Other Amount
+                                    </p>
+                                    <p className="font-medium text-lg pt-2 rounded-[5px] p-1 bg-[var(--color-bg-bharat-connect)]">
+                                      {'N/A'}
+                                    </p>
+                                  </div>
+                                </React.Fragment>
+                              ))}
                             </div>
                           </div>
                         </div>
@@ -957,183 +942,7 @@ const InvoiceDetails = () => {
               </AccordionContent>
             </AccordionItem>
 
-            {/* <AccordionItem
-              value="quantity-details"
-              className="border-b border-gray-200"
-            >
-              <AccordionTrigger className="py-3 px-4">
-                <span className="font-medium text-[15px] text-[var(--color-bharat-connect)]">
-                  Quantity Details
-                </span>
-              </AccordionTrigger>
-              <AccordionContent className="px-4 pb-4">
-                <div className="grid grid-cols-3 gap-y-4">
-                  <div>
-                    <p className="text-gray-500 text-sm">Quantity</p>
-                    <p className="font-medium">
-                      {invoiceData.productDetails.quantity.quantity}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-gray-500 text-sm">Free Quantity</p>
-                    <p className="font-medium">
-                      {invoiceData.productDetails.quantity.freeQuantity}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-gray-500 text-sm">Unit</p>
-                    <p className="font-medium">
-                      {invoiceData.productDetails.quantity.unit}
-                    </p>
-                  </div>
-                </div>
-              </AccordionContent>
-            </AccordionItem>
-
-            <AccordionItem
-              value="item-pricing"
-              className="border-b border-gray-200"
-            >
-              <AccordionTrigger className="py-3 px-4">
-                <span className="font-medium text-[15px] text-[var(--color-bharat-connect)]">
-                  Item Pricing
-                </span>
-              </AccordionTrigger>
-              <AccordionContent className="px-4 pb-4">
-                <div className="grid grid-cols-3 gap-y-4">
-                  <div>
-                    <p className="text-gray-500 text-sm">Unit Price</p>
-                    <p className="font-medium">
-                      ₹ {invoiceData.productDetails.pricing.unitPrice}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-gray-500 text-sm">Total Amount</p>
-                    <p className="font-medium">
-                      ₹ {invoiceData.productDetails.pricing.totalAmount}
-                    </p>
-                  </div>
-                </div>
-              </AccordionContent>
-            </AccordionItem>
-
-            <AccordionItem
-              value="other-charges"
-              className="border-b border-gray-200"
-            >
-              <AccordionTrigger className="py-3 px-4">
-                <span className="font-medium text-[15px] text-[var(--color-bharat-connect)]">
-                  Other Charges
-                </span>
-              </AccordionTrigger>
-              <AccordionContent className="px-4 pb-4">
-                <div>
-                  <p className="text-gray-500 text-sm">Assessable Amount</p>
-                  <p className="font-medium">
-                    {invoiceData.productDetails.otherCharges.assessableAmount}
-                  </p>
-                </div>
-                <h2 className="text-gray-500 mt-4">Other taxes</h2>
-
-                <div className="grid grid-cols-3 gap-y-4">
-                  <div>
-                    <p className="text-gray-500 text-sm">Pre-Tax</p>
-                    <p className="font-medium">
-                      {invoiceData.productDetails.otherCharges.preTax}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-gray-500 text-sm">CGST Amount</p>
-                    <p className="font-medium">
-                      ₹ {invoiceData.productDetails.otherCharges.cgstAmount}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-gray-500 text-sm">SGST Amount</p>
-                    <p className="font-medium">
-                      ₹ {invoiceData.productDetails.otherCharges.sgstAmount}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-gray-500 text-sm">UGST Amount</p>
-                    <p className="font-medium">
-                      ₹ {invoiceData.productDetails.otherCharges.ugstAmount}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-gray-500 text-sm">IGST Amount</p>
-                    <p className="font-medium">
-                      ₹ {invoiceData.productDetails.otherCharges.igstAmount}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-gray-500 text-sm">CESS Amount</p>
-                    <p className="font-medium">
-                      ₹ {invoiceData.productDetails.otherCharges.cessAmount}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-gray-500 text-sm">
-                      CESS Non-Advol Amount
-                    </p>
-                    <p className="font-medium">
-                      ₹{" "}
-                      {
-                        invoiceData.productDetails.otherCharges
-                          .cessNonAdvolAmount
-                      }
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-gray-500 text-sm">STATE CESS Amount</p>
-                    <p className="font-medium">
-                      ₹{" "}
-                      {invoiceData.productDetails.otherCharges.stateCessAmount}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-gray-500 text-sm">
-                      STATE CESS Non-Advol Amount
-                    </p>
-                    <p className="font-medium">
-                      ₹{" "}
-                      {
-                        invoiceData.productDetails.otherCharges
-                          .stateCessNonAdvolAmount
-                      }
-                    </p>
-                  </div>
-                </div>
-                <h2 className="text-gray-500 mt-4">Other taxes</h2>
-                <div className="grid grid-cols-3 gap-y-4">
-                  <div>
-                    <p className="text-gray-500 text-sm">Other Tax Title</p>
-                    <p className="font-medium">
-                      {invoiceData.productDetails.otherCharges.otherTaxTitle}
-                    </p>
-                  </div>
-
-                  <div>
-                    <p className="text-gray-500 text-sm">Total Taxes</p>
-                    <p className="font-medium">
-                      ₹ {invoiceData.productDetails.otherCharges.totalTaxes}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-gray-500 text-sm">
-                      Sum of Other Charges
-                    </p>
-                    <p className="font-medium">
-                      ₹{" "}
-                      {
-                        invoiceData.productDetails.otherCharges
-                          .sumOfOtherCharges
-                      }
-                    </p>
-                  </div>
-                </div>
-              </AccordionContent>
-            </AccordionItem> */}
+           
 
             <AccordionItem
               value="advance-payment"
@@ -1149,55 +958,55 @@ const InvoiceDetails = () => {
                   <div>
                     <p className="text-gray-500 text-sm">Payee Name</p>
                     <p className="font-medium">
-                      ₹ {invoice.advancePaymentDetails.payeeName}
+                      ₹ {invoice.advancePaymentDetails?.payeeName?? 'N/A'}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Mode of Payment</p>
                     <p className="font-medium">
-                      {invoice.advancePaymentDetails.mode}
+                      {invoice.advancePaymentDetails?.mode?? 'N/A'}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Payment Terms</p>
                     <p className="font-medium">
-                      {invoice.advancePaymentDetails.paymentTerms}
+                      {invoice.advancePaymentDetails?.paymentTerms?? 'N/A'}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Payment Instruction</p>
                     <p className="font-medium">
-                      ₹ {invoice.advancePaymentDetails.paymentInstruction}
+                      ₹ {invoice.advancePaymentDetails?.paymentInstruction?? 'N/A'}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Payment Transfer</p>
                     <p className="font-medium">
-                      {invoice.advancePaymentDetails.creditTransfer}
+                      {invoice.advancePaymentDetails?.creditTransfer?? 'N/A'}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Direct Debit</p>
                     <p className="font-medium">
-                      {invoice.advancePaymentDetails.directDebit}
+                      {invoice.advancePaymentDetails?.directDebit?? 'N/A'}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Credit Days</p>
                     <p className="font-medium">
-                      ₹ {invoice.advancePaymentDetails.creditDays}
+                      ₹ {invoice.advancePaymentDetails?.creditDays ?? 'N/A'}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Paid Amount</p>
                     <p className="font-medium">
-                      {invoice.advancePaymentDetails.paidAmount}
+                      {invoice.advancePaymentDetails?.paidAmount ?? 'N/A'}  
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Amount Due</p>
                     <p className="font-medium">
-                      {invoice.advancePaymentDetails.pendingDueAmount}
+                      {invoice.advancePaymentDetails?.pendingDueAmount ?? 'N/A'}
                     </p>
                   </div>
                 </div>
@@ -1218,7 +1027,7 @@ const InvoiceDetails = () => {
                   <div>
                     <p className="text-gray-500 text-sm">Receipt Advice No.</p>
                     <p className="font-medium">
-                      {invoice.contractReferenceDetails[0].receiptAdviceNo}
+                      {invoice.contractReferenceDetails?.[0]?.receiptAdviceNo ?? 'N/A'}
                     </p>
                   </div>
                   <div>
@@ -1226,7 +1035,7 @@ const InvoiceDetails = () => {
                       Contract Reference Date
                     </p>
                     <p className="font-medium">
-                      {invoice.contractReferenceDetails[0].receiptAdviceDate}
+                      {invoice.contractReferenceDetails?.[0]?.receiptAdviceDate ?? 'N/A'}
                     </p>
                   </div>
                   <div>
@@ -1234,7 +1043,7 @@ const InvoiceDetails = () => {
                       Batch Reference Number
                     </p>
                     <p className="font-medium">
-                      {invoice.contractReferenceDetails[0].batchReferenceNo}
+                      {invoice.contractReferenceDetails?.[0]?.batchReferenceNo ?? 'N/A'}
                     </p>
                   </div>
                   <div>
@@ -1242,13 +1051,13 @@ const InvoiceDetails = () => {
                       Contract Reference No.
                     </p>
                     <p className="font-medium">
-                      {invoice.contractReferenceDetails[0].contractReferenceNo}
+                      {invoice.contractReferenceDetails?.[0]?.contractReferenceNo ?? 'N/A'}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Other Reference No</p>
                     <p className="font-medium">
-                      {invoice.contractReferenceDetails[0].extraReferenceNo}
+                      {invoice.contractReferenceDetails?.[0]?.extraReferenceNo ?? 'N/A'}
                     </p>
                   </div>
                   <div>
@@ -1256,7 +1065,7 @@ const InvoiceDetails = () => {
                       Project Reference No.
                     </p>
                     <p className="font-medium">
-                      {invoice.contractReferenceDetails[0].projectReferenceNo}
+                      {invoice.contractReferenceDetails?.[0]?.projectReferenceNo ?? 'N/A'}
                     </p>
                   </div>
                 </div>
@@ -1279,43 +1088,43 @@ const InvoiceDetails = () => {
                       Shipping Bill Number
                     </p>
                     <p className="font-medium">
-                      {invoice.exportDetails.shipBillNo}
+                      {invoice.exportDetails?.shipBillNo ?? 'N/A'}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Shipping Bill Date</p>
                     <p className="font-medium">
-                      {invoice.exportDetails.shipBillDate}
+                      {invoice.exportDetails?.shipBillDate ?? 'N/A'}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">
                       Port Code as per GST
                     </p>
-                    <p className="font-medium">{invoice.exportDetails.port}</p>
+                    <p className="font-medium">{invoice.exportDetails?.port ?? 'N/A'}</p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Claiming refund</p>
                     <p className="font-medium">
-                      {invoice.exportDetails.refundClaim}
+                      {invoice.exportDetails?.refundClaim ?? 'N/A'}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Foreign Currency</p>
                     <p className="font-medium">
-                      {invoice.exportDetails.foreignCurrency}
+                      {invoice.exportDetails?.foreignCurrency ?? 'N/A'}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Code of Country</p>
                     <p className="font-medium">
-                      {invoice.exportDetails.countryCode}
+                      {invoice.exportDetails?.countryCode ?? 'N/A'}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Export Duty</p>
                     <p className="font-medium">
-                      {invoice.exportDetails.exportDuty}
+                      {invoice.exportDetails?.exportDuty ?? 'N/A'}
                     </p>
                   </div>
                 </div>
@@ -1336,49 +1145,49 @@ const InvoiceDetails = () => {
                   <div>
                     <p className="text-gray-500 text-sm">Transaction ID</p>
                     <p className="font-medium">
-                      {invoice.ewayBillDetail.transporterId}
+                      {invoice.ewayBillDetail?.transporterId ?? 'N/A'}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Name</p>
                     <p className="font-medium">
-                      {invoice.ewayBillDetail.transporterName}
+                      {invoice.ewayBillDetail?.transporterName ?? 'N/A'}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Mode</p>
                     <p className="font-medium">
-                      {invoice.ewayBillDetail.transportMode}
+                      {invoice.ewayBillDetail?.transportMode ?? 'N/A'}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Distance</p>
                     <p className="font-medium">
-                      {invoice.ewayBillDetail.distance}
+                      {invoice.ewayBillDetail?.distance ?? 'N/A'}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Document Number</p>
                     <p className="font-medium">
-                      {invoice.ewayBillDetail.transportDocumentNo}
+                      {invoice.ewayBillDetail?.transportDocumentNo ?? 'N/A'}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Document Date</p>
                     <p className="font-medium">
-                      {invoice.ewayBillDetail.transportDocumentDate}
+                      {invoice.ewayBillDetail?.transportDocumentDate ?? 'N/A'}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Vehicle Number</p>
                     <p className="font-medium">
-                      {invoice.ewayBillDetail.vehicleNo}
+                      {invoice.ewayBillDetail?.vehicleNo ?? 'N/A'}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Vehicle Type</p>
                     <p className="font-medium">
-                      {invoice.ewayBillDetail.vehicleType}
+                      {invoice.ewayBillDetail?.vehicleType ?? 'N/A'}
                     </p>
                   </div>
                 </div>
@@ -1399,31 +1208,31 @@ const InvoiceDetails = () => {
                   <div>
                     <p className="text-gray-500 text-sm">Original Invoice Id</p>
                     <p className="font-medium">
-                      {invoice.recurringPayments.originalInvoiceId}
+                      {invoice.recurringPayments?.originalInvoiceId ?? 'N/A'}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Frequency</p>
                     <p className="font-medium">
-                      {invoice.recurringPayments.frequency}
+                      {invoice.recurringPayments?.frequency ?? 'N/A'}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">State Date</p>
                     <p className="font-medium">
-                      {invoice.recurringPayments.startDate}
+                      {invoice.recurringPayments?.startDate ?? 'N/A'}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">End Date</p>
                     <p className="font-medium">
-                      {invoice.recurringPayments.endDate}
+                      {invoice.recurringPayments?.endDate ?? 'N/A'}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Mandate Details</p>
                     <p className="font-medium">
-                      {invoice.recurringPayments.mandateDetails}
+                      {invoice.recurringPayments?.mandateDetails ?? 'N/A'}
                     </p>
                   </div>
                   <div>
@@ -1431,13 +1240,13 @@ const InvoiceDetails = () => {
                       Mandate Execution Date
                     </p>
                     <p className="font-medium">
-                      {invoice.recurringPayments.mandateExecutionDate}
+                      {invoice.recurringPayments?.mandateExecutionDate ?? 'N/A' }
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Mandate Amount</p>
                     <p className="font-medium">
-                      {invoice.recurringPayments.mandateAmount}
+                      {invoice.recurringPayments?.mandateAmount ?? 'N/A'}
                     </p>
                   </div>
                 </div>
@@ -1458,13 +1267,13 @@ const InvoiceDetails = () => {
                   <div>
                     <p className="text-gray-500 text-sm">Milestone Date</p>
                     <p className="font-medium">
-                      {invoice.paymentMilestones[0].milestoneDate}
+                      {invoice.paymentMilestones?.[0]?.milestoneDate ?? 'N/A'}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Due Amount</p>
                     <p className="font-medium">
-                      {invoice.paymentMilestones[0].dueAmount}
+                      {invoice.paymentMilestones?.[0]?.dueAmount ?? 'N/A'}
                     </p>
                   </div>
                 </div>
@@ -1485,19 +1294,19 @@ const InvoiceDetails = () => {
                   <div>
                     <p className="text-gray-500 text-sm">Terms</p>
                     <p className="font-medium">
-                      {invoice.shippingTermsDetails.terms}
+                      {invoice.shippingTermsDetails?.terms ?? 'N/A'}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Bearing Party</p>
                     <p className="font-medium">
-                      {invoice.shippingTermsDetails.bearingParty}
+                      {invoice.shippingTermsDetails?.bearingParty ?? 'N/A'}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Shipping Charges</p>
                     <p className="font-medium">
-                      {invoice.shippingTermsDetails.charges}
+                      {invoice.shippingTermsDetails?.charges ?? 'N/A'}
                     </p>
                   </div>
                 </div>
@@ -1520,7 +1329,7 @@ const InvoiceDetails = () => {
                       Total Invoice Amount Paid
                     </p>
                     <p className="font-medium">
-                      ₹ {invoice.invoicePaymentInfo.totalPaidAmount}
+                      ₹ {invoice.invoicePaymentInfo?.totalPaidAmount ?? 'N/A'}
                     </p>
                   </div>
                   <div className="flex justify-between">
@@ -1528,7 +1337,7 @@ const InvoiceDetails = () => {
                       Total Invoice Amount Due
                     </p>
                     <p className="font-medium">
-                      ₹ {invoice.invoicePaymentInfo.totalDueAmount}
+                      ₹ {invoice.invoicePaymentInfo?.totalDueAmount ?? 'N/A'}
                     </p>
                   </div>
                 </div>
