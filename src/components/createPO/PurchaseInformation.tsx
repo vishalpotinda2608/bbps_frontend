@@ -691,12 +691,6 @@ const PurchaseInformation = ({
         </Button>
       </div>
 
-      {/* Calendar Modal */}
-      <CalendarModal
-        isOpenModel={isCalendarOpen}
-        closeModal={() => setIsCalendarOpen(false)}
-        onDateSelect={handleDateSelect}
-      />
     </div>
   );
 };
