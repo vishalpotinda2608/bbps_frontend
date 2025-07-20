@@ -34,8 +34,8 @@ import {
 } from "../components/ui/sheet";
 import { Input } from "@/components/ui/input";
 import { useAppDispatch } from "@/store/hooks";
-import { updateErrorDetails } from "@/store/slices/errorSlice";
 import proformaInvoiceService from "@/services/api/proformaService";
+import { updateErrorDetails } from "@/store/slices/errorSlice";
 // Mock invoice data with complete information
 
 
@@ -89,21 +89,23 @@ const ProformaInvoiceDetails = () => {
       },
     };
     const response = await proformaInvoiceService.confirmInvoice(payload);
+    console.log(response)
 
-    if (response.statusCode == 201) {
+    if (response.statusCode === 201) {
       dispatch(
         updateErrorDetails({
           title: "Success",
-          displayError: "Confirm Invoice sucessfully",
+          displayError: response.message,
           success: true,
         })
       );
     } else {
-      updateErrorDetails({
+      console.log(response.message)
+      dispatch(updateErrorDetails({
         title: "Failed",
-        displayError: "Failed to confirm invoice",
+        displayError: response.message,
         success: false,
-      });
+      }));
     }
     setIsSheetOpen(false);
   };

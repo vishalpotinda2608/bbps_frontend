@@ -53,7 +53,7 @@ const PODetails = () => {
 
   const getPurchaseDetails = async () => {
     const response = await purchaseOrderService.getPurchaseOrderByPONumber(
-      "poId"
+      "PVISHAL"
     );
     setPurchaseInfo(response.data.purchaseOrder);
   };

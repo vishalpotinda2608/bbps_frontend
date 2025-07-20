@@ -1675,7 +1675,7 @@ const invoiceService = {
   // Get Invoice Details
   getInvoiceDetails: async (invoiceId: string) => {
     const response = await httpClient.get(
-      INVOICE_ENDPOINTS.invoiceDetails + `invoice1`
+      INVOICE_ENDPOINTS.invoiceDetails + `INVQ184Hf7dfNz1AdR9v8rEBL3LzULn9AXo`
     );
     return response.data;
 
