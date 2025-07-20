@@ -354,8 +354,8 @@ const purchaseOrderSlice = createSlice({
 
     updateItemsDetails: (state, action) => {
       console.log(action.payload);
-      let items = [];
-      for (let item of action.payload) {
+      const items = [];
+      for (const item of action.payload) {
         const itemDetails = {
           serialno: "",
           isService: item.productAsService ? "YES" : "NO",

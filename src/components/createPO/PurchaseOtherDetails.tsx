@@ -170,7 +170,7 @@ const PurchaseOthersDetails = ({
   };
 
   const validateForm = () => {
-    let isValid = true;
+    const isValid = true;
     return isValid;
   };
 

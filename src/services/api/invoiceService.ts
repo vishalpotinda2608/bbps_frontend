@@ -5,7 +5,7 @@ export interface ConfirmInvoice {
   invoiceConfirmationP: {
     objectId: string;
     buyerResponse: string;
-    buyerRemarks: String;
+    buyerRemarks: string;
     statusTransition: Statustransaction;
   };
   b2bIds: B2BID;
@@ -13,7 +13,7 @@ export interface ConfirmInvoice {
 
 export interface Statustransaction {
   fromStatus: string;
-  toStatus: String;
+  toStatus: string;
 }
 export interface B2BID {
   buyerB2BId: string;
@@ -24,7 +24,7 @@ const invoiceService = {
   // Get Due Invoices
   getDueInvoices: async (buyerId: string, page = 0, size = 10) => {
     const response = await httpClient.get(
-      INVOICE_ENDPOINTS.getAllDueInvoces + `${buyerId}`
+      INVOICE_ENDPOINTS.getAllDueInvoces + `${buyerId}?page=${page}&size=${size}`
     );
     return response.data;
 
@@ -308,9 +308,9 @@ const invoiceService = {
   },
 
   // Pending Invoices
-  getPendingInvoices: async (buyerId: string) => {
+  getPendingInvoices: async (buyerId: string, page = 0, size = 10) => {
     const response = await httpClient.get(
-      INVOICE_ENDPOINTS.getAllDueInvoces + `${buyerId}`
+      INVOICE_ENDPOINTS.getAllDueInvoces + `${buyerId}?page=${page}&size=${size}`
     );
     return response.data;
 
@@ -339,7 +339,7 @@ const invoiceService = {
     size: number = 10
   ) => {
     const response = await httpClient.get(
-      INVOICE_ENDPOINTS.getAllInvoices + `${buyerId}`
+      INVOICE_ENDPOINTS.getAllInvoices + `${buyerId}?page=${page}&size=${size}`
     );
     return response.data;
 
@@ -1659,7 +1659,7 @@ const invoiceService = {
     //     empty: false,
     //   },
     //   requestId: "",
-    // };
+    // }
   },
 
   // confirm Invoice
@@ -1696,9 +1696,10 @@ const invoiceService = {
   },
 
   // Search Invoice
-  searchInvoiceDetails: async (buyerId: string, invoiceId: string) => {
+  searchInvoiceDetails: async (buyerId: string, invoiceId: string, options?: { signal?: AbortSignal }) => {
     const response = await httpClient.get(
-      INVOICE_ENDPOINTS.searchInvoice + `${buyerId}?InvoiceNumber=${invoiceId}`
+      INVOICE_ENDPOINTS.searchInvoice + `${buyerId}?InvoiceNumber=${invoiceId}`,
+      options
     );
     return response.data;
   },

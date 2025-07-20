@@ -5,7 +5,7 @@ export interface ConfirmProformaInvoice {
   invoiceConfirmationP: {
     objectId: string;
     buyerResponse: string;
-    buyerRemarks: String;
+    buyerRemarks: string;
     statusTransition: Statustransaction;
   };
   b2bIds: B2BID;
@@ -13,7 +13,7 @@ export interface ConfirmProformaInvoice {
 
 export interface Statustransaction {
   fromStatus: string;
-  toStatus: String;
+  toStatus: string;
 }
 export interface B2BID {
   buyerB2BId: string;

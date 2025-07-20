@@ -20,6 +20,7 @@ import {
 import { useAppDispatch } from "@/store/hooks";
 import { setInvoiceParams } from "@/store/slices/invoiceSlice";
 import proformaInvoiceService from "@/services/api/proformaService";
+import CalendarModal from "@/components/ui/CalenderModel";
 
 interface InvoiceCardProps {
   id: string;
@@ -158,6 +159,15 @@ const ProfomaInvoice = () => {
   const [hasMoreHistory, setHasMoreHistory] = useState(true);
   const loaderRef = useRef<HTMLDivElement>(null);
   const searchAbortController = useRef<AbortController | null>(null);
+  const [isCalender, setIsCalender] = useState(false);
+  const [selectedDateRange, setSelectedDateRange] = useState<[Date, Date] | null>(null);
+  const openCalender = () => setIsCalender(true);
+  const closeCalender = () => setIsCalender(false);
+  const handleDateRangeSearch = (range: [Date, Date]) => {
+    setSelectedDateRange(range);
+    // TODO: filter invoices by date range here
+    console.log('Selected date range:', range);
+  };
   const handleInvoiceClick = (invoiceId: string, type: string) => {
     dispatch(setInvoiceParams({ invoiceId, type }));
     navigate("/profoma-invoice-details", { state: { invoiceId, type } });
@@ -267,8 +277,8 @@ const ProfomaInvoice = () => {
   ]);
 
   useEffect(() => {
+    setIsLoading(true); // <-- Set immediately on tab change
     const fetchInitialData = async () => {
-      setIsLoading(true);
       if (activeTab === "pending-invoice" && pendingInvoices.length === 0) {
         const { invoices, isLastPage } = await fetchDueInvoice(1);
         setPendingInvoices(invoices);
@@ -410,33 +420,25 @@ const ProfomaInvoice = () => {
     >
       <div className="min-h-[calc(100vh-120px)] p-4 pt-4">
         <div className="relative flex justify-between mb-4 gap-2">
-          <div
-            className="relative flex-1"
-            style={{
-              border: "1px solid #9A9CB2",
-              borderRadius: "10px",
-              overflow: "hidden",
-            }}
-          >
+          <div className="relative flex-1 flex items-center bg-gray-50 border border-[#9A9CB2] rounded-[10px] overflow-hidden">
             <img
               src={SEARCH_ICON}
-              className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5"
+              className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 pointer-events-none"
             />
             <Input
-              className="pl-10 bg-gray-50"
+              className="pl-10 pr-10 bg-transparent border-none focus:ring-0 focus:outline-none shadow-none"
               placeholder="Search Invoice Number"
               value={searchTerm}
               onChange={(e) => serachInvoiceHandler(e.target.value)}
+              style={{ boxShadow: 'none' }}
             />
-          </div>
-          <div className="ml-1">
-            <Button variant="link" size="icon">
+            <Button variant="link" size="icon" onClick={openCalender} className="absolute right-2 top-1/2 -translate-y-1/2 p-0 h-7 w-7">
               <img src={CALENDER} className="h-5 w-5 text-[#09A0DC]" />
             </Button>
-            <Button variant="link" size="icon">
-              <img src={RELOAD_ICON} className="h-5 w-5 text-[#09A0DC]" />
-            </Button>
           </div>
+          <Button variant="link" size="icon" className="ml-2">
+            <img src={RELOAD_ICON} className="h-5 w-5 text-[#09A0DC]" />
+          </Button>
         </div>
         <div
           ref={tabsRef}
@@ -566,6 +568,11 @@ const ProfomaInvoice = () => {
           </Tabs>
         </div>
       </div>
+      <CalendarModal
+        isOpenModel={isCalender}
+        closeModal={closeCalender}
+        onDateSelect={handleDateRangeSearch}
+      />
     </PageLayout>
   );
 };

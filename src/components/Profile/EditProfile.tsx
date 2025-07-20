@@ -46,7 +46,7 @@ const EditProfile = ({
   const [isActionSave, setIsActionSave] = useState(false);
   // const [openModal, setOpenModal] = useState(true)
   // const [initialPanValues, setInitialPanValues] = useState(null);
-  let slicePanValues = useAppSelector(
+  const slicePanValues = useAppSelector(
     (state) => state.onboarding.panValidation
   );
   const { errorDetails } = useAppSelector((state) => state.error);
@@ -279,7 +279,7 @@ const EditProfile = ({
     ) : null
   );
 
-  let displayContent = isActionSave
+  const displayContent = isActionSave
     ? "You're about to save your changes. Continue?"
     : "Do you want to exit without saving your changes?";
 

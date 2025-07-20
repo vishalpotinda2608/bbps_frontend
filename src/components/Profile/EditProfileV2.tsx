@@ -246,7 +246,7 @@ const EditProfileV2 = ({
     )
   );
 
-  let displayContent = isActionSave
+  const displayContent = isActionSave
     ? "You're about to save your changes. Continue?"
     : "Do you want to exit without saving your changes?";
 
