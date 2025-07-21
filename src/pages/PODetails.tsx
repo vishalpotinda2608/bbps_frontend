@@ -167,7 +167,7 @@ const PODetails = () => {
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <p className="text-sm text-gray-600">Delivery Date</p>
-                <p className="font-medium">{purchaseInfo.deliveryDate}</p>
+                <p className="font-medium">{purchaseInfo?.deliveryDate ?? '-'}</p>
               </div>
               <div>
                 <p className="text-sm text-gray-600">Place of Supply</p>
@@ -178,43 +178,43 @@ const PODetails = () => {
               <div>
                 <p className="text-sm text-gray-600">Address Type</p>
                 <p className="font-medium">
-                  {purchaseInfo.addressDetails[0].address.type || " -"}
+                  {purchaseInfo.addressDetails?.[0]?.address?.type ?? " -"}
                 </p>
               </div>
               <div>
                 <p className="text-sm text-gray-600">Address Line 1</p>
                 <p className="font-medium">
-                  {purchaseInfo.addressDetails[0].address.addressLine1 || " -"}
+                  {purchaseInfo.addressDetails?.[0]?.address?.addressLine1 ?? " -"}
                 </p>
               </div>
               <div>
                 <p className="text-sm text-gray-600">Address Line 2</p>
                 <p className="font-medium">
-                  {purchaseInfo.addressDetails[0].address.addressLine2 || " -"}
+                  {purchaseInfo.addressDetails?.[0]?.address?.addressLine2 ?? " -"}
                 </p>
               </div>
               <div>
                 <p className="text-sm text-gray-600">City</p>
                 <p className="font-medium">
-                  {purchaseInfo.addressDetails[0].address.city || " -"}
+                  {purchaseInfo.addressDetails?.[0]?.address?.city ?? " -"}
                 </p>
               </div>
               <div>
                 <p className="text-sm text-gray-600">State</p>
                 <p className="font-medium">
-                  {purchaseInfo.addressDetails[0].address.state || " -"}
+                  {purchaseInfo.addressDetails?.[0]?.address?.state ?? " -"}
                 </p>
               </div>
               <div>
                 <p className="text-sm text-gray-600">Country</p>
                 <p className="font-medium">
-                  {purchaseInfo.addressDetails[0].address.country || " -"}
+                  {purchaseInfo.addressDetails?.[0]?.address?.country ?? " -"}
                 </p>
               </div>
               <div>
                 <p className="text-sm text-gray-600">PIN Code</p>
                 <p className="font-medium">
-                  {purchaseInfo.addressDetails[0].address.pincode || " -"}
+                  {purchaseInfo.addressDetails?.[0]?.address?.pincode ?? " -"}
                 </p>
               </div>
             </div>
@@ -257,14 +257,14 @@ const PODetails = () => {
                           <p className="text-sm text-gray-600">
                             Product as a Service
                           </p>
-                          <p className="font-medium">{item.isService}</p>
+                          <p className="font-medium">{item?.isService ?? "- "}</p>
                         </div>
                         <div>
                           <p className="text-sm text-gray-600">
                             Order Line Reference
                           </p>
                           <p className="font-medium">
-                            {item.orderLineReference || " -"}
+                            {item?.orderLineReference ?? "- "}
                           </p>
                         </div>
                         <div>
@@ -272,26 +272,26 @@ const PODetails = () => {
                             Product Serial Number
                           </p>
                           <p className="font-medium">
-                            {item.productSerialNumber || " -"}
+                            {item?.productSerialNumber ?? "- "}
                           </p>
                         </div>
                         <div>
                           <p className="text-sm text-gray-600">Item Code</p>
-                          <p className="font-medium">{item.itemCode || " -"}</p>
+                          <p className="font-medium">{item?.itemCode ?? "- "}</p>
                         </div>
                         <div>
                           <p className="text-sm text-gray-600">Description</p>
                           <p className="font-medium">
-                            {item.productDescription || " -"}
+                            {item?.productDescription ?? "- "}
                           </p>
                         </div>
                         <div>
                           <p className="text-sm text-gray-600">HSN Code</p>
-                          <p className="font-medium">{item.hsnCode || " -"}</p>
+                          <p className="font-medium">{item?.hsnCode ?? "- "}</p>
                         </div>
                         <div>
                           <p className="text-sm text-gray-600">Bar Code</p>
-                          <p className="font-medium">{item.barCode || " -"}</p>
+                          <p className="font-medium">{item?.barCode ?? "- "}</p>
                         </div>
                       </div>
 
@@ -306,13 +306,13 @@ const PODetails = () => {
                               Batch Number
                             </p>
                             <p className="font-medium">
-                              {item.batchDetails.batchNumber || "-"}
+                              {item?.batchDetails?.batchNumber ?? "- "}
                             </p>
                           </div>
                           <div>
                             <p className="text-sm text-gray-600">Expiry Date</p>
                             <p className="font-medium">
-                              {item.batchDetails.expiryDate || " -"}
+                              {item?.batchDetails?.expiryDate ?? "- "}
                             </p>
                           </div>
                           <div>
@@ -320,7 +320,7 @@ const PODetails = () => {
                               Batch Warranty Date
                             </p>
                             <p className="font-medium">
-                              {item.batchDetails.batchWarrantyDate || " -"}
+                              {item?.batchDetails?.batchWarrantyDate ?? "- "}
                             </p>
                           </div>
                         </div>
@@ -335,7 +335,7 @@ const PODetails = () => {
                           <div>
                             <p className="text-sm text-gray-600">Quantity</p>
                             <p className="font-medium">
-                              {item.quantity || " -"}
+                              {item?.quantity ?? "- "}
                             </p>
                           </div>
                           <div>
@@ -343,12 +343,12 @@ const PODetails = () => {
                               Free Quantity
                             </p>
                             <p className="font-medium">
-                              {item.freeQuantity || " -"}
+                              {item?.freeQuantity ?? "- "}
                             </p>
                           </div>
                           <div>
                             <p className="text-sm text-gray-600">Units</p>
-                            <p className="font-medium">{item.unit || " -"}</p>
+                            <p className="font-medium">{item?.unit ?? "- "}</p>
                           </div>
                         </div>
                       </div>
@@ -364,7 +364,7 @@ const PODetails = () => {
                               Price Per Unit
                             </p>
                             <p className="font-medium">
-                              ₹ {item.unitPrice || "0"}
+                              ₹ {item?.unitPrice ?? 0}
                             </p>
                           </div>
                           <div>
@@ -372,7 +372,7 @@ const PODetails = () => {
                               Total Amount
                             </p>
                             <p className="font-medium">
-                              ₹ {item.totalAmt || "0"}
+                              ₹ {item?.totalAmt ?? 0}
                             </p>
                           </div>
                         </div>
@@ -503,19 +503,19 @@ const PODetails = () => {
                           <div>
                             <p className="text-sm text-gray-600">Tax Name</p>
                             <p className="font-medium">
-                              {item.otherTaxes[0].name || 0}
+                              {item.otherTaxes[0].name ?? 0}
                             </p>
                           </div>
                           <div>
                             <p className="text-sm text-gray-600">Rate</p>
                             <p className="font-medium">
-                              ₹ {item.otherTaxes[0].rate || 0}
+                              ₹ {item.otherTaxes[0].rate ?? 0}
                             </p>
                           </div>
                           <div>
                             <p className="text-sm text-gray-600">Amount</p>
                             <p className="font-medium">
-                              ₹ {item.otherTaxes[0].amount || 0}
+                              ₹ {item.otherTaxes[0].amount ?? 0}
                             </p>
                           </div>
                           <div>
@@ -547,13 +547,13 @@ const PODetails = () => {
               <div>
                 <p className="text-sm text-gray-600">Payment Date</p>
                 <p className="font-medium">
-                  {purchaseInfo.paymentMilestones[0].milestoneDate || "-"}
+                  {purchaseInfo.paymentMilestones?.[0]?.milestoneDate ?? "- "}
                 </p>
               </div>
               <div>
                 <p className="text-sm text-gray-600">Due Amount</p>
                 <p className="font-medium">
-                  ₹ {purchaseInfo.paymentMilestones[0].dueAmount || 0}
+                  ₹ {purchaseInfo.paymentMilestones?.[0]?.dueAmount ?? 0}
                 </p>
               </div>
             </div>
@@ -568,19 +568,19 @@ const PODetails = () => {
               <div>
                 <p className="text-sm text-gray-600">Description</p>
                 <p className="font-medium">
-                  {purchaseInfo.shippingTermsDetails.terms || "-"}
+                  {purchaseInfo.shippingTermsDetails?.terms ?? "- "}
                 </p>
               </div>
               <div>
                 <p className="text-sm text-gray-600">Bearing Party</p>
                 <p className="font-medium">
-                  {purchaseInfo.shippingTermsDetails.bearingParty || "-"}
+                  {purchaseInfo.shippingTermsDetails?.bearingParty ?? "- "}
                 </p>
               </div>
               <div>
                 <p className="text-sm text-gray-600">Charges</p>
                 <p className="font-medium">
-                  ₹ {purchaseInfo.shippingTermsDetails.charges || 0}
+                  ₹ {purchaseInfo.shippingTermsDetails?.charges ?? 0}
                 </p>
               </div>
             </div>
@@ -595,43 +595,37 @@ const PODetails = () => {
               <div>
                 <p className="text-sm text-gray-600">Receipt Advice No.</p>
                 <p className="font-medium">
-                  {purchaseInfo.contractReferenceDetails[0].receiptAdviceNo ||
-                    "-"}
+                  {purchaseInfo.contractReferenceDetails?.[0]?.receiptAdviceNo ?? "- "}
                 </p>
               </div>
               <div>
                 <p className="text-sm text-gray-600">Receipt Advice Date</p>
                 <p className="font-medium">
-                  {purchaseInfo.contractReferenceDetails[0].receiptAdviceDate ||
-                    "-"}
+                  {purchaseInfo.contractReferenceDetails?.[0]?.receiptAdviceDate ?? "- "}
                 </p>
               </div>
               <div>
                 <p className="text-sm text-gray-600">Batch Reference No.</p>
                 <p className="font-medium">
-                  {purchaseInfo.contractReferenceDetails[0].batchReferenceNo ||
-                    "-"}
+                  {purchaseInfo.contractReferenceDetails?.[0]?.batchReferenceNo ?? "- "}
                 </p>
               </div>
               <div>
                 <p className="text-sm text-gray-600">Contact Reference No.</p>
                 <p className="font-medium">
-                  {purchaseInfo.contractReferenceDetails[0]
-                    .contractReferenceNo || "-"}
+                  {purchaseInfo.contractReferenceDetails?.[0]?.contractReferenceNo ?? "- "}
                 </p>
               </div>
               <div>
                 <p className="text-sm text-gray-600">Other Reference No.</p>
                 <p className="font-medium">
-                  {purchaseInfo.contractReferenceDetails[0].extraReferenceNo ||
-                    0}
+                  {purchaseInfo.contractReferenceDetails?.[0]?.extraReferenceNo ?? "- "}
                 </p>
               </div>
               <div>
                 <p className="text-sm text-gray-600">Project Reference No.</p>
                 <p className="font-medium">
-                  {purchaseInfo.contractReferenceDetails[0]
-                    .projectReferenceNo || "-"}
+                  {purchaseInfo.contractReferenceDetails?.[0]?.projectReferenceNo ?? "- "}
                 </p>
               </div>
             </div>
