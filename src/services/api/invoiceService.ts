@@ -310,7 +310,7 @@ const invoiceService = {
   // Pending Invoices
   getPendingInvoices: async (buyerId: string, page = 0, size = 10) => {
     const response = await httpClient.get(
-      INVOICE_ENDPOINTS.getAllDueInvoces + `${buyerId}?page=${page}&size=${size}`
+      INVOICE_ENDPOINTS.getAllPendingInvoices + `buyer1/supplier1/Unpaid?page=${page}&size=${size}`
     );
     return response.data;
 

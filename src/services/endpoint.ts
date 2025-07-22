@@ -32,12 +32,14 @@ const INVOICE_ENDPOINTS = {
   getAllDueInvoces: BASE_URL + "invoice/list/due-invoices/",
   getInvoiceByPaymentStatus: BASE_URL + "invoice/payment-status/",
   confirmInvoice: BASE_URL + "invoice/confirm-invoice",
-  searchInvoice:BASE_URL+'invoice/filter-invoice/'
+  searchInvoice:BASE_URL+'invoice/filter-invoice/',
+  getAllPendingInvoices: BASE_URL + "invoice/payment-status/"
+
 };
 
 const PROFORMA_ENDPOINTS = {
   getAllInvoices: BASE_URL + "proforma_invoice/list/", // /buyerId
-  getAllPendingInvoices: BASE_URL + "invoice/list/due-invoices/",
+  getAllPendingInvoices: BASE_URL + "invoice/payment-status/",
   invoiceDetails: BASE_URL + "proforma_invoice/details/", // /invoiceId or ObjectId
   confirmInvoice: BASE_URL + "proforma_invoice/confirm-invoice",
 };
