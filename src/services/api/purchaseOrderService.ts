@@ -60,54 +60,54 @@ const purchaseOrderService = {
 
   // Get Active Purchase Order
   getActivePurchaseOrder: async (supplierId, page = 0, size = 10) => {
-    // const response = await httpClient.get(
-    //   PURCHASE_ORDER_ENDPOINTS.getActivePurchaseOrder +
-    //     `?status=ACTIVE&supplierId=${supplierId}&page=${page}&size=${size}`
-    // );
-    // return response.data;
-    return {
-      statusCode: 200,
-      status: "TS",
-      message: "SUCCESS",
-      data: {
-        responseList: [
-          {
-            buyerPONumber: "PO-2024-101",
-            orderDate: "2025-05-28",
-            deliveryDate: null,
-            status: "ACTIVE",
-            totalPOValue: 1209,
-            buyerId: "ID154181560360600360010000000010",
-            supplierId: "ID20241203T194942308",
-          },
-          {
-            buyerPONumber: "PO-2024-102",
-            orderDate: "2025-05-28",
-            deliveryDate: null,
-            status: "ACTIVE",
-            totalPOValue: 1000,
-            buyerId: "ID154181560360600360010000000010",
-            supplierId: "ID20241203T194942308",
-          },
-        ],
-        pageNumber: 0,
-        pageSize: 10,
-        totalElements: 1,
-        totalPages: 1,
-        last: true,
-        first: true,
-        empty: false,
-      },
-      requestId: "",
-      success: true,
-    };
+    const response = await httpClient.get(
+      PURCHASE_ORDER_ENDPOINTS.getActivePurchaseOrder +
+        `?status=ACTIVE&supplierId=${supplierId}&page=${page}&size=${size}`
+    );
+    return response.data;
+    // return {
+    //   statusCode: 200,
+    //   status: "TS",
+    //   message: "SUCCESS",
+    //   data: {
+    //     responseList: [
+    //       {
+    //         buyerPONumber: "PO-2024-101",
+    //         orderDate: "2025-05-28",
+    //         deliveryDate: null,
+    //         status: "ACTIVE",
+    //         totalPOValue: 1209,
+    //         buyerId: "ID154181560360600360010000000010",
+    //         supplierId: "ID20241203T194942308",
+    //       },
+    //       {
+    //         buyerPONumber: "PO-2024-102",
+    //         orderDate: "2025-05-28",
+    //         deliveryDate: null,
+    //         status: "ACTIVE",
+    //         totalPOValue: 1000,
+    //         buyerId: "ID154181560360600360010000000010",
+    //         supplierId: "ID20241203T194942308",
+    //       },
+    //     ],
+    //     pageNumber: 0,
+    //     pageSize: 10,
+    //     totalElements: 1,
+    //     totalPages: 1,
+    //     last: true,
+    //     first: true,
+    //     empty: false,
+    //   },
+    //   requestId: "",
+    //   success: true,
+    // };
   },
 
   // Get Active Purchase Order
   getAllPurchaseOrder: async (supplierId, page = 0, size = 10) => {
     const response = await httpClient.get(
       PURCHASE_ORDER_ENDPOINTS.getActivePurchaseOrder +
-        `?status=ALL&supplierId=${supplierId}&page=${page}&size=${size}`
+        `?supplierId=${supplierId}&page=${page}&size=${size}`
     );
     return response.data;
 
