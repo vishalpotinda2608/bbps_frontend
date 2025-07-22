@@ -62,7 +62,7 @@ const purchaseOrderService = {
   getActivePurchaseOrder: async (supplierId, page = 0, size = 10) => {
     const response = await httpClient.get(
       PURCHASE_ORDER_ENDPOINTS.getActivePurchaseOrder +
-        `?status=ACTIVE&supplierId=${supplierId}&page=${page}&size=${size}`
+        `?status=ACTIVE&page=${page}&size=${size}`
     );
     return response.data;
     // return {
@@ -107,7 +107,7 @@ const purchaseOrderService = {
   getAllPurchaseOrder: async (supplierId, page = 0, size = 10) => {
     const response = await httpClient.get(
       PURCHASE_ORDER_ENDPOINTS.getActivePurchaseOrder +
-        `?supplierId=${supplierId}&page=${page}&size=${size}`
+        `?page=${page}&size=${size}`
     );
     return response.data;
 

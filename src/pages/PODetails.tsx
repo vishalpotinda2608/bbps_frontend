@@ -19,11 +19,15 @@ import {
 import { SquareChevronUp, SquareChevronDown } from "lucide-react";
 import { useAppDispatch } from "@/store/hooks";
 import { patchPurchaseDetails, updateIsEdit } from "@/store/slices/purchaseOrderSlice";
+import { useLocation } from "react-router-dom";
 
 const PODetails = () => {
   const navigate = useNavigate();
   const dispatch=useAppDispatch();
   const [isSheetOpen, setIsSheetOpen] = useState(false);
+  const location = useLocation();
+  const purchaseOrderId = location.state;
+
   const [remark, setRemark] = useState("");
   const [buyerDetails, setBuyerDetails] = useState(null);
   const [purchaseInfo, setPurchaseInfo] = useState(null);
@@ -53,7 +57,7 @@ const PODetails = () => {
 
   const getPurchaseDetails = async () => {
     const response = await purchaseOrderService.getPurchaseOrderByPONumber(
-      "PVISHAL"
+      purchaseOrderId
     );
     setPurchaseInfo(response.data.purchaseOrder);
   };
