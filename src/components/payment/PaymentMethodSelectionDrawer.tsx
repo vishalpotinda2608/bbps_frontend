@@ -68,7 +68,7 @@ const PaymentMethodSelectionDrawer = ({
                     htmlFor="offPayment"
                     className="text-base text-gray-900 font-medium cursor-pointer"
                   >
-                    Off Paymnet
+                    Off Payment
                   </label>
                 </div>
               </div>

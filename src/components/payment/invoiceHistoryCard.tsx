@@ -5,12 +5,14 @@ const InvoiceHistoryCard = ({
   totalInvoiceValue,
   status,
   paymentDueDate,
+  transactionId,
   onClick,
 }: {
   invoiceNumber: string;
   totalInvoiceValue: string;
   status: string;
   paymentDueDate: string;
+  transactionId: string;
   onClick: (invoiceNumber: string) => void;
 }) => {
   return (
@@ -19,6 +21,40 @@ const InvoiceHistoryCard = ({
       onClick={() => onClick(invoiceNumber)}
     >
       <div className="p-4">
+        {/* <div className="mb-3">
+          <span className="text-sm text-gray-500">Transaction ID: </span>
+          <span className="font-semibold text-black text-sm break-words">
+            {transactionId}
+          </span>
+        </div> */}
+        {/* <div className="mb-3">
+          <p className="text-sm text-gray-500 inline">Transaction ID: </p>
+          <p className="font-semibold text-black text-sm inline break-words">
+            {transactionId}
+          </p>
+        </div> */}
+        {/* <div className="mb-3">
+          <p className="text-sm text-gray-500">
+            Transaction ID:{" "}
+            <span className="font-semibold text-black break-words">
+              {transactionId}
+            </span>
+          </p>
+        </div> */}
+        {/* <div className="mb-3 flex flex-wrap">
+          <span className="text-sm text-gray-500">Transaction ID:&nbsp;</span>
+          <span className="font-semibold text-black text-sm break-all flex-1">
+            {transactionId}
+          </span>
+        </div> */}
+        <div className="mb-3 flex items-center">
+          <span className="text-sm text-gray-500 flex-shrink-0 self-start pt-0.5">
+            Transaction ID:&nbsp;
+          </span>
+          <span className="font-semibold text-black text-sm break-all flex-1">
+            {transactionId}
+          </span>
+        </div>
         <div className="flex justify-between mb-2">
           <div>
             <p className="text-sm text-gray-500">Invoice Number</p>
@@ -26,7 +62,9 @@ const InvoiceHistoryCard = ({
           </div>
           <div className="text-right">
             <p className="text-sm text-gray-500">Total Invoice Value</p>
-            <p className="font-semibold">₹ {totalInvoiceValue}</p>
+            <p className="font-semibold">
+              ₹ {Number(totalInvoiceValue).toFixed(2)}
+            </p>
           </div>
         </div>
         <div className="flex justify-between mb-2">

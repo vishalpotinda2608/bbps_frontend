@@ -7,15 +7,39 @@ export interface searchInvoice {
   invoiceNumber: string;
 }
 
+export interface recordInvoiceData {
+  invoiceId: string;
+  buyerId: string;
+  supplierId: string;
+  paymentMethod: string;
+  utr: string;
+  paymentDate: string;
+  amount: {
+    netPaidAmount: number;
+    netAdjustmentAmount: number;
+    totalAmount: number;
+    currency: string;
+  };
+}
+
 const someDelay = async () => {
   return new Promise((resolve) => setTimeout(resolve, 5000));
 };
 
 const paymentService = {
-  getAllDueInvoice: async (pageNumbe: number) => {
+  getAllDueInvoice: async (pageNumbe: number, buyerId: string) => {
     try {
-      //   const response = await httpClient.get(PAYMENT_ENDPOINTS.getDueInvoice);
-      //   return response;
+      const response = await httpClient.get(
+        PAYMENT_ENDPOINTS.getDueInvoice +
+          "?buyerId=" +
+          buyerId +
+          "&page=" +
+          pageNumbe +
+          "&size=" +
+          10
+      );
+      response.data.supplierName = "Some Name";
+      return response.data;
       console.log("------------------------ getAllInvoice", pageNumbe);
       const num = Math.ceil(Math.random() * 100);
       await someDelay();
@@ -211,12 +235,18 @@ const paymentService = {
     }
   },
 
-  getInvoiceHistory: async (pageNumbe: number) => {
+  getInvoiceHistory: async (pageNumbe: number, buyerId: string) => {
     try {
-      // const response = await httpClient.get(
-      //   PAYMENT_ENDPOINTS.getInvoiceHistory
-      // );
-      // return response;
+      const response = await httpClient.get(
+        PAYMENT_ENDPOINTS.getInvoiceHistory +
+          "?buyerId=" +
+          buyerId +
+          "&page=" +
+          pageNumbe +
+          "&size=" +
+          10
+      );
+      return response.data;
       console.log(
         "--------------------------------- getInvoiceHistory",
         pageNumbe
@@ -372,9 +402,9 @@ const paymentService = {
       return [
         {
           invoiceNumber: "001232",
-          totalInvoiceValue: "1000",
-          status: "Successful",
-          paymentDueDate: "26-01-2025",
+          totalInvoiceAmount: "1000",
+          paymentStatus: "Successful",
+          paymentDate: "26-01-2025",
         },
       ];
       //   return [];
@@ -392,11 +422,26 @@ const paymentService = {
       }
     }
   },
-  getInvoiceDetails: async (invoiceNumber: string) => {
+  getInvoiceDetails: async (invoiceNumber: string, buyerId: string) => {
     try {
-      // const response = await httpClient.get(PAYMENT_ENDPOINTS.getInvoiceDetails+"/"+invoiceNumber)
+      console.log(
+        "----------------------------------------------------- The api called id " +
+          PAYMENT_ENDPOINTS.getInvoiceDetails +
+          "?invoiceId=" +
+          invoiceNumber +
+          "&buyerId=" +
+          buyerId
+      );
 
-      await someDelay()
+      const response = await httpClient.get(
+        PAYMENT_ENDPOINTS.getInvoiceDetails +
+          "?invoiceId=" +
+          invoiceNumber +
+          "&buyerId=" +
+          buyerId
+      );
+      return response.data;
+      await someDelay();
 
       return {
         supplierName: "Gopal Industries Ltd",
@@ -423,9 +468,12 @@ const paymentService = {
     }
   },
 
-  recordPayment: async () => {
+  recordPayment: async (recoPyament: recordInvoiceData) => {
     try {
-      // const response = await httpClient.get(PAYMENT_ENDPOINTS.recordPayment)
+      const response = await httpClient.post(
+        PAYMENT_ENDPOINTS.recordPayment,
+        recoPyament
+      );
       return {
         success: true,
       };
@@ -444,11 +492,19 @@ const paymentService = {
     }
   },
 
-  getInvoiceHistoryDetails: async (invoiceNumber: string) => {
+  getInvoiceHistoryDetails: async (invoiceNumber: string, buyerId: string) => {
     try {
-      // const response = await httpClient.get(PAYMENT_ENDPOINTS.searchInvoiceHistory + "/" + invoiceNumber)
+      const response = await httpClient.get(
+        PAYMENT_ENDPOINTS.getInvoiceHistoryDetails +
+          "?invoiceId=" +
+          invoiceNumber +
+          "&&buyerId=" +
+          buyerId
+      );
 
-      await someDelay()
+      return response.data
+
+      await someDelay();
 
       return {
         supplierName: "Gopal Industries Ltd",

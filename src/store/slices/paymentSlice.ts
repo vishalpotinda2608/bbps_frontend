@@ -30,9 +30,10 @@ interface CompleteCartDetails {
 
 export interface InvoiceHistory {
   invoiceNumber: string;
-  totalInvoiceValue: string;
-  status: string;
-  paymentDueDate: string;
+  totalInvoiceAmount: string;
+  paymentStatus: string;
+  paymentDate: string;
+  transactionId: string
 }
 
 const initialState: PaymentState = {

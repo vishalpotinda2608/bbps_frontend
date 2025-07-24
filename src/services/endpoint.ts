@@ -63,17 +63,17 @@ const PROFILE_ENDPOINTS = {
   editOtherDeatils: BASE_URL + "apiPending",
   editProfile: BASE_URL + "profile/edit",
   deactivateUser: BASE_URL + "onboard/deactivate",
-  reactivateUser: BASE_URL + "onboard/reactivate"
+  reactivateUser: BASE_URL + "onboard/reactivate",
 };
 
 const PAYMENT_ENDPOINTS = {
-  getDueInvoice: BASE_URL + "",
-  getInvoiceDetails: BASE_URL + "",
+  getDueInvoice: BASE_URL + "payments/due",
+  getInvoiceDetails: BASE_URL + "payments/simple-detail",
   searchInvoice: BASE_URL + "",
-  getInvoiceHistory: BASE_URL + "",
+  getInvoiceHistory: BASE_URL + "payments/history",
   searchInvoiceHistory: BASE_URL + "",
-  recordPayment: BASE_URL + "",
-  getInvoiceHistoryDetails: BASE_URL + "",
+  recordPayment: BASE_URL + "payments/create",
+  getInvoiceHistoryDetails: BASE_URL + "payments/detail",
 };
 
 const DASHBOARD_ENDPOINTS={
