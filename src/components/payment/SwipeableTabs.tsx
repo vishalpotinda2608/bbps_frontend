@@ -11,8 +11,10 @@ const SwipeableTabs = ({
   handleInvoiceHistory,
   isFetching,
   isPending,
-  // handleClick
-}: {
+  totalPaymentHistoryPage,
+  totalTransactionHistoryPage,
+}: // handleClick
+{
   cards: any;
   activeTab: string;
   setActiveTab: (currActi: string) => void;
@@ -20,6 +22,8 @@ const SwipeableTabs = ({
   handleInvoiceHistory: () => void;
   isFetching: boolean;
   isPending: boolean;
+  totalPaymentHistoryPage: number;
+  totalTransactionHistoryPage: number;
   // handleClick: (invoNumb: string) => void
 }) => {
   //   const [activeTab, setActiveTab] = useState(0);
@@ -417,7 +421,7 @@ const SwipeableTabs = ({
                   {/* This below line is commented */}
                   {/* {...tab.cards} */}
                   {/* This above line is commented */}
-                  {cards[0]?.cards.map((card, index) => (
+                  {cards[0]?.cards?.map((card, index) => (
                     <div
                       key={index}
                       ref={
@@ -489,7 +493,7 @@ const SwipeableTabs = ({
                   {/* This below line is commented */}
                   {/* {...tab.cards} */}
                   {/* This above line is commented */}
-                  {cards[1]?.cards.map((card, index) => (
+                  {cards[1]?.cards?.map((card, index) => (
                     <div
                       key={index}
                       ref={

@@ -1,7 +1,7 @@
 import PageLayout from "@/components/PageLayout";
 import paymentService from "@/services/api/paymentService";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, CheckCircle, Wifi, Battery, Signal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import PaymentMethodSelectionSkeleton from "@/components/payment/PaymentMethodSelectionSkeleton";
@@ -43,7 +43,9 @@ const PaymentMethodSelection = () =>
     const { invoiceNumber } = useParams();
     const { data, isPending } = useQuery({
       queryKey: ["payment" + invoiceNumber],
-      queryFn: ({ signal }) => paymentService.getInvoiceDetails(invoiceNumber),
+      // enabled: !!invoiceNumber,
+      queryFn: ({ signal }) =>
+        paymentService.getInvoiceDetails(invoiceNumber, "buyer1"),
     });
     const [payNowDrawerState, setPayNowDrawerState] = useState(false);
     const [isNextClicked, setIsNextClicked] = useState(false);
@@ -58,7 +60,10 @@ const PaymentMethodSelection = () =>
     });
     const [showCalander, setShowCalander] = useState(false);
     const dispatch = useAppDispatch();
+    const location = useLocation();
     // const [date,SetDate] = useState(null)
+
+    const { paymentAmount, supplierId, createdOn } = location.state || {};
 
     const { mutate } = useMutation({
       mutationFn: paymentService.recordPayment,
@@ -76,6 +81,11 @@ const PaymentMethodSelection = () =>
       },
     });
 
+    console.log(
+      "---------------------------------------------- The data is This ",
+      data
+    );
+
     const payNowHandler = () => {
       setPayNowDrawerState((preValu) => !preValu);
     };
@@ -89,7 +99,13 @@ const PaymentMethodSelection = () =>
         setIsNextClicked(true);
         setPayNowDrawerState(false);
       } else {
-        dispatch(updateErrorDetails({title: 'Error', displayError: 'Please select a payment method to proceed', success: false}))
+        dispatch(
+          updateErrorDetails({
+            title: "Error",
+            displayError: "Please select a payment method to proceed",
+            success: false,
+          })
+        );
         setPayNowDrawerState(false);
       }
     };
@@ -167,11 +183,29 @@ const PaymentMethodSelection = () =>
     };
 
     const recordPayment = () => {
-      mutate();
+      mutate({
+        invoiceId: invoiceNumber,
+        // invoiceId: "INV001",
+        buyerId: "buyer1",
+        supplierId: "supplier1",
+        paymentMethod: formValu.paymentMethod,
+        utr: formValu.paymentReferenceNumber,
+        paymentDate: formValu.dueDate,
+        amount: {
+          netPaidAmount: paymentAmount,
+          netAdjustmentAmount: 0.0,
+          totalAmount: paymentAmount,
+          currency: "INR",
+        },
+      });
     };
 
     return (
-      <PageLayout title="Payment" isBottom={false} onBack={() => navigate('/payment')}>
+      <PageLayout
+        title="Payment"
+        isBottom={false}
+        onBack={() => navigate("/payment")}
+      >
         <PaymentMethodSelectionDrawer
           drawerState={payNowDrawerState}
           selectedPaymentMethod={selectedPaymentMethod}
@@ -191,7 +225,7 @@ const PaymentMethodSelection = () =>
             {/* Company Name */}
             <div className="text-center mb-2">
               <h2 className="text-lg font-medium text-gray-900">
-                {data.supplierName}
+                {data.data.supplierName}
               </h2>
             </div>
 
@@ -199,7 +233,7 @@ const PaymentMethodSelection = () =>
             <div className="text-center mb-2">
               <p className="text-gray-600 text-sm mb-2">Total Amount</p>
               <div className="text-3xl font-bold text-black">
-                ₹ {data.totalAmount}
+                ₹ {Number(paymentAmount).toFixed(2)}
               </div>
             </div>
 
@@ -208,7 +242,7 @@ const PaymentMethodSelection = () =>
               <p className="text-gray-500 text-sm">
                 Creation Date:{" "}
                 <span className="text-black font-bold">
-                  {data.creationDate}
+                  {createdOn}
                 </span>
               </p>
             </div>
@@ -217,7 +251,7 @@ const PaymentMethodSelection = () =>
             <div className="flex items-center justify-center mb-6">
               <CheckCircle className="w-5 h-5 text-green-500 mr-2" />
               <span className="text-green-500 font-medium">
-                {data.poStatus}
+                {data.data.invoiceStatus}
               </span>
             </div>
 
@@ -226,7 +260,7 @@ const PaymentMethodSelection = () =>
               <div className="flex justify-between items-center">
                 <span className="text-gray-600">Invoice Number</span>
                 <span className="text-black font-medium">
-                  {data.invoiceNumber}
+                  {data.data.invoiceNumber}
                 </span>
               </div>
 
@@ -234,21 +268,27 @@ const PaymentMethodSelection = () =>
 
               <div className="flex justify-between items-center">
                 <span className="text-gray-600">PO Number</span>
-                <span className="text-black font-medium">{data.poNumber}</span>
+                <span className="text-black font-medium">
+                  {data.data.poNumber}
+                </span>
               </div>
 
               <hr></hr>
 
               <div className="flex justify-between items-center">
                 <span className="text-gray-600">PO Date</span>
-                <span className="text-black font-medium">{data.poDate}</span>
+                <span className="text-black font-medium">
+                  {data.data.poDate}
+                </span>
               </div>
 
               <hr></hr>
 
               <div className="flex justify-between items-center">
                 <span className="text-gray-600">Due Date</span>
-                <span className="text-black font-medium">{data.dueDate}</span>
+                <span className="text-black font-medium">
+                  {data.data.dueDate}
+                </span>
               </div>
             </div>
             {isNextClicked ? (
@@ -262,7 +302,7 @@ const PaymentMethodSelection = () =>
                       Amount Payable
                     </span>
                     <span className="text-black font-medium text-sm">
-                      ₹ {data.totalAmount}
+                      ₹ {Number(paymentAmount).toFixed(2)}
                     </span>
                   </div>
 
@@ -427,7 +467,7 @@ const PaymentMethodSelection = () =>
                   className="bg-[#09A0DC] hover:bg-[#1eaedb] text-white w-[90%] mt-4 py-6 rounded-[8px]"
                   onClick={payNowHandler}
                 >
-                  Pay Now: {isPending ? "" : data.totalAmount}
+                  Pay Now: {isPending ? "" : Number(paymentAmount).toFixed(2)}
                 </Button>
               </div>
               // null
