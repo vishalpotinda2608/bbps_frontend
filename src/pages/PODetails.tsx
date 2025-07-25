@@ -23,7 +23,7 @@ import { useLocation } from "react-router-dom";
 
 const PODetails = () => {
   const navigate = useNavigate();
-  const dispatch=useAppDispatch();
+  const dispatch = useAppDispatch();
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const location = useLocation();
   const purchaseOrderId = location.state;
@@ -31,7 +31,7 @@ const PODetails = () => {
   const [remark, setRemark] = useState("");
   const [buyerDetails, setBuyerDetails] = useState(null);
   const [purchaseInfo, setPurchaseInfo] = useState(null);
-  const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const [openIndex, setOpenIndex] = useState(null);
 
   const handleCancel = () => {
     setIsSheetOpen(false);
@@ -62,33 +62,44 @@ const PODetails = () => {
     setPurchaseInfo(response.data.purchaseOrder);
   };
 
-  const sumOfOtherAmount = (item, otherAmount) => {
-    const excludeTypes = ["DISCOUNT", "PRETAXVAL"];
-    const totalTax = item.itemValueDetails.reduce((sum, item) => {
-      if (!excludeTypes.includes(item.type)) {
-        return sum + item.value;
-      }
-      return sum;
-    }, 0);
+  // Function to calculate Sum of Other Amount for an item
+  const calculateSumOfOtherAmount = (item) => {
+    let preTaxAmount = 0;
+    let totalTax = 0;
 
-    const discount = item.itemValueDetails.find(
-      (item) => item.type == "DISCOUNT"
-    ).value;
-    const preTax = item.itemValueDetails.find(
-      (item) => item.type == "PRETAXVAL"
-    ).value;
-    console.log(totalTax, discount, preTax);
-    return (
-      preTax +
-      totalTax +
-      parseFloat(otherAmount) -
-      ((preTax + totalTax + parseFloat(otherAmount)) * discount) / 100
-    );
+    // Extract Pre-Tax Amount
+    const preTax = item.itemValueDetails?.find((additional) => additional.type === "PRETAXVAL");
+    preTaxAmount = preTax ? Number(preTax.value) || 0 : 0;
+
+    // Sum tax amounts from itemValueDetails
+    const taxTypes = [
+      "CGSTAMT",
+      "SGSTAMT",
+      "UGSTAMT",
+      "IGSTAMT",
+      "CESAMT",
+      "CESNONADVLAMT",
+      "STATECESAMT",
+      "STATECESNONADVLAMT",
+    ];
+    const taxSum = item.itemValueDetails
+      ?.filter((additional) => taxTypes.includes(additional.type))
+      .reduce((sum, additional) => sum + (Number(additional.value) || 0), 0) || 0;
+
+    // Sum other taxes from otherTaxes array
+    const otherTaxesSum = item.otherTaxes
+      ?.reduce((sum, tax) => sum + (Number(tax.amount) || 0), 0) || 0;
+
+    // Total Tax = sum of taxes from itemValueDetails + otherTaxes
+    totalTax = taxSum + otherTaxesSum;
+
+    // Sum of Other Amount = Pre-Tax Amount + Total Tax
+    return (preTaxAmount + totalTax).toFixed(2);
   };
 
   const editPo = () => {
-    dispatch(updateIsEdit(true))
-    dispatch(patchPurchaseDetails(purchaseInfo))
+    dispatch(updateIsEdit(true));
+    dispatch(patchPurchaseDetails(purchaseInfo));
     navigate("/create-po");
   };
 
@@ -134,7 +145,7 @@ const PODetails = () => {
                       <Button
                         onClick={handleCancel}
                         variant="outline"
-                        className="bg-gray-200 text-[#979797] border-[#979797] hover:bg-gray-300  rounded-[12px] h-12 w-full"
+                        className="bg-gray-200 text-[#979797] border-[#979797] hover:bg-gray-300 rounded-[12px] h-12 w-full"
                       >
                         Cancel
                       </Button>
@@ -155,10 +166,6 @@ const PODetails = () => {
                 <p className="text-sm text-gray-600">PO Number</p>
                 <p className="font-medium">{purchaseInfo.buyerPONumber}</p>
               </div>
-              {/* <div>
-            <p className="text-sm text-gray-600">Product as a Service</p>
-            <p className="font-medium">YES</p>
-          </div> */}
               <div>
                 <p className="text-sm text-gray-600">Order Date</p>
                 <p className="font-medium">{purchaseInfo.orderDate}</p>
@@ -182,55 +189,56 @@ const PODetails = () => {
               <div>
                 <p className="text-sm text-gray-600">Address Type</p>
                 <p className="font-medium">
-                  {purchaseInfo.addressDetails?.[0]?.address?.type ?? " -"}
+                  {purchaseInfo.buyerDetails?.address?.type || " -"}
                 </p>
               </div>
               <div>
                 <p className="text-sm text-gray-600">Address Line 1</p>
                 <p className="font-medium">
-                  {purchaseInfo.addressDetails?.[0]?.address?.addressLine1 ?? " -"}
+                  {purchaseInfo.buyerDetails?.address?.addressLine1 || " -"}
                 </p>
               </div>
               <div>
                 <p className="text-sm text-gray-600">Address Line 2</p>
                 <p className="font-medium">
-                  {purchaseInfo.addressDetails?.[0]?.address?.addressLine2 ?? " -"}
+                  {purchaseInfo.buyerDetails?.address?.addressLine2 || " -"}
                 </p>
               </div>
               <div>
                 <p className="text-sm text-gray-600">City</p>
                 <p className="font-medium">
-                  {purchaseInfo.addressDetails?.[0]?.address?.city ?? " -"}
+                  {purchaseInfo.buyerDetails?.address?.city || " -"}
                 </p>
               </div>
               <div>
                 <p className="text-sm text-gray-600">State</p>
                 <p className="font-medium">
-                  {purchaseInfo.addressDetails?.[0]?.address?.state ?? " -"}
+                  {purchaseInfo.buyerDetails?.address?.state || " -"}
                 </p>
               </div>
               <div>
                 <p className="text-sm text-gray-600">Country</p>
                 <p className="font-medium">
-                  {purchaseInfo.addressDetails?.[0]?.address?.country ?? " -"}
+                  {purchaseInfo.buyerDetails?.address?.country || " -"}
                 </p>
               </div>
               <div>
                 <p className="text-sm text-gray-600">PIN Code</p>
                 <p className="font-medium">
-                  {purchaseInfo.addressDetails?.[0]?.address?.pincode ?? " -"}
+                  {purchaseInfo.buyerDetails?.address?.pincode || " -"}
                 </p>
               </div>
             </div>
           </div>
 
           {/* Item Details */}
-          <h3 className=" text-lg font-medium mb-2 text-[var(--color-bharat-connect)]">
+          <h3 className="text-lg font-medium mb-2 text-[var(--color-bharat-connect)]">
             Item Details
           </h3>
           {purchaseInfo.itemLists.length > 0 &&
             purchaseInfo.itemLists.map((item, index) => {
               const isOpen = openIndex === index;
+              const sumOfOtherAmount = calculateSumOfOtherAmount(item);
 
               return (
                 <Collapsible
@@ -253,31 +261,21 @@ const PODetails = () => {
                   <CollapsibleContent className="p-4 border border-t-0 bg-white">
                     <div className="" key={index}>
                       {/* Item Details-1 */}
-                      <h3 className=" text-md font-medium mb-2 text-[var(--color-bharat-connect)]">
+                      <h3 className="text-md font-medium mb-2 text-[var(--color-bharat-connect)]">
                         Item Details
                       </h3>
                       <div className="grid grid-cols-2 gap-4">
                         <div>
-                          <p className="text-sm text-gray-600">
-                            Product as a Service
-                          </p>
+                          <p className="text-sm text-gray-600">Product as a Service</p>
                           <p className="font-medium">{item?.isService ?? "- "}</p>
                         </div>
                         <div>
-                          <p className="text-sm text-gray-600">
-                            Order Line Reference
-                          </p>
-                          <p className="font-medium">
-                            {item?.orderLineReference ?? "- "}
-                          </p>
+                          <p className="text-sm text-gray-600">Order Line Reference</p>
+                          <p className="font-medium">{item?.orderLineReference ?? "- "}</p>
                         </div>
                         <div>
-                          <p className="text-sm text-gray-600">
-                            Product Serial Number
-                          </p>
-                          <p className="font-medium">
-                            {item?.productSerialNumber ?? "- "}
-                          </p>
+                          <p className="text-sm text-gray-600">Product Serial Number</p>
+                          <p className="font-medium">{item?.productSerialNumber ?? "- "}</p>
                         </div>
                         <div>
                           <p className="text-sm text-gray-600">Item Code</p>
@@ -285,9 +283,7 @@ const PODetails = () => {
                         </div>
                         <div>
                           <p className="text-sm text-gray-600">Description</p>
-                          <p className="font-medium">
-                            {item?.productDescription ?? "- "}
-                          </p>
+                          <p className="font-medium">{item?.productDescription ?? "- "}</p>
                         </div>
                         <div>
                           <p className="text-sm text-gray-600">HSN Code</p>
@@ -301,54 +297,38 @@ const PODetails = () => {
 
                       {/* Batch Details-1 */}
                       <div className="">
-                        <h3 className=" text-md font-medium mb-2 text-[var(--color-bharat-connect)]">
+                        <h3 className="text-md font-medium mb-2 text-[var(--color-bharat-connect)]">
                           Batch Details
                         </h3>
                         <div className="grid grid-cols-2 gap-4">
                           <div>
-                            <p className="text-sm text-gray-600">
-                              Batch Number
-                            </p>
-                            <p className="font-medium">
-                              {item?.batchDetails?.batchNumber ?? "- "}
-                            </p>
+                            <p className="text-sm text-gray-600">Batch Number</p>
+                            <p className="font-medium">{item?.batchDetails?.batchNumber ?? "- "}</p>
                           </div>
                           <div>
                             <p className="text-sm text-gray-600">Expiry Date</p>
-                            <p className="font-medium">
-                              {item?.batchDetails?.expiryDate ?? "- "}
-                            </p>
+                            <p className="font-medium">{item?.batchDetails?.expiryDate ?? "- "}</p>
                           </div>
                           <div>
-                            <p className="text-sm text-gray-600">
-                              Batch Warranty Date
-                            </p>
-                            <p className="font-medium">
-                              {item?.batchDetails?.batchWarrantyDate ?? "- "}
-                            </p>
+                            <p className="text-sm text-gray-600">Batch Warranty Date</p>
+                            <p className="font-medium">{item?.batchDetails?.batchWarrantyDate ?? "- "}</p>
                           </div>
                         </div>
                       </div>
 
                       {/* Quantity Details-2 */}
                       <div className="">
-                        <h3 className=" text-md font-medium mb-2 mt-2 text-[var(--color-bharat-connect)]">
+                        <h3 className="text-md font-medium mb-2 mt-2 text-[var(--color-bharat-connect)]">
                           Quantity Details
                         </h3>
                         <div className="grid grid-cols-2 gap-4">
                           <div>
                             <p className="text-sm text-gray-600">Quantity</p>
-                            <p className="font-medium">
-                              {item?.quantity ?? "- "}
-                            </p>
+                            <p className="font-medium">{item?.quantity ?? "- "}</p>
                           </div>
                           <div>
-                            <p className="text-sm text-gray-600">
-                              Free Quantity
-                            </p>
-                            <p className="font-medium">
-                              {item?.freeQuantity ?? "- "}
-                            </p>
+                            <p className="text-sm text-gray-600">Free Quantity</p>
+                            <p className="font-medium">{item?.freeQuantity ?? "- "}</p>
                           </div>
                           <div>
                             <p className="text-sm text-gray-600">Units</p>
@@ -359,137 +339,88 @@ const PODetails = () => {
 
                       {/* Item Pricing */}
                       <div className="">
-                        <h3 className=" text-md font-medium mb-2 mt-2 text-[var(--color-bharat-connect)]">
+                        <h3 className="text-md font-medium mb-2 mt-2 text-[var(--color-bharat-connect)]">
                           Item Pricing
                         </h3>
                         <div className="grid grid-cols-2 gap-4">
                           <div>
-                            <p className="text-sm text-gray-600">
-                              Price Per Unit
-                            </p>
-                            <p className="font-medium">
-                              ₹ {item?.unitPrice ?? 0}
-                            </p>
+                            <p className="text-sm text-gray-600">Price Per Unit</p>
+                            <p className="font-medium">₹ {item?.unitPrice ?? 0}</p>
                           </div>
                           <div>
-                            <p className="text-sm text-gray-600">
-                              Total Amount
-                            </p>
-                            <p className="font-medium">
-                              ₹ {item?.totalAmt ?? 0}
-                            </p>
+                            <p className="text-sm text-gray-600">Total Amount</p>
+                            <p className="font-medium">₹ {item?.totalAmt ?? 0}</p>
                           </div>
                         </div>
                       </div>
 
                       {/* Additional Charges */}
                       <div className="">
-                        <h3 className=" text-md font-medium mb-2 mt-2 text-[var(--color-bharat-connect)]">
+                        <h3 className="text-md font-medium mb-2 mt-2 text-[var(--color-bharat-connect)]">
                           Additional Charges
                         </h3>
                         <div className="grid grid-cols-2 gap-4">
-                          {item.itemValueDetails.map((additional,index) => {
+                          {item.itemValueDetails.map((additional, index) => {
                             return (
                               <div key={index}>
-                                {additional.type == "DISCOUNT" && (
+                                {additional.type === "DISCOUNT" && (
                                   <div>
-                                    <p className="text-sm text-gray-600">
-                                      Discount
-                                    </p>
-                                    <p className="font-medium">
-                                      {" "}
-                                      {additional.value} %
-                                    </p>
+                                    <p className="text-sm text-gray-600">Discount</p>
+                                    <p className="font-medium">{additional.value} %</p>
                                   </div>
                                 )}
-                                {additional.type == "PRETAXVAL" && (
+                                {additional.type === "PRETAXVAL" && (
                                   <div>
-                                    <p className="text-sm text-gray-600">
-                                      Pre-Tax
-                                    </p>
-                                    <p className="font-medium">
-                                      ₹ {additional.value}
-                                    </p>
+                                    <p className="text-sm text-gray-600">Pre-Tax</p>
+                                    <p className="font-medium">₹ {additional.value}</p>
                                   </div>
                                 )}
-                                {additional.type == "CGSTAMT" && (
+                                {additional.type === "CGSTAMT" && (
                                   <div>
-                                    <p className="text-sm text-gray-600">
-                                      CGST Amount
-                                    </p>
-                                    <p className="font-medium">
-                                      ₹ {additional.value}
-                                    </p>
+                                    <p className="text-sm text-gray-600">CGST Amount</p>
+                                    <p className="font-medium">₹ {additional.value}</p>
                                   </div>
                                 )}
-                                {additional.type == "SGSTAMT" && (
+                                {additional.type === "SGSTAMT" && (
                                   <div>
-                                    <p className="text-sm text-gray-600">
-                                      SGST Amount
-                                    </p>
-                                    <p className="font-medium">
-                                      ₹ {additional.value}
-                                    </p>
+                                    <p className="text-sm text-gray-600">SGST Amount</p>
+                                    <p className="font-medium">₹ {additional.value}</p>
                                   </div>
                                 )}
-                                {additional.type == "UGSTAMT" && (
+                                {additional.type === "UGSTAMT" && (
                                   <div>
-                                    <p className="text-sm text-gray-600">
-                                      UGST Amount
-                                    </p>
-                                    <p className="font-medium">
-                                      ₹ {additional.value}
-                                    </p>
+                                    <p className="text-sm text-gray-600">UGST Amount</p>
+                                    <p className="font-medium">₹ {additional.value}</p>
                                   </div>
                                 )}
-                                {additional.type == "IGSTAMT" && (
+                                {additional.type === "IGSTAMT" && (
                                   <div>
-                                    <p className="text-sm text-gray-600">
-                                      IGST Amount
-                                    </p>
-                                    <p className="font-medium">
-                                      ₹ {additional.value}
-                                    </p>
+                                    <p className="text-sm text-gray-600">IGST Amount</p>
+                                    <p className="font-medium">₹ {additional.value}</p>
                                   </div>
                                 )}
-                                {additional.type == "CESAMT" && (
+                                {additional.type === "CESAMT" && (
                                   <div>
-                                    <p className="text-sm text-gray-600">
-                                      CESS Amount
-                                    </p>
-                                    <p className="font-medium">
-                                      ₹ {additional.value}
-                                    </p>
+                                    <p className="text-sm text-gray-600">CESS Amount</p>
+                                    <p className="font-medium">₹ {additional.value}</p>
                                   </div>
                                 )}
-                                {additional.type == "CESNONADVLAMT" && (
+                                {additional.type === "CESNONADVLAMT" && (
                                   <div>
-                                    <p className="text-sm text-gray-600">
-                                      CESS Non-Advol Amount
-                                    </p>
-                                    <p className="font-medium">
-                                      ₹ {additional.value}
-                                    </p>
+                                    <p className="text-sm text-gray-600">CESS Non-Advol Amount</p>
+                                    <p className="font-medium">₹ {additional.value}</p>
                                   </div>
                                 )}
-                                {additional.type == "STATECESAMT" && (
+                                {additional.type === "STATECESAMT" && (
                                   <div>
-                                    <p className="text-sm text-gray-600">
-                                      STATE CESS Amount
-                                    </p>
-                                    <p className="font-medium">
-                                      ₹ {additional.value}
-                                    </p>
+                                    <p className="text-sm text-gray-600">STATE CESS Amount</p>
+                                    <p className="font-medium">₹ {additional.value}</p>
                                   </div>
                                 )}
-                                {additional.type == "STATECESNONADVLAMT" && (
+                                {additional.type === "STATECESNONADVLAMT" && (
                                   <div>
-                                    <p className="text-sm text-gray-600">
-                                      STATE CESS Non-Advol Amount
-                                    </p>
-                                    <p className="font-medium">
-                                      ₹ {additional.value}
-                                    </p>
+                                    <p className="text-sm text-gray-600">STATE CESS Non-Advol Amount</p>
+                                    <p className="font-medium">₹ {additional.value}</p>
                                   </div>
                                 )}
                               </div>
@@ -500,40 +431,32 @@ const PODetails = () => {
 
                       {/* Other Taxes */}
                       <div className="">
-                        <h3 className=" text-lg font-medium mb-2 text-[var(--color-bharat-connect)]">
+                        <h3 className="text-lg font-medium mb-2 text-[var(--color-bharat-connect)]">
                           Other Taxes
                         </h3>
                         <div className="grid grid-cols-2 gap-4">
-                          <div>
-                            <p className="text-sm text-gray-600">Tax Name</p>
-                            <p className="font-medium">
-                              {item.otherTaxes[0].name ?? 0}
-                            </p>
-                          </div>
-                          <div>
-                            <p className="text-sm text-gray-600">Rate</p>
-                            <p className="font-medium">
-                              ₹ {item.otherTaxes[0].rate ?? 0}
-                            </p>
-                          </div>
-                          <div>
-                            <p className="text-sm text-gray-600">Amount</p>
-                            <p className="font-medium">
-                              ₹ {item.otherTaxes[0].amount ?? 0}
-                            </p>
-                          </div>
-                          <div>
-                            <p className="text-sm text-gray-600">
-                              Sum of Other Amount
-                            </p>
-                            <p className="font-medium text-lg pt-2 rounded-[5px] p-1 bg-[var(--color-bg-bharat-connect)]">
-                              ₹{" "}
-                              {sumOfOtherAmount(
-                                item,
-                                item.otherTaxes[0].amount
-                              )}
-                            </p>
-                          </div>
+                          {item.otherTaxes.map((tax, idx) => (
+                            <React.Fragment key={`${tax.name ?? 'tax'}-${idx}`}>
+                              <div>
+                                <p className="text-sm text-gray-600">Tax Name</p>
+                                <p className="font-medium">{tax.name || " - "}</p>
+                              </div>
+                              <div>
+                                <p className="text-sm text-gray-600">Rate</p>
+                                <p className="font-medium">{tax.rate || "- "}</p>
+                              </div>
+                              <div>
+                                <p className="text-sm text-gray-600">Amount</p>
+                                <p className="font-medium">₹ {tax.amount || 0}</p>
+                              </div>
+                              <div>
+                                <p className="text-sm text-gray-600">Sum of Other Amount</p>
+                                <p className="font-medium text-lg pt-2 rounded-[5px] p-1 bg-[var(--color-bg-bharat-connect)]">
+                                  ₹ {sumOfOtherAmount}
+                                </p>
+                              </div>
+                            </React.Fragment>
+                          ))}
                         </div>
                       </div>
                     </div>
@@ -544,7 +467,7 @@ const PODetails = () => {
 
           {/* Payment Milestone */}
           <div className="">
-            <h3 className=" text-lg font-medium mb-2 text-[var(--color-bharat-connect)]">
+            <h3 className="text-lg font-medium mb-2 text-[var(--color-bharat-connect)]">
               Payment Milestone
             </h3>
             <div className="grid grid-cols-2 gap-4">
@@ -565,7 +488,7 @@ const PODetails = () => {
 
           {/* Shipping Terms */}
           <div className="">
-            <h3 className=" text-lg font-medium mb-2 text-[var(--color-bharat-connect)]">
+            <h3 className="text-lg font-medium mb-2 text-[var(--color-bharat-connect)]">
               Shipping Terms
             </h3>
             <div className="grid grid-cols-2 gap-4">
@@ -592,7 +515,7 @@ const PODetails = () => {
 
           {/* Contract Reference Details */}
           <div className="">
-            <h3 className=" text-lg font-medium mb-2 text-[var(--color-bharat-connect)]">
+            <h3 className="text-lg font-medium mb-2 text-[var(--color-bharat-connect)]">
               Contract Reference Details
             </h3>
             <div className="grid grid-cols-2 gap-4">
@@ -634,6 +557,7 @@ const PODetails = () => {
               </div>
             </div>
           </div>
+
           {/* Total Purchase Order Value */}
           <div className="mt-4 pt-4">
             <div className="">
