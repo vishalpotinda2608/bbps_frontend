@@ -23,6 +23,7 @@ import {
 import { Input } from "../ui/input";
 import { updateErrorDetails } from "@/store/slices/errorSlice";
 import searchService from "@/services/api/searchSupplierService";
+import { format } from "date-fns";
 
 const ReviewPO = ({
   activeStep,
@@ -607,29 +608,46 @@ const ReviewPO = ({
         </div>
       </div>
 
-      {/* Payment Milestone */}
+      {/* Payment Milestones */}
       <div>
         <h3 className="text-lg font-medium mb-2 text-[var(--color-bharat-connect)]">
-          Payment Milestone
+          Payment Milestones
         </h3>
-        <div className="grid grid-cols-2 gap-4">
-          <div>
-            <p className="text-sm text-gray-600">Payment Date</p>
-            <p className="font-medium">
-              {purchaseInfo.paymentMilestones[0]?.milestoneDate || "-"}
-            </p>
+        {purchaseInfo.paymentMilestones.length > 0 ? (
+          purchaseInfo.paymentMilestones.map((milestone, index) => (
+            <div key={index}>
+              <h3>Payment Milestone {index+1}</h3>
+              <div className="grid grid-cols-2 gap-4 mb-4">
+                <div>
+                  <p className="text-sm text-gray-600">Payment Date</p>
+                  <p className="font-medium">
+                    {milestone.milestoneDate || "-"}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-sm text-gray-600">Due Amount</p>
+                  <p className="font-medium">
+                    ₹{" "}
+                    {milestone.dueAmount
+                      ? Number(milestone.dueAmount).toFixed(2)
+                      : "0.00"}
+                  </p>
+                </div>
+              </div>
+            </div>
+          ))
+        ) : (
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <p className="text-sm text-gray-600">Payment Date</p>
+              <p className="font-medium">-</p>
+            </div>
+            <div>
+              <p className="text-sm text-gray-600">Due Amount</p>
+              <p className="font-medium">₹ 0.00</p>
+            </div>
           </div>
-          <div>
-            <p className="text-sm text-gray-600">Due Amount</p>
-            <p className="font-medium">
-              ₹ {purchaseInfo.paymentMilestones[0]?.dueAmount || "0.00"}
-            </p>
-          </div>
-          {/* <div>
-            <p className="text-sm text-gray-600">Units</p>
-            <p className="font-medium">{purchaseInfo.paymentUnits || "-"}</p>
-          </div> */}
-        </div>
+        )}
       </div>
 
       {/* Shipping Terms */}

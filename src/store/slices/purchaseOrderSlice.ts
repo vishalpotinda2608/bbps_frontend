@@ -413,32 +413,13 @@ const purchaseOrderSlice = createSlice({
     },
 
     updateOtherDetails: (state, action) => {
-      const obj = {
-        termDescription: "",
-        taxDescription: "",
-        paymentAmount: "",
-        dueAmount: "",
-        shippingDescription: "",
-        bearingParty: "",
-        charges: "",
-        receiptAdviceNo: "",
-        batchReferenceNo: "",
-        contractRefNo: "",
-        otherRefNo: "",
-        projectReferenceNo: "",
-      };
+      console.log(action.payload);
 
       state.purchaseOrder.poInfos[0].detailType =
         action.payload.termDescription;
       state.purchaseOrder.poInfos[0].detailValue =
         action.payload.taxDescription;
-
-      state.purchaseOrder.paymentMilestones[0].milestoneDate = action.payload
-        .paymentDate
-        ? new Date(action.payload.paymentDate).toISOString().substring(0, 10)
-        : "";
-      state.purchaseOrder.paymentMilestones[0].dueAmount =
-        action.payload.dueAmount;
+      state.purchaseOrder.paymentMilestones = action.payload.paymentMilestones;
 
       state.purchaseOrder.shippingTermsDetails.terms =
         action.payload.shippingDescription;
@@ -462,6 +443,7 @@ const purchaseOrderSlice = createSlice({
         action.payload.otherRefNo;
       state.purchaseOrder.contractReferenceDetails[0].projectReferenceNo =
         action.payload.projectReferenceNo;
+
     },
 
     patchPurchaseDetails: (state, action) => {
@@ -511,8 +493,10 @@ const purchaseOrderSlice = createSlice({
         placeOfSupply: "India",
         address: {
           type: action.payload?.pan.businesses[0].addresses?.addressType,
-          addressLine1: action.payload?.pan.businesses[0].addresses?.addressLine1,
-          addressLine2: action.payload?.pan.businesses[0].addresses?.addressLine2,
+          addressLine1:
+            action.payload?.pan.businesses[0].addresses?.addressLine1,
+          addressLine2:
+            action.payload?.pan.businesses[0].addresses?.addressLine2,
           city: action.payload?.pan.businesses[0].addresses?.city,
           state: action.payload?.pan.businesses[0].addresses?.state,
           country: action.payload?.pan.businesses[0].addresses?.country,
