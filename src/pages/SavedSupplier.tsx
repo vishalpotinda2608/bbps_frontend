@@ -90,8 +90,8 @@ const SavedSupplier = () => {
           setHasMoreSaved(supplierList.length === PAGE_SIZE);
           setSavedPage(page);
         } else {
-          setInvitedSuppliers((prev) =>
-            page === 0 ? supplierList : [...prev, ...supplierList]
+          setInvitedSuppliers((prev) =>[]
+            // page === 0 ? supplierList : [...prev, ...supplierList]
           );
           setHasMoreInvited(supplierList.length === PAGE_SIZE);
           setInvitedPage(page);
