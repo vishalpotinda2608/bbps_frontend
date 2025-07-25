@@ -47,6 +47,7 @@ const ReviewPO = ({
     (state) => state.purchaseOrder.purchaseOrder
   );
   const isEdit = useAppSelector((state) => state.purchaseOrder.isEdit);
+  const [finalAmount, setFinalAmount] = useState(0)
 
   const sumOfOtherAmount = (item: any) => {
     const excludeTypes = ["DISCOUNT", "PRETAXVAL"];
@@ -71,10 +72,12 @@ const ReviewPO = ({
     const otherTaxAmount = parseFloat(item.otherTaxes[0]?.amount || "0");
 
     const baseAmount =
-      parseFloat(item.totalAmt || "0") + totalTax + preTax + otherTaxAmount;
+       totalTax + preTax + otherTaxAmount;
     const discountAmount = (discount / 100) * baseAmount;
     return (baseAmount - discountAmount).toFixed(2);
   };
+
+
 
   const calculateTotalPOValue = () => {
     if (!purchaseInfo.itemLists || purchaseInfo.itemLists.length === 0) {
@@ -82,7 +85,8 @@ const ReviewPO = ({
     }
 
     const total = purchaseInfo.itemLists.reduce((sum: number, item: any) => {
-      const itemTotal = parseFloat(sumOfOtherAmount(item));
+      const itemTotal = parseFloat(sumOfOtherAmount(item))+parseFloat(item.totalAmt);
+      console.log(itemTotal,item.totalAmt)
       return sum + (isNaN(itemTotal) ? 0 : itemTotal);
     }, 0);
 
