@@ -77,7 +77,8 @@ const SavedSupplier = () => {
         const response = await searchService.getMappedSuppliers(
           "B2B-TECH-AJO-SO-250613-363",
           page,
-          PAGE_SIZE
+          PAGE_SIZE,
+          tab
         );
         console.log("API Response:", response);
         const supplierList = response.data.responseList;

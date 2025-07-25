@@ -63,10 +63,12 @@ const searchService = {
   getMappedSuppliers: async (
     buyerId: string,
     page: number = 0,
-    size: number = 1
+    size: number = 10,
+    tab:string='saved'
   ) => {
+    const params=tab==='saved' ? `${buyerId}&page=${page}&size=${size}` : `${buyerId}&entityStatus=INACTIVE&page=${page}&size=${size}`
     const response = await httpClient.get(
-      SERACH_ENDPOINTS.mappedList + `${buyerId}&page=${page}&size=${size}`
+      SERACH_ENDPOINTS.mappedList + params
     );
     return response.data;
 

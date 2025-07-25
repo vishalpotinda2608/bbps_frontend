@@ -73,8 +73,8 @@ const PageLayout: React.FC<PageLayoutProps> = ({
         <div
           className="flex items-center px-4 py-3 justify-between fixed top-0 left-0 w-full bg-gradient-to-b from-blue-100 to-blue-300 z-30"
           style={{
-            height: 58,
-            marginTop:-1
+            height: 60,
+            marginTop:-3
           }}
         >
           {/* <ValidationErrorModal
@@ -98,7 +98,7 @@ const PageLayout: React.FC<PageLayoutProps> = ({
         </div>
       )}
       {/* Spacer to prevent content under header */}
-      {isHeader && <div style={{ height: 56 }} />}
+      {isHeader && <div style={{ height: 57 }} />}
       {/* Page content */}
       <div className="flex-1">{children}</div>
       {isBottom && <BottomNav />}

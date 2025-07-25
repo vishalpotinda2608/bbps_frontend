@@ -122,9 +122,10 @@ const ReviewPO = ({
     const getSupplierList = async () => {
       // const buyerId=buyerDeails.pan.businesses[0].b2bId;
       const buyerId = "B2B-TECH-AJO-SO-250613-363";
-      const response= await searchService.getMappedSuppliers(buyerId, 0, 10);
-      console.log(response.data.responseList)
-      response.statusCode==200 && setFilteredSuppliers(response.data.responseList)
+      const response = await searchService.getMappedSuppliers(buyerId, 0, 10);
+      console.log(response.data.responseList);
+      response.statusCode == 200 &&
+        setFilteredSuppliers(response.data.responseList);
     };
 
     return (
@@ -162,7 +163,6 @@ const ReviewPO = ({
                   onClick={() => {
                     setSelected(index);
                     setSupplierDetails(supplier);
-
                   }}
                   className={`p-3 cursor-pointer border rounded-lg transition-all ${
                     index === selected
@@ -171,39 +171,33 @@ const ReviewPO = ({
                   }`}
                 >
                   <div>
-                    <p className="font-medium text-gray-800">
-                      {supplier.name}
-                    </p>
-                    <p className="text-sm text-gray-500">
-                      {supplier.alias}
-                    </p>
+                    <p className="font-medium text-gray-800">{supplier.name}</p>
+                    <p className="text-sm text-gray-500">{supplier.alias}</p>
                   </div>
                   <div className="flex items-center justify-between">
                     <p className="font-medium text-gray-800">
                       {supplier.state}
                     </p>
-                    <p className="text-sm text-gray-500">
-                      {supplier.pincode}
-                    </p>
+                    <p className="text-sm text-gray-500">{supplier.pincode}</p>
                   </div>
                   <div className="flex items-center justify-between">
-                    <p>📞 {supplier.contactNumber || ''}</p>
-                    <p>📧 {supplier.emailId || ''}</p>
+                    <p>📞 {supplier.contactNumber || ""}</p>
+                    <p>📧 {supplier.emailId || ""}</p>
                   </div>
                 </div>
               ))
             )}
           </div>
-          <div className="flex justify-end mt-4">
+          <div className="flex z-4 p-4 mt-4 gap-4 fixed bottom-0 self-end bg-white border border-white justify-center w-[95%]">
             <Button
               disabled={!supplierDetails}
               variant="outline"
-              className="border-[#09A0DC] text-[#09A0DC] hover:bg-blue-50"
+              className="bg-[#09A0DC] text-white hover:bg-[#09A0DC]/90 rounded-[12px] h-12 w-full"
               onClick={() => {
                 setIsSheetOpen(false);
                 setIsSheetPOOpen(true);
                 dispatch(updateSupplierDetails(supplierDetails));
-                dispatch(updateBuyerDeails(buyerDeails))
+                dispatch(updateBuyerDeails(buyerDeails));
               }}
             >
               Continue

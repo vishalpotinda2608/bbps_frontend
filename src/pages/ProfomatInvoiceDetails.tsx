@@ -38,7 +38,6 @@ import proformaInvoiceService from "@/services/api/proformaService";
 import { updateErrorDetails } from "@/store/slices/errorSlice";
 // Mock invoice data with complete information
 
-
 const ProformaInvoiceDetails = () => {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
@@ -63,7 +62,12 @@ const ProformaInvoiceDetails = () => {
 
   // Helper to get nested safely
   const get = (obj, path, fallback = "N/A") => {
-    return path.reduce((acc, key) => (acc && acc[key] !== undefined ? acc[key] : null), obj) ?? fallback;
+    return (
+      path.reduce(
+        (acc, key) => (acc && acc[key] !== undefined ? acc[key] : null),
+        obj
+      ) ?? fallback
+    );
   };
 
   const handleConfirmInvoice = (status) => {
@@ -75,12 +79,12 @@ const ProformaInvoiceDetails = () => {
     console.log(invoice);
     const payload: ConfirmInvoice = {
       invoiceConfirmationP: {
-        objectId: invoice.invoiceId, 
+        objectId: invoice.invoiceId,
         buyerResponse: actionStatus,
         buyerRemarks: buyerRemarks,
         statusTransition: {
-          fromStatus:invoice.proformaInvoice.statusTransition.currentStatus,
-          toStatus: invoice.proformaInvoice.statusTransition.newStatus
+          fromStatus: invoice.proformaInvoice.statusTransition.currentStatus,
+          toStatus: invoice.proformaInvoice.statusTransition.newStatus,
         },
       },
       b2bIds: {
@@ -89,7 +93,7 @@ const ProformaInvoiceDetails = () => {
       },
     };
     const response = await proformaInvoiceService.confirmInvoice(payload);
-    console.log(response)
+    console.log(response);
 
     if (response.statusCode === 201) {
       dispatch(
@@ -100,12 +104,14 @@ const ProformaInvoiceDetails = () => {
         })
       );
     } else {
-      console.log(response.message)
-      dispatch(updateErrorDetails({
-        title: "Failed",
-        displayError: response.message,
-        success: false,
-      }));
+      console.log(response.message);
+      dispatch(
+        updateErrorDetails({
+          title: "Failed",
+          displayError: response.message,
+          success: false,
+        })
+      );
     }
     setIsSheetOpen(false);
   };
@@ -113,7 +119,7 @@ const ProformaInvoiceDetails = () => {
   const handleCancel = () => {
     setIsSheetOpen(false);
   };
- 
+
   return (
     <PageLayout onBack={() => navigate(-1)} isBottom={false} title="Invoice">
       {invoice && (
@@ -133,13 +139,20 @@ const ProformaInvoiceDetails = () => {
                   <div>
                     <p className="text-gray-500 text-sm">Invoice Number</p>
                     <p className="font-medium">
-                      {get(invoice, ["proformaInvoice", "supplierInvoiceNumber"])}
+                      {get(invoice, [
+                        "proformaInvoice",
+                        "supplierInvoiceNumber",
+                      ])}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Version</p>
                     <p className="font-medium">
-                      {get(invoice, ["proformaInvoice", "objectVersion", "currentVersion"])}
+                      {get(invoice, [
+                        "proformaInvoice",
+                        "objectVersion",
+                        "currentVersion",
+                      ])}
                     </p>
                   </div>
                   <div>
@@ -147,7 +160,11 @@ const ProformaInvoiceDetails = () => {
                     <div className="flex items-center">
                       <div className="w-3 h-3 rounded-full bg-blue-500 mr-1"></div>
                       <span className="text-blue-500 text-sm">
-                        {get(invoice, ["proformaInvoice", "statusTransition", "newStatus"])}
+                        {get(invoice, [
+                          "proformaInvoice",
+                          "statusTransition",
+                          "newStatus",
+                        ])}
                       </span>
                     </div>
                   </div>
@@ -160,47 +177,77 @@ const ProformaInvoiceDetails = () => {
                   <div>
                     <p className="text-gray-500 text-sm">Start Date</p>
                     <p className="font-medium">
-                      {get(invoice, ["proformaInvoice", "invoiceReferenceDetails", "startDate"])}
+                      {get(invoice, [
+                        "proformaInvoice",
+                        "invoiceReferenceDetails",
+                        "startDate",
+                      ])}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">End Date</p>
                     <p className="font-medium">
-                      {get(invoice, ["proformaInvoice", "invoiceReferenceDetails", "endDate"])}
+                      {get(invoice, [
+                        "proformaInvoice",
+                        "invoiceReferenceDetails",
+                        "endDate",
+                      ])}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Tax Scheme</p>
                     <p className="font-medium">
-                      {get(invoice, ["proformaInvoice", "transactionDetails", "taxScheme"])}
+                      {get(invoice, [
+                        "proformaInvoice",
+                        "transactionDetails",
+                        "taxScheme",
+                      ])}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Supply Type</p>
                     <p className="font-medium">
-                      {get(invoice, ["proformaInvoice", "transactionDetails", "supplyType"])}
+                      {get(invoice, [
+                        "proformaInvoice",
+                        "transactionDetails",
+                        "supplyType",
+                      ])}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Tax Liability</p>
                     <p className="font-medium">
-                      {get(invoice, ["proformaInvoice", "transactionDetails", "reverseChargeTax"])}
+                      {get(invoice, [
+                        "proformaInvoice",
+                        "transactionDetails",
+                        "reverseChargeTax",
+                      ])}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">E-Commerce GSTIN</p>
                     <p className="font-medium">
-                      {get(invoice, ["proformaInvoice", "transactionDetails", "ecommerceGstin"])}
+                      {get(invoice, [
+                        "proformaInvoice",
+                        "transactionDetails",
+                        "ecommerceGstin",
+                      ])}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">IGST Chargeable</p>
                     <p className="font-medium">
-                      {get(invoice, ["proformaInvoice", "transactionDetails", "igstChargable"])}
+                      {get(invoice, [
+                        "proformaInvoice",
+                        "transactionDetails",
+                        "igstChargable",
+                      ])}
                     </p>
                   </div>
                   <div>
-                    <p className="text-gray-500 text-sm">Product/Service classification</p>
+                    <p className="text-gray-500 text-sm">
+                      Product/Service classification
+                    </p>
                     <p className="font-medium">{"YES"}</p>
                   </div>
                 </div>
@@ -217,23 +264,46 @@ const ProformaInvoiceDetails = () => {
                 </span>
               </AccordionTrigger>
               <AccordionContent className="px-4 pb-4">
-                {get(invoice, ["proformaInvoice", "invoiceReferenceDetails"]) ? (
+                {get(invoice, [
+                  "proformaInvoice",
+                  "invoiceReferenceDetails",
+                ]) ? (
                   <div className="grid grid-cols-3 gap-y-4">
                     <div>
                       <p className="text-gray-500 text-sm">Remarks</p>
-                      <p className="font-medium">{get(invoice, ["proformaInvoice", "invoiceReferenceDetails", "remarks"])}</p>
+                      <p className="font-medium">
+                        {get(invoice, [
+                          "proformaInvoice",
+                          "invoiceReferenceDetails",
+                          "remarks",
+                        ])}
+                      </p>
                     </div>
                     <div>
                       <p className="text-gray-500 text-sm">Start Date</p>
-                      <p className="font-medium">{get(invoice, ["proformaInvoice", "invoiceReferenceDetails", "startDate"])}</p>
+                      <p className="font-medium">
+                        {get(invoice, [
+                          "proformaInvoice",
+                          "invoiceReferenceDetails",
+                          "startDate",
+                        ])}
+                      </p>
                     </div>
                     <div>
                       <p className="text-gray-500 text-sm">End Date</p>
-                      <p className="font-medium">{get(invoice, ["proformaInvoice", "invoiceReferenceDetails", "endDate"])}</p>
+                      <p className="font-medium">
+                        {get(invoice, [
+                          "proformaInvoice",
+                          "invoiceReferenceDetails",
+                          "endDate",
+                        ])}
+                      </p>
                     </div>
                   </div>
                 ) : (
-                  <p className="text-gray-500 text-sm">No invoice reference details available</p>
+                  <p className="text-gray-500 text-sm">
+                    No invoice reference details available
+                  </p>
                 )}
               </AccordionContent>
             </AccordionItem>
@@ -252,7 +322,11 @@ const ProformaInvoiceDetails = () => {
                   <div>
                     <p className="text-gray-500 text-sm">Invoice Number</p>
                     <p className="font-medium">
-                      {get(invoice, ["precedingInvoiceDetails", "0", "invoiceNumber"])}
+                      {get(invoice, [
+                        "precedingInvoiceDetails",
+                        "0",
+                        "invoiceNumber",
+                      ])}
                     </p>
                   </div>
                   <div>
@@ -266,7 +340,11 @@ const ProformaInvoiceDetails = () => {
                       Other Reference Details
                     </p>
                     <p className="font-medium">
-                      {get(invoice, ["precedingInvoiceDetails", "0", "otherReferenceNo"])}
+                      {get(invoice, [
+                        "precedingInvoiceDetails",
+                        "0",
+                        "otherReferenceNo",
+                      ])}
                     </p>
                   </div>
                 </div>
@@ -287,15 +365,29 @@ const ProformaInvoiceDetails = () => {
                   <div className="grid grid-cols-3 gap-y-4">
                     <div>
                       <p className="text-gray-500 text-sm">PO ID</p>
-                      <p className="font-medium">{get(invoice, ["proformaInvoice", "poDetail", "poObjId"])}</p>
+                      <p className="font-medium">
+                        {get(invoice, [
+                          "proformaInvoice",
+                          "poDetail",
+                          "poObjId",
+                        ])}
+                      </p>
                     </div>
                     <div>
                       <p className="text-gray-500 text-sm">Date</p>
-                      <p className="font-medium">{get(invoice, ["proformaInvoice", "poDetail", "poDate"])}</p>
+                      <p className="font-medium">
+                        {get(invoice, [
+                          "proformaInvoice",
+                          "poDetail",
+                          "poDate",
+                        ])}
+                      </p>
                     </div>
                   </div>
                 ) : (
-                  <p className="text-gray-500 text-sm">No purchase order details available</p>
+                  <p className="text-gray-500 text-sm">
+                    No purchase order details available
+                  </p>
                 )}
               </AccordionContent>
             </AccordionItem>
@@ -315,19 +407,31 @@ const ProformaInvoiceDetails = () => {
                     <div>
                       <p className="text-gray-500 text-sm">B2B ID</p>
                       <p className="font-medium">
-                        {get(invoice, ["proformaInvoice", "supplierDetails", "b2bId"])}
+                        {get(invoice, [
+                          "proformaInvoice",
+                          "supplierDetails",
+                          "b2bId",
+                        ])}
                       </p>
                     </div>
                     <div>
                       <p className="text-gray-500 text-sm">GSTIN</p>
                       <p className="font-medium">
-                        {get(invoice, ["proformaInvoice", "supplierDetails", "gstin"])}
+                        {get(invoice, [
+                          "proformaInvoice",
+                          "supplierDetails",
+                          "gstin",
+                        ])}
                       </p>
                     </div>
                     <div>
                       <p className="text-gray-500 text-sm">Legal Name</p>
                       <p className="font-medium">
-                        {get(invoice, ["proformaInvoice", "supplierDetails", "legalName"])}
+                        {get(invoice, [
+                          "proformaInvoice",
+                          "supplierDetails",
+                          "legalName",
+                        ])}
                       </p>
                     </div>
                   </div>
@@ -337,43 +441,78 @@ const ProformaInvoiceDetails = () => {
                       <div>
                         <p className="text-gray-500 text-sm">Address Type</p>
                         <p className="font-medium">
-                          {get(invoice, ["proformaInvoice", "supplierDetails", "address", "type"])}
+                          {get(invoice, [
+                            "proformaInvoice",
+                            "supplierDetails",
+                            "address",
+                            "type",
+                          ])}
                         </p>
                       </div>
                       <div>
                         <p className="text-gray-500 text-sm">Address Line 1</p>
                         <p className="font-medium">
-                          {get(invoice, ["proformaInvoice", "supplierDetails", "address", "addressLine1"])}
+                          {get(invoice, [
+                            "proformaInvoice",
+                            "supplierDetails",
+                            "address",
+                            "addressLine1",
+                          ])}
                         </p>
                       </div>
                       <div>
                         <p className="text-gray-500 text-sm">Address Line 2</p>
                         <p className="font-medium">
-                          {get(invoice, ["proformaInvoice", "supplierDetails", "address", "addressLine2"])}
+                          {get(invoice, [
+                            "proformaInvoice",
+                            "supplierDetails",
+                            "address",
+                            "addressLine2",
+                          ])}
                         </p>
                       </div>
                       <div>
                         <p className="text-gray-500 text-sm">State</p>
                         <p className="font-medium">
-                          {get(invoice, ["proformaInvoice", "supplierDetails", "address", "state"])}
+                          {get(invoice, [
+                            "proformaInvoice",
+                            "supplierDetails",
+                            "address",
+                            "state",
+                          ])}
                         </p>
                       </div>
                       <div>
                         <p className="text-gray-500 text-sm">Country</p>
                         <p className="font-medium">
-                          {get(invoice, ["proformaInvoice", "supplierDetails", "address", "country"])}
+                          {get(invoice, [
+                            "proformaInvoice",
+                            "supplierDetails",
+                            "address",
+                            "country",
+                          ])}
                         </p>
                       </div>
                       <div>
                         <p className="text-gray-500 text-sm">City</p>
                         <p className="font-medium">
-                          {get(invoice, ["proformaInvoice", "supplierDetails", "address", "city"])}
+                          {get(invoice, [
+                            "proformaInvoice",
+                            "supplierDetails",
+                            "address",
+                            "city",
+                          ])}
                         </p>
                       </div>
                       <div>
                         <p className="text-gray-500 text-sm">Pin Code</p>
                         <p className="font-medium">
-                          {get(invoice, ["proformaInvoice", "supplierDetails", "address", "pincode"])}
+                          {get(invoice, [
+                            "proformaInvoice",
+                            "supplierDetails",
+                            "address",
+                            "pincode",
+                          ])}
                         </p>
                       </div>
                     </div>
@@ -384,44 +523,76 @@ const ProformaInvoiceDetails = () => {
                       <div>
                         <p className="text-gray-500 text-sm">Mobile No</p>
                         <p className="font-medium">
-                          {get(invoice, ["proformaInvoice", "supplierDetails", "contactNumber", "phoneNumber"])}
+                          {get(invoice, [
+                            "proformaInvoice",
+                            "supplierDetails",
+                            "contactNumber",
+                            "phoneNumber",
+                          ])}
                         </p>
                       </div>
                       <div>
                         <p className="text-gray-500 text-sm">Email</p>
                         <p className="font-medium">
-                          {get(invoice, ["proformaInvoice", "supplierDetails", "email"])}
+                          {get(invoice, [
+                            "proformaInvoice",
+                            "supplierDetails",
+                            "email",
+                          ])}
                         </p>
                       </div>
                     </div>
                   </div>
                   {/* Bank Account Details may be null */}
-                  {get(invoice, ["proformaInvoice", "supplierBankAccountDetails"]) && (
+                  {get(invoice, [
+                    "proformaInvoice",
+                    "supplierBankAccountDetails",
+                  ]) && (
                     <div>
                       <h4 className="font-medium mb-2">Bank Account Details</h4>
                       <div className="grid grid-cols-3 gap-y-4">
                         <div>
-                          <p className="text-gray-500 text-sm">Account Number</p>
+                          <p className="text-gray-500 text-sm">
+                            Account Number
+                          </p>
                           <p className="font-medium">
-                            {get(invoice, ["proformaInvoice", "supplierBankAccountDetails", "accountNumber"])}
+                            {get(invoice, [
+                              "proformaInvoice",
+                              "supplierBankAccountDetails",
+                              "accountNumber",
+                            ])}
                           </p>
                         </div>
                         <div>
                           <p className="text-gray-500 text-sm">IFSC</p>
                           <p className="font-medium">
-                            {get(invoice, ["proformaInvoice", "supplierBankAccountDetails", "ifsc"])}
+                            {get(invoice, [
+                              "proformaInvoice",
+                              "supplierBankAccountDetails",
+                              "ifsc",
+                            ])}
                           </p>
                         </div>
                         <div>
-                          <p className="text-gray-500 text-sm">Beneficiary Name</p>
+                          <p className="text-gray-500 text-sm">
+                            Beneficiary Name
+                          </p>
                           <p className="font-medium">
-                            {get(invoice, ["proformaInvoice", "supplierBankAccountDetails", "beneficiaryName"])}
+                            {get(invoice, [
+                              "proformaInvoice",
+                              "supplierBankAccountDetails",
+                              "beneficiaryName",
+                            ])}
                           </p>
                         </div>
                         <div>
                           <p className="text-gray-500 text-sm">Nick Name</p>
                           <p className="font-medium">
-                            {get(invoice, ["proformaInvoice", "supplierBankAccountDetails", "nickName"])}
+                            {get(invoice, [
+                              "proformaInvoice",
+                              "supplierBankAccountDetails",
+                              "nickName",
+                            ])}
                           </p>
                         </div>
                       </div>
@@ -445,14 +616,17 @@ const ProformaInvoiceDetails = () => {
                 </span>
               </AccordionTrigger>
               <AccordionContent className="px-4 pb-4">
-                {Array.isArray(invoice.proformaInvoice?.itemListPS) && invoice.proformaInvoice.itemListPS.length > 0 ? (
+                {Array.isArray(invoice.proformaInvoice?.itemListPS) &&
+                invoice.proformaInvoice.itemListPS.length > 0 ? (
                   invoice.proformaInvoice.itemListPS.map((item, index) => {
                     const isOpen = openIndex === index;
                     return (
                       <Collapsible
                         key={index}
                         open={isOpen}
-                        onOpenChange={(open) => setOpenIndex(open ? index : null)}
+                        onOpenChange={(open) =>
+                          setOpenIndex(open ? index : null)
+                        }
                       >
                         <CollapsibleTrigger className="w-full px-4 py-2 bg-gray-100 border rounded text-left font-medium">
                           <div className="flex w-full justify-between items-center gap-2">
@@ -757,7 +931,7 @@ const ProformaInvoiceDetails = () => {
                                   Sum of Other Amount
                                 </p>
                                 <p className="font-medium text-lg pt-2 rounded-[5px] p-1 bg-[var(--color-bg-bharat-connect)]">
-                                  {'0'}
+                                  {"0"}
                                 </p>
                               </div>
                             </div>
@@ -767,12 +941,12 @@ const ProformaInvoiceDetails = () => {
                     );
                   })
                 ) : (
-                  <p className="text-gray-500 text-sm">No item details available</p>
+                  <p className="text-gray-500 text-sm">
+                    No item details available
+                  </p>
                 )}
               </AccordionContent>
             </AccordionItem>
-
-           
 
             <AccordionItem
               value="advance-payment"
@@ -788,43 +962,101 @@ const ProformaInvoiceDetails = () => {
                   <div className="grid grid-cols-3 gap-y-4">
                     <div>
                       <p className="text-gray-500 text-sm">Payee Name</p>
-                      <p className="font-medium">{get(invoice, ["proformaInvoice", "advancePaymentDetails", "payeeName"])}</p>
+                      <p className="font-medium">
+                        {get(invoice, [
+                          "proformaInvoice",
+                          "advancePaymentDetails",
+                          "payeeName",
+                        ])}
+                      </p>
                     </div>
                     <div>
                       <p className="text-gray-500 text-sm">Mode of Payment</p>
-                      <p className="font-medium">{get(invoice, ["proformaInvoice", "advancePaymentDetails", "mode"])}</p>
+                      <p className="font-medium">
+                        {get(invoice, [
+                          "proformaInvoice",
+                          "advancePaymentDetails",
+                          "mode",
+                        ])}
+                      </p>
                     </div>
                     <div>
                       <p className="text-gray-500 text-sm">Payment Terms</p>
-                      <p className="font-medium">{get(invoice, ["proformaInvoice", "advancePaymentDetails", "paymentTerms"])}</p>
+                      <p className="font-medium">
+                        {get(invoice, [
+                          "proformaInvoice",
+                          "advancePaymentDetails",
+                          "paymentTerms",
+                        ])}
+                      </p>
                     </div>
                     <div>
-                      <p className="text-gray-500 text-sm">Payment Instruction</p>
-                      <p className="font-medium">{get(invoice, ["proformaInvoice", "advancePaymentDetails", "paymentInstruction"])}</p>
+                      <p className="text-gray-500 text-sm">
+                        Payment Instruction
+                      </p>
+                      <p className="font-medium">
+                        {get(invoice, [
+                          "proformaInvoice",
+                          "advancePaymentDetails",
+                          "paymentInstruction",
+                        ])}
+                      </p>
                     </div>
                     <div>
                       <p className="text-gray-500 text-sm">Payment Transfer</p>
-                      <p className="font-medium">{get(invoice, ["proformaInvoice", "advancePaymentDetails", "creditTransfer"])}</p>
+                      <p className="font-medium">
+                        {get(invoice, [
+                          "proformaInvoice",
+                          "advancePaymentDetails",
+                          "creditTransfer",
+                        ])}
+                      </p>
                     </div>
                     <div>
                       <p className="text-gray-500 text-sm">Direct Debit</p>
-                      <p className="font-medium">{get(invoice, ["proformaInvoice", "advancePaymentDetails", "directDebit"])}</p>
+                      <p className="font-medium">
+                        {get(invoice, [
+                          "proformaInvoice",
+                          "advancePaymentDetails",
+                          "directDebit",
+                        ])}
+                      </p>
                     </div>
                     <div>
                       <p className="text-gray-500 text-sm">Credit Days</p>
-                      <p className="font-medium">{get(invoice, ["proformaInvoice", "advancePaymentDetails", "creditDays"])}</p>
+                      <p className="font-medium">
+                        {get(invoice, [
+                          "proformaInvoice",
+                          "advancePaymentDetails",
+                          "creditDays",
+                        ])}
+                      </p>
                     </div>
                     <div>
                       <p className="text-gray-500 text-sm">Paid Amount</p>
-                      <p className="font-medium">{get(invoice, ["proformaInvoice", "advancePaymentDetails", "paidAmount"])}</p>
+                      <p className="font-medium">
+                        {get(invoice, [
+                          "proformaInvoice",
+                          "advancePaymentDetails",
+                          "paidAmount",
+                        ])}
+                      </p>
                     </div>
                     <div>
                       <p className="text-gray-500 text-sm">Amount Due</p>
-                      <p className="font-medium">{get(invoice, ["proformaInvoice", "advancePaymentDetails", "pendingDueAmount"])}</p>
+                      <p className="font-medium">
+                        {get(invoice, [
+                          "proformaInvoice",
+                          "advancePaymentDetails",
+                          "pendingDueAmount",
+                        ])}
+                      </p>
                     </div>
                   </div>
                 ) : (
-                  <p className="text-gray-500 text-sm">No advance payment details available</p>
+                  <p className="text-gray-500 text-sm">
+                    No advance payment details available
+                  </p>
                 )}
               </AccordionContent>
             </AccordionItem>
@@ -839,12 +1071,24 @@ const ProformaInvoiceDetails = () => {
                 </span>
               </AccordionTrigger>
               <AccordionContent className="px-4 pb-4">
-                {get(invoice, ["proformaInvoice", "contractReferenceDetail"]) && get(invoice, ["proformaInvoice", "contractReferenceDetail", "0"]) ? (
+                {get(invoice, ["proformaInvoice", "contractReferenceDetail"]) &&
+                get(invoice, [
+                  "proformaInvoice",
+                  "contractReferenceDetail",
+                  "0",
+                ]) ? (
                   <div className="grid grid-cols-3 gap-y-4">
                     <div>
-                      <p className="text-gray-500 text-sm">Receipt Advice No.</p>
+                      <p className="text-gray-500 text-sm">
+                        Receipt Advice No.
+                      </p>
                       <p className="font-medium">
-                        {get(invoice, ["proformaInvoice", "contractReferenceDetail", "0", "receiptAdviceNo"])}
+                        {get(invoice, [
+                          "proformaInvoice",
+                          "contractReferenceDetail",
+                          "0",
+                          "receiptAdviceNo",
+                        ])}
                       </p>
                     </div>
                     <div>
@@ -852,7 +1096,12 @@ const ProformaInvoiceDetails = () => {
                         Contract Reference Date
                       </p>
                       <p className="font-medium">
-                        {get(invoice, ["proformaInvoice", "contractReferenceDetail", "0", "receiptAdviceDate"])}
+                        {get(invoice, [
+                          "proformaInvoice",
+                          "contractReferenceDetail",
+                          "0",
+                          "receiptAdviceDate",
+                        ])}
                       </p>
                     </div>
                     <div>
@@ -860,7 +1109,12 @@ const ProformaInvoiceDetails = () => {
                         Batch Reference Number
                       </p>
                       <p className="font-medium">
-                        {get(invoice, ["proformaInvoice", "contractReferenceDetail", "0", "batchReferenceNo"])}
+                        {get(invoice, [
+                          "proformaInvoice",
+                          "contractReferenceDetail",
+                          "0",
+                          "batchReferenceNo",
+                        ])}
                       </p>
                     </div>
                     <div>
@@ -868,13 +1122,25 @@ const ProformaInvoiceDetails = () => {
                         Contract Reference No.
                       </p>
                       <p className="font-medium">
-                        {get(invoice, ["proformaInvoice", "contractReferenceDetail", "0", "contractReferenceNo"])}
+                        {get(invoice, [
+                          "proformaInvoice",
+                          "contractReferenceDetail",
+                          "0",
+                          "contractReferenceNo",
+                        ])}
                       </p>
                     </div>
                     <div>
-                      <p className="text-gray-500 text-sm">Other Reference No</p>
+                      <p className="text-gray-500 text-sm">
+                        Other Reference No
+                      </p>
                       <p className="font-medium">
-                        {get(invoice, ["proformaInvoice", "contractReferenceDetail", "0", "extraReferenceNo"])}
+                        {get(invoice, [
+                          "proformaInvoice",
+                          "contractReferenceDetail",
+                          "0",
+                          "extraReferenceNo",
+                        ])}
                       </p>
                     </div>
                     <div>
@@ -882,12 +1148,19 @@ const ProformaInvoiceDetails = () => {
                         Project Reference No.
                       </p>
                       <p className="font-medium">
-                        {get(invoice, ["proformaInvoice", "contractReferenceDetail", "0", "projectReferenceNo"])}
+                        {get(invoice, [
+                          "proformaInvoice",
+                          "contractReferenceDetail",
+                          "0",
+                          "projectReferenceNo",
+                        ])}
                       </p>
                     </div>
                   </div>
                 ) : (
-                  <p className="text-gray-500 text-sm">No contract reference details available</p>
+                  <p className="text-gray-500 text-sm">
+                    No contract reference details available
+                  </p>
                 )}
               </AccordionContent>
             </AccordionItem>
@@ -909,48 +1182,82 @@ const ProformaInvoiceDetails = () => {
                         Shipping Bill Number
                       </p>
                       <p className="font-medium">
-                        {get(invoice, ["proformaInvoice", "exportDetails", "shipBillNo"])}
+                        {get(invoice, [
+                          "proformaInvoice",
+                          "exportDetails",
+                          "shipBillNo",
+                        ])}
                       </p>
                     </div>
                     <div>
-                      <p className="text-gray-500 text-sm">Shipping Bill Date</p>
+                      <p className="text-gray-500 text-sm">
+                        Shipping Bill Date
+                      </p>
                       <p className="font-medium">
-                        {get(invoice, ["proformaInvoice", "exportDetails", "shipBillDate"])}
+                        {get(invoice, [
+                          "proformaInvoice",
+                          "exportDetails",
+                          "shipBillDate",
+                        ])}
                       </p>
                     </div>
                     <div>
                       <p className="text-gray-500 text-sm">
                         Port Code as per GST
                       </p>
-                      <p className="font-medium">{get(invoice, ["proformaInvoice", "exportDetails", "port"])}</p>
+                      <p className="font-medium">
+                        {get(invoice, [
+                          "proformaInvoice",
+                          "exportDetails",
+                          "port",
+                        ])}
+                      </p>
                     </div>
                     <div>
                       <p className="text-gray-500 text-sm">Claiming refund</p>
                       <p className="font-medium">
-                        {get(invoice, ["proformaInvoice", "exportDetails", "refundClaim"])}
+                        {get(invoice, [
+                          "proformaInvoice",
+                          "exportDetails",
+                          "refundClaim",
+                        ])}
                       </p>
                     </div>
                     <div>
                       <p className="text-gray-500 text-sm">Foreign Currency</p>
                       <p className="font-medium">
-                        {get(invoice, ["proformaInvoice", "exportDetails", "foreignCurrency"])}
+                        {get(invoice, [
+                          "proformaInvoice",
+                          "exportDetails",
+                          "foreignCurrency",
+                        ])}
                       </p>
                     </div>
                     <div>
                       <p className="text-gray-500 text-sm">Code of Country</p>
                       <p className="font-medium">
-                        {get(invoice, ["proformaInvoice", "exportDetails", "countryCode"])}
+                        {get(invoice, [
+                          "proformaInvoice",
+                          "exportDetails",
+                          "countryCode",
+                        ])}
                       </p>
                     </div>
                     <div>
                       <p className="text-gray-500 text-sm">Export Duty</p>
                       <p className="font-medium">
-                        {get(invoice, ["proformaInvoice", "exportDetails", "exportDuty"])}
+                        {get(invoice, [
+                          "proformaInvoice",
+                          "exportDetails",
+                          "exportDuty",
+                        ])}
                       </p>
                     </div>
                   </div>
                 ) : (
-                  <p className="text-gray-500 text-sm">No export details available</p>
+                  <p className="text-gray-500 text-sm">
+                    No export details available
+                  </p>
                 )}
               </AccordionContent>
             </AccordionItem>
@@ -970,54 +1277,88 @@ const ProformaInvoiceDetails = () => {
                     <div>
                       <p className="text-gray-500 text-sm">Transaction ID</p>
                       <p className="font-medium">
-                        {get(invoice, ["proformaInvoice", "ewayBillDetail", "transporterId"])}
+                        {get(invoice, [
+                          "proformaInvoice",
+                          "ewayBillDetail",
+                          "transporterId",
+                        ])}
                       </p>
                     </div>
                     <div>
                       <p className="text-gray-500 text-sm">Name</p>
                       <p className="font-medium">
-                        {get(invoice, ["proformaInvoice", "ewayBillDetail", "transporterName"])}
+                        {get(invoice, [
+                          "proformaInvoice",
+                          "ewayBillDetail",
+                          "transporterName",
+                        ])}
                       </p>
                     </div>
                     <div>
                       <p className="text-gray-500 text-sm">Mode</p>
                       <p className="font-medium">
-                        {get(invoice, ["proformaInvoice", "ewayBillDetail", "transportMode"])}
+                        {get(invoice, [
+                          "proformaInvoice",
+                          "ewayBillDetail",
+                          "transportMode",
+                        ])}
                       </p>
                     </div>
                     <div>
                       <p className="text-gray-500 text-sm">Distance</p>
                       <p className="font-medium">
-                        {get(invoice, ["proformaInvoice", "ewayBillDetail", "distance"])}
+                        {get(invoice, [
+                          "proformaInvoice",
+                          "ewayBillDetail",
+                          "distance",
+                        ])}
                       </p>
                     </div>
                     <div>
                       <p className="text-gray-500 text-sm">Document Number</p>
                       <p className="font-medium">
-                        {get(invoice, ["proformaInvoice", "ewayBillDetail", "transportDocumentNo"])}
+                        {get(invoice, [
+                          "proformaInvoice",
+                          "ewayBillDetail",
+                          "transportDocumentNo",
+                        ])}
                       </p>
                     </div>
                     <div>
                       <p className="text-gray-500 text-sm">Document Date</p>
                       <p className="font-medium">
-                        {get(invoice, ["proformaInvoice", "ewayBillDetail", "transportDocumentDate"])}
+                        {get(invoice, [
+                          "proformaInvoice",
+                          "ewayBillDetail",
+                          "transportDocumentDate",
+                        ])}
                       </p>
                     </div>
                     <div>
                       <p className="text-gray-500 text-sm">Vehicle Number</p>
                       <p className="font-medium">
-                        {get(invoice, ["proformaInvoice", "ewayBillDetail", "vehicleNo"])}
+                        {get(invoice, [
+                          "proformaInvoice",
+                          "ewayBillDetail",
+                          "vehicleNo",
+                        ])}
                       </p>
                     </div>
                     <div>
                       <p className="text-gray-500 text-sm">Vehicle Type</p>
                       <p className="font-medium">
-                        {get(invoice, ["proformaInvoice", "ewayBillDetail", "vehicleType"])}
+                        {get(invoice, [
+                          "proformaInvoice",
+                          "ewayBillDetail",
+                          "vehicleType",
+                        ])}
                       </p>
                     </div>
                   </div>
                 ) : (
-                  <p className="text-gray-500 text-sm">No e-way bill details available</p>
+                  <p className="text-gray-500 text-sm">
+                    No e-way bill details available
+                  </p>
                 )}
               </AccordionContent>
             </AccordionItem>
@@ -1035,33 +1376,55 @@ const ProformaInvoiceDetails = () => {
                 {get(invoice, ["proformaInvoice", "recurringPayments"]) ? (
                   <div className="grid grid-cols-3 gap-y-4">
                     <div>
-                      <p className="text-gray-500 text-sm">Original Invoice Id</p>
+                      <p className="text-gray-500 text-sm">
+                        Original Invoice Id
+                      </p>
                       <p className="font-medium">
-                        {get(invoice, ["proformaInvoice", "recurringPayments", "originalInvoiceId"])}
+                        {get(invoice, [
+                          "proformaInvoice",
+                          "recurringPayments",
+                          "originalInvoiceId",
+                        ])}
                       </p>
                     </div>
                     <div>
                       <p className="text-gray-500 text-sm">Frequency</p>
                       <p className="font-medium">
-                        {get(invoice, ["proformaInvoice", "recurringPayments", "frequency"])}
+                        {get(invoice, [
+                          "proformaInvoice",
+                          "recurringPayments",
+                          "frequency",
+                        ])}
                       </p>
                     </div>
                     <div>
                       <p className="text-gray-500 text-sm">Start Date</p>
                       <p className="font-medium">
-                        {get(invoice, ["proformaInvoice", "recurringPayments", "startDate"])}
+                        {get(invoice, [
+                          "proformaInvoice",
+                          "recurringPayments",
+                          "startDate",
+                        ])}
                       </p>
                     </div>
                     <div>
                       <p className="text-gray-500 text-sm">End Date</p>
                       <p className="font-medium">
-                        {get(invoice, ["proformaInvoice", "recurringPayments", "endDate"])}
+                        {get(invoice, [
+                          "proformaInvoice",
+                          "recurringPayments",
+                          "endDate",
+                        ])}
                       </p>
                     </div>
                     <div>
                       <p className="text-gray-500 text-sm">Mandate Details</p>
                       <p className="font-medium">
-                        {get(invoice, ["proformaInvoice", "recurringPayments", "mandateDetails"])}
+                        {get(invoice, [
+                          "proformaInvoice",
+                          "recurringPayments",
+                          "mandateDetails",
+                        ])}
                       </p>
                     </div>
                     <div>
@@ -1069,18 +1432,28 @@ const ProformaInvoiceDetails = () => {
                         Mandate Execution Date
                       </p>
                       <p className="font-medium">
-                        {get(invoice, ["proformaInvoice", "recurringPayments", "mandateExecutionDate"])}
+                        {get(invoice, [
+                          "proformaInvoice",
+                          "recurringPayments",
+                          "mandateExecutionDate",
+                        ])}
                       </p>
                     </div>
                     <div>
                       <p className="text-gray-500 text-sm">Mandate Amount</p>
                       <p className="font-medium">
-                        {get(invoice, ["proformaInvoice", "recurringPayments", "mandateAmount"])}
+                        {get(invoice, [
+                          "proformaInvoice",
+                          "recurringPayments",
+                          "mandateAmount",
+                        ])}
                       </p>
                     </div>
                   </div>
                 ) : (
-                  <p className="text-gray-500 text-sm">No recurring payment details available</p>
+                  <p className="text-gray-500 text-sm">
+                    No recurring payment details available
+                  </p>
                 )}
               </AccordionContent>
             </AccordionItem>
@@ -1095,23 +1468,36 @@ const ProformaInvoiceDetails = () => {
                 </span>
               </AccordionTrigger>
               <AccordionContent className="px-4 pb-4">
-                {get(invoice, ["proformaInvoice", "paymentMilestone"]) && get(invoice, ["proformaInvoice", "paymentMilestone", "0"]) ? (
+                {get(invoice, ["proformaInvoice", "paymentMilestone"]) &&
+                get(invoice, ["proformaInvoice", "paymentMilestone", "0"]) ? (
                   <div className="grid grid-cols-3 gap-y-4">
                     <div>
                       <p className="text-gray-500 text-sm">Milestone Date</p>
                       <p className="font-medium">
-                        {get(invoice, ["proformaInvoice", "paymentMilestone", "0", "milestoneDate"])}
+                        {get(invoice, [
+                          "proformaInvoice",
+                          "paymentMilestone",
+                          "0",
+                          "milestoneDate",
+                        ])}
                       </p>
                     </div>
                     <div>
                       <p className="text-gray-500 text-sm">Due Amount</p>
                       <p className="font-medium">
-                        {get(invoice, ["proformaInvoice", "paymentMilestone", "0", "dueAmount"])}
+                        {get(invoice, [
+                          "proformaInvoice",
+                          "paymentMilestone",
+                          "0",
+                          "dueAmount",
+                        ])}
                       </p>
                     </div>
                   </div>
                 ) : (
-                  <p className="text-gray-500 text-sm">No payment milestone details available</p>
+                  <p className="text-gray-500 text-sm">
+                    No payment milestone details available
+                  </p>
                 )}
               </AccordionContent>
             </AccordionItem>
@@ -1130,19 +1516,39 @@ const ProformaInvoiceDetails = () => {
                   <div className="grid grid-cols-3 gap-y-4">
                     <div>
                       <p className="text-gray-500 text-sm">Terms</p>
-                      <p className="font-medium">{get(invoice, ["proformaInvoice", "shippingTermsDetails", "terms"])}</p>
+                      <p className="font-medium">
+                        {get(invoice, [
+                          "proformaInvoice",
+                          "shippingTermsDetails",
+                          "terms",
+                        ])}
+                      </p>
                     </div>
                     <div>
                       <p className="text-gray-500 text-sm">Bearing Party</p>
-                      <p className="font-medium">{get(invoice, ["proformaInvoice", "shippingTermsDetails", "bearingParty"])}</p>
+                      <p className="font-medium">
+                        {get(invoice, [
+                          "proformaInvoice",
+                          "shippingTermsDetails",
+                          "bearingParty",
+                        ])}
+                      </p>
                     </div>
                     <div>
                       <p className="text-gray-500 text-sm">Shipping Charges</p>
-                      <p className="font-medium">{get(invoice, ["proformaInvoice", "shippingTermsDetails", "charges"])}</p>
+                      <p className="font-medium">
+                        {get(invoice, [
+                          "proformaInvoice",
+                          "shippingTermsDetails",
+                          "charges",
+                        ])}
+                      </p>
                     </div>
                   </div>
                 ) : (
-                  <p className="text-gray-500 text-sm">No shipping term details available</p>
+                  <p className="text-gray-500 text-sm">
+                    No shipping term details available
+                  </p>
                 )}
               </AccordionContent>
             </AccordionItem>
@@ -1157,39 +1563,58 @@ const ProformaInvoiceDetails = () => {
                 </span>
               </AccordionTrigger>
               <AccordionContent className="px-4 pb-4">
-                {get(invoice, ["proformaInvoice", "invoicePaymentInfo"]) ? (
-                  <div className="grid grid-cols-3 gap-y-4">
-                    <div>
-                      <p className="text-gray-500 text-sm">Total Invoice Amount Paid</p>
-                      <p className="font-medium">₹ {get(invoice, ["proformaInvoice", "invoicePaymentInfo", "totalPaidAmount"])}</p>
-                    </div>
-                    <div>
-                      <p className="text-gray-500 text-sm">Total Invoice Amount Due</p>
-                      <p className="font-medium">₹ {get(invoice, ["proformaInvoice", "invoicePaymentInfo", "totalDueAmount"])}</p>
-                    </div>
-                    <div>
-                      <p className="text-gray-500 text-sm">Total Invoice Value</p>
-                      <p className="font-medium">₹ {get(invoice, ["proformaInvoice", "valueDetails", "totalInvoiceValue"], get(invoice, ["totalInvoiceValue"], "0"))}</p>
-                    </div>
+                <div className="grid grid-row-3 gap-y-4">
+                  <div className="flex justify-between">
+                    <p className="text-gray-500 text-sm">
+                      Total Invoice Amount Paid
+                    </p>
+                    <p className="font-medium">
+                      ₹{" "}
+                      {get(
+                        invoice,
+                        [
+                          "proformaInvoice",
+                          "valueDetails",
+                          "totalInvoiceValue",
+                        ],
+                        get(invoice, ["totalInvoiceValue"], "0")
+                      )}
+                    </p>
                   </div>
-                ) : (
-                  <div className="grid grid-cols-3 gap-y-4">
-                    <div>
-                      <p className="text-gray-500 text-sm">Total Invoice Value</p>
-                      <p className="font-medium">₹ {get(invoice, ["proformaInvoice", "valueDetails", "totalInvoiceValue"], get(invoice, ["totalInvoiceValue"], "0"))}</p>
-                    </div>
-                    <div className="col-span-2">
-                      <p className="text-gray-500 text-sm">No invoice payment info available</p>
-                    </div>
+                  <div className="flex justify-between">
+                    <p className="text-gray-500 text-sm">
+                      Total Invoice Amount Due
+                    </p>
+                    <p className="font-medium">
+                      ₹{" "}
+                      {get(
+                        invoice,
+                        [
+                          "proformaInvoice",
+                          "invoicePaymentInfo",
+                          "totalDueAmount",
+                        ],
+                        get(invoice, ["totalDueAmount"], "0")
+                      )}
+                    </p>
                   </div>
-                )}
+                </div>
               </AccordionContent>
             </AccordionItem>
           </Accordion>
 
           {/* Action Buttons */}
           <div className="flex justify-center gap-4 p-4 mt-auto">
-            {(get(invoice, ["proformaInvoice", "statusTransition", "currentStatus"]) == "Partially Paid" || get(invoice, ["proformaInvoice", "statusTransition", "currentStatus"]) == "Due Invoice") && (
+            {(get(invoice, [
+              "proformaInvoice",
+              "statusTransition",
+              "currentStatus",
+            ]) == "Partially Paid" ||
+              get(invoice, [
+                "proformaInvoice",
+                "statusTransition",
+                "currentStatus",
+              ]) == "Due Invoice") && (
               <Button
                 variant="outline"
                 className="flex-1 h-12 border-[var(--color-primary)] text-[var(--color-primary)] rounded-[8px]"
@@ -1272,4 +1697,3 @@ const ProformaInvoiceDetails = () => {
 };
 
 export default ProformaInvoiceDetails;
-

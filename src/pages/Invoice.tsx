@@ -643,7 +643,6 @@ const Invoice = () => {
       <CalendarModal
         isOpenModel={isCalender}
         closeModal={closeCalender}
-        onDateSelect={handleDateRangeSearch}
       />
     </PageLayout>
   );
