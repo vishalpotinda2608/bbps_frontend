@@ -443,11 +443,207 @@ const purchaseOrderSlice = createSlice({
         action.payload.otherRefNo;
       state.purchaseOrder.contractReferenceDetails[0].projectReferenceNo =
         action.payload.projectReferenceNo;
-
     },
 
     patchPurchaseDetails: (state, action) => {
-      state.purchaseOrder = action.payload;
+      const payload = action.payload;
+
+      // Update the purchaseOrder state with the payload, mapping fields to match the state structure
+      state.purchaseOrder = {
+        ...state.purchaseOrder, // Preserve existing state fields not in payload
+        objectId: payload.objectId || state.purchaseOrder.objectId,
+        buyerPONumber:
+          payload.buyerPONumber || state.purchaseOrder.buyerPONumber,
+        ts: payload.ts || state.purchaseOrder.ts,
+        orderDate: payload.orderDate || state.purchaseOrder.orderDate,
+        deliveryDate: payload.deliveryDate || state.purchaseOrder.deliveryDate,
+        subject: payload.subject || state.purchaseOrder.subject,
+        objectVersion: {
+          currentVersion:
+            payload.objectVersion?.currentVersion ||
+            state.purchaseOrder.objectVersion.currentVersion,
+          newVersion:
+            payload.objectVersion?.newVersion ||
+            state.purchaseOrder.objectVersion.newVersion,
+        },
+        poStatusTransition: {
+          currentStatus:
+            payload.poStatusTransition?.currentStatus ||
+            state.purchaseOrder.poStatusTransition.currentStatus,
+          newStatus:
+            payload.poStatusTransition?.newStatus ||
+            state.purchaseOrder.poStatusTransition.newStatus,
+        },
+        supplierDetails: {
+          ...state.purchaseOrder.supplierDetails, // Preserve existing supplierDetails fields
+          b2bId:
+            payload.supplierDetails?.b2bId ||
+            state.purchaseOrder.supplierDetails.b2bId,
+          gstin:
+            payload.supplierDetails?.gstin ||
+            state.purchaseOrder.supplierDetails.gstin,
+          legalName:
+            payload.supplierDetails?.legalName ||
+            state.purchaseOrder.supplierDetails.legalName,
+          tradeName:
+            payload.supplierDetails?.tradeName ||
+            state.purchaseOrder.supplierDetails.tradeName,
+          stateCode:
+            payload.supplierDetails?.stateCode ||
+            state.purchaseOrder.supplierDetails.stateCode,
+          address: {
+            type:
+              payload.supplierDetails?.address?.type ||
+              state.purchaseOrder.supplierDetails.address.type,
+            addressLine1:
+              payload.supplierDetails?.address?.addressLine1 ||
+              state.purchaseOrder.supplierDetails.address.addressLine1,
+            addressLine2:
+              payload.supplierDetails?.address?.addressLine2 ||
+              state.purchaseOrder.supplierDetails.address.addressLine2,
+            city:
+              payload.supplierDetails?.address?.city ||
+              state.purchaseOrder.supplierDetails.address.city,
+            state:
+              payload.supplierDetails?.address?.state ||
+              state.purchaseOrder.supplierDetails.address.state,
+            country:
+              payload.supplierDetails?.address?.country ||
+              state.purchaseOrder.supplierDetails.address.country,
+            pincode:
+              payload.supplierDetails?.address?.pincode ||
+              state.purchaseOrder.supplierDetails.address.pincode,
+          },
+          ContactNumber: payload.supplierDetails?.contactNumber
+            ? {
+                type: "", // Set default or map if provided in payload
+                countryCode: "",
+                phoneNumber: payload.supplierDetails.contactNumber || "",
+              }
+            : state.purchaseOrder.supplierDetails.ContactNumber,
+          email:
+            payload.supplierDetails?.email ||
+            state.purchaseOrder.supplierDetails.email,
+        },
+        buyerDetails: {
+          ...state.purchaseOrder.buyerDetails,
+          b2bId:
+            payload.buyerDetails?.b2bId ||
+            state.purchaseOrder.buyerDetails.b2bId,
+          gstin:
+            payload.buyerDetails?.gstin ||
+            state.purchaseOrder.buyerDetails.gstin,
+          legalName:
+            payload.buyerDetails?.legalName ||
+            state.purchaseOrder.buyerDetails.legalName,
+          tradeName:
+            payload.buyerDetails?.tradeName ||
+            state.purchaseOrder.buyerDetails.tradeName,
+          stateCode:
+            payload.buyerDetails?.stateCode ||
+            state.purchaseOrder.buyerDetails.stateCode,
+          placeOfSupply:
+            payload.buyerDetails?.placeOfSupply ||
+            state.purchaseOrder.buyerDetails.placeOfSupply,
+          address: {
+            type:
+              payload.buyerDetails?.address?.type ||
+              state.purchaseOrder.buyerDetails.address.type,
+            addressLine1:
+              payload.buyerDetails?.address?.addressLine1 ||
+              state.purchaseOrder.buyerDetails.address.addressLine1,
+            addressLine2:
+              payload.buyerDetails?.address?.addressLine2 ||
+              state.purchaseOrder.buyerDetails.address.addressLine2,
+            city:
+              payload.buyerDetails?.address?.city ||
+              state.purchaseOrder.buyerDetails.address.city,
+            state:
+              payload.buyerDetails?.address?.state ||
+              state.purchaseOrder.buyerDetails.address.state,
+            country:
+              payload.buyerDetails?.address?.country ||
+              state.purchaseOrder.buyerDetails.address.country,
+            pincode:
+              payload.buyerDetails?.address?.pincode ||
+              state.purchaseOrder.buyerDetails.address.pincode,
+          },
+          ContactNumber: payload.buyerDetails?.contactNumber
+            ? {
+                type: "",
+                countryCode: "",
+                phoneNumber: payload.buyerDetails.contactNumber || "",
+              }
+            : state.purchaseOrder.buyerDetails.ContactNumber,
+          email:
+            payload.buyerDetails?.email ||
+            state.purchaseOrder.buyerDetails.email,
+        },
+        addressDetails:
+          payload.addressDetails || state.purchaseOrder.addressDetails, // Handle null case
+        itemLists:
+          payload.itemLists?.map((item) => ({
+            serialno: item.serialno || "",
+            isService: item.isService || "",
+            quantity: item.quantity || 0,
+            unitPrice: item.unitPrice || 0,
+            totalAmt: item.totalAmt || 0,
+            totalItemValue: item.totalItemValue || 0,
+            itemCode: item.itemCode || "",
+            productDescription: item.productDescription || "",
+            hsnCode: item.hsnCode || "",
+            barCode: item.barCode || "",
+            freeQuantity: item.freeQuantity || "",
+            unit: item.unit || "",
+            assessmentAmount: item.assessmentAmount || "0",
+            gstRate: item.gstRate || "0",
+            orderLineReference: item.orderLineReference || "",
+            originCountry: item.originCountry || "",
+            productSerialNumber: item.productSerialNumber || "",
+            itemValueDetails: item.itemValueDetails || [],
+            rates: item.rates || [],
+            batchDetails: {
+              batchNumber: item.batchDetails?.batchNumber || "",
+              expiryDate: item.batchDetails?.expiryDate || "",
+              batchWarrantyDate: item.batchDetails?.batchWarrantyDate || "",
+            },
+            attributeDetails: item.attributeDetails || [],
+            otherTaxes: item.otherTaxes || [],
+          })) || state.purchaseOrder.itemLists,
+        poValueDetails: {
+          totalPOValue:
+            payload.poValueDetails?.totalPOValue ||
+            state.purchaseOrder.poValueDetails.totalPOValue,
+          otherValues:
+            payload.poValueDetails?.otherValues ||
+            state.purchaseOrder.poValueDetails.otherValues,
+        },
+        poInfos: payload.poInfos || state.purchaseOrder.poInfos,
+        contractReferenceDetails:
+          payload.contractReferenceDetails ||
+          state.purchaseOrder.contractReferenceDetails,
+        additionalDocumentDetails:
+          payload.additionalDocumentDetails ||
+          state.purchaseOrder.additionalDocumentDetails,
+        paymentMilestones:
+          payload.paymentMilestones || state.purchaseOrder.paymentMilestones,
+        shippingTermsDetails:
+          payload.shippingTermsDetails ||
+          state.purchaseOrder.shippingTermsDetails,
+        batchDetails: {
+          batchNumber:
+            payload.batchDetails?.batchNumber ||
+            state.purchaseOrder.batchDetails.batchNumber,
+          expiryDate:
+            payload.batchDetails?.expiryDate ||
+            state.purchaseOrder.batchDetails.expiryDate,
+          batchWarrantyDate:
+            payload.batchDetails?.batchWarrantyDate ||
+            state.purchaseOrder.batchDetails.batchWarrantyDate,
+        },
+      };
+
+      console.log("Updated purchaseOrder state:", state.purchaseOrder);
     },
 
     updateSupplierDetails: (state, action) => {
