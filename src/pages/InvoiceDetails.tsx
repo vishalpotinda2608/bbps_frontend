@@ -36,160 +36,7 @@ import { useAppDispatch } from "@/store/hooks";
 import { updateErrorDetails } from "@/store/slices/errorSlice";
 
 // Mock invoice data with complete information
-const invoiceData = {
-  invoiceDetails: {
-    invoiceNumber: "V14",
-    value: "₹ 1,54.00",
-    status: "Sent to Buyer",
-    invoiceDate: "26-02-2025",
-    dueDate: "01-04-2025",
-    creationDate: "11:02 AM",
-    version: "V1.4",
-    currentOwner: "Lorem ipsum",
-    taxScheme: "GST",
-    supplyType: "B2B",
-    taxLiability: "Yes",
-    eCommerceGstin: "GST056498GHTF03",
-    igstChargeable: "Yes",
-    productClassification: "Handloom",
-    supplier: "Lorem ipsum",
-    gstin: "29TABCP8975A1ZA",
-  },
-  invoiceReference: {
-    remarks: "Creating PO",
-    startDate: "01-04-2025",
-    endDate: "01-04-2025",
-  },
-  linkedInvoice: {
-    linkedNumber: "00243",
-    date: "26-02-2025",
-    otherReference: "Lorem Ipsum",
-  },
-  purchaseDetails: {
-    poID: "0010848304243",
-    date: "26-02-2025",
-  },
-  supplierDetails: {
-    b2bId: "0803129323898",
-    GSTIN: "GST9747343GSGG03",
-    legalName: "Handloom",
-    address: {
-      addressType: "Registered Address",
-      line1: "C-34, Block C",
-      line2: "Sector 82, Noida",
-      state: "Uttar Pradesh",
-      country: "India",
-      pinCode: "343533",
-    },
-    contactDetails: {
-      mobileNo: "97797973493",
-      email: "diwakar@gmail.com",
-    },
-    bankAccountDetails: {
-      accountNumber: "34083084023",
-      ifsc: "ICICI03480234",
-      beneficiaryName: "Diwakar Patel",
-      nickName: "Diwakar",
-    },
-  },
-  productDetails: {
-    items: {
-      orderLineReference: "000564032432",
-      productSerialNumber: "000564032432",
-      ItemCode: "000564032432",
-      productDescription: "000564032432",
-      hsnCode: "000564032432",
-      barCode: "000564032432",
-      batchNumber: "#BH2384687G",
-      expiryDate: "09-05-2028",
-      batchWarrantyDate: "09-05-2028",
-    },
-    quantity: {
-      quantity: 1,
-      freeQuantity: 1,
-      unit: 100,
-    },
-    pricing: {
-      unitPrice: 150,
-      totalAmount: 150,
-    },
-    otherCharges: {
-      assessableAmount: 10.0,
-      preTax: 10.0,
-      cgstAmount: 10.0,
-      sgstAmount: 10.0,
-      ugstAmount: 10.0,
-      igstAmount: 10.0,
-      cessAmount: 10.0,
-      cessNonAdvolAmount: 10.0,
-      stateCessAmount: 10.0,
-      stateCessNonAdvolAmount: 10.0,
-      otherTaxTitle: "5.00%",
-      totalTaxes: 100.0,
-      sumOfOtherCharges: 1100.0,
-    },
-  },
-  advancePayment: {
-    payeeName: "Vishal",
-    modeOfPayment: "Bank Account",
-    paymentTerm: "lorem Ipsum",
-    paymentInstruction: "Lorem Ipsum",
-    creditTransfer: "lorem ipsum",
-    directCredit: "lorem ipsum",
-    creditDays: "4 Days",
-    paidAmount: "1000.00",
-    amountDue: 600,
-  },
-  contractReference: {
-    receiptAdviceNo: "000654023423",
-    receiptAdviceDate: "26/02/25",
-    batchReferenceNo: "000654023423",
-    contractReferenceNo: "000654023423",
-    otherReferenceNo: "000654023423",
-    projectReferenceNo: "000654023423",
-  },
-  exportDetails: {
-    shippingBillNumber: "000654023423",
-    shippingBillDate: "29-02-2025",
-    portCodeAsGst: "6698749",
-    claimingRefund: "Yes",
-    foreignCurrency: "Rupees",
-    codeOfCountry: "522",
-    exportDuty: "Lorem Ipsum",
-  },
-  ewayBill: {
-    transactionID: "ID247937439",
-    name: "Subham",
-    mode: "Transport",
-    distance: "11 KM",
-    documentNumber: "000654023423",
-    documentDate: "29-02-2025",
-    vehicleNo: "MH 04 8784",
-    vehicleType: "2 Wheeler",
-  },
-  recurringPayment: {
-    originalInvoiceId: "INV000654023423",
-    frequency: "monthly",
-    startDate: "26-02-2025",
-    endDate: "26-02-2025",
-    mandateDetails: "Lorem Ipsum",
-    mandateExeDate: "26-02-2025",
-    mandateAmount: "Yes",
-  },
-  paymentMilestones: {
-    milestoneDate: "26-02-2025",
-    dueAmount: "000654023423",
-  },
-  shippingTerms: {
-    term: "000654023423",
-    bearingParty: "Lorem Ipsum",
-    shippingCharges: "Lorem Ipsum",
-  },
-  paymentDetails: {
-    totalInvoiceAmountPaid: 2800,
-    totalInvoiceAmountDue: 600,
-  },
-};
+
 
 const InvoiceDetails = () => {
   const navigate = useNavigate();
@@ -332,13 +179,13 @@ const InvoiceDetails = () => {
                     <div className="flex items-center">
                       <div className="w-3 h-3 rounded-full bg-blue-500 mr-1"></div>
                       <span className="text-blue-500 text-sm">
-                        {invoice.statusTransition.currentStatus ?? 'N/A'}
+                        {invoice.statusTransition.newStatus ?? 'N/A'}
                       </span>
                     </div>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Creation Date</p>
-                    <p className="font-medium">{invoiceData.invoiceDetails?.creationDate ?? 'N/A'}</p>
+                    <p className="font-medium">{invoice.invoiceDetails?.creationDate ?? 'N/A'}</p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Start Date</p>
@@ -506,11 +353,11 @@ const InvoiceDetails = () => {
                     <div className="grid grid-cols-3 gap-y-4">
                       <div>
                         <p className="text-gray-500 text-sm">Mobile No</p>
-                        <p className="font-medium">{invoiceData.supplierDetails?.contactDetails?.mobileNo ?? 'N/A'}</p>
+                        <p className="font-medium">{invoice.supplierDetails?.contactDetails?.mobileNo ?? 'N/A'}</p>
                       </div>
                       <div>
                         <p className="text-gray-500 text-sm">Email</p>
-                        <p className="font-medium">{invoiceData.supplierDetails?.contactDetails?.email ?? 'N/A'}</p>
+                        <p className="font-medium">{invoice.supplierDetails?.contactDetails?.email ?? 'N/A'}</p>
                       </div>
                     </div>
                   </div>
@@ -520,19 +367,19 @@ const InvoiceDetails = () => {
                     <div className="grid grid-cols-3 gap-y-4">
                       <div>
                         <p className="text-gray-500 text-sm">Account Number</p>
-                        <p className="font-medium">{invoiceData.supplierDetails?.bankAccountDetails?.accountNumber ?? 'N/A'}</p>
+                        <p className="font-medium">{invoice.supplierDetails?.bankAccountDetails?.accountNumber ?? 'N/A'}</p>
                       </div>
                       <div>
                         <p className="text-gray-500 text-sm">IFSC</p>
-                        <p className="font-medium">{invoiceData.supplierDetails?.bankAccountDetails?.ifsc ?? 'N/A'}</p>
+                        <p className="font-medium">{invoice.supplierDetails?.bankAccountDetails?.ifsc ?? 'N/A'}</p>
                       </div>
                       <div>
                         <p className="text-gray-500 text-sm">Beneficiary Name</p>
-                        <p className="font-medium">{invoiceData.supplierDetails?.bankAccountDetails?.beneficiaryName ?? 'N/A'}</p>
+                        <p className="font-medium">{invoice.supplierDetails?.bankAccountDetails?.beneficiaryName ?? 'N/A'}</p>
                       </div>
                       <div>
                         <p className="text-gray-500 text-sm">Nick Name</p>
-                        <p className="font-medium">{invoiceData.supplierDetails?.bankAccountDetails?.nickName ?? 'N/A'}</p>
+                        <p className="font-medium">{invoice.supplierDetails?.bankAccountDetails?.nickName ?? 'N/A'}</p>
                       </div>
                     </div>
                   </div>
