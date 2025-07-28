@@ -414,11 +414,14 @@ const purchaseOrderSlice = createSlice({
 
     updateOtherDetails: (state, action) => {
       console.log(action.payload);
+'17/07/2025'
+
 
       state.purchaseOrder.poInfos[0].detailType =
         action.payload.termDescription;
       state.purchaseOrder.poInfos[0].detailValue =
         action.payload.taxDescription;
+
       state.purchaseOrder.paymentMilestones = action.payload.paymentMilestones;
 
       state.purchaseOrder.shippingTermsDetails.terms =

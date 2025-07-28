@@ -207,7 +207,7 @@ const PurchaseOthersDetails = ({
         const validMilestones = paymentMilestones
           .filter((milestone) => milestone.paymentDate && !isNaN(milestone.paymentDate.getTime()))
           .map((milestone) => ({
-            milestoneDate: format(milestone.paymentDate!, "dd/MM/yyyy"),
+            milestoneDate:formatDate(format(milestone.paymentDate!, "dd/MM/yyyy")),
             dueAmount: milestone.dueAmount,
           }));
 
@@ -215,7 +215,7 @@ const PurchaseOthersDetails = ({
           ...formData,
           paymentMilestones: validMilestones,
           receiptAdviceDate: receiptAdviceDate && !isNaN(receiptAdviceDate.getTime())
-            ? format(receiptAdviceDate, "dd/MM/yyyy")
+            ? formatDate(format(receiptAdviceDate, "dd/MM/yyyy"))
             : "",
         };
         dispatch(updateOtherDetails(dataToDispatch));
@@ -232,6 +232,11 @@ const PurchaseOthersDetails = ({
       }
   
   };
+
+  const formatDate=(inputDate)=> {
+    const [day, month, year] = inputDate.split('/');
+    return `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
+}
 
   const handleClear = () => {
     const clearedFormData = {
