@@ -202,6 +202,8 @@ const PurchaseOthersDetails = ({
   const handleNext = () => {
       try {
         // Filter out milestones with invalid or undefined dates
+
+        console.log()
         const validMilestones = paymentMilestones
           .filter((milestone) => milestone.paymentDate && !isNaN(milestone.paymentDate.getTime()))
           .map((milestone) => ({

@@ -443,6 +443,8 @@ const purchaseOrderSlice = createSlice({
         action.payload.otherRefNo;
       state.purchaseOrder.contractReferenceDetails[0].projectReferenceNo =
         action.payload.projectReferenceNo;
+
+        console.log(state.purchaseOrder)
     },
 
     patchPurchaseDetails: (state, action) => {
