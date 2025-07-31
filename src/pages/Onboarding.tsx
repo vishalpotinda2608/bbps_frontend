@@ -19,6 +19,7 @@ import {
   updateBankAccountDetails,
   updateBusinessDetails,
   updateBusinessIdentifier,
+  updateDocument,
   updateLocation,
   updateOtherDetails,
   updatePanValidation,
@@ -29,6 +30,7 @@ import { AUTH_TOKEN } from "@/services/endpoint";
 import httpClient from "@/services/api/httpClient";
 import { useNavigate } from "react-router-dom";
 import OnboardingStepper2 from "@/components/onboarding/OnboardingStepper2";
+import OnboardingStepper3 from "@/components/onboarding/OnboardingStepper3";
 
 // const STEP = [
 //   "STAGE_PAN",
@@ -183,7 +185,7 @@ const Onboarding = () => {
           dispatch(setPanVerified(true));
         } else {
           dispatch(setPanVerified(false));
-          console.log("--------------running------------#########&&&&&&&&&&&")
+          console.log("--------------running------------#########&&&&&&&&&&&");
         }
         dispatch(
           updateBusinessDetails({
@@ -194,30 +196,45 @@ const Onboarding = () => {
             businessType: previousDetails.data.pan.businesses[0].businessType,
             lineOfBusiness:
               previousDetails.data.pan.businesses[0].lineOfBusiness,
-            b2bId: previousDetails.data.pan.businesses[0].b2BIds.length > 0 ? previousDetails.data.pan.businesses[0].b2BIds : [],
-            businessId: previousDetails.data.pan.businesses[0].businessId 
+            b2bId:
+              previousDetails.data.pan.businesses[0].b2BIds.length > 0
+                ? previousDetails.data.pan.businesses[0].b2BIds
+                : [],
+            businessId: previousDetails.data.pan.businesses[0].businessId,
           })
         );
         dispatch(
           updateBusinessIdentifier({
             priDocumentType:
-              previousDetails.data.pan.businesses[0].b2BIds.length > 0 ? previousDetails.data.pan.businesses[0].b2BIds[0].primaryIdentifier
-                .documentName : '',
+              previousDetails.data.pan.businesses[0].b2BIds.length > 0
+                ? previousDetails.data.pan.businesses[0].b2BIds[0]
+                    .primaryIdentifier.documentName
+                : "",
             priDocumentId:
-              previousDetails.data.pan.businesses[0].b2BIds.length > 0 ? previousDetails.data.pan.businesses[0].b2BIds[0].primaryIdentifier
-                .documentId : '',
+              previousDetails.data.pan.businesses[0].b2BIds.length > 0
+                ? previousDetails.data.pan.businesses[0].b2BIds[0]
+                    .primaryIdentifier.documentId
+                : "",
             priRegisteredName:
-              previousDetails.data.pan.businesses[0].b2BIds.length > 0 ? previousDetails.data.pan.businesses[0].b2BIds[0].primaryIdentifier
-                .documentName: '',
+              previousDetails.data.pan.businesses[0].b2BIds.length > 0
+                ? previousDetails.data.pan.businesses[0].b2BIds[0]
+                    .primaryIdentifier.documentName
+                : "",
             othDocumentType:
-              previousDetails.data.pan.businesses[0].b2BIds.length > 0 ? previousDetails.data.pan.businesses[0].b2BIds[0].primaryIdentifier
-                .documentName: '',
+              previousDetails.data.pan.businesses[0].b2BIds.length > 0
+                ? previousDetails.data.pan.businesses[0].b2BIds[0]
+                    .primaryIdentifier.documentName
+                : "",
             othDocumentId:
-              previousDetails.data.pan.businesses[0].b2BIds.length > 0 ? previousDetails.data.pan.businesses[0].b2BIds[0].primaryIdentifier
-                .documentId : '',
+              previousDetails.data.pan.businesses[0].b2BIds.length > 0
+                ? previousDetails.data.pan.businesses[0].b2BIds[0]
+                    .primaryIdentifier.documentId
+                : "",
             othRegisteredName:
-              previousDetails.data.pan.businesses[0].b2BIds.length > 0 ? previousDetails.data.pan.businesses[0].b2BIds[0].primaryIdentifier
-                .documentName: '',
+              previousDetails.data.pan.businesses[0].b2BIds.length > 0
+                ? previousDetails.data.pan.businesses[0].b2BIds[0]
+                    .primaryIdentifier.documentName
+                : "",
           })
         );
         dispatch(
@@ -270,6 +287,10 @@ const Onboarding = () => {
             mobileNumber: previousDetails.data.mobile,
             doesUserExist: false,
           })
+        );
+
+        dispatch(
+          updateDocument(previousDetails.data.pan.businesses[0].documents)
         );
       } else if (
         userExistResponse.data.userExists == true &&
@@ -373,7 +394,14 @@ const Onboarding = () => {
   } else {
     return (
       <PageLayout title="Sign Up" isBottom={false} onBack={handleBack}>
-        <OnboardingStepper2 activeStep={activeStep} />
+        {/* <OnboardingStepper2 activeStep={activeStep} /> */}
+        {activeStep != null &&
+          // (activeStep == 0 ? (
+            <OnboardingStepper3 activeStep={activeStep+1} totalSteps={7} />
+          // ) : (
+          //   <OnboardingStepper3 activeStep={activeStep} totalSteps={7} />
+          // ))
+          }
         {renderStep()}
       </PageLayout>
     );

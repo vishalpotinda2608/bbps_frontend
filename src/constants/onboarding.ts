@@ -21,7 +21,10 @@ const BUSINESS_TYPE_OPTIONS = [
   { value: "Association of Persons", label: "Association of Persons" },
   { value: "Hindu Undivided Family", label: "Hindu Undivided Family" },
   { value: "Pvt/Public Limited Company", label: "Pvt/Public Limited Company" },
-  { value: "Limited Liability Partnership", label: "Limited Liability Partnership" },
+  {
+    value: "Limited Liability Partnership",
+    label: "Limited Liability Partnership",
+  },
   { value: "Partnership Firm", label: "Partnership Firm" },
   { value: "Trust", label: "Trust" },
   { value: "Government Agency", label: "Government Agency" },
@@ -58,22 +61,19 @@ const LINE_OF_BUSINESS_OPTIONS = [
 ];
 
 const ONBOARDING_STEPS = [
-  { label: "Business Details" },
-  { label: "Business Identifier" },
-  { label: "Address" },
-  { label: "Bank Account" },
-  { label: "Other Details" },
-  { label: "Documents" },
-  { label: "Review" },
+  { label: "Business Details", nestStep: "Next Step: Business Identifier" },
+  { label: "Business Identifier", nestStep: "Next Step: Address" },
+  { label: "Address", nestStep: "Next Step: Bank Account" },
+  { label: "Bank Account", nestStep: "Next Step: Other Details" },
+  { label: "Other Details", nestStep: "Next Step: Documents" },
+  { label: "Documents", nestStep: "Next Step: Review" },
+  { label: "Review", nestStep: "" },
 ];
 
 const PLACE_OF_SUPPLY = [
-    { label: "India", value:"India" },
-    { label: "Out of India", value:"Out of India" }
-  ];
-  
-
-
+  { label: "India", value: "India" },
+  { label: "Out of India", value: "Out of India" },
+];
 
 const ADDRESS_TYPE = [
   { value: "REGISTERED ADDRESS", label: "REGISTERED ADDRESS" },
@@ -125,12 +125,11 @@ const STATE_OPTIONS = [
   { label: "West Bengal", value: "West Bengal" },
 ];
 
-
 export {
-    BUSINESS_TYPE_OPTIONS,
-    LINE_OF_BUSINESS_OPTIONS,
-    ONBOARDING_STEPS,
-    PLACE_OF_SUPPLY,
-    ADDRESS_TYPE,
-    STATE_OPTIONS
-}
+  BUSINESS_TYPE_OPTIONS,
+  LINE_OF_BUSINESS_OPTIONS,
+  ONBOARDING_STEPS,
+  PLACE_OF_SUPPLY,
+  ADDRESS_TYPE,
+  STATE_OPTIONS,
+};

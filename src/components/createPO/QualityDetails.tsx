@@ -150,7 +150,7 @@ const QualityDetails = ({
   };
 
   return (
-    <div className="flex flex-col p-4 space-y-6 mt-20">
+    <div className="flex flex-col p-4 space-y-6 mt-28">
       <div className="space-y-4">
         <div>
           <label

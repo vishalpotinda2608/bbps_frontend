@@ -62,7 +62,7 @@ const App = () => {
         const response = await httpClient.post(
           AUTH_TOKEN,
           {
-            mobileNumber: "7018551505",
+            mobileNumber: "9988776655",
             requestToken: "sample-token-123",
             deviceId: "device-abc-123",
           },
