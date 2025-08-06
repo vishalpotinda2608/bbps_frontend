@@ -1,7 +1,7 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
-interface Location{
-  isLocationSet: boolean 
+interface Location {
+  isLocationSet: boolean;
 }
 
 interface BusinessDetails {
@@ -55,7 +55,12 @@ interface PanValidation {
   panNumber: string;
   nameOnCard: string;
   mobileNumber: string;
-  doesUserExist: boolean
+  doesUserExist: boolean;
+}
+
+interface Document {
+  documentName: string;
+  value: string;
 }
 
 interface OnboardingState {
@@ -68,7 +73,8 @@ interface OnboardingState {
   currentStep: number | null;
   panNumber: string;
   panValidation: PanValidation;
-  location : Location
+  location: Location;
+  documents: Document[];
 }
 
 const initialState: OnboardingState = {
@@ -118,11 +124,12 @@ const initialState: OnboardingState = {
     panNumber: "",
     nameOnCard: "",
     mobileNumber: "",
-    doesUserExist: false
+    doesUserExist: false,
   },
-  location:{
-    isLocationSet: false
+  location: {
+    isLocationSet: false,
   },
+  documents: [],
   isPanVerified: false,
   currentStep: null,
   panNumber: "",
@@ -168,11 +175,14 @@ const onboardingSlice = createSlice({
         ...action.payload,
       };
     },
-    updatePanValidation:(state, action: PayloadAction<Partial<PanValidation>>) => {
+    updatePanValidation: (
+      state,
+      action: PayloadAction<Partial<PanValidation>>
+    ) => {
       state.panValidation = {
         ...state.panValidation,
-        ...action.payload
-      }
+        ...action.payload,
+      };
     },
     setPanVerified: (state, action: PayloadAction<boolean>) => {
       state.isPanVerified = action.payload;
@@ -183,9 +193,24 @@ const onboardingSlice = createSlice({
     setPanNumber: (state, action: PayloadAction<string>) => {
       state.panNumber = action.payload;
     },
-    updateLocation: (state, action:PayloadAction<boolean>) => {
-      state.location.isLocationSet = action.payload
-    }
+    updateLocation: (state, action: PayloadAction<boolean>) => {
+      state.location.isLocationSet = action.payload;
+    },
+    updateDocument: (state, action: PayloadAction<Partial<Document[]>>) => {
+      if (state.documents.length == 0) {
+        state.documents = [...action.payload];
+      } else {
+        let tempDocu = state.documents;
+        // let docum: any;
+        for (const docum of action.payload) {
+          console.log("------------------------ The docum is ",docum)
+          tempDocu = tempDocu.filter(
+            (docu) => docu.documentName != docum.documentName
+          );
+        }
+        state.documents = [...tempDocu, ...action.payload];
+      }
+    },
   },
 });
 
@@ -199,7 +224,8 @@ export const {
   setPanVerified,
   setCurrentStep,
   setPanNumber,
-  updateLocation
+  updateLocation,
+  updateDocument,
 } = onboardingSlice.actions;
 
 export default onboardingSlice.reducer;

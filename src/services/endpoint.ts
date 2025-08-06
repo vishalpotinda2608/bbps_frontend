@@ -17,7 +17,9 @@ const ONBOARDING_END_POINTS = {
   uploadDocuments: BASE_URL + "onboard/upload-document",
   registerEntity: BASE_URL + "onboard/regEntity",
   checkUser: BASE_URL + "onboard/check-user",
-  enquiryStatus: BASE_URL + "/api/enquiry",
+  enquiryStatus: "http://10.103.31.43:8080/api/enquiry",
+  downloadDocument: BASE_URL + "onboard/download-document",
+  saveOtherDeatils: BASE_URL + "onboard/user/other-details",
 };
 
 const SERACH_ENDPOINTS = {
@@ -76,12 +78,12 @@ const PAYMENT_ENDPOINTS = {
   getInvoiceHistoryDetails: BASE_URL + "payments/detail",
 };
 
-const DASHBOARD_ENDPOINTS={
-  getPayoutDetails:BASE_URL+'payments/summary?buyerId=',
-  getPurchaseOrderCount:BASE_URL+'purchaseOrder/count',
-  getInvoiceCount:BASE_URL+'invoice/count',
-  getProformaInvoiceCount:BASE_URL+'proforma_invoice/count_PI',
-}
+const DASHBOARD_ENDPOINTS = {
+  getPayoutDetails: BASE_URL + "payments/summary?buyerId=",
+  getPurchaseOrderCount: BASE_URL + "purchaseOrder/count",
+  getInvoiceCount: BASE_URL + "invoice/count",
+  getProformaInvoiceCount: BASE_URL + "proforma_invoice/count_PI",
+};
 
 export {
   BASE_URL,

@@ -11,8 +11,15 @@ import { updateErrorDetails } from "@/store/slices/errorSlice";
 import { title } from "process";
 import { updateLoadingDetails } from "@/store/slices/LoadingSlice";
 
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "../ui/sheet";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "../ui/sheet";
 import { Input } from "antd";
+import DownloadFile from "@/utils/DownloadFile";
 
 const ReviewDetails = ({
   activeStep,
@@ -29,42 +36,63 @@ const ReviewDetails = ({
   const [count, setCount] = useState(0);
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
-  const {errorDetails} = useAppSelector((state) => state.error)
-  const [isSheetOpen, setIsSheetOpen] = useState(false)
+  const { errorDetails } = useAppSelector((state) => state.error);
+  const [isSheetOpen, setIsSheetOpen] = useState(false);
+
+  if (reviewDetails != null) {
+    console.log(
+      "----------------------------------------------- The Review Details Are ",
+      reviewDetails
+    );
+
+    console.log(
+      "----------------------------------------------- The Review Details Length Are ",
+      reviewDetails.data.pan.businesses[0].documents.length
+    );
+  }
 
   if (count >= 10) {
     setCount(0);
     clearInterval(intervelRef.current);
-    dispatch(updateLoadingDetails({isLoading: false}))
+    dispatch(updateLoadingDetails({ isLoading: false }));
     // setDisplayErrorModal("error");
-    dispatch(updateErrorDetails({title: 'Error', displayError: 'Sorry unable to save your data', success: false}))
+    dispatch(
+      updateErrorDetails({
+        title: "Error",
+        displayError: "Sorry unable to save your data",
+        success: false,
+      })
+    );
   }
 
-  if(errorDetails.displayError){
-    if(errorDetails.title == 'Success'){
-      dispatch(updateLoadingDetails({isLoading: false}))
-        navigate('/dashboard')
-      }
+  if (errorDetails.displayError) {
+    if (errorDetails.title == "Success") {
+      dispatch(updateLoadingDetails({ isLoading: false }));
+      navigate("/dashboard");
+    }
   }
 
   useEffect(() => {
     async function getDetails() {
       try {
-        dispatch(updateLoadingDetails({isLoading: true}))
-        const deatils = await onBoardingService.getReviewDetails({
-          mobileNumber: "9876453212",
-          deviceId: "device456",
-          appName: "App",
-          contactDetails: [
-            {
-              contactType: "MOBILE",
-              countryCode: "+91",
-              phoneNumber: "9876453212",
-              email: "anmol@example.com",
-              primaryContact: true,
-            },
-          ],
-        });
+        dispatch(updateLoadingDetails({ isLoading: true }));
+        let deatils = await onBoardingService
+          .getReviewDetails
+          //   {
+          //   mobileNumber: "9876453212",
+          //   deviceId: "device456",
+          //   appName: "App",
+          //   contactDetails: [
+          //     {
+          //       contactType: "MOBILE",
+          //       countryCode: "+91",
+          //       phoneNumber: "9876453212",
+          //       email: "anmol@example.com",
+          //       primaryContact: true,
+          //     },
+          //   ],
+          // }
+          ();
         //   if (deatils.addressLine1 !== "") {
         //     console.log("---------------------------running");
         //     setNotShowSubm(false);
@@ -82,42 +110,97 @@ const ReviewDetails = ({
         //     });
         //   }
 
+        // setReviewDetails(deatils);
+
+        deatils = structuredClone(deatils)
+
+        for (const docu in deatils.data.pan.businesses[0].documents) {
+          const tempResp = await onBoardingService.downloadDocuments(
+            deatils.data.pan.businesses[0].documents[docu].value
+          );
+          // if (
+          //   deatils.data.pan.businesses[0].documents[docu].documentName ==
+          //   "PAN"
+          // ) {
+          // setDocs((prevDocu) => ({
+          //   ...prevDocu,
+          //   panCard: tempResp.data.content,
+          // }));
+          // setFileType((preValu) => ({
+          //   ...preValu,
+          //   panCard: tempResp.data.documentName,
+          // }));
+          // FIXME:
+          deatils.data.pan.businesses[0].documents[docu]["content"] =
+            tempResp.data.content;
+
+          deatils.data.pan.businesses[0].documents[docu]["fileName"] =
+            tempResp.data.documentName;
+          // tempResp.data.content;
+          // } else {
+          //   setDocs((prevDocu) => ({
+          //     ...prevDocu,
+          //     [docu.documentName]: tempResp.data.content,
+          //   }));
+          //   setFileType((preValu) => ({
+          //     ...preValu,
+          //     [docu.documentName]: tempResp.data.documentName,
+          //   }));
+          // }
+        }
         setReviewDetails(deatils);
         console.log(deatils);
       } catch (error) {
         // setDisplayError(error);
-        dispatch(updateErrorDetails({title: "Error", displayError: error, success: false}))
+        console.log(error)
+        dispatch(
+          updateErrorDetails({
+            title: "Error",
+            displayError: error.message,
+            success: false,
+          })
+        );
         return;
-      } finally{
-        dispatch(updateLoadingDetails({isLoading: false}))
+      } finally {
+        dispatch(updateLoadingDetails({ isLoading: false }));
       }
     }
     getDetails();
   }, []);
 
   const handleSaveChanges = async () => {
-    setIsSheetOpen(false)
+    setIsSheetOpen(false);
     try {
       // setDisplayError(null);
-      dispatch(updateLoadingDetails({isLoading: true}))
-      dispatch(updateErrorDetails({title: null, displayError: null, success: null}))
+      dispatch(updateLoadingDetails({ isLoading: true }));
+      dispatch(
+        updateErrorDetails({ title: null, displayError: null, success: null })
+      );
       const res = await onBoardingService.SubmitReviewDetails();
       const requestId = res.requestId;
       // let isSuccessReceived = false;
       intervelRef.current = setInterval(async () => {
-        try{
+        try {
           const response = await onBoardingService.equiryStatus(requestId);
           if (response.message == "SUCCESS") {
             // setDisplayErrorModal("success");
-            dispatch(updateErrorDetails({title: "Success", displayError: 'Onboarding process completed', success: true}))
+            dispatch(
+              updateErrorDetails({
+                title: "Success",
+                displayError: "Onboarding process completed",
+                success: true,
+              })
+            );
             clearInterval(intervelRef.current);
             setCount(0);
             // dispatch(updateLoadingDetails({isLoading: false}))
           }
-        } catch(error){
-          console.log(error)
-        } finally{
-          console.log('----------------------running-------------------------running--------------------------')
+        } catch (error) {
+          console.log(error);
+        } finally {
+          console.log(
+            "----------------------running-------------------------running--------------------------"
+          );
           setCount((preValu) => preValu + 1);
           // dispatch(updateLoadingDetails({isLoading: false}))
         }
@@ -128,25 +211,33 @@ const ReviewDetails = ({
         error
       );
       // setDisplayError(error);
-      dispatch(updateErrorDetails({title: "Error", displayError: error, success: false}))
+      dispatch(
+        updateErrorDetails({
+          title: "Error",
+          displayError: error.message,
+          success: false,
+        })
+      );
       return;
-    } finally{
+    } finally {
       // dispatch(updateLoadingDetails({isLoading: false}))
     }
   };
 
   const handleClearError = () => {
-    dispatch(updateErrorDetails({title: null, displayError: null, success: null}))
+    dispatch(
+      updateErrorDetails({ title: null, displayError: null, success: null })
+    );
   };
 
   const submitHandler = () => {
-    setIsSheetOpen(true)
-  }
+    setIsSheetOpen(true);
+  };
 
   const handleCancel = () => {
-    setIsSheetOpen(false)
-  }
-  
+    setIsSheetOpen(false);
+  };
+
   // const handleClearModalError = () => {
   //   setDisplayErrorModal(null)
   // }
@@ -154,7 +245,7 @@ const ReviewDetails = ({
   if (reviewDetails !== null) {
     return (
       <>
-        <div className="flex flex-col gap-0  flex-1 mx-5 px-2 mt-24 self-center">
+        <div className="flex flex-col gap-0  flex-1 mx-5 px-2 mt-28 self-center">
           {/* <ValidationErrorModal
             title={displayErrorModal == "success" ? "Success" : "Error"}
             errorMessage={displayErrorModal == "success" ? 'Onboarding process completed' : 'Sorry unable to save your data'}
@@ -169,38 +260,38 @@ const ReviewDetails = ({
             clearError={handleClearError}
             success={false}
           ></ValidationErrorModal> */}
-          <Sheet open={isSheetOpen}  onOpenChange={setIsSheetOpen}>
-                <SheetTrigger asChild>
-                  {/* <button className="text-[var(--color-error)] text-sm font-bold">
+          <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
+            <SheetTrigger asChild>
+              {/* <button className="text-[var(--color-error)] text-sm font-bold">
                     Cancel
                   </button> */}
-                </SheetTrigger>
-                <SheetContent side="bottom" className="h-auto rounded-t-[16px]">
-                  <SheetHeader className="text-center pb-4">
-                    <SheetTitle className="text-left font-medium text-gray-700">
-                      Are you sure want to submit the form?
-                    </SheetTitle>
-                  </SheetHeader>
-                  {/* <Input
+            </SheetTrigger>
+            <SheetContent side="bottom" className="h-auto rounded-t-[16px]">
+              <SheetHeader className="text-center pb-4">
+                <SheetTitle className="text-left font-medium text-gray-700">
+                  Are you sure want to submit the form?
+                </SheetTitle>
+              </SheetHeader>
+              {/* <Input
                     className="bg-[#F3F3F3] h-[100px] rounded-[12px] mb-4 text-[#222]"
                   />                   */}
-                  <div className="flex flex-row gap-3 pb-6">
-                    <Button
-                      onClick={handleCancel}
-                      className="bg-[#09A0DC] text-white hover:bg-[#09A0DC]/90 rounded-[12px] h-12 w-full"
-                    >
-                      Cancel
-                    </Button>
-                    <Button
-                      onClick={handleSaveChanges}
-                      variant="outline"
-                      className="bg-gray-200 text-[#979797] border-[#979797] hover:bg-gray-300  rounded-[12px] h-12 w-full"
-                    >
-                      Save Changes
-                    </Button>
-                  </div>
-                </SheetContent>
-              </Sheet>
+              <div className="flex flex-row gap-3 pb-6">
+                <Button
+                  onClick={handleCancel}
+                  className="bg-[#09A0DC] text-white hover:bg-[#09A0DC]/90 rounded-[12px] h-12 w-full"
+                >
+                  Cancel
+                </Button>
+                <Button
+                  onClick={handleSaveChanges}
+                  variant="outline"
+                  className="bg-gray-200 text-[#979797] border-[#979797] hover:bg-gray-300  rounded-[12px] h-12 w-full"
+                >
+                  Save Changes
+                </Button>
+              </div>
+            </SheetContent>
+          </Sheet>
           <h2 className="text-[20px] font-bold">Business Details</h2>
           <hr className="mb-2"></hr>
           <p>
@@ -246,7 +337,7 @@ const ReviewDetails = ({
           <p>
             <span className="text-[15px] font-semibold inline">B2B Id: </span>
             <span className="text-[15px] inline">
-              {reviewDetails.data.pan.businesses[0].b2bId}
+              {reviewDetails.data.pan.businesses[0].b2BIds[0].b2bId}
             </span>
           </p>
           <h2 className="text-[20px] font-bold mt-4">
@@ -272,7 +363,7 @@ const ReviewDetails = ({
           <p>
             <span className="text-[15px] font-semibold">Document Type: </span>
             <span className="text-[15px]">
-              {reviewDetails.data.pan.businesses[0].identifiers[0].documentType}
+              {reviewDetails.data.pan.businesses[0].identifiers[0].documentName}
             </span>
           </p>
           <p>
@@ -296,7 +387,7 @@ const ReviewDetails = ({
           <p>
             <span className="text-[15px] font-semibold">Document Type: </span>
             <span className="text-[15px]">
-              {reviewDetails.data.pan.businesses[0].identifiers[0].documentType}
+              {reviewDetails.data.pan.businesses[0].identifiers[0].documentName}
             </span>
           </p>
           <p>
@@ -318,43 +409,43 @@ const ReviewDetails = ({
           <p>
             <span className="text-[15px] font-semibold">Address Type: </span>
             <span className="text-[15px]">
-              {reviewDetails.data.pan.businesses[0].addresses.addressType}
+              {reviewDetails.data.pan.businesses[0].address.addressType}
             </span>
           </p>
           <p>
             <span className="text-[15px] font-semibold">Address Line 1: </span>
             <span className="text-[15px]">
-              {reviewDetails.data.pan.businesses[0].addresses.addressLine1}
+              {reviewDetails.data.pan.businesses[0].address.addressLine1}
             </span>
           </p>
           <p>
             <span className="text-[15px] font-semibold">Address Line 2: </span>
             <span className="text-[15px]">
-              {reviewDetails.data.pan.businesses[0].addresses.addressLine2}
+              {reviewDetails.data.pan.businesses[0].address.addressLine2}
             </span>
           </p>
           <p>
             <span className="text-[15px] font-semibold">City: </span>
             <span className="text-[15px]">
-              {reviewDetails.data.pan.businesses[0].addresses.city}
+              {reviewDetails.data.pan.businesses[0].address.city}
             </span>
           </p>
           <p>
             <span className="text-[15px] font-semibold">State: </span>
             <span className="text-[15px]">
-              {reviewDetails.data.pan.businesses[0].addresses.state}
+              {reviewDetails.data.pan.businesses[0].address.state}
             </span>
           </p>
           <p>
             <span className="text-[15px] font-semibold">Country: </span>
             <span className="text-[15px]">
-              {reviewDetails.data.pan.businesses[0].addresses.country}
+              {reviewDetails.data.pan.businesses[0].address.country}
             </span>
           </p>
           <p>
             <span className="text-[15px] font-semibold">Pin Code: </span>
             <span className="text-[15px]">
-              {reviewDetails.data.pan.businesses[0].addresses.pincode}
+              {reviewDetails.data.pan.businesses[0].address.pincode}
             </span>
           </p>
           <h2 className="text-[20px] font-bold mt-4">Bank Account Details</h2>
@@ -429,7 +520,7 @@ const ReviewDetails = ({
           </p>
           <h2 className="text-[20px] font-bold mt-4">Documents</h2>
           <hr className="mb-2"></hr>
-          <p>
+          {/* <p>
             <span className="block text-[15px] font-semibold">PAN Card</span>
             {reviewDetails.data.pan.businesses[0].documents[0].documentType ==
               "png" ||
@@ -500,7 +591,124 @@ const ReviewDetails = ({
             {reviewDetails.data.pan.businesses[0].documents[2] == undefined && (
               <p>No file uploaded</p>
             )}
+          </p> */}
+          <p className="flex justify-between mb-2">
+            <span className="block text-[15px] font-semibold">PAN Card</span>
+            {/* {reviewDetails.data.pan.businesses[0].documents[0].documentType ==
+              "png" ||
+            reviewDetails.data.pan.businesses[0].documents[0].documentType ==
+              "jpg" ? (
+              <img
+                src={
+                  reviewDetails.data.pan.businesses[0].documents[0].documentFile
+                }
+              />
+            ) : (
+              // <p className="text-[15px]">{}</p>
+              // <iframe
+              //   src={
+              //     reviewDetails.data.pan.businesses[0].documents[0].documentFile
+              //   }
+              //   width="600"
+              //   height="400"
+              //   title="PDF Viewer"
+              // />
+              <p>Pdf file uploaded</p>
+            )} */}
+            {
+              <DownloadFile
+                base64Data={
+                  reviewDetails.data.pan.businesses[0].documents[0].content
+                }
+                fileName={
+                  reviewDetails.data.pan.businesses[0].documents[0].fileName
+                }
+              />
+            }
           </p>
+          {reviewDetails.data.pan.businesses[0].documents.length >= 2 && (
+            <p className="flex justify-between">
+              {reviewDetails.data.pan.businesses[0].documents.length >= 2 && (
+                <span className="block text-[15px] font-semibold">
+                  {
+                    reviewDetails.data.pan.businesses[0].documents[1]
+                      .documentName
+                  }
+                </span>
+              )}
+              {reviewDetails.data.pan.businesses[0].documents[1] && (
+                // (reviewDetails.data.pan.businesses[0].documents[1].documentType ==
+                //   "png" ||
+                // reviewDetails.data.pan.businesses[0].documents[1].documentType ==
+                //   "jpg" ? (
+                //   <img
+                //     src={
+                //       reviewDetails.data.pan.businesses[0].documents[1]
+                //         .documentFile
+                //     }
+                //   />
+                // ) : (
+                //   // <p className="text-[15px]">{}</p>
+                //   // <Document file={reviewDetails.data.pan.businesses[0].documents[1].documentFile}>
+                //   //   <Page pageNumber={1} />
+                //   // </Document>
+                //   <p>Pdf file uploaded</p>
+                // ))}
+                <DownloadFile
+                  base64Data={
+                    reviewDetails.data.pan.businesses[0].documents[1].content
+                  }
+                  fileName={
+                    reviewDetails.data.pan.businesses[0].documents[1].fileName
+                  }
+                />
+              )}
+              {reviewDetails.data.pan.businesses[0].documents[1] ==
+                undefined && <p>No file uploaded</p>}
+            </p>
+          )}
+          {reviewDetails.data.pan.businesses[0].documents.length >= 3 && (
+            <p className="flex justify-between">
+              {reviewDetails.data.pan.businesses[0].documents.length >= 3 && (
+                <span className="block text-[15px] font-semibold">
+                  {
+                    reviewDetails.data.pan.businesses[0].documents[2]
+                      .documentName
+                  }
+                </span>
+              )}
+              {reviewDetails.data.pan.businesses[0].documents[2] && (
+                // (reviewDetails.data.pan.businesses[0].documents[2].documentType ==
+                //   "png" ||
+                // reviewDetails.data.pan.businesses[0].documents[2].documentType ==
+                //   "jpg" ? (
+                //   <img
+                //     src={
+                //       reviewDetails.data.pan.businesses[0].documents[2]
+                //         .documentFile
+                //     }
+                //   />
+                // ) : (
+                //   // <p className="text-[15px]">{}</p>
+                //   // <Document file={reviewDetails.data.pan.businesses[0].documents[2].documentFile}>
+                //   //   <Page pageNumber={1} />
+                //   // </Document>
+                //   <p>Pdf file uploaded</p>
+                // ))
+
+                <DownloadFile
+                  base64Data={
+                    reviewDetails.data.pan.businesses[0].documents[2].content
+                  }
+                  fileName={
+                    reviewDetails.data.pan.businesses[0].documents[2].fileName
+                  }
+                />
+              )}
+              {reviewDetails.data.pan.businesses[0].documents[2] ==
+                undefined && <p>No file uploaded</p>}
+            </p>
+          )}
           <div className="flex z-4 pb-2 fixed bottom-0 self-center bg-white border border-white justify-center w-full">
             <Button
               type="submit"

@@ -10,6 +10,7 @@ import CombinedItemForm from "@/components/createPO/CombineItemForm";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import purchaseOrderService from "@/services/api/purchaseOrderService";
 import { updateErrorDetails } from "@/store/slices/errorSlice";
+import POStepper3 from "@/components/createPO/POStepper3";
 
 const CreatePO = () => {
   const navigate = useNavigate();
@@ -125,7 +126,7 @@ const CreatePO = () => {
           success: true,
         })
       );
-      navigate('/po-history')
+      navigate("/po-history");
     } else if (response.statusCode == 400) {
       console.log(response.statusCode);
       dispatch(
@@ -149,7 +150,10 @@ const CreatePO = () => {
   return (
     <PageLayout isBottom={false} title="Purchase Order" onBack={handleBack}>
       <FormProvider>
-        <POStepper2 activeStep={activeStep} />
+        {/* <POStepper2 activeStep={activeStep} /> */}
+        {activeStep != null && (
+          <POStepper3 activeStep={activeStep + 1} totalSteps={4} />
+        )}
         {renderStep()}
       </FormProvider>
     </PageLayout>

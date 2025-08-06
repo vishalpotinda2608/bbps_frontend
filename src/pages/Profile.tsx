@@ -23,6 +23,7 @@ import {
   updateBankAccountDetails,
   updateBusinessDetails,
   updateBusinessIdentifier,
+  updateDocument,
   updateOtherDetails,
   updatePanValidation,
 } from "@/store/slices/onboardingSlice";
@@ -50,10 +51,9 @@ const STAGE_NAME_ARRAY = [
 
 const EditApi = profileHandleApiRequest;
 
-
 const Profile = () => {
   const { businessDetails } = useAppSelector((state) => state.onboarding);
-  
+
   const [profileStatus, setProfileStatus] = useState(null);
   const navigate = useNavigate();
   // const { businessDetails } = useAppSelector((state) => state.onboarding);
@@ -87,7 +87,7 @@ const Profile = () => {
       }
     },
     onSettled: (data) => {
-      dispatch(updateLoadingDetails({isLoading: false}))
+      dispatch(updateLoadingDetails({ isLoading: false }));
       if (data.success) {
         setProfileStatus((preValu) =>
           preValu == "ACTIVE" ? "INACTIVE" : "ACTIVE"
@@ -126,7 +126,10 @@ const Profile = () => {
           })
         );
       }
-      console.log('----------------------------------- b2bId are ',businessDetails)
+      console.log(
+        "----------------------------------- b2bId are ",
+        businessDetails
+      );
     },
   });
 
@@ -322,20 +325,32 @@ const Profile = () => {
           doesUserExist: false,
         })
       );
+
+      dispatch(
+        updateDocument(previousDetails.data.pan.businesses[0].documents)
+      );
     }
     getDetails();
   }, []);
 
   useEffect(() => {
-    console.log('----------------------------------- b2bId are ',businessDetails)
-    if(profileStatus == null && businessDetails && businessDetails.b2bId && businessDetails.b2bId != ''){
-      setProfileStatus(businessDetails.b2bId[0].status)
-    }    
-  },[businessDetails])
+    console.log(
+      "----------------------------------- b2bId are ",
+      businessDetails
+    );
+    if (
+      profileStatus == null &&
+      businessDetails &&
+      businessDetails.b2bId &&
+      businessDetails.b2bId != ""
+    ) {
+      setProfileStatus(businessDetails.b2bId[0].status);
+    }
+  }, [businessDetails]);
 
   const handleProfileButtonClick = () => {
-    setProfileStatusChangeClicked(true)
-  }
+    setProfileStatusChangeClicked(true);
+  };
 
   // let vriableName = STAGE_NAME_ARRAY[currStage];
 
@@ -388,13 +403,17 @@ const Profile = () => {
   // }
 
   const changeStatusHandle = () => {
-    mutate(businessDetails.b2bId[0].b2bId)
-    setProfileStatusChangeClicked(false)
-    dispatch(updateLoadingDetails({isLoading: true}))
+    mutate(businessDetails.b2bId[0].b2bId);
+    setProfileStatusChangeClicked(false);
+    dispatch(updateLoadingDetails({ isLoading: true }));
   };
 
   return (
-    <PageLayout title="My Profile" isBottom={false} onBack={() => navigate('/dashboard')}>
+    <PageLayout
+      title="My Profile"
+      isBottom={false}
+      onBack={() => navigate("/dashboard")}
+    >
       <div className="flex flex-col items-center pt-4 pl-4 pr-4">
         <Card className="w-full rounded-xl  overflow-hidden mt-24 shadow mb-0 p-4">
           {/* Profile Avatar */}
