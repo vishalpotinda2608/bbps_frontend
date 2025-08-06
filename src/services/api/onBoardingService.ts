@@ -255,6 +255,7 @@ const userPreviousDetails = {
       panType: "SOLE_PROP",
       registeredName: "TechPulse Pvt Ltd",
       panVerified: true,
+      // panVerified: false,
       created: null,
       updated: "2025-05-30T15:52:05.259269",
       businesses: [
@@ -447,6 +448,149 @@ const userPreviousDetails = {
   success: true,
 };
 
+const latestUserDetails = {
+  statusCode: 200,
+  status: "TS",
+  message: "Request processed successfully",
+  data: {
+    mobile: "9988776655",
+    alternateMobile: null,
+    primaryEmail: null,
+    contactDetails: [
+      {
+        contactType: "MOBILE",
+        countryCode: "+91",
+        phoneNumber: "9988776655",
+        email: "dileep@xyz.com",
+        primaryContact: true,
+      },
+      {
+        contactType: "MOBILE",
+        countryCode: "+91",
+        phoneNumber: "9998608087",
+        email: "dileephl@xyz.com",
+        primaryContact: false,
+      },
+    ],
+    profileStatus: "IN_PROGRESS",
+    userStatus: "ACTIVE",
+    appName: "App",
+    created: "2025-07-07T10:53:35.101176",
+    createdBy: null,
+    updated: "2025-07-28T16:13:23.925149",
+    updatedBy: null,
+    deviceId: "device988",
+    stage: "REVIEW_DOCUMENTS", //"STAGE_NEW", // STAGE_PAN, STAGE_BUSINESS_DETAILS, STAGE_BUSINESS_IDENTIFIER, STAGE_BUSINESS_ADDRESS, STAGE_BANK_ACCOUNT, STAGE_OTHER_DETAILS, STAGE_DOCUMENTS, REVIEW_DOCUMENTS
+    pan: {
+      panNumber: "MNOPS4321P",
+      // panNumber: "",
+      panType: "SOLE_PROP",
+      registeredName: "Dileep H L",
+      // registeredName: "",
+      panVerified: false,
+      created: "2025-07-07T10:54:27.155211",
+      updated: "2025-07-07T10:54:27.155235",
+      businesses: [
+        {
+          businessId: "BUSA5078CC9132B64F61847143AFE271DD8A",
+          legalBusinessName: "Dileep logistics",
+          brandName: "Dileep logistics",
+          contactNumber: "9988776655",
+          businessType: "MICRO",
+          lineOfBusiness: "Logistics",
+          b2bId: null,
+          businessVerified: true,
+          cin: "L12345MH2012PLC012345",
+          din: "10293847",
+          created: "2025-07-07T11:00:31.245776",
+          updated: "2025-07-07T11:05:59.617266",
+          address: {
+            addressType: "HEAD_OFFICE",
+            addressLine1: "128 Main Street",
+            addressLine2: "Apt 8B",
+            city: "Chennai",
+            state: "TAMIL_NADU",
+            country: "INDIA",
+            pincode: "567900",
+            businessAddressVerified: true,
+            created: "2025-07-07T11:03:04.446331",
+            updated: "2025-07-07T17:02:26.501286",
+          },
+          b2BIds: [
+            {
+              b2bId: "B2B-DILE-MNO-SO-250707-265",
+              primaryIdentifier: {
+                documentId: "27ABCDE1234F1Z5",
+                documentName: "GSTIN",
+                primaryBusinessIdentifier: true,
+                businessIdentifierVerified: true,
+                created: "2025-07-07T11:02:17.086819",
+                updated: "2025-07-07T11:05:59.618511",
+              },
+              type: "PUBLIC",
+              status: "ACTIVE",
+              bankAccount: null,
+              created: "2025-07-07T11:00:31.247868",
+              lastUpdated: "2025-07-07T11:04:04.570824",
+              default: true,
+            },
+          ],
+          bankAccounts: [
+            {
+              businessVpa: "dilli111@icici",
+              accountType: "CURRENT",
+              ifsc: "ICIC0000047",
+              accountNumber: "9988776655221",
+              beneficiaryName: "Dileep",
+              alternateMobile: null,
+              primaryEmail: null,
+              bankAccountVerified: true,
+              created: "2025-07-07T17:40:03.225644",
+              updated: "2025-07-07T17:40:03.225686",
+              default: false,
+            },
+            {
+              businessVpa: "dileep@okhsbc",
+              accountType: "CURRENT",
+              ifsc: "HSBC0001235",
+              accountNumber: "9988776665233",
+              beneficiaryName: "Dileep",
+              alternateMobile: null,
+              primaryEmail: null,
+              bankAccountVerified: true,
+              created: "2025-07-07T11:04:04.564168",
+              updated: "2025-07-07T17:17:18.486283",
+              default: true,
+            },
+          ],
+          identifiers: [
+            {
+              documentId: "27ABCDE1234F1Z5",
+              documentName: "GSTIN",
+              primaryBusinessIdentifier: true,
+              businessIdentifierVerified: true,
+              created: "2025-07-07T11:02:17.086819",
+              updated: "2025-07-07T11:05:59.618511",
+            },
+          ],
+          documents: [
+            {
+              documentName: "GSTIN",
+              value: "74139745-15c6-4051-9b14-060c6cb689c3",
+            },
+            {
+              documentName: "PAN",
+              value: "f88688e1-eed0-42f8-872d-7cbfaf292d2a",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  requestId: "",
+  success: true,
+};
+
 // export const generateB2bId = async () => {
 //   // return new Promise((resolve, reject) => {
 //   //  const response= httpClient.get(
@@ -466,24 +610,33 @@ const userPreviousDetails = {
 //   return await httpClient.get(ONBOARDING_END_POINTS.generateB2bId)
 // };
 
+const someDelay = async () => {
+  return new Promise((resolve) => setTimeout(resolve, 5000));
+};
+
 const onBoardingService = {
   // Check User
   checkUser: async () => {
+    // await someDelay()
     const response = await httpClient.get(ONBOARDING_END_POINTS.checkUser);
-    // return response.data
-    return {
-      data: {
-        userExists: false,
-      },
-    };
+    return response.data;
+    // return {
+    //   data: {
+    //     userExists: true,
+    //   },
+    // };
   },
 
   equiryStatus: async (requestId: string) => {
     console.log("-----------------------------------------reqID", requestId);
-
     //FIXME:
-    // const response = await httpClient.get(`${ONBOARDING_END_POINTS.enquiryStatus}/${requestId}`)
-    // return response.data
+    // const response = await httpClient.get(
+    //   `${ONBOARDING_END_POINTS.enquiryStatus}/${requestId}`
+    // );
+    const response = await httpClient.get(
+      `${ONBOARDING_END_POINTS.enquiryStatus}/ASYNC20250708140645752AR5956`
+    );
+    // return response.data;
     return {
       message: "SUCCESS",
     };
@@ -495,7 +648,7 @@ const onBoardingService = {
       ONBOARDING_END_POINTS.verifyPan,
       panPayload
     );
-    // return response.data
+    // return response.data;
     return {
       statusCode: 201,
       status: "Verified", // "Verified", "Not Verified"
@@ -671,7 +824,8 @@ const onBoardingService = {
         throw "Unable to Save data in backend";
       }
     }
-    return dummyReviewDetails;
+    // return dummyReviewDetails;
+    return latestUserDetails
   },
 
   getCuurentProgress: async (reviewDetailsPayload: ReviewDetailsPayload) => {
@@ -721,7 +875,8 @@ const onBoardingService = {
     // return response
 
     // return dummyReviewDetails;
-    return userPreviousDetails;
+    // return userPreviousDetails;
+    return latestUserDetails;
   },
 
   verifyCustomId: async (verifyCustomIdPayload: VerifyCustomId) => {
@@ -750,8 +905,8 @@ const onBoardingService = {
         busiDetapayload
       );
 
-      return null;
-      // return response;
+      // return null;
+      return response;
     } catch (error) {
       if (error.message) {
         console.log(
@@ -835,14 +990,14 @@ const onBoardingService = {
 
   addOtherDetails: async (otheDetails: otheDetails) => {
     try {
-      // const response = await httpClient.post(
-      //   "/api/v1/onboard/add-account-info",
-      //   otheDetails
-      // );
+      const response = await httpClient.post(
+        ONBOARDING_END_POINTS.saveOtherDeatils,
+        otheDetails
+      );
 
-      return null;
+      // return null;
 
-      // return response;
+      return response;
     } catch (error) {
       console.log(error);
       if (error.message) {

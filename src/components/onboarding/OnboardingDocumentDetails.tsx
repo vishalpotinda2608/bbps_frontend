@@ -281,7 +281,7 @@ const OnboardingDocumentDetails = ({
                 (fileType[doc.fieldName].endsWith(".png") ||
                   fileType[doc.fieldName].endsWith(".jpg")) && (
                   <div>
-                    <p>Base64 Encoded File:</p>
+                    {/* <p>Base64 Encoded File:</p> */}
                     <img src={docs[doc.fieldName]} />
                   </div>
                 )}

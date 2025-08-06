@@ -76,7 +76,7 @@ const ReviewDetails = ({
     async function getDetails() {
       try {
         dispatch(updateLoadingDetails({ isLoading: true }));
-        const deatils = await onBoardingService
+        let deatils = await onBoardingService
           .getReviewDetails
           //   {
           //   mobileNumber: "9876453212",
@@ -111,6 +111,8 @@ const ReviewDetails = ({
         //   }
 
         // setReviewDetails(deatils);
+
+        deatils = structuredClone(deatils)
 
         for (const docu in deatils.data.pan.businesses[0].documents) {
           const tempResp = await onBoardingService.downloadDocuments(
@@ -335,7 +337,7 @@ const ReviewDetails = ({
           <p>
             <span className="text-[15px] font-semibold inline">B2B Id: </span>
             <span className="text-[15px] inline">
-              {reviewDetails.data.pan.businesses[0].b2bId}
+              {reviewDetails.data.pan.businesses[0].b2BIds[0].b2bId}
             </span>
           </p>
           <h2 className="text-[20px] font-bold mt-4">
@@ -361,7 +363,7 @@ const ReviewDetails = ({
           <p>
             <span className="text-[15px] font-semibold">Document Type: </span>
             <span className="text-[15px]">
-              {reviewDetails.data.pan.businesses[0].identifiers[0].documentType}
+              {reviewDetails.data.pan.businesses[0].identifiers[0].documentName}
             </span>
           </p>
           <p>
@@ -385,7 +387,7 @@ const ReviewDetails = ({
           <p>
             <span className="text-[15px] font-semibold">Document Type: </span>
             <span className="text-[15px]">
-              {reviewDetails.data.pan.businesses[0].identifiers[0].documentType}
+              {reviewDetails.data.pan.businesses[0].identifiers[0].documentName}
             </span>
           </p>
           <p>
@@ -407,43 +409,43 @@ const ReviewDetails = ({
           <p>
             <span className="text-[15px] font-semibold">Address Type: </span>
             <span className="text-[15px]">
-              {reviewDetails.data.pan.businesses[0].addresses.addressType}
+              {reviewDetails.data.pan.businesses[0].address.addressType}
             </span>
           </p>
           <p>
             <span className="text-[15px] font-semibold">Address Line 1: </span>
             <span className="text-[15px]">
-              {reviewDetails.data.pan.businesses[0].addresses.addressLine1}
+              {reviewDetails.data.pan.businesses[0].address.addressLine1}
             </span>
           </p>
           <p>
             <span className="text-[15px] font-semibold">Address Line 2: </span>
             <span className="text-[15px]">
-              {reviewDetails.data.pan.businesses[0].addresses.addressLine2}
+              {reviewDetails.data.pan.businesses[0].address.addressLine2}
             </span>
           </p>
           <p>
             <span className="text-[15px] font-semibold">City: </span>
             <span className="text-[15px]">
-              {reviewDetails.data.pan.businesses[0].addresses.city}
+              {reviewDetails.data.pan.businesses[0].address.city}
             </span>
           </p>
           <p>
             <span className="text-[15px] font-semibold">State: </span>
             <span className="text-[15px]">
-              {reviewDetails.data.pan.businesses[0].addresses.state}
+              {reviewDetails.data.pan.businesses[0].address.state}
             </span>
           </p>
           <p>
             <span className="text-[15px] font-semibold">Country: </span>
             <span className="text-[15px]">
-              {reviewDetails.data.pan.businesses[0].addresses.country}
+              {reviewDetails.data.pan.businesses[0].address.country}
             </span>
           </p>
           <p>
             <span className="text-[15px] font-semibold">Pin Code: </span>
             <span className="text-[15px]">
-              {reviewDetails.data.pan.businesses[0].addresses.pincode}
+              {reviewDetails.data.pan.businesses[0].address.pincode}
             </span>
           </p>
           <h2 className="text-[20px] font-bold mt-4">Bank Account Details</h2>

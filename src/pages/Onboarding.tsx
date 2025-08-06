@@ -31,6 +31,7 @@ import httpClient from "@/services/api/httpClient";
 import { useNavigate } from "react-router-dom";
 import OnboardingStepper2 from "@/components/onboarding/OnboardingStepper2";
 import OnboardingStepper3 from "@/components/onboarding/OnboardingStepper3";
+import LoadingScreen from "@/utils/LoadingHome";
 
 // const STEP = [
 //   "STAGE_PAN",
@@ -52,7 +53,7 @@ const Onboarding = () => {
   const [activeStep, setActiveStep] = React.useState(null);
   const [isStagePanVerification, setIsStagePanVerification] = useState(false);
   const { location } = useAppSelector((state) => state.onboarding);
-  const [isFirstLoad, setisFirstLoad] = useState(false);
+  // const [isFirstLoad, setisFirstLoad] = useState(false);
   // const [isLoactionSet, setIsLocationSet] = useState(false)
   // const [isUserExist, setIsUserExist] = useState();
   const navigate = useNavigate();
@@ -64,21 +65,22 @@ const Onboarding = () => {
 
   // console.log('------------------------------------------- onboarding Bag value', businessDetails)
 
-  useEffect(() => {
-    navigator.geolocation.getCurrentPosition((location) => {
-      window.localStorage.setItem("location", JSON.stringify(location.coords));
-      // setPremDefault(true)
-      dispatch(
-        updateLocation(
-          window.localStorage.getItem("location") != null ||
-            window.localStorage.getItem("location") != ""
-            ? true
-            : false
-        )
-      );
-      setisFirstLoad(true);
-    });
-  }, []);
+  // FIXME:
+  // useEffect(() => {
+  //   navigator.geolocation.getCurrentPosition((location) => {
+  //     window.localStorage.setItem("location", JSON.stringify(location.coords));
+  //     // setPremDefault(true)
+  //     dispatch(
+  //       updateLocation(
+  //         window.localStorage.getItem("location") != null ||
+  //           window.localStorage.getItem("location") != ""
+  //           ? true
+  //           : false
+  //       )
+  //     );
+  //     setisFirstLoad(true);
+  //   });
+  // }, []);
 
   // useEffect(() => {
   //   console.log("--------------------------running--------------------------")
@@ -174,7 +176,9 @@ const Onboarding = () => {
       if (
         //FIXME:
         // (previousDetails.data.onboardingStatus !== "COMPLETED" ||
-        userExistResponse.data.userExists == false
+        userExistResponse.data.userExists == true &&
+        previousDetails.data.profileStatus !== "COMPLETED" &&
+        !isStagePanVerification
       ) {
         console.log(
           "-----------------------------------------the data is",
@@ -293,8 +297,11 @@ const Onboarding = () => {
           updateDocument(previousDetails.data.pan.businesses[0].documents)
         );
       } else if (
-        userExistResponse.data.userExists == true &&
-        previousDetails.data.onboardingStatus !== "COMPLETED"
+        (userExistResponse.data.userExists == true &&
+          // previousDetails.data.onboardingStatus !== "COMPLETED"
+          previousDetails.data.profileStatus !== "COMPLETED" &&
+          isStagePanVerification) ||
+        userExistResponse.data.userExists == false
       ) {
         setIsStagePanVerification(true);
         dispatch(
@@ -303,12 +310,13 @@ const Onboarding = () => {
             panNumber: previousDetails.data.pan.panNumber,
             nameOnCard: previousDetails.data.pan.registeredName,
             mobileNumber: previousDetails.data.mobile,
-            doesUserExist: true,
+            doesUserExist: previousDetails.data.pan.panVerified,
           })
         );
       } else if (
         userExistResponse.data.userExists == true &&
-        previousDetails.data.onboardingStatus == "COMPLETED"
+        // previousDetails.data.onboardingStatus == "COMPLETED"
+        previousDetails.data.profileStatus == "COMPLETED"
       ) {
         // setIsStagePanVerification(true);
         // dispatch(
@@ -324,7 +332,7 @@ const Onboarding = () => {
       }
     }
     getDetails();
-  }, [isFirstLoad]);
+  }, []);
 
   const handleBack = () => {
     if (activeStep > 0) {
@@ -332,6 +340,18 @@ const Onboarding = () => {
       dispatch(setCurrentStep(currentStep - 1));
     }
   };
+
+  if (panValidation.mobileNumber == "") {
+    return (
+      <>
+        <LoadingScreen
+          setIsLoading={(flag) => {}}
+          isLoading={true}
+          // isFadeOut={true}
+        />
+      </>
+    );
+  }
 
   const renderStep = () => {
     switch (activeStep) {
@@ -395,13 +415,15 @@ const Onboarding = () => {
     return (
       <PageLayout title="Sign Up" isBottom={false} onBack={handleBack}>
         {/* <OnboardingStepper2 activeStep={activeStep} /> */}
-        {activeStep != null &&
-          // (activeStep == 0 ? (
-            <OnboardingStepper3 activeStep={activeStep+1} totalSteps={7} />
+        {
+          activeStep != null && (
+            // (activeStep == 0 ? (
+            <OnboardingStepper3 activeStep={activeStep + 1} totalSteps={7} />
+          )
           // ) : (
           //   <OnboardingStepper3 activeStep={activeStep} totalSteps={7} />
           // ))
-          }
+        }
         {renderStep()}
       </PageLayout>
     );
