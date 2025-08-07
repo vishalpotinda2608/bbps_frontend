@@ -39,6 +39,7 @@ import SwipeableTabs from "@/components/payment/SwipeableTabs";
 import PaymentTabs from "@/components/payment/PaymentTabs";
 import InvoiceCardSkeleton from "@/components/payment/InvoiceCardSkeleton";
 import InvoiceHistoryCardSkeleton from "@/components/payment/invoiceHistoryCardSkeleton";
+import DateRangePicker from "@/components/ui/DateRangePicker";
 
 // let initialDueInvoiceCardDetails;
 // let initialHistoryCard;
@@ -68,6 +69,11 @@ const Payment = () => {
   const [currDueInvoicePage, setCurrDueInvoicePage] = useState(0);
   const [currInvoiceHistoryPage, setCurrInvoiceHistoryPage] = useState(0);
   const [totalPages, setTotalPages] = useState({ payment: 0, transaction: 0 });
+  const [isShowCalander, setIsShowCalander] = useState(false);
+  const [selectedDateRange, setSelectedDateRange] = useState({
+    start: null,
+    end: null,
+  });
 
   useEffect(() => {
     activeTabRef.current = activeTab;
@@ -415,6 +421,19 @@ const Payment = () => {
     });
   };
 
+  const handleCalanderClick = () => {
+    setIsShowCalander((preValu) => !preValu);
+  };
+
+  // const handleSelectDateRange = (valu) => {
+  //   setSelectedDateRange(valu);
+  // };
+
+  const handleDateSelectionDone = (valu) => {
+    setSelectedDateRange(valu);
+    setIsShowCalander((preValu) => !preValu);
+  };
+
   return (
     // <div className="h-screen overflow-hidden">
     <PageLayout
@@ -424,7 +443,7 @@ const Payment = () => {
     >
       {/* Search Bar */}
       <div className="w-full p-4 fixed z-[5] bg-white">
-        <SearchBox ref={inputRef} />
+        <SearchBox ref={inputRef} onCalanderClick={handleCalanderClick} />
       </div>
       <div className=" min-h-[calc(100vh-120px)] pt-4  z-[5]">
         {/* Tabs */}
@@ -535,6 +554,13 @@ const Payment = () => {
           </TabsContent>
         </Tabs> */}
       </div>
+      {isShowCalander ? (
+        <DateRangePicker
+          // setSelectedDateRange={handleSelectDateRange}
+          handleDateSelectionDone={handleDateSelectionDone}
+          handleCalanderClose={handleCalanderClick}
+        />
+      ) : null}
     </PageLayout>
     // </div>
   );
