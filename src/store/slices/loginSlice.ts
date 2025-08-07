@@ -15,7 +15,7 @@ interface LoginState {
 const initialState: LoginState = {
   mobileNumber: "",
   deviceId: "",
-  isNewUser: true,
+  isNewUser: null,
   token: "",
   stage: "LOGIN_VERIFIED",
 };
@@ -28,12 +28,12 @@ const loginSlice = createSlice({
       state = action.payload;
     },
 
-    setNewUser: (state, action: PayloadAction<LoginState>) => {
+    setNewUser: (state, action: PayloadAction<Partial<LoginState>>) => {
         state.isNewUser=action.payload.isNewUser;
     },
   },
 });
 
-export const { login } = loginSlice.actions;
+export const { login,setNewUser } = loginSlice.actions;
 
 export default loginSlice.reducer;

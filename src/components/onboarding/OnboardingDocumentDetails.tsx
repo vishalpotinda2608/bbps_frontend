@@ -1,10 +1,10 @@
-import React from "react";
+import React, { useEffect } from "react";
 import PageLayout from "../PageLayout";
 import { Paperclip } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import onBoardingService from "@/services/api/onBoardingService";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
-import { setCurrentStep } from "@/store/slices/onboardingSlice";
+import { setCurrentStep, updateDocument } from "@/store/slices/onboardingSlice";
 import ErrorModal from "@/error/Error";
 import { updateErrorDetails } from "@/store/slices/errorSlice";
 import { updateLoadingDetails } from "@/store/slices/LoadingSlice";
@@ -36,13 +36,63 @@ const OnboardingDocumentDetails = ({
   const [displayError, setDisplayError] = React.useState(null);
   // const [base64FileData, setBase64FileData] = React.useState(null);
   const { errorDetails } = useAppSelector((state) => state.error);
-  const {businessIdentifier} = useAppSelector((state) => state.onboarding)
+  const { businessIdentifier } = useAppSelector((state) => state.onboarding);
+
+  const { businessDetails } = useAppSelector((state) => state.onboarding);
+
+  const { documents } = useAppSelector((state) => state.onboarding);
+
+  console.log(
+    "-------------------------------------------------- The docs value is ",
+    docs
+  );
+
+  useEffect(() => {
+    const callThisFunct = async () => {
+      for (const docu of documents) {
+        const tempResp = await onBoardingService.downloadDocuments(docu.value);
+        if (docu.documentName == "PAN") {
+          setDocs((prevDocu) => ({
+            ...prevDocu,
+            panCard: tempResp.data.content,
+          }));
+          setFileType((preValu) => ({
+            ...preValu,
+            panCard: tempResp.data.documentName,
+          }));
+        } else {
+          setDocs((prevDocu) => ({
+            ...prevDocu,
+            [docu.documentName]: tempResp.data.content,
+          }));
+          setFileType((preValu) => ({
+            ...preValu,
+            [docu.documentName]: tempResp.data.documentName,
+          }));
+        }
+      }
+    };
+    callThisFunct();
+  }, []);
+
+  console.log(
+    "------------------------------------------------ The value in documents is ",
+    documents
+  );
 
   const docList = [
-  { label: "PAN Card", required: true, fieldName: "panCard" },
-  { label: businessIdentifier.priDocumentType, required: false, fieldName: businessIdentifier.priDocumentType },
-  { label: businessIdentifier.othDocumentType, required: false, fieldName:  businessIdentifier.othDocumentType },
-];
+    { label: "PAN Card", required: true, fieldName: "panCard" },
+    {
+      label: businessIdentifier.priDocumentType,
+      required: false,
+      fieldName: businessIdentifier.priDocumentType,
+    },
+    {
+      label: businessIdentifier.othDocumentType,
+      required: false,
+      fieldName: businessIdentifier.othDocumentType,
+    },
+  ];
 
   // if (errorDetails.displayError) {
   //     setTimeout(() => {
@@ -52,9 +102,10 @@ const OnboardingDocumentDetails = ({
   //     }, 5000);
   //   }
 
-  console.log('---------------------------------running2')
+  console.log("---------------------------------running2");
 
-  const handleFileChange = (event) => {
+  const handleFileChange = async (event) => {
+    dispatch(updateLoadingDetails({ isLoading: true }));
     const file = event.target.files[0];
     if (file) {
       const reader = new FileReader();
@@ -69,44 +120,119 @@ const OnboardingDocumentDetails = ({
           [event.target.name]: event.target.value,
         }));
         console.log(event.target.value);
-        console.log(reader.result)
+        console.log(reader.result);
       };
       reader.readAsDataURL(file);
+
+      try {
+        // setDisplayError(null);
+        dispatch(updateLoadingDetails({ isLoading: true }));
+        updateErrorDetails({ title: null, displayError: null, success: null });
+        // const res = await onBoardingService.addDocuments({
+        //   documentInfoReqList: Object.keys(docs).map((key) => ({
+        //     // if(docs[key]){
+        //     documentType: fileType[key].endsWith(".png")
+        //       ? "png"
+        //       : fileType[key].endsWith(".jpg")
+        //       ? "jpg"
+        //       : "pdf",
+        //     documentFile: docs[key],
+        //     // }
+        //   })),
+        // });
+        const formData = new FormData();
+        formData.append("file", event.target.files[0]);
+        const tempObj = {
+          // businessId: businessDetails.businessId,
+          businessId: "BUSA5078CC9132B64F61847143AFE271DD8A",
+          // DocumentType: event.target.name,
+          documentType:
+            event.target.name == "panCard" ? "PAN" : event.target.name,
+          primaryIdentifier:
+            businessIdentifier.priDocumentType == event.target.name
+              ? true
+              : false,
+        };
+
+        const stringifiedTempObj = JSON.stringify(tempObj);
+        formData.append("metadata", stringifiedTempObj);
+
+        const resp = await onBoardingService.addDocuments(formData);
+
+        if (resp.data) {
+          dispatch(
+            updateDocument([
+              {
+                documentName: resp.data.documentInfo.docType,
+                value: resp.data.documentInfo.docId,
+                // value: "some value",
+              },
+            ])
+          );
+        }
+
+        console.log(
+          "--------------------------------------------------- The value 1 is ",
+          resp.data.data.documentInfo.docId
+        );
+        console.log(
+          "--------------------------------------------------- The value 2 is ",
+          resp.data.data.documentInfo.docType
+        );
+      } catch (error) {
+        console.log(
+          "---------------------%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%",
+          error
+        );
+        // setDisplayError(error);
+        updateErrorDetails({
+          title: "Error",
+          displayError: error,
+          success: false,
+        });
+        return;
+      } finally {
+        dispatch(updateLoadingDetails({ isLoading: false }));
+      }
     }
   };
 
   // FIXME:
   const submitHandler = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log('---------------------------------running')
-    console.log('--------------------------------the image',docs.panCard)
-    try {
-      // setDisplayError(null);
-      dispatch(updateLoadingDetails({isLoading: true}))
-      updateErrorDetails({ title: null, displayError: null, success: null })
-      const res = await onBoardingService.addDocuments({
-        documentInfoReqList: Object.keys(docs).map((key) => ({
-          // if(docs[key]){
-          documentType: fileType[key].endsWith(".png")
-            ? "png"
-            : fileType[key].endsWith(".jpg")
-            ? "jpg"
-            : "pdf",
-          documentFile: docs[key],
-          // }
-        })),
-      });
-    } catch (error) {
-      console.log(
-        "---------------------%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%",
-        error
-      );
-      // setDisplayError(error);
-      updateErrorDetails({ title: 'Error', displayError: error, success: false })
-      return;
-    } finally{
-      dispatch(updateLoadingDetails({isLoading: false}))
-    }
+    console.log("---------------------------------running");
+    console.log("--------------------------------the image", docs.panCard);
+    // try {
+    //   // setDisplayError(null);
+    //   dispatch(updateLoadingDetails({ isLoading: true }));
+    //   updateErrorDetails({ title: null, displayError: null, success: null });
+    //   const res = await onBoardingService.addDocuments({
+    //     documentInfoReqList: Object.keys(docs).map((key) => ({
+    //       // if(docs[key]){
+    //       documentType: fileType[key].endsWith(".png")
+    //         ? "png"
+    //         : fileType[key].endsWith(".jpg")
+    //         ? "jpg"
+    //         : "pdf",
+    //       documentFile: docs[key],
+    //       // }
+    //     })),
+    //   });
+    // } catch (error) {
+    //   console.log(
+    //     "---------------------%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%",
+    //     error
+    //   );
+    //   // setDisplayError(error);
+    //   updateErrorDetails({
+    //     title: "Error",
+    //     displayError: error,
+    //     success: false,
+    //   });
+    //   return;
+    // } finally {
+    //   dispatch(updateLoadingDetails({ isLoading: false }));
+    // }
 
     dispatch(setCurrentStep(6));
     setActiveStep(6);
@@ -117,7 +243,7 @@ const OnboardingDocumentDetails = ({
   // };
 
   return (
-    <form onSubmit={submitHandler} className="mt-24">
+    <form onSubmit={submitHandler} className="mt-28">
       {/* <ErrorModal
         title="Error"
         errorMessage={displayError}
@@ -155,7 +281,7 @@ const OnboardingDocumentDetails = ({
                 (fileType[doc.fieldName].endsWith(".png") ||
                   fileType[doc.fieldName].endsWith(".jpg")) && (
                   <div>
-                    <p>Base64 Encoded File:</p>
+                    {/* <p>Base64 Encoded File:</p> */}
                     <img src={docs[doc.fieldName]} />
                   </div>
                 )}
