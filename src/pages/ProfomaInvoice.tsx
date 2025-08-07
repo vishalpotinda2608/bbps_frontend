@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import PageLayout from "../components/PageLayout";
 import { useNavigate } from "react-router-dom";
@@ -19,6 +19,8 @@ import {
 } from "@/constants/images";
 import { useAppDispatch } from "@/store/hooks";
 import { setInvoiceParams } from "@/store/slices/invoiceSlice";
+import proformaInvoiceService from "@/services/api/proformaService";
+import CalendarModal from "@/components/ui/CalenderModel";
 
 interface InvoiceCardProps {
   id: string;
@@ -30,43 +32,13 @@ interface InvoiceCardProps {
   onClick: () => void;
 }
 
-const TABS = ["due-invoice", "history"];
+const TABS = ["pending-invoice", "history"];
 
-// Mock data generation
-const generateRandomDate = () => {
-  const start = new Date(2024, 0, 1);
-  const end = new Date(2025, 11, 31);
-  const date = new Date(start.getTime() + Math.random() * (end.getTime() - start.getTime()));
-  return date.toISOString().split("T")[0]; // Format as YYYY-MM-DD
-};
-
-const generatePaymentDueDate = (invoiceDate) => {
+const generatePaymentDueDate = (invoiceDate: string) => {
   const date = new Date(invoiceDate);
   date.setDate(date.getDate() + 14);
   return date.toISOString().split("T")[0];
 };
-
-const statuses = [
-  "Unpaid",
-  "Partially Paid",
-  "Closed",
-  "SENT TO BUYER",
-  "UNDER REVIEW",
-  "ACCEPTED",
-  "CANCELLED",
-];
-
-const allInvoices = Array.from({ length: 500 }, (_, index) => ({
-  supplierInvoiceNumber: `INV-${String(index + 1).padStart(3, "0")}`,
-  invoiceType: statuses[index % statuses.length] === "Unpaid" || statuses[index % statuses.length] === "Partially Paid" ? "DUE_INVOICE" : "HISTORY",
-  invoiceDate: generateRandomDate(),
-  paymentDueDate: "",
-  totalValue: Math.floor(10000 + Math.random() * 90000).toLocaleString("en-IN"),
-  status: statuses[index % statuses.length],
-})).map((invoice) => ({
-  ...invoice,
-  paymentDueDate: generatePaymentDueDate(invoice.invoiceDate),
-}));
 
 const InvoiceCard: React.FC<InvoiceCardProps> = ({
   id,
@@ -77,7 +49,7 @@ const InvoiceCard: React.FC<InvoiceCardProps> = ({
   status,
   onClick,
 }) => {
-  const handleIconColor = (status) => {
+  const handleIconColor = (status: string) => {
     const colorIcons = {
       CANCELLED: [CANCELLED_ICON, "#E21B1B"],
       REJECTED: [CANCELLED_ICON, "#E21B1B"],
@@ -103,17 +75,17 @@ const InvoiceCard: React.FC<InvoiceCardProps> = ({
         <div className="flex justify-between mb-2">
           <div>
             <p className="text-sm text-gray-500">Invoice Number</p>
-            <p className="font-semibold">{id}</p>
+            <p className="font-semibold">{id.slice(0,15)} {id.length > 15 && '...'}</p>
           </div>
           <div className="text-right">
             <p className="text-sm text-gray-500">Invoice Date</p>
-            <p className="font-semibold">{invoiceDate}</p>
+            <p className="font-semibold">{invoiceDate || '2025-05-09'}</p>
           </div>
         </div>
         <div className="flex justify-between mb-2">
           <div>
             <p className="text-sm text-gray-500">Payment Due Date</p>
-            <p className="font-semibold">{paymentDueDate}</p>
+            <p className="font-semibold">{paymentDueDate  || '2025-05-09'}</p>
           </div>
           <div className="text-right">
             <p className="text-sm text-gray-500">Total Invoice Value</p>
@@ -172,63 +144,156 @@ const ProfomaInvoice = () => {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const [searchTerm, setSearchTerm] = useState("");
-  const [activeTab, setActiveTab] = useState("due-invoice");
+  const [activeTab, setActiveTab] = useState("pending-invoice");
   const tabsRef = useRef(null);
-  const [touchStart, setTouchStart] = useState(null);
-  const [touchEnd, setTouchEnd] = useState(null);
-  const [invoices, setInvoices] = useState([]);
-  const [filteredInvoices, setFilteredInvoices] = useState([]);
-  const [page, setPage] = useState(1);
+  const [touchStart, setTouchStart] = useState<number | null>(null);
+  const [touchEnd, setTouchEnd] = useState<number | null>(null);
+  const [pendingInvoices, setPendingInvoices] = useState<any[]>([]);
+  const [historyInvoices, setHistoryInvoices] = useState<any[]>([]);
+  const [filteredInvoices, setFilteredInvoices] = useState<any[]>([]);
+  const [pendingPage, setPendingPage] = useState(1);
+  const [historyPage, setHistoryPage] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
-  const [hasMore, setHasMore] = useState(true);
-  const loaderRef = useRef(null);
-
-  const handleInvoiceClick = (invoiceId, type) => {
+  const [hasMorePending, setHasMorePending] = useState(true);
+  const [hasMoreHistory, setHasMoreHistory] = useState(true);
+  const loaderRef = useRef<HTMLDivElement>(null);
+  const searchAbortController = useRef<AbortController | null>(null);
+  const [isCalender, setIsCalender] = useState(false);
+  const [selectedDateRange, setSelectedDateRange] = useState<[Date, Date] | null>(null);
+  const openCalender = () => setIsCalender(true);
+  const closeCalender = () => setIsCalender(false);
+  const handleDateRangeSearch = (range: [Date, Date]) => {
+    setSelectedDateRange(range);
+    // TODO: filter invoices by date range here
+    console.log('Selected date range:', range);
+  };
+  const handleInvoiceClick = (invoiceId: string, type: string) => {
     dispatch(setInvoiceParams({ invoiceId, type }));
     navigate("/profoma-invoice-details", { state: { invoiceId, type } });
   };
 
-  const fetchDueInvoice = async (pageNum) => {
+  const fetchDueInvoice = async (pageNum: number) => {
     try {
       console.log(`Fetching due invoices page ${pageNum}`);
-      await new Promise((resolve) => setTimeout(resolve, 1000)); // Simulate API delay
-      const start = (pageNum - 1) * 10;
-      const end = start + 10;
-      const dueInvoices = allInvoices
-        .filter((invoice) => invoice.invoiceType === "DUE_INVOICE")
-        .slice(start, end);
-      return dueInvoices;
+      const response = await proformaInvoiceService.getPendingInvoices(
+        "buyer2",
+        pageNum - 1,
+        10
+      );
+      if (response.status !== "TS" || !response.success) {
+        throw new Error(response.message || "Failed to fetch pending invoices");
+      }
+
+      const invoices = response.data.responseList;
+
+      return { invoices, isLastPage: response.data.last };
     } catch (error) {
       console.error("Error fetching due invoices:", error);
-      return [];
+      return { invoices: [], isLastPage: true };
     }
   };
 
-  const fetchAllInvoice = async (pageNum) => {
+  const fetchAllInvoice = async (pageNum: number) => {
     try {
       console.log(`Fetching all invoices page ${pageNum}`);
-      await new Promise((resolve) => setTimeout(resolve, 1000)); // Simulate API delay
-      const start = (pageNum - 1) * 10;
-      const end = start + 10;
-      return allInvoices.slice(start, end);
+      const response:any = await proformaInvoiceService.getAllProformaInvoices(
+        "buyer2",
+        pageNum - 1,
+        10
+      );
+      if (response.status !== "TS" || !response.success) {
+        throw new Error(response.message || "Failed to fetch invoices");
+      }
+
+      const invoices = response.data.responseList;
+      return { invoices, isLastPage: response.data.last };
     } catch (error) {
       console.error("Error fetching all invoices:", error);
-      return [];
+      return { invoices: [], isLastPage: true };
     }
   };
 
+  const serachInvoiceHandler = async (searchTerm: string) => {
+    setSearchTerm(searchTerm);
+  
+    // Abort previous search if it exists
+    if (searchAbortController.current) {
+      searchAbortController.current.abort();
+    }
+    // Create a new controller for this request
+    const controller = new AbortController();
+    searchAbortController.current = controller;
+  
+    try {
+      const response = await proformaInvoiceService.searchInvoiceDetails(
+        "buyer2",
+        searchTerm,
+        { signal: controller.signal }
+      );
+      if (response.status !== "TS" || !response.success) {
+        throw new Error(response.message || "Failed to search invoices");
+      } else {
+        setFilteredInvoices(response.data.responseList);
+      }
+    } catch (error: any) {
+      if (error.name === "AbortError") {
+        // Request was aborted, do nothing
+        return;
+      }
+      // Handle other errors
+      console.error(error);
+    }
+  };
+
+  const loadMoreData = useCallback(async () => {
+    if (isLoading || isLoadingMore) return;
+
+    setIsLoadingMore(true);
+    if (activeTab === "pending-invoice" && hasMorePending) {
+      const nextPage = pendingPage + 1;
+      const { invoices, isLastPage } = await fetchDueInvoice(nextPage);
+      setPendingInvoices((prev) => [...prev, ...invoices]);
+      setFilteredInvoices((prev) => [...prev, ...invoices]);
+      setHasMorePending(!isLastPage);
+      setPendingPage(nextPage);
+    } else if (activeTab === "history" && hasMoreHistory) {
+      const nextPage = historyPage + 1;
+      const { invoices, isLastPage } = await fetchAllInvoice(nextPage);
+      setHistoryInvoices((prev) => [...prev, ...invoices]);
+      setFilteredInvoices((prev) => [...prev, ...invoices]);
+      setHasMoreHistory(!isLastPage);
+      setHistoryPage(nextPage);
+    }
+    setIsLoadingMore(false);
+  }, [
+    activeTab,
+    hasMorePending,
+    hasMoreHistory,
+    pendingPage,
+    historyPage,
+    isLoading,
+    isLoadingMore,
+  ]);
+
   useEffect(() => {
-    setIsLoading(true);
-    setPage(1);
-    setInvoices([]);
-    setFilteredInvoices([]);
-    setHasMore(true);
+    setIsLoading(true); // <-- Set immediately on tab change
     const fetchInitialData = async () => {
-      const data = activeTab === "due-invoice" ? await fetchDueInvoice(1) : await fetchAllInvoice(1);
-      setInvoices(data);
-      setFilteredInvoices(data);
-      setHasMore(data.length === 10);
+      if (activeTab === "pending-invoice" && pendingInvoices.length === 0) {
+        const { invoices, isLastPage } = await fetchDueInvoice(1);
+        setPendingInvoices(invoices);
+        setFilteredInvoices(invoices);
+        setHasMorePending(!isLastPage);
+      } else if (activeTab === "history" && historyInvoices.length === 0) {
+        const { invoices, isLastPage } = await fetchAllInvoice(1);
+        setHistoryInvoices(invoices);
+        setFilteredInvoices(invoices);
+        setHasMoreHistory(!isLastPage);
+      } else {
+        setFilteredInvoices(
+          activeTab === "pending-invoice" ? pendingInvoices : historyInvoices
+        );
+      }
       setIsLoading(false);
     };
     const timer = setTimeout(fetchInitialData, 1000);
@@ -238,51 +303,56 @@ const ProfomaInvoice = () => {
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries[0].isIntersecting && hasMore && !isLoading && !isLoadingMore) {
-          console.log("IntersectionObserver triggered, loading more...");
-          setIsLoadingMore(true);
-          setPage((prevPage) => prevPage + 1);
+        if (
+          entries[0].isIntersecting &&
+          (activeTab === "pending-invoice" ? hasMorePending : hasMoreHistory) &&
+          !isLoading &&
+          !isLoadingMore
+        ) {
+          console.log(
+            `IntersectionObserver triggered for ${activeTab}, loading more...`
+          );
+          loadMoreData();
         }
       },
-      { threshold: 0.5, rootMargin: "100px" }
+      { threshold: 0.1, rootMargin: "200px" }
     );
+
     if (loaderRef.current) {
       observer.observe(loaderRef.current);
     }
+
     return () => {
       if (loaderRef.current) {
         observer.unobserve(loaderRef.current);
       }
     };
-  }, [hasMore, isLoading, isLoadingMore]);
+  }, [
+    activeTab,
+    hasMorePending,
+    hasMoreHistory,
+    isLoading,
+    isLoadingMore,
+    loadMoreData,
+  ]);
 
   useEffect(() => {
-    if (page > 1) {
-      const fetchMoreData = async () => {
-        const data = activeTab === "due-invoice" ? await fetchDueInvoice(page) : await fetchAllInvoice(page);
-        setInvoices((prev) => [...prev, ...data]);
-        setFilteredInvoices((prev) => [...prev, ...data]);
-        setHasMore(data.length === 10);
-        setIsLoadingMore(false);
-      };
-      fetchMoreData();
-    }
-  }, [page, activeTab]);
-
-  useEffect(() => {
-    const filtered = invoices.filter((invoice) =>
-      invoice.supplierInvoiceNumber.toLowerCase().includes(searchTerm.toLowerCase())
+    const currentInvoices =
+      activeTab === "pending-invoice" ? pendingInvoices : historyInvoices;
+    const filtered = currentInvoices.filter((invoice) =>
+      invoice.supplierInvoiceNumber
+        .toLowerCase()
+        .includes(searchTerm.toLowerCase())
     );
     setFilteredInvoices(filtered);
-  }, [invoices, searchTerm]);
+  }, [searchTerm, pendingInvoices, historyInvoices, activeTab]);
 
-  // Swipe logic for touch events
-  const onTouchStart = (e) => {
+  const onTouchStart = (e: React.TouchEvent) => {
     setTouchEnd(null);
     setTouchStart(e.targetTouches[0].clientX);
   };
 
-  const onTouchMove = (e) => {
+  const onTouchMove = (e: React.TouchEvent) => {
     setTouchEnd(e.targetTouches[0].clientX);
   };
 
@@ -303,36 +373,34 @@ const ProfomaInvoice = () => {
     setTouchEnd(null);
   };
 
-  // Swipe logic for mouse events
-  const onMouseDown = (e) => {
+  const onMouseDown = (e: React.MouseEvent) => {
     setTouchEnd(null);
     setTouchStart(e.clientX);
   };
 
-  const onMouseMove = (e) => {
+  const onMouseMove = (e: React.MouseEvent) => {
     if (touchStart === null) return;
     setTouchEnd(e.clientX);
   };
 
   const onMouseUp = () => {
-  if (!touchStart || !touchEnd) return;
-  const distance = touchStart - touchEnd;
-  const isLeftSwipe = distance > 50;
-  const isRightSwipe = distance < -50;
-  const currentIndex = TABS.indexOf(activeTab);
+    if (!touchStart || !touchEnd) return;
+    const distance = touchStart - touchEnd;
+    const isLeftSwipe = distance > 50;
+    const isRightSwipe = distance < -50;
+    const currentIndex = TABS.indexOf(activeTab);
 
-  if (isLeftSwipe && currentIndex < TABS.length - 1) {
-    setActiveTab(TABS[currentIndex + 1]);
-  } else if (isRightSwipe && currentIndex > 0) {
-    setActiveTab(TABS[currentIndex - 1]);
-  }
+    if (isLeftSwipe && currentIndex < TABS.length - 1) {
+      setActiveTab(TABS[currentIndex + 1]);
+    } else if (isRightSwipe && currentIndex > 0) {
+      setActiveTab(TABS[currentIndex - 1]);
+    }
 
-  setTouchStart(null);
-  setTouchEnd(null);
-};
+    setTouchStart(null);
+    setTouchEnd(null);
+  };
 
-  // Wheel event for horizontal scroll navigation
-  const onWheel = (e) => {
+  const onWheel = (e: React.WheelEvent) => {
     if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
       e.preventDefault();
       const currentIndex = TABS.indexOf(activeTab);
@@ -351,37 +419,27 @@ const ProfomaInvoice = () => {
       title="Profoma Invoice"
     >
       <div className="min-h-[calc(100vh-120px)] p-4 pt-4">
-        {/* Search Bar */}
         <div className="relative flex justify-between mb-4 gap-2">
-          <div
-            className="relative flex-1"
-            style={{
-              border: "1px solid #9A9CB2",
-              borderRadius: "10px",
-              overflow: "hidden",
-            }}
-          >
+          <div className="relative flex-1 flex items-center bg-gray-50 border border-[#9A9CB2] rounded-[10px] overflow-hidden">
             <img
               src={SEARCH_ICON}
-              className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5"
+              className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 pointer-events-none"
             />
             <Input
-              className="pl-10 bg-gray-50"
+              className="pl-10 pr-10 bg-transparent border-none focus:ring-0 focus:outline-none shadow-none"
               placeholder="Search Invoice Number"
               value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
+              onChange={(e) => serachInvoiceHandler(e.target.value)}
+              style={{ boxShadow: 'none' }}
             />
-          </div>
-          <div className="ml-1">
-            <Button variant="link" size="icon">
+            <Button variant="link" size="icon" onClick={openCalender} className="absolute right-2 top-1/2 -translate-y-1/2 p-0 h-7 w-7">
               <img src={CALENDER} className="h-5 w-5 text-[#09A0DC]" />
             </Button>
-            <Button variant="link" size="icon">
-              <img src={RELOAD_ICON} className="h-5 w-5 text-[#09A0DC]" />
-            </Button>
           </div>
+          <Button variant="link" size="icon" className="ml-2">
+            <img src={RELOAD_ICON} className="h-5 w-5 text-[#09A0DC]" />
+          </Button>
         </div>
-        {/* Tabs */}
         <div
           ref={tabsRef}
           onTouchStart={onTouchStart}
@@ -394,17 +452,17 @@ const ProfomaInvoice = () => {
           className="select-none"
         >
           <Tabs
-            defaultValue="due-invoice"
+            defaultValue="pending-invoice"
             className="w-full"
             value={activeTab}
             onValueChange={setActiveTab}
           >
             <TabsList className="w-full h-12 bg-transparent p-0 flex border-b border-gray-200">
               <TabsTrigger
-                value="due-invoice"
+                value="pending-invoice"
                 className="flex-1 h-full data-[state=active]:border-b-4 border-b-2 data-[state=active]:border-[#09A0DC] data-[state=active]:font-semibold rounded-none data-[state=active]:bg-transparent bg-transparent"
               >
-                Due Invoice
+                Pending Invoice
               </TabsTrigger>
               <TabsTrigger
                 value="history"
@@ -417,25 +475,33 @@ const ProfomaInvoice = () => {
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeTab}
-                initial={{ opacity: 0, x: activeTab === "history" ? 100 : -100 }}
+                initial={{
+                  opacity: 0,
+                  x: activeTab === "history" ? 100 : -100,
+                }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: activeTab === "history" ? -100 : 100 }}
                 transition={{ duration: 0.3, ease: "easeInOut" }}
                 className="mt-4"
               >
-                {activeTab === "due-invoice" && (
-                  <TabsContent value="due-invoice" className="m-0">
-                    <div className="overflow-y-auto" style={{ maxHeight: "calc(100vh - 200px)" }}>
+                {activeTab === "pending-invoice" && (
+                  <TabsContent value="pending-invoice" className="m-0">
+                    <div
+                      className="overflow-y-auto"
+                      style={{ maxHeight: "calc(100vh - 200px)" }}
+                    >
                       {isLoading ? (
                         Array(10)
                           .fill(0)
-                          .map((_, index) => <InvoiceSkeleton key={`skeleton-${index}`} />)
+                          .map((_, index) => (
+                            <InvoiceSkeleton key={`skeleton-${index}`} />
+                          ))
                       ) : filteredInvoices.length > 0 ? (
                         filteredInvoices.map((invoice) => (
                           <InvoiceCard
                             key={invoice.supplierInvoiceNumber}
                             id={invoice.supplierInvoiceNumber}
-                            invoiceType="DUE_INVOICE"
+                            invoiceType="PENDING_INVOICE"
                             invoiceDate={invoice.invoiceDate}
                             paymentDueDate={invoice.paymentDueDate}
                             totalValue={invoice.totalValue}
@@ -443,7 +509,7 @@ const ProfomaInvoice = () => {
                             onClick={() =>
                               handleInvoiceClick(
                                 invoice.supplierInvoiceNumber,
-                                "DUE_INVOICE"
+                                "PENDING_INVOICE"
                               )
                             }
                           />
@@ -453,41 +519,36 @@ const ProfomaInvoice = () => {
                           <img src={EMPTY_DATA} className="w-20 h-20" />
                         </div>
                       )}
-                      {isLoadingMore && (
-                        <div className="mt-4">
-                          {Array(5)
-                            .fill(0)
-                            .map((_, index) => (
-                              <InvoiceSkeleton key={`more-skeleton-${index}`} />
-                            ))}
-                        </div>
+                      {hasMorePending && !isLoading && !isLoadingMore && (
+                        <div ref={loaderRef} className="h-10"></div>
                       )}
-                      {hasMore && !isLoading && <div ref={loaderRef} className="h-10"></div>}
                     </div>
                   </TabsContent>
                 )}
                 {activeTab === "history" && (
                   <TabsContent value="history" className="m-0">
-                    <div className="overflow-y-auto" style={{ maxHeight: "calc(100vh - 200px)" }}>
+                    <div
+                      className="overflow-y-auto"
+                      style={{ maxHeight: "calc(100vh - 200px)" }}
+                    >
                       {isLoading ? (
                         Array(10)
                           .fill(0)
-                          .map((_, index) => <InvoiceSkeleton key={`skeleton-${index}`} />)
+                          .map((_, index) => (
+                            <InvoiceSkeleton key={`skeleton-${index}`} />
+                          ))
                       ) : filteredInvoices.length > 0 ? (
                         filteredInvoices.map((invoice) => (
                           <InvoiceCard
-                            key={invoice.supplierInvoiceNumber}
-                            id={invoice.supplierInvoiceNumber}
+                            key={invoice.invoiceId}
+                            id={invoice.invoiceId}
                             invoiceType="HISTORY"
                             invoiceDate={invoice.invoiceDate}
                             paymentDueDate={invoice.paymentDueDate}
-                            totalValue={invoice.totalValue}
+                            totalValue={invoice.totalInvoiceValue}
                             status={invoice.status}
                             onClick={() =>
-                              handleInvoiceClick(
-                                invoice.supplierInvoiceNumber,
-                                "HISTORY"
-                              )
+                              handleInvoiceClick(invoice.invoiceId, invoice.status)
                             }
                           />
                         ))
@@ -496,16 +557,9 @@ const ProfomaInvoice = () => {
                           <img src={EMPTY_DATA} className="w-20 h-20" />
                         </div>
                       )}
-                      {isLoadingMore && (
-                        <div className="mt-4">
-                          {Array(5)
-                            .fill(0)
-                            .map((_, index) => (
-                              <InvoiceSkeleton key={`more-skeleton-${index}`} />
-                            ))}
-                        </div>
+                      {hasMoreHistory && !isLoading && !isLoadingMore && (
+                        <div ref={loaderRef} className="h-10"></div>
                       )}
-                      {hasMore && !isLoading && <div ref={loaderRef} className="h-10"></div>}
                     </div>
                   </TabsContent>
                 )}
@@ -514,6 +568,11 @@ const ProfomaInvoice = () => {
           </Tabs>
         </div>
       </div>
+      <CalendarModal
+        isOpenModel={isCalender}
+        closeModal={closeCalender}
+        onDateSelect={handleDateRangeSearch}
+      />
     </PageLayout>
   );
 };

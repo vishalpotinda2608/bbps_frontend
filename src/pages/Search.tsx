@@ -29,6 +29,7 @@ const Search = () => {
   const { suppliers } = useAppSelector((state) => state.supplier);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [isInviteSheetOpen, setIsInviteSheetOpen] = useState(false);
+  const [requestId, setRequestId] = useState('')
   const [searchValue, setsearchValue] = useState({
     searchType: "",
     value: "",
@@ -73,6 +74,7 @@ const Search = () => {
         }
 
         if (res.statusCode == 404 || res.statusCode == 201) {
+          setRequestId(res.requestId)
           dispatch(updateLoadingDetails({ isLoading: false }));
           setIsSheetOpen(true);
         }
@@ -148,14 +150,15 @@ const Search = () => {
 
     dispatch(updateLoadingDetails({ isLoading: true }));
     await searchService
-      .sendInvireSupplier(inviteForm)
+      .sendInvireSupplier({...inviteForm,reqId:requestId})
       .then((res) => {
+        console.log(res)
         setTimeout(() => {
           dispatch(
             updateErrorDetails({
-              title: "Success",
-              displayError: "Invite sent successfully",
-              success: true,
+              title: (res.statusCode==200 || res.statusCode==201) ? "Success" : "Failed",
+              displayError:res.message,
+              success: (res.statusCode==200 || res.statusCode==201),
             })
           );
           dispatch(updateLoadingDetails({ isLoading: false }));

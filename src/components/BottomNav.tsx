@@ -6,11 +6,12 @@ import {
   DASHBOARD_PLUS,
   DASHBOARD_TRANSACTION,
 } from "@/constants/images";
+import React from "react";
 
 const navItems = [
   {
     label: "Dashboard",
-    to: "/dashboard",
+    to: "/create-po",
     icon: DASHBOARD_PLUS,
   },
   {
@@ -38,9 +39,8 @@ const BottomNav = () => {
         {navItems.map((item,index) => {
           const isActive = location.pathname === item.to;
           return (
-            <>
+            <React.Fragment key={index}>
               <Link
-                key={index}
                 to={item.to}
                 className={`flex flex-col items-center flex-1 ${
                   isActive ? "text-white font-bold" : "text-white"
@@ -48,7 +48,7 @@ const BottomNav = () => {
               >
                 <img src={item.icon} className="mb-3 h-[46px]" />
               </Link>
-            </>
+            </React.Fragment>
           );
         })}
         <div className="flex absolute justify-center w-full bottom-3">

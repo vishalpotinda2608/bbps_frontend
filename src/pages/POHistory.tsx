@@ -8,6 +8,7 @@ import {
   CalendarDays,
   CircleAlert,
   CircleCheck,
+  CircleX,
   SquarePen,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -49,7 +50,7 @@ const POHistory = () => {
   };
 
   const handleEditPO = (id: string) => {
-    navigate("/po-details");
+    navigate("/po-details",{state:id});
   };
 
   // Handle touch events for swipe functionality
@@ -133,7 +134,7 @@ const POHistory = () => {
   const getActivePurchaseOrder = async () => {
     setIsSkeleton(true);
     const buyerId = buyerDeails.pan.businesses[0].b2bId;
-    console.log(buyerId)
+    console.log(buyerId);
     const response = await purchaseOrderService.getActivePurchaseOrder(
       buyerId,
       page,
@@ -154,6 +155,33 @@ const POHistory = () => {
     const allPOList = response?.data?.responseList || [];
     setPurchaseAllOrders(allPOList);
     setIsSkeleton(false);
+  };
+
+  const getStatusIcon = (status) => {
+    switch (status) {
+      case "ACTIVE":
+      case "UPDATED":
+      case "SUPPLIER_ACCEPTED":
+        return { color: "#02AE47", Icon: CircleCheck }; // green check
+
+      case "CREATION_IN_PROGRESS":
+      case "UPDATION_IN_PROGRESS":
+      case "CANCELLATION_IN_PROGRESS":
+        return { color: "#ee9025", Icon: CircleAlert }; // orange alert
+
+      case "CREATION_FAILED":
+      case "UPDATION_FAILED":
+      case "CANCEL_FAILED":
+      case "SUPPLIER_REJECTED":
+        return { color: "#e02424", Icon: CircleX }; // red cross
+
+      case "CANCELLED":
+      case "SUPPLIER_RETURNED":
+        return { color: "#6b7280", Icon: CircleAlert }; // grey
+
+      default:
+        return { color: "#4B5563", Icon: CircleAlert }; // default grey alert
+    }
   };
 
   return (
@@ -328,66 +356,58 @@ const POHistory = () => {
               {!isSkeleton ? (
                 <div className="space-y-4">
                   {purchaseAllOrders.length > 0 ? (
-                    purchaseAllOrders.map((po) => (
-                      <div
-                        key={po.buyerPONumber}
-                        onClick={() => handleEditPO(po.buyerPONumber)}
-                        className={`rounded-[15px] p-4 shadow cursor-pointer relative`}
-                      >
-                        <div>
-                          <div className="cursor-pointer flex justify-between">
-                            <div className="flex justify-between">
-                              <div className="font-medium">
-                                {po.buyerPONumber}
+                    purchaseAllOrders.map((po) => {
+                      const { color, Icon } = getStatusIcon(po.status || "");
+                      return (
+                        <div
+                          key={po.buyerPONumber}
+                          onClick={() => handleEditPO(po.buyerPONumber)}
+                          className={`rounded-[15px] p-4 shadow cursor-pointer relative`}
+                        >
+                          <div>
+                            <div className="cursor-pointer flex justify-between">
+                              <div className="flex justify-between">
+                                <div className="font-medium">
+                                  {po.buyerPONumber}
+                                </div>
                               </div>
-                            </div>
 
-                            <div className="flex justify-between ">
-                              <p className="font-sm mr-1">{po.orderDate}</p>
-                              {/* <img
+                              <div className="flex justify-between ">
+                                <p className="font-sm mr-1">{po.orderDate}</p>
+                                {/* <img
                               src={EDIT}
                               className=" ml-1 h-5 w-5 text-[#09A0DC]"
                             /> */}
+                              </div>
                             </div>
                           </div>
-                        </div>
-                        <div className="flex justify-between items-start mt-2">
-                          <div>
-                            <div className="text-sm text-gray-600">
-                              Total PO Value
+                          <div className="flex justify-between items-start mt-2">
+                            <div>
+                              <div className="text-sm text-gray-600">
+                                Total PO Value
+                              </div>
+                              <div className="font-medium mt-1">
+                                ₹ {po.totalPOValue || 0}
+                              </div>
                             </div>
-                            <div className="font-medium mt-1">
-                              ₹ {po.totalPOValue || 0}
-                            </div>
-                          </div>
-                          <div className="">
-                            <div className="text-sm text-gray-600">Status</div>
-                            {po.status == "PO Accepted" && (
-                              <div className=" flex items-center font-medium mt-1 ">
-                                <CircleCheck
-                                  fill="#02AE47"
-                                  className="text-[#fff] w-5 h-5"
+                            <div>
+                              <div className="text-sm text-gray-600">
+                                Status
+                              </div>
+                              <div className="flex items-center font-medium mt-1">
+                                <Icon
+                                  fill={color}
+                                  className="w-5 h-5 text-white"
                                 />
-                                <p className="ml-1 text-[#02AE47]">
+                                <p className="ml-1 text-sm" style={{ color }}>
                                   {po.status}
                                 </p>
                               </div>
-                            )}
-                            {po.status == "Under Review" && (
-                              <div className="flex items-center font-medium mt-1 text-[#fff]">
-                                <CircleAlert
-                                  fill="#ee9025"
-                                  className="text-[##fff] w-5 h-5"
-                                />
-                                <p className="ml-1 text-[#ee9025]">
-                                  {po.status}
-                                </p>
-                              </div>
-                            )}
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    ))
+                      );
+                    })
                   ) : (
                     <Empty />
                   )}

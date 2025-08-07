@@ -23,6 +23,7 @@ import {
 import { Input } from "../ui/input";
 import { updateErrorDetails } from "@/store/slices/errorSlice";
 import searchService from "@/services/api/searchSupplierService";
+import { format } from "date-fns";
 
 const ReviewPO = ({
   activeStep,
@@ -46,6 +47,7 @@ const ReviewPO = ({
     (state) => state.purchaseOrder.purchaseOrder
   );
   const isEdit = useAppSelector((state) => state.purchaseOrder.isEdit);
+  const [finalAmount, setFinalAmount] = useState(0)
 
   const sumOfOtherAmount = (item: any) => {
     const excludeTypes = ["DISCOUNT", "PRETAXVAL"];
@@ -70,10 +72,12 @@ const ReviewPO = ({
     const otherTaxAmount = parseFloat(item.otherTaxes[0]?.amount || "0");
 
     const baseAmount =
-      parseFloat(item.totalAmt || "0") + totalTax + preTax + otherTaxAmount;
+       totalTax + preTax + otherTaxAmount;
     const discountAmount = (discount / 100) * baseAmount;
     return (baseAmount - discountAmount).toFixed(2);
   };
+
+
 
   const calculateTotalPOValue = () => {
     if (!purchaseInfo.itemLists || purchaseInfo.itemLists.length === 0) {
@@ -81,7 +85,8 @@ const ReviewPO = ({
     }
 
     const total = purchaseInfo.itemLists.reduce((sum: number, item: any) => {
-      const itemTotal = parseFloat(sumOfOtherAmount(item));
+      const itemTotal = parseFloat(sumOfOtherAmount(item))+parseFloat(item.totalAmt);
+      console.log(itemTotal,item.totalAmt)
       return sum + (isNaN(itemTotal) ? 0 : itemTotal);
     }, 0);
 
@@ -122,9 +127,10 @@ const ReviewPO = ({
     const getSupplierList = async () => {
       // const buyerId=buyerDeails.pan.businesses[0].b2bId;
       const buyerId = "B2B-TECH-AJO-SO-250613-363";
-      const response= await searchService.getMappedSuppliers(buyerId, 0, 10);
-      console.log(response.data.responseList)
-      response.statusCode==200 && setFilteredSuppliers(response.data.responseList)
+      const response = await searchService.getMappedSuppliers(buyerId, 0, 10);
+      console.log(response.data.responseList);
+      response.statusCode == 200 &&
+        setFilteredSuppliers(response.data.responseList);
     };
 
     return (
@@ -162,7 +168,6 @@ const ReviewPO = ({
                   onClick={() => {
                     setSelected(index);
                     setSupplierDetails(supplier);
-
                   }}
                   className={`p-3 cursor-pointer border rounded-lg transition-all ${
                     index === selected
@@ -171,39 +176,33 @@ const ReviewPO = ({
                   }`}
                 >
                   <div>
-                    <p className="font-medium text-gray-800">
-                      {supplier.name}
-                    </p>
-                    <p className="text-sm text-gray-500">
-                      {supplier.alias}
-                    </p>
+                    <p className="font-medium text-gray-800">{supplier.name}</p>
+                    <p className="text-sm text-gray-500">{supplier.alias}</p>
                   </div>
                   <div className="flex items-center justify-between">
                     <p className="font-medium text-gray-800">
                       {supplier.state}
                     </p>
-                    <p className="text-sm text-gray-500">
-                      {supplier.pincode}
-                    </p>
+                    <p className="text-sm text-gray-500">{supplier.pincode}</p>
                   </div>
                   <div className="flex items-center justify-between">
-                    <p>📞 {supplier.contactNumber || ''}</p>
-                    <p>📧 {supplier.emailId || ''}</p>
+                    <p>📞 {supplier.contactNumber || ""}</p>
+                    <p>📧 {supplier.emailId || ""}</p>
                   </div>
                 </div>
               ))
             )}
           </div>
-          <div className="flex justify-end mt-4">
+          <div className="flex z-4 p-4 mt-4 gap-4 fixed bottom-0 self-end bg-white border border-white justify-center w-[95%]">
             <Button
               disabled={!supplierDetails}
               variant="outline"
-              className="border-[#09A0DC] text-[#09A0DC] hover:bg-blue-50"
+              className="bg-[#09A0DC] text-white hover:bg-[#09A0DC]/90 rounded-[12px] h-12 w-full"
               onClick={() => {
                 setIsSheetOpen(false);
                 setIsSheetPOOpen(true);
                 dispatch(updateSupplierDetails(supplierDetails));
-                dispatch(updateBuyerDeails(buyerDeails))
+                dispatch(updateBuyerDeails(buyerDeails));
               }}
             >
               Continue
@@ -613,29 +612,46 @@ const ReviewPO = ({
         </div>
       </div>
 
-      {/* Payment Milestone */}
+      {/* Payment Milestones */}
       <div>
         <h3 className="text-lg font-medium mb-2 text-[var(--color-bharat-connect)]">
-          Payment Milestone
+          Payment Milestones
         </h3>
-        <div className="grid grid-cols-2 gap-4">
-          <div>
-            <p className="text-sm text-gray-600">Payment Date</p>
-            <p className="font-medium">
-              {purchaseInfo.paymentMilestones[0]?.milestoneDate || "-"}
-            </p>
+        {purchaseInfo.paymentMilestones.length > 0 ? (
+          purchaseInfo.paymentMilestones.map((milestone, index) => (
+            <div key={index}>
+              <h3>Payment Milestone {index+1}</h3>
+              <div className="grid grid-cols-2 gap-4 mb-4">
+                <div>
+                  <p className="text-sm text-gray-600">Payment Date</p>
+                  <p className="font-medium">
+                    {milestone.milestoneDate || "-"}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-sm text-gray-600">Due Amount</p>
+                  <p className="font-medium">
+                    ₹{" "}
+                    {milestone.dueAmount
+                      ? Number(milestone.dueAmount).toFixed(2)
+                      : "0.00"}
+                  </p>
+                </div>
+              </div>
+            </div>
+          ))
+        ) : (
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <p className="text-sm text-gray-600">Payment Date</p>
+              <p className="font-medium">-</p>
+            </div>
+            <div>
+              <p className="text-sm text-gray-600">Due Amount</p>
+              <p className="font-medium">₹ 0.00</p>
+            </div>
           </div>
-          <div>
-            <p className="text-sm text-gray-600">Due Amount</p>
-            <p className="font-medium">
-              ₹ {purchaseInfo.paymentMilestones[0]?.dueAmount || "0.00"}
-            </p>
-          </div>
-          {/* <div>
-            <p className="text-sm text-gray-600">Units</p>
-            <p className="font-medium">{purchaseInfo.paymentUnits || "-"}</p>
-          </div> */}
-        </div>
+        )}
       </div>
 
       {/* Shipping Terms */}
