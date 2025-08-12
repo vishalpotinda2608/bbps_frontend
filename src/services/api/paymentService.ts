@@ -205,7 +205,7 @@ const paymentService = {
     }
   },
 
-  searchInvoiceByNumber: async (invoiceNumber: string) => {
+  searchInvoiceByNumber: async (invoiceNumber: string, buyerId: string) => {
     try {
       // const response = await httpClient.get(PAYMENT_ENDPOINTS.searchInvoice);
       //   return response;
@@ -246,6 +246,8 @@ const paymentService = {
           "&size=" +
           10
       );
+      console.log("------------------------------------ The pageNumber Inside Service Is ", pageNumbe)
+      console.log("----------------------------------------- The value Of Returned Response Is ", response.data)
       return response.data;
       console.log(
         "--------------------------------- getInvoiceHistory",
@@ -394,7 +396,7 @@ const paymentService = {
       }
     }
   },
-  searchInvoiceHistory: async (invoiceNumber: string) => {
+  searchInvoiceHistory: async (invoiceNumber: string, buyerId: string) => {
     try {
       // const response = await httpClient.get(PAYMENT_ENDPOINTS.searchInvoiceHistory);
       //   return response;
@@ -502,7 +504,7 @@ const paymentService = {
           buyerId
       );
 
-      return response.data
+      return response.data;
 
       await someDelay();
 
@@ -521,6 +523,81 @@ const paymentService = {
         totalInvoiceAmount: "1000.00",
         paidAmount: "1000.00",
       };
+    } catch (error) {
+      if (error.message) {
+        console.log(
+          "-----------------------------------############################  profile Error"
+        );
+        // throw new Error(error.message);
+        throw error.message;
+        // return null
+      } else {
+        // throw new Error("Unable to Save data in backend");
+        throw "Unable to Search invoice";
+      }
+    }
+  },
+
+  searchInvoiceHistoryByDate: async (searchData: any, buyerId: string) => {
+    try {
+      const response = await httpClient.get(
+        PAYMENT_ENDPOINTS.searchInvoiceHistoryByDate +
+          "/" +
+          buyerId +
+          "?fromDate=" +
+          searchData.start +
+          "&toDate=" +
+          searchData.end
+      );
+      //   return response;
+      // await someDelay();
+      return [
+        {
+          invoiceNumber: "001232",
+          totalInvoiceAmount: "1000",
+          paymentStatus: "Successful",
+          paymentDate: "26-01-2025",
+        },
+      ];
+      //   return [];
+    } catch (error) {
+      if (error.message) {
+        console.log(
+          "-----------------------------------############################  profile Error"
+        );
+        // throw new Error(error.message);
+        throw error.message;
+        // return null
+      } else {
+        // throw new Error("Unable to Save data in backend");
+        throw "Unable to Search invoice";
+      }
+    }
+  },
+
+  searchInvoiceByDate: async (searchData: any, buyerId: string) => {
+    try {
+      const response = await httpClient.get(
+        PAYMENT_ENDPOINTS.searchInvoiceByDate +
+          "/" +
+          buyerId +
+          "?fromDate=" +
+          searchData.start +
+          "&toDate=" +
+          searchData.end
+      );
+      //   return response;
+      // await someDelay();
+      return [
+        {
+          supplierName: "Text Pvt. Ltd",
+          invoiceNumber: "" + Math.random(),
+          creationDate: "26-01-2025",
+          dueDate: "05-08-2025",
+          paymentAmount: "80000",
+        },
+      ];
+      //   return [];
     } catch (error) {
       if (error.message) {
         console.log(

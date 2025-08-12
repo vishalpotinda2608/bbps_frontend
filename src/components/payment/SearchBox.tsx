@@ -5,10 +5,11 @@ import { CALENDER, RELOAD_ICON, SEARCH_ICON } from "@/constants/images";
 
 interface SearchBoxProps {
   onCalanderClick?: () => void;
+  onReload: () => void;
 }
 
 const SearchBox = forwardRef<HTMLInputElement, SearchBoxProps>(
-  function SearchBox({ onCalanderClick }, ref) {
+  function SearchBox({ onCalanderClick, onReload }, ref) {
     return (
       <div className="relative flex justify-between mb-4 gap-2 absolute">
         <div
@@ -34,7 +35,11 @@ const SearchBox = forwardRef<HTMLInputElement, SearchBoxProps>(
             <img src={CALENDER} className="h-5 w-5 text-[#09A0DC]" />
           </Button>
           <Button variant="link" size="icon">
-            <img src={RELOAD_ICON} className="h-5 w-5 text-[#09A0DC]" />
+            <img
+              src={RELOAD_ICON}
+              className="h-5 w-5 text-[#09A0DC]"
+              onClick={onReload}
+            />
           </Button>
         </div>
       </div>

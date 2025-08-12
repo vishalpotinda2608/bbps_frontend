@@ -1,5 +1,7 @@
-const BASE_URL = "https://test-bc2b.timepayonline.com/uatbbps/v1/";
-const AUTH_TOKEN = "https://test-bc2b.timepayonline.com/uatbbps/api/auth/login";
+// const BASE_URL = "https://test-bc2b.timepayonline.com/uatbbps/v1/";
+// const AUTH_TOKEN = "https://test-bc2b.timepayonline.com/uatbbps/api/auth/login";
+const BASE_URL = "http://10.103.31.43:8080/v1/";
+const AUTH_TOKEN = "http://10.103.31.43:8080/api/auth/login";
 
 const ONBOARDING_END_POINTS = {
   generateB2bId: BASE_URL + "onboard/generate/b2bids",
@@ -17,7 +19,7 @@ const ONBOARDING_END_POINTS = {
   uploadDocuments: BASE_URL + "onboard/upload-document",
   registerEntity: BASE_URL + "onboard/regEntity",
   checkUser: BASE_URL + "onboard/check-user",
-  enquiryStatus: "https://test-bc2b.timepayonline.com/uatbbps/api/enquiry",
+  enquiryStatus: "http://10.103.31.43:8080/api/enquiry",
   downloadDocument: BASE_URL + "onboard/download-document",
   saveOtherDeatils: BASE_URL + "onboard/user/other-details",
 };
@@ -34,11 +36,9 @@ const INVOICE_ENDPOINTS = {
   getAllDueInvoces: BASE_URL + "invoice/list/due-invoices/",
   getInvoiceByPaymentStatus: BASE_URL + "invoice/payment-status/",
   confirmInvoice: BASE_URL + "invoice/confirm-invoice",
-  searchInvoice:BASE_URL+'invoice/filter-invoice/',
-  getAllPendingInvoices: BASE_URL + "invoice/payment-status/"
-
+  searchInvoice: BASE_URL + "invoice/filter-invoice/",
+  getAllPendingInvoices: BASE_URL + "invoice/payment-status/",
 };
-
 
 const PROFORMA_ENDPOINTS = {
   getAllInvoices: BASE_URL + "proforma_invoice/list/", // /buyerId
@@ -76,6 +76,8 @@ const PAYMENT_ENDPOINTS = {
   searchInvoiceHistory: BASE_URL + "",
   recordPayment: BASE_URL + "payments/create",
   getInvoiceHistoryDetails: BASE_URL + "payments/detail",
+  searchInvoiceHistoryByDate: BASE_URL + "invoice/filter-invoice",
+  searchInvoiceByDate: BASE_URL + "invoice/filter-invoice",
 };
 
 const DASHBOARD_ENDPOINTS = {
