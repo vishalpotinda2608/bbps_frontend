@@ -246,8 +246,14 @@ const paymentService = {
           "&size=" +
           10
       );
-      console.log("------------------------------------ The pageNumber Inside Service Is ", pageNumbe)
-      console.log("----------------------------------------- The value Of Returned Response Is ", response.data)
+      console.log(
+        "------------------------------------ The pageNumber Inside Service Is ",
+        pageNumbe
+      );
+      console.log(
+        "----------------------------------------- The value Of Returned Response Is ",
+        response.data
+      );
       return response.data;
       console.log(
         "--------------------------------- getInvoiceHistory",
@@ -476,8 +482,15 @@ const paymentService = {
         PAYMENT_ENDPOINTS.recordPayment,
         recoPyament
       );
+      await someDelay();
       return {
-        success: true,
+        statusCode: 500,
+        status: "TF",
+        message:
+          "Partial or excess payments are not allowed. Please pay the exact due amount",
+        data: null,
+        requestId: "",
+        success: false,
       };
     } catch (error) {
       if (error.message) {

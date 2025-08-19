@@ -16,11 +16,15 @@ import {
   DrawerClose,
 } from "@/components/ui/drawer";
 import DownCaretIcon from "@/components/ui/down-caret";
-import { PAYMENT_METHOD_OPTIONS } from "@/constants/payment";
+import {
+  PAYMENT_METHOD_OPTIONS,
+  PAYMENT_METHOD_OPTIONS_TO_BE_SEND_TO_BACKEND,
+} from "@/constants/payment";
 import { CALENDER } from "@/constants/images";
 import CalendarModal from "@/components/ui/CalenderModel";
 import { useAppDispatch } from "@/store/hooks";
 import { updateErrorDetails } from "@/store/slices/errorSlice";
+import { updateLoadingDetails } from "@/store/slices/LoadingSlice";
 
 const REQUIRED_FIELDS_OFF_PAYMENT_NO_CASH = [
   "dueDate",
@@ -67,17 +71,37 @@ const PaymentMethodSelection = () =>
 
     const { mutate } = useMutation({
       mutationFn: paymentService.recordPayment,
-      onSettled: (data) => {
-        if (data.success) {
-          dispatch(
-            updateErrorDetails({
-              title: "Success",
-              displayError: "Payment is recorded Successfully",
-              success: true,
-            })
-          );
-          navigate("/payment");
+      onSettled: (mutateData) => {
+        console.log("The value of returned data is ", mutateData);
+        let paymentResponse;
+        let isSuccess;
+        if (mutateData.success) {
+          // dispatch(
+          //   updateErrorDetails({
+          //     title: "Success",
+          //     displayError: "Payment is recorded Successfully",
+          //     success: true,
+          //   })
+          // );
+          paymentResponse = "";
+          isSuccess = true;
+        } else {
+          paymentResponse = mutateData.message;
+          isSuccess = false;
         }
+        dispatch(updateLoadingDetails({isLoading: false}))
+        navigate("/payment/confirmation", {
+          state: {
+            supplierName: data.data.supplierName,
+            amountPaid: Number(paymentAmount).toFixed(2),
+            transactionId: mutateData.requestId,
+            invoiceNumber: data.data.invoiceNumber,
+            paymentMethod: formValu.paymentMethod,
+            paymentResponse: mutateData.message,
+            creationDate: createdOn,
+            isSuccess: isSuccess,
+          },
+        });
       },
     });
 
@@ -123,7 +147,7 @@ const PaymentMethodSelection = () =>
       const year = date.getFullYear();
       setFormValu((preValu) => ({
         ...preValu,
-        dueDate: `${day}-${month}-${year}`,
+        dueDate: `${year}-${month}-${day}`,
       }));
     };
 
@@ -183,12 +207,14 @@ const PaymentMethodSelection = () =>
     };
 
     const recordPayment = () => {
+      dispatch(updateLoadingDetails({isLoading: true}))
       mutate({
         invoiceId: invoiceNumber,
         // invoiceId: "INV001",
         buyerId: "buyer1",
         supplierId: "supplier1",
-        paymentMethod: formValu.paymentMethod,
+        paymentMethod:
+          PAYMENT_METHOD_OPTIONS_TO_BE_SEND_TO_BACKEND[formValu.paymentMethod],
         utr: formValu.paymentReferenceNumber,
         paymentDate: formValu.dueDate,
         amount: {
@@ -241,9 +267,7 @@ const PaymentMethodSelection = () =>
             <div className="text-center mb-2">
               <p className="text-gray-500 text-sm">
                 Creation Date:{" "}
-                <span className="text-black font-bold">
-                  {createdOn}
-                </span>
+                <span className="text-black font-bold">{createdOn}</span>
               </p>
             </div>
 

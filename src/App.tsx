@@ -41,6 +41,7 @@ import { setNewUser } from "./store/slices/loginSlice";
 import { updateLoadingDetails } from "./store/slices/LoadingSlice";
 import { BHARAT_CONNECT } from "@/constants/images";
 import LoadingScreen from "./utils/LoadingHome";
+import PaymentStatusPage from "./pages/PaymentConfirmationScreen";
 
 Modal.setAppElement("#root");
 
@@ -173,6 +174,7 @@ const App = () => {
                   path="/payment/history/:invoiceNumber"
                   element={<PaymentHistory />}
                 />
+                <Route path="/payment/confirmation" element={<PaymentStatusPage />}/>
                 <Route path="/po-details" element={<PODetails />} />
                 <Route path="/create-po" element={<CreatePO />} />
                 <Route path="/notification" element={<Notifications />} />
