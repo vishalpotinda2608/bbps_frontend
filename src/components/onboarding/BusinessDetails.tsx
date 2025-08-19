@@ -420,7 +420,7 @@ const BusinessDetails = ({
         </div>
          <div>
         <label className="block mb-1 text-[15px] font-semibold">
-          Primary Email ID
+          Primary Email ID<span className="text-[#ea384c] ml-1">*</span>
         </label>
         <ValidatedInput
           className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
