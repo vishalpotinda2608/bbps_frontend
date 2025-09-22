@@ -529,7 +529,9 @@ const Dashboard = () => {
                   className="flex-none w-full carousel-item snap-start"
                 >
                   {!isPaymentSkeleton ? (
-                    <Card className="p-6 rounded-[9px] inset-shadow-2xs w-full">
+                    <Card className="p-6 rounded-[9px] inset-shadow-2xs w-full" onClick={()=>{
+                      navigate(`/payment/history/${transaction.invoiceNumber}`)
+                    }}>
                       <div className="flex justify-between mb-1">
                         <div>
                           <p className="text-sm text-gray-500">
