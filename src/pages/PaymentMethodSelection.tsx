@@ -231,6 +231,7 @@ const PaymentMethodSelection = () =>
         title="Payment"
         isBottom={false}
         onBack={() => navigate("/payment")}
+        isLogo={false}
       >
         <PaymentMethodSelectionDrawer
           drawerState={payNowDrawerState}

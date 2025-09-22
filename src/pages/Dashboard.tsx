@@ -18,6 +18,7 @@ import { CheckCircle } from "lucide-react";
 import { onBoardingService } from "@/services";
 import { setBuyerDetails } from "@/store/slices/dashboardSlice";
 import { debounce } from "lodash";
+import { Link } from "react-router-dom";
 
 const Dashboard = () => {
   const navigate = useNavigate();
@@ -30,7 +31,8 @@ const Dashboard = () => {
   const [isPoSkeleton, setIsPoSkeleton] = useState(false);
   const [isPaymentSkeleton, setIsPaymentSkeleton] = useState(false);
   const [isInvoiceSkeleton, setIsInvoiceSkeleton] = useState(false);
-  const [isProformaInvoiceSkeleton, setIsProformaInvoiceSkeleton] = useState(false);
+  const [isProformaInvoiceSkeleton, setIsProformaInvoiceSkeleton] =
+    useState(false);
   const [activeDuePaymentIndex, setActiveDuePaymentIndex] = useState(0);
   const [activeTransactionIndex, setActiveTransactionIndex] = useState(0);
   const [transactions, setTransactions] = useState([]);
@@ -91,7 +93,9 @@ const Dashboard = () => {
       setIsPaymentSkeleton(true);
       const response = await dashboardService.getPaymentDetails("buyer1");
       const latestTransactions = response.data.latestTransactions || [];
-      const dueInvoices = response.data.duePayment ? [response.data.duePayment] : [];
+      const dueInvoices = response.data.duePayment
+        ? [response.data.duePayment]
+        : [];
       const paymentCount = response.data.totalPaymentsCount || 0;
       setPaymentCount(paymentCount);
       setTransactions(latestTransactions);
@@ -134,7 +138,7 @@ const Dashboard = () => {
 
   const getBuyerDetails = async () => {
     try {
-      const response :any= await onBoardingService.getReviewDetails();
+      const response: any = await onBoardingService.getReviewDetails();
       if (response.statusCode === 200) {
         dispatch(setBuyerDetails(response.data));
       }
@@ -156,7 +160,8 @@ const Dashboard = () => {
     const carousel = duePaymentCarouselRef.current;
     if (carousel && duePayments.length > 0) {
       const scrollLeft = carousel.scrollLeft;
-      const itemWidth = carousel.querySelector(".carousel-item")?.offsetWidth + 16 || 1;
+      const itemWidth =
+        carousel.querySelector(".carousel-item")?.offsetWidth + 16 || 1;
       const newIndex = Math.min(
         Math.round(scrollLeft / itemWidth),
         duePayments.length - 1
@@ -170,7 +175,8 @@ const Dashboard = () => {
     const carousel = transactionCarouselRef.current;
     if (carousel && transactions.length > 0) {
       const scrollLeft = carousel.scrollLeft;
-      const itemWidth = carousel.querySelector(".carousel-item")?.offsetWidth + 16 || 1;
+      const itemWidth =
+        carousel.querySelector(".carousel-item")?.offsetWidth + 16 || 1;
       const newIndex = Math.min(
         Math.round(scrollLeft / itemWidth),
         transactions.length - 1
@@ -193,7 +199,10 @@ const Dashboard = () => {
         dueCarousel.removeEventListener("scroll", handleDuePaymentScroll);
       }
       if (transactionCarousel) {
-        transactionCarousel.removeEventListener("scroll", handleTransactionScroll);
+        transactionCarousel.removeEventListener(
+          "scroll",
+          handleTransactionScroll
+        );
       }
     };
   }, [transactions, duePayments]);
@@ -399,9 +408,9 @@ const Dashboard = () => {
         <div className="mb-4">
           <div className="flex justify-between items-center mb-2">
             <h2 className="font-bold opacity-80 text-lg">Due Payment</h2>
-            <a href="#" className="text-[var(--color-primary)] text-lg">
+            <Link to="/payment" className="text-[var(--color-primary)] text-lg">
               All Due Payment
-            </a>
+            </Link>
           </div>
           <div
             className="flex overflow-x-auto space-x-4 pb-4 snap-x snap-mandatory"
@@ -414,7 +423,7 @@ const Dashboard = () => {
                   className="flex-none w-full carousel-item snap-start"
                 >
                   {!isPaymentSkeleton ? (
-                    <Card className="p-4 rounded-[9px] inset-shadow-2xs w-full">
+                    <Card className="p-6 rounded-[9px] inset-shadow-2xs w-full">
                       <div className="flex justify-between mb-1">
                         <p className="text-sm text-gray-500">Date</p>
                         <p className="text-sm text-gray-500">Amount Due</p>
@@ -440,8 +449,8 @@ const Dashboard = () => {
                           <Button
                             className="rounded-full bg-[var(--color-primary)] px-6 pt-1 pb-1"
                             onClick={() =>
-                              console.log(
-                                `Pay Now for ${duePayment.invoiceNumber}`
+                              navigate(
+                                `/payment/due-invoice/${duePayment.invoiceNumber}`
                               )
                             }
                           >
@@ -502,10 +511,12 @@ const Dashboard = () => {
 
         <div className="mb-6">
           <div className="flex justify-between items-center mb-2">
-            <h2 className="font-bold opacity-80 text-lg">Latest Transactions</h2>
-            <a href="#" className="text-[var(--color-primary)] text-lg">
+            <h2 className="font-bold opacity-80 text-lg">
+              Latest Transactions
+            </h2>
+            <Link to="/payment" className="text-[var(--color-primary)] text-lg">
               All Transactions
-            </a>
+            </Link>
           </div>
           <div
             className="flex overflow-x-auto space-x-4 pb-4 snap-x snap-mandatory"
@@ -518,10 +529,12 @@ const Dashboard = () => {
                   className="flex-none w-full carousel-item snap-start"
                 >
                   {!isPaymentSkeleton ? (
-                    <Card className="p-4 rounded-[9px] inset-shadow-2xs w-full">
+                    <Card className="p-6 rounded-[9px] inset-shadow-2xs w-full">
                       <div className="flex justify-between mb-1">
                         <div>
-                          <p className="text-sm text-gray-500">Supplier Name:</p>
+                          <p className="text-sm text-gray-500">
+                            Supplier Name:
+                          </p>
                           <p className="text-sm font-medium">
                             {transaction.supplierName}
                           </p>
@@ -532,7 +545,9 @@ const Dashboard = () => {
                       </div>
                       <div className="flex w-full justify-between">
                         <div className="mb-1">
-                          <p className="text-sm text-gray-500">Invoice Number:</p>
+                          <p className="text-sm text-gray-500">
+                            Invoice Number:
+                          </p>
                           <p className="text-sm font-medium">
                             {transaction.invoiceNumber}
                           </p>
@@ -546,7 +561,9 @@ const Dashboard = () => {
                       </div>
                       <div className="flex w-full justify-between">
                         <div className="mb-1">
-                          <p className="text-sm text-gray-500">Transaction ID:</p>
+                          <p className="text-sm text-gray-500">
+                            Transaction ID:
+                          </p>
                           <p className="text-sm">{transaction.transactionId}</p>
                         </div>
                       </div>

@@ -17,6 +17,7 @@ interface PageLayoutProps {
   onBack?: () => void;
   isHeader?: boolean;
   isBottom?: boolean;
+  isLogo?:boolean
 }
 
 const PageLayout: React.FC<PageLayoutProps> = ({
@@ -25,6 +26,7 @@ const PageLayout: React.FC<PageLayoutProps> = ({
   onBack,
   isHeader = true,
   isBottom = true,
+  isLogo=true
 }) => {
   const { isNewUser } = useAppSelector((state) => state.auth);
   const { errorDetails } = useAppSelector((state) => state.error);
@@ -89,12 +91,15 @@ const PageLayout: React.FC<PageLayoutProps> = ({
             <ArrowLeft className="mr-2 text-[#222] w-6 h-6" />
           </button>
           <h1 className="text-lg font-semibold tracking-tight">{title}</h1>
-          <img
+          {isLogo ? <img
             src={BHARAT_CONNECT}
             alt="Bharat Connect Logo"
             className="h-7 w-auto"
             style={{ objectFit: "contain" }}
-          />
+          />:
+          <p>
+          </p>
+        }
         </div>
       )}
       {/* Spacer to prevent content under header */}

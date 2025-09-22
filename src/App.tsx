@@ -129,9 +129,9 @@ const App = () => {
 
       const userExistResponse = await onBoardingService.checkUser();
       // For redirecting directly to dashboard
-      // dispatch(setNewUser({ isNewUser: !userExistResponse.data.userExists }));
+      dispatch(setNewUser({ isNewUser: !userExistResponse.data.userExists }));
       // For redirecting to onboarding
-      dispatch(setNewUser({ isNewUser: userExistResponse.data.userExists }));
+      // dispatch(setNewUser({ isNewUser: userExistResponse.data.userExists }));
     };
     getToken();
   }, [location.isLocationSet]);
