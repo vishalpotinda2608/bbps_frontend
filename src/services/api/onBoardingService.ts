@@ -633,9 +633,10 @@ const onBoardingService = {
     // const response = await httpClient.get(
     //   `${ONBOARDING_END_POINTS.enquiryStatus}/${requestId}`
     // );
-    const response = await httpClient.get(
-      `${ONBOARDING_END_POINTS.enquiryStatus}/ASYNC20250708140645752AR5956`
-    );
+    // FIXME: Made changes here uncommit it FIXME:
+    // const response = await httpClient.get(
+    //   `${ONBOARDING_END_POINTS.enquiryStatus}/ASYNC20250708140645752AR5956`
+    // );
     // return response.data;
     return {
       message: "SUCCESS",

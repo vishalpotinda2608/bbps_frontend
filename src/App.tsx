@@ -119,7 +119,10 @@ const App = () => {
       window.localStorage.setItem("auth_token", response.data.data.accessToken);
 
       const userExistResponse = await onBoardingService.checkUser();
-      dispatch(setNewUser({ isNewUser: !userExistResponse.data.userExists }));
+      // For redirecting directly to dashboard
+      // dispatch(setNewUser({ isNewUser: !userExistResponse.data.userExists }));
+      // For redirecting to onboarding
+      dispatch(setNewUser({ isNewUser: userExistResponse.data.userExists }));
     };
     getToken();
   }, [location.isLocationSet]);
