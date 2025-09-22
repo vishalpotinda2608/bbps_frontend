@@ -3,6 +3,7 @@ import {
   LOGOUT,
   MENU_BAR,
   NOTIFICATION_BAR,
+  // USER_ICON
 } from "@/constants/images";
 import { Link } from "react-router-dom";
 const DashboardHeader = () => {
@@ -12,7 +13,9 @@ const DashboardHeader = () => {
       className="flex items-center px-4 py-3 border-b justify-between fixed top-0 left-0 w-full bg-white z-30"
     >
       <div className="flex items-center">
-        <img src={MENU_BAR} style={{ height: "30px" }} />
+        <Link to="/profile">
+          <img src={MENU_BAR} style={{ height: "30px" }} />
+        </Link>
         <div className="ml-4">
           {/* <p className="font-semibold text-[#000000] ">Hello, Welcome!</p>
           <p className="text-sm text-[#000000] opacity-100">Diwakar Patel</p> */}
@@ -28,9 +31,9 @@ const DashboardHeader = () => {
         <Link to="/notification">
           <img src={NOTIFICATION_BAR} style={{ height: "30px" }} />
         </Link>
-        <Link to="/profile">
-          <img src={LOGOUT} className="ml-2" style={{ height: "30px" }} />
-        </Link>
+        {/* <Link to="/profile"> */}
+        <img src={LOGOUT} className="ml-2" style={{ height: "30px" }} />
+        {/* </Link> */}
       </div>
     </div>
   );

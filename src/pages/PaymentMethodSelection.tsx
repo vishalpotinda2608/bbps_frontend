@@ -89,7 +89,7 @@ const PaymentMethodSelection = () =>
           paymentResponse = mutateData.message;
           isSuccess = false;
         }
-        dispatch(updateLoadingDetails({isLoading: false}))
+        dispatch(updateLoadingDetails({ isLoading: false }));
         navigate("/payment/confirmation", {
           state: {
             supplierName: data.data.supplierName,
@@ -120,8 +120,14 @@ const PaymentMethodSelection = () =>
 
     const handleNext = () => {
       if (selectedPaymentMethod != null) {
-        setIsNextClicked(true);
-        setPayNowDrawerState(false);
+        if (selectedPaymentMethod == "On Payment") {
+          setIsNextClicked(true);
+          setPayNowDrawerState(false);
+          navigate("/payment/online");
+        } else {
+          setIsNextClicked(true);
+          setPayNowDrawerState(false);
+        }
       } else {
         dispatch(
           updateErrorDetails({
@@ -207,7 +213,7 @@ const PaymentMethodSelection = () =>
     };
 
     const recordPayment = () => {
-      dispatch(updateLoadingDetails({isLoading: true}))
+      dispatch(updateLoadingDetails({ isLoading: true }));
       mutate({
         invoiceId: invoiceNumber,
         // invoiceId: "INV001",

@@ -28,6 +28,8 @@ import POWERDBY_NPST from '../assets/power_by_npst.svg'
 import DEACTIVATE from '../assets/deactivate_ic.svg'
 import EMPTY_DATA from '../assets/empty-box.png'
 import ACTIVATE from '../assets/activate_ic.svg'
+// import USER_ICON from '../assets/circle-user-round.svg'
+import USER_ICON from '../assets/user-circle-svgrepo-com.svg'
 
 export {
 BHARAT_CONNECT,
@@ -59,5 +61,6 @@ PO_ICON,
 POWERDBY_NPST,
 DEACTIVATE,
 EMPTY_DATA,
-ACTIVATE
+ACTIVATE,
+USER_ICON
 }
