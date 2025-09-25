@@ -75,19 +75,28 @@ const App = () => {
   const dispatch = useAppDispatch();
 
   useEffect(() => {
-    navigator.geolocation.getCurrentPosition((location) => {
-      window.localStorage.setItem("location", JSON.stringify(location.coords));
-      // setPremDefault(true)
-      dispatch(
-        updateLocation(
-          window.localStorage.getItem("location") != null ||
-            window.localStorage.getItem("location") != ""
-            ? true
-            : false
-        )
-      );
-      // setisFirstLoad(true);
-    });
+    // navigator.geolocation.getCurrentPosition((location) => {
+    let location = {
+      "accuracy": 13.27,
+      "altitude": null,
+      "altitudeAccuracy": null,
+      "heading": null,
+      "latitude": 19.1981882,
+      "longitude": 72.9477347,
+      "speed": null
+    }
+    window.localStorage.setItem("location", JSON.stringify(location));
+    // setPremDefault(true)
+    dispatch(
+      updateLocation(
+        window.localStorage.getItem("location") != null ||
+          window.localStorage.getItem("location") != ""
+          ? true
+          : false
+      )
+    );
+    // setisFirstLoad(true);
+    // });
   }, []);
 
   // useEffect(() => {
