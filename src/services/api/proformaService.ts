@@ -27,7 +27,7 @@ const proformaInvoiceService = {
   getPendingInvoices: async (buyerId: string,page: number = 0,
     size: number = 10) => {
     const response = await httpClient.get(
-    PROFORMA_ENDPOINTS.getAllPendingInvoices +`buyer1/supplier1/Unpaid?page=${page}&size=${size}`
+    PROFORMA_ENDPOINTS.getAllPendingInvoices +`buyer1/supplier1/UNPAID?page=${page}&size=${size}`
     );
     return response.data;
 
