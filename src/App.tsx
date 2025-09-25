@@ -43,6 +43,7 @@ import { BHARAT_CONNECT } from "@/constants/images";
 import LoadingScreen from "./utils/LoadingHome";
 import PaymentStatusPage from "./pages/PaymentConfirmationScreen";
 import OnlinePayment from "./pages/OnlinePayment";
+import Login from "./pages/Login";
 
 Modal.setAppElement("#root");
 
@@ -119,27 +120,27 @@ const App = () => {
       );
       window.localStorage.setItem("auth_token", response.data.data.accessToken);
 
-      const userExistResponse = await onBoardingService.checkUser();
+      // const userExistResponse = await onBoardingService.checkUser();
       // For redirecting directly to dashboard
       // dispatch(setNewUser({ isNewUser: !userExistResponse.data.userExists }));
       // For redirecting to onboarding
-      dispatch(setNewUser({ isNewUser: userExistResponse.data.userExists }));
+      dispatch(setNewUser({ isNewUser: isNewUser }));
     };
     getToken();
   }, [location.isLocationSet]);
 
-  if (isNewUser == null || isLoading) {
-    // dispatch(updateLoadingDetails({ isLoading: true }));
-    return (
-      <>
-        <LoadingScreen
-          setIsLoading={(valu) => setIsLoading(valu)}
-          isLoading={isNewUser == null}
-          // isFadeOut={false}
-        />
-      </>
-    );
-  }
+  // if (isNewUser == null || isLoading) {
+  //   // dispatch(updateLoadingDetails({ isLoading: true }));
+  //   return (
+  //     <>
+  //       <LoadingScreen
+  //         setIsLoading={(valu) => setIsLoading(valu)}
+  //         isLoading={isNewUser == null}
+  //         // isFadeOut={false}
+  //       />
+  //     </>
+  //   );
+  // }
   // dispatch(updateLoadingDetails({ isLoading: false }));
   return (
     <React.StrictMode>
@@ -151,9 +152,13 @@ const App = () => {
               <Sonner />
               {/* <CircularIndeterminate /> */}
               <Routes>
-                {isNewUser ? (
+                {isNewUser == null && (
+                  <Route path="/" element={<Login />}></Route>
+                )}
+                {isNewUser == true && (
                   <Route path="/" element={<Onboarding />} />
-                ) : (
+                )}
+                {isNewUser == false && (
                   <Route path="/" element={<Dashboard />} />
                 )}
                 <Route path="/dashboard" element={<Dashboard />} />

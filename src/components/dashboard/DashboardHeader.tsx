@@ -5,8 +5,18 @@ import {
   NOTIFICATION_BAR,
   // USER_ICON
 } from "@/constants/images";
-import { Link } from "react-router-dom";
+import { useAppDispatch } from "@/store/hooks";
+import { setNewUser } from "@/store/slices/loginSlice";
+import { Link, useNavigate } from "react-router-dom";
 const DashboardHeader = () => {
+  const dispatch = useAppDispatch();
+  const navigate = useNavigate()
+
+  const handleLogout = () => {
+    dispatch(setNewUser({ isNewUser: null }));
+    navigate("/")
+  };
+
   return (
     <div
       style={{ marginTop: -1 }}
@@ -31,8 +41,13 @@ const DashboardHeader = () => {
         <Link to="/notification">
           <img src={NOTIFICATION_BAR} style={{ height: "30px" }} />
         </Link>
-        {/* <Link to="/profile"> */}
-        <img src={LOGOUT} className="ml-2" style={{ height: "30px" }} />
+        {/* <Link to="/login"> */}
+        <img
+          src={LOGOUT}
+          className="ml-2"
+          style={{ height: "30px" }}
+          onClick={handleLogout}
+        />
         {/* </Link> */}
       </div>
     </div>

@@ -113,6 +113,7 @@ export interface ReviewDetailsPayload {
   mobileNumber: string;
   deviceId: string;
   appName: string;
+  respoType: string;
   contactDetails: [
     {
       contactType: string;
@@ -454,6 +455,7 @@ const latestUserDetails = {
   message: "Request processed successfully",
   data: {
     mobile: "9988776655",
+    // mobile: "",
     alternateMobile: null,
     primaryEmail: null,
     contactDetails: [
@@ -581,6 +583,149 @@ const latestUserDetails = {
             {
               documentName: "PAN",
               value: "f88688e1-eed0-42f8-872d-7cbfaf292d2a",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  requestId: "",
+  success: true,
+};
+
+const unRegisteredUser = {
+  statusCode: 200,
+  status: "TS",
+  message: "Request processed successfully",
+  data: {
+    mobile: "9999999993",
+    alternateMobile: null,
+    primaryEmail: null,
+    contactDetails: [
+      {
+        contactType: "",
+        countryCode: "",
+        phoneNumber: "",
+        email: "",
+        primaryContact: true,
+      },
+      {
+        contactType: "",
+        countryCode: "",
+        phoneNumber: "",
+        email: "",
+        primaryContact: false,
+      },
+    ],
+    profileStatus: "IN_PROGRESS",
+    userStatus: "ACTIVE",
+    appName: "App",
+    created: "2025-07-07T10:53:35.101176",
+    createdBy: null,
+    updated: "2025-07-28T16:13:23.925149",
+    updatedBy: null,
+    deviceId: "device988",
+    stage: "STAGE_NEW", //"STAGE_NEW", // STAGE_PAN, STAGE_BUSINESS_DETAILS, STAGE_BUSINESS_IDENTIFIER, STAGE_BUSINESS_ADDRESS, STAGE_BANK_ACCOUNT, STAGE_OTHER_DETAILS, STAGE_DOCUMENTS, REVIEW_DOCUMENTS
+    pan: {
+      // panNumber: "MNOPS4321P",
+      panNumber: "",
+      panType: "",
+      // registeredName: "Dileep H L",
+      registeredName: "",
+      panVerified: false,
+      created: "2025-07-07T10:54:27.155211",
+      updated: "2025-07-07T10:54:27.155235",
+      businesses: [
+        {
+          businessId: "",
+          legalBusinessName: "",
+          brandName: "",
+          contactNumber: "",
+          businessType: "",
+          lineOfBusiness: "",
+          b2bId: null,
+          businessVerified: true,
+          cin: "",
+          din: "",
+          created: "2025-07-07T11:00:31.245776",
+          updated: "2025-07-07T11:05:59.617266",
+          address: {
+            addressType: "",
+            addressLine1: "",
+            addressLine2: "",
+            city: "",
+            state: "",
+            country: "",
+            pincode: "",
+            businessAddressVerified: true,
+            created: "2025-07-07T11:03:04.446331",
+            updated: "2025-07-07T17:02:26.501286",
+          },
+          b2BIds: [
+            {
+              b2bId: "BUSA5078CC9132B64F61847143AFE271DD8A",
+              primaryIdentifier: {
+                documentId: "",
+                documentName: "",
+                primaryBusinessIdentifier: true,
+                businessIdentifierVerified: true,
+                created: "2025-07-07T11:02:17.086819",
+                updated: "2025-07-07T11:05:59.618511",
+              },
+              type: "",
+              status: "",
+              bankAccount: null,
+              created: "2025-07-07T11:00:31.247868",
+              lastUpdated: "2025-07-07T11:04:04.570824",
+              default: true,
+            },
+          ],
+          bankAccounts: [
+            {
+              businessVpa: "",
+              accountType: "",
+              ifsc: "",
+              accountNumber: "",
+              beneficiaryName: "",
+              alternateMobile: null,
+              primaryEmail: null,
+              bankAccountVerified: true,
+              created: "2025-07-07T17:40:03.225644",
+              updated: "2025-07-07T17:40:03.225686",
+              default: false,
+            },
+            {
+              businessVpa: "",
+              accountType: "",
+              ifsc: "",
+              accountNumber: "",
+              beneficiaryName: "",
+              alternateMobile: null,
+              primaryEmail: null,
+              bankAccountVerified: true,
+              created: "2025-07-07T11:04:04.564168",
+              updated: "2025-07-07T17:17:18.486283",
+              default: true,
+            },
+          ],
+          identifiers: [
+            {
+              documentId: "",
+              documentName: "",
+              primaryBusinessIdentifier: true,
+              businessIdentifierVerified: true,
+              created: "2025-07-07T11:02:17.086819",
+              updated: "2025-07-07T11:05:59.618511",
+            },
+          ],
+          documents: [
+            {
+              documentName: "",
+              value: "",
+            },
+            {
+              documentName: "",
+              value: "",
             },
           ],
         },
@@ -826,7 +971,7 @@ const onBoardingService = {
       }
     }
     // return dummyReviewDetails;
-    return latestUserDetails
+    return latestUserDetails;
   },
 
   getCuurentProgress: async (reviewDetailsPayload: ReviewDetailsPayload) => {
@@ -877,7 +1022,11 @@ const onBoardingService = {
 
     // return dummyReviewDetails;
     // return userPreviousDetails;
-    return latestUserDetails;
+    if (reviewDetailsPayload.respoType == "regiteredUser") {
+      return latestUserDetails;
+    } else if (reviewDetailsPayload.respoType == "unRegisteredUser") {
+      return unRegisteredUser;
+    }
   },
 
   verifyCustomId: async (verifyCustomIdPayload: VerifyCustomId) => {

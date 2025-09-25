@@ -45,7 +45,7 @@ import LoadingScreen from "@/utils/LoadingHome";
 // ];
 
 const Onboarding = () => {
-  const { mobileNumber, deviceId } = useAppSelector((state) => state.auth);
+  const { mobileNumber, deviceId, signupMobile } = useAppSelector((state) => state.auth);
   const { panValidation, currentStep } = useAppSelector(
     (state) => state.onboarding
   );
@@ -111,6 +111,9 @@ const Onboarding = () => {
     if (panValidation.doesUserExist) {
       navigate("/dashboard");
     }
+    if(signupMobile == "9999999992"){
+      navigate("/dashboard")
+    }
     setIsStagePanVerification(false);
     dispatch(setCurrentStep(0));
     dispatch(updateBusinessDetails({ b2bId: b2bId }));
@@ -129,10 +132,19 @@ const Onboarding = () => {
     async function getDetails() {
       const userExistResponse = await onBoardingService.checkUser();
 
+      let respoType ;
+
+      if(signupMobile == "9999999992"){
+        respoType = "regiteredUser"
+      } else if(signupMobile == "9999999993"){
+        respoType = "unRegisteredUser"
+      }
+
       const previousDetails = await onBoardingService.getCuurentProgress({
         mobileNumber: "9876453212",
         deviceId: "device456",
         appName: "App",
+        respoType : respoType,
         contactDetails: [
           {
             contactType: "MOBILE",
