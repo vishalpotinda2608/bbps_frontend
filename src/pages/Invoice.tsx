@@ -58,7 +58,10 @@ const InvoiceCard: React.FC<InvoiceCardProps> = ({
       APPROVED: [CIRCLE_CHECK, "#02AE47"],
       "Partially Paid": [PARTIALLY_PAYMENT, "#949494"],
     };
-    return { icon: colorIcons[status][0], color: colorIcons[status][1] };
+    return {
+      icon: colorIcons[status] ? colorIcons[status][0] : [CIRCLE_CHECK],
+      color: colorIcons[status] ? colorIcons[status][1] : "#02AE47",
+    };
   };
 
   return (
@@ -211,10 +214,10 @@ const Invoice = () => {
         throw new Error(response.message || "Failed to fetch pending invoices");
       }
 
-      console.log(response)
+      console.log(response);
 
       const invoices = response.data.responseList;
-      console.log(invoices)
+      console.log(invoices);
       return { invoices, isLastPage: response.data.last };
     } catch (error) {
       console.error("Error fetching pending invoices:", error);

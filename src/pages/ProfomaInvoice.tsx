@@ -63,7 +63,10 @@ const InvoiceCard: React.FC<InvoiceCardProps> = ({
       APPROVED: [CIRCLE_CHECK, "#02AE47"],
       "Partially Paid": [PARTIALLY_PAYMENT, "#949494"],
     };
-    return { icon: colorIcons[status][0], color: colorIcons[status][1] };
+    return {
+      icon: colorIcons[status] ? colorIcons[status][0] : [CIRCLE_CHECK],
+      color: colorIcons[status] ? colorIcons[status][1]  : "#02AE47",
+    };
   };
 
   return (
@@ -195,7 +198,7 @@ const ProfomaInvoice = () => {
           supplierInvoiceNumber: "INV-2025-0001",
           invoiceDate: "2025-10-01",
           paymentDueDate: "2025-10-15",
-          totalValue: 12500.0,
+          totalInvoiceValue: 12500.0,
           status: "UNDER REVIEW",
         },
         {
@@ -203,7 +206,7 @@ const ProfomaInvoice = () => {
           supplierInvoiceNumber: "INV-2025-0002",
           invoiceDate: "2025-09-25",
           paymentDueDate: "2025-10-05",
-          totalValue: 7840.75,
+          totalInvoiceValue: 7840.75,
           status: "Unpaid",
         },
         {
@@ -211,7 +214,7 @@ const ProfomaInvoice = () => {
           supplierInvoiceNumber: "INV-2025-0003",
           invoiceDate: "2025-09-10",
           paymentDueDate: "2025-09-30",
-          totalValue: 45999.99,
+          totalInvoiceValue: 45999.99,
           status: "Partially Paid",
         },
         {
@@ -219,7 +222,7 @@ const ProfomaInvoice = () => {
           supplierInvoiceNumber: "INV-2025-0004",
           invoiceDate: "2025-08-20",
           paymentDueDate: "2025-09-10",
-          totalValue: 22000.0,
+          totalInvoiceValue: 22000.0,
           status: "CANCELLED",
         },
         {
@@ -227,7 +230,7 @@ const ProfomaInvoice = () => {
           supplierInvoiceNumber: "INV-2025-0005",
           invoiceDate: "2025-10-02",
           paymentDueDate: "2025-10-20",
-          totalValue: 16250.5,
+          totalInvoiceValue: 16250.5,
           status: "Partially Paid",
         },
       ];
