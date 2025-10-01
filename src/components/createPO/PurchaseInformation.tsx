@@ -289,8 +289,15 @@ const PurchaseInformation = ({
             placeholder="Enter PO Number"
             name="poNumber"
             value={formData.poNumber}
-            onChange={handleInputChange}
+            onChange={(e) => {
+              const val = e.target.value;
+              if (/^\d*$/.test(val)) {
+                handleInputChange(e);
+              }
+            }}
             error={formErrors.poNumber}
+            inputMode="numeric"
+            pattern="\d*"
           />
         </div>
         {/* Order Date */}
@@ -328,7 +335,7 @@ const PurchaseInformation = ({
                   }
                 }}
                 initialFocus
-                fromDate={undefined}
+                fromDate={new Date()}
               />
             </PopoverContent>
           </Popover>
@@ -378,7 +385,7 @@ const PurchaseInformation = ({
                     clearFieldError("deliveryDate");
                   }
                 }}
-                fromDate={undefined}
+                fromDate={new Date()}
                 initialFocus
               />
             </PopoverContent>

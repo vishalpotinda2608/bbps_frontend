@@ -45,6 +45,7 @@ export default function PaymentStatusPage() {
     <PageLayout
       title="Payment"
       isBottom={false}
+      isLogo={false}
       onBack={() => navigate("/payment")}
     >
       <div className="min-h-screen bg-gradient-to-br from-blue-50 to-gray-50">

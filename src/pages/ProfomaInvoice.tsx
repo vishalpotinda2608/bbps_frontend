@@ -58,7 +58,7 @@ const InvoiceCard: React.FC<InvoiceCardProps> = ({
       "SENT TO BUYER": [SENT_ICON, "#568EFF"],
       "UNDER REVIEW": [WARNING_ICON, "#F6DD00"],
       Abandoned: [WARNING_ICON, "#F6DD00"],
-      Unpaid: [WARNING_ICON, "#F6DD00"],
+      UNPAID: [WARNING_ICON, "#F6DD00"],
       ACCEPTED: [CIRCLE_CHECK, "#02AE47"],
       APPROVED: [CIRCLE_CHECK, "#02AE47"],
       "Partially Paid": [PARTIALLY_PAYMENT, "#949494"],
@@ -555,7 +555,7 @@ const ProfomaInvoice = () => {
                             invoiceType="PENDING_INVOICE"
                             invoiceDate={invoice.invoiceDate}
                             paymentDueDate={invoice.paymentDueDate}
-                            totalValue={invoice.totalValue}
+                            totalValue={invoice.totalInvoiceValue}
                             status={invoice.status}
                             onClick={() =>
                               handleInvoiceClick(
@@ -625,7 +625,10 @@ const ProfomaInvoice = () => {
       <CalendarModal
         isOpenModel={isCalender}
         closeModal={closeCalender}
+<<<<<<< HEAD
         // onDateSelect={handleDateRangeSearch}
+=======
+>>>>>>> 93902541d08a8632cf831b28cc142b63d8b3526c
       />
     </PageLayout>
   );

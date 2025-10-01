@@ -19,7 +19,7 @@ const ONBOARDING_END_POINTS = {
   uploadDocuments: BASE_URL + "onboard/upload-document",
   registerEntity: BASE_URL + "onboard/regEntity",
   checkUser: BASE_URL + "onboard/check-user",
-  enquiryStatus: "http://10.103.31.43:8080/api/enquiry",
+  enquiryStatus: "https://test-bc2b.timepayonline.com/uatbbps/api/enquiry",
   downloadDocument: BASE_URL + "onboard/download-document",
   saveOtherDeatils: BASE_URL + "onboard/user/other-details",
 };

@@ -22,10 +22,12 @@ httpClient.interceptors.request.use(
     if (token && config.headers) {
       config.headers.Authorization = `Bearer ${token}`;
     }
+    
+    config.headers.GEO_CODE = `19.1981882,72.9477347`
 
-    if (location || location !== ""){
-      config.headers.GEO_CODE = `${location.latitude},${location.longitude}`  
-    }
+    // if (location || location !== ""){
+    //   config.headers.GEO_CODE = `${location.latitude},${location.longitude}`  
+    // }
     
     return config;
   },

@@ -16,7 +16,7 @@ export default function OnlinePayment() {
   }, []);
 
   return (
-    <PageLayout title="Offline Payment" onBack={() => navigate("/payment")}>
+    <PageLayout title="Offline Payment" isBottom={false} onBack={() => navigate("/payment")}>
       <div className="flex flex-col min-h-screen my-auto pb-40">
         {/* <div className="h-screen w-screen bg-white flex items-center justify-center relative overflow-hidden "> */}
         {/* <div className="flex-1 flex flex-col items-center justify-center relative overflow-hidden my-auto"> */}

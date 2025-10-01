@@ -18,6 +18,7 @@ import { CheckCircle } from "lucide-react";
 import { onBoardingService } from "@/services";
 import { setBuyerDetails } from "@/store/slices/dashboardSlice";
 import { debounce } from "lodash";
+import { Link } from "react-router-dom";
 
 const Dashboard = () => {
   const navigate = useNavigate();
@@ -91,6 +92,7 @@ const Dashboard = () => {
     try {
       setIsPaymentSkeleton(true);
       const response = await dashboardService.getPaymentDetails("buyer1");
+<<<<<<< HEAD
       // const latestTransactions = response.data.latestTransactions || [];
       // const dueInvoices = response.data.duePayment
       //   ? [response.data.duePayment]
@@ -137,6 +139,16 @@ const Dashboard = () => {
           invoiceNumber: "INV-20251003-9101",
         },
       ]);
+=======
+      const latestTransactions = response.data.latestTransactions || [];
+      const dueInvoices = response.data.duePayment
+        ? [response.data.duePayment]
+        : [];
+      const paymentCount = response.data.totalPaymentsCount || 0;
+      setPaymentCount(paymentCount);
+      setTransactions(latestTransactions);
+      setDuePayment(dueInvoices);
+>>>>>>> 93902541d08a8632cf831b28cc142b63d8b3526c
     } catch (error) {
       console.error("Error fetching payment details:", error);
       setPaymentCount(5);
@@ -483,9 +495,9 @@ const Dashboard = () => {
         <div className="mb-4">
           <div className="flex justify-between items-center mb-2">
             <h2 className="font-bold opacity-80 text-lg">Due Payment</h2>
-            <a href="#" className="text-[var(--color-primary)] text-lg">
+            <Link to="/payment" className="text-[var(--color-primary)] text-lg">
               All Due Payment
-            </a>
+            </Link>
           </div>
           <div
             className="flex overflow-x-auto space-x-4 pb-4 snap-x snap-mandatory"
@@ -498,7 +510,7 @@ const Dashboard = () => {
                   className="flex-none w-full carousel-item snap-start"
                 >
                   {!isPaymentSkeleton ? (
-                    <Card className="p-4 rounded-[9px] inset-shadow-2xs w-full">
+                    <Card className="p-6 rounded-[9px] inset-shadow-2xs w-full">
                       <div className="flex justify-between mb-1">
                         <p className="text-sm text-gray-500">Date</p>
                         <p className="text-sm text-gray-500">Amount Due</p>
@@ -524,8 +536,8 @@ const Dashboard = () => {
                           <Button
                             className="rounded-full bg-[var(--color-primary)] px-6 pt-1 pb-1"
                             onClick={() =>
-                              console.log(
-                                `Pay Now for ${duePayment.invoiceNumber}`
+                              navigate(
+                                `/payment/due-invoice/${duePayment.invoiceNumber}`
                               )
                             }
                           >
@@ -589,9 +601,13 @@ const Dashboard = () => {
             <h2 className="font-bold opacity-80 text-lg">
               Latest Transactions
             </h2>
+<<<<<<< HEAD
             <a href="#" className="text-[var(--color-primary)] text-lg">
+=======
+            <Link to="/payment" className="text-[var(--color-primary)] text-lg">
+>>>>>>> 93902541d08a8632cf831b28cc142b63d8b3526c
               All Transactions
-            </a>
+            </Link>
           </div>
           <div
             className="flex overflow-x-auto space-x-4 pb-4 snap-x snap-mandatory"
@@ -604,7 +620,9 @@ const Dashboard = () => {
                   className="flex-none w-full carousel-item snap-start"
                 >
                   {!isPaymentSkeleton ? (
-                    <Card className="p-4 rounded-[9px] inset-shadow-2xs w-full">
+                    <Card className="p-6 rounded-[9px] inset-shadow-2xs w-full" onClick={()=>{
+                      navigate(`/payment/history/${transaction.invoiceNumber}`)
+                    }}>
                       <div className="flex justify-between mb-1">
                         <div>
                           <p className="text-sm text-gray-500">
