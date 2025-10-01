@@ -30,7 +30,8 @@ const Dashboard = () => {
   const [isPoSkeleton, setIsPoSkeleton] = useState(false);
   const [isPaymentSkeleton, setIsPaymentSkeleton] = useState(false);
   const [isInvoiceSkeleton, setIsInvoiceSkeleton] = useState(false);
-  const [isProformaInvoiceSkeleton, setIsProformaInvoiceSkeleton] = useState(false);
+  const [isProformaInvoiceSkeleton, setIsProformaInvoiceSkeleton] =
+    useState(false);
   const [activeDuePaymentIndex, setActiveDuePaymentIndex] = useState(0);
   const [activeTransactionIndex, setActiveTransactionIndex] = useState(0);
   const [transactions, setTransactions] = useState([]);
@@ -76,11 +77,11 @@ const Dashboard = () => {
   const getPurchaseOrderCount = async () => {
     try {
       setIsPoSkeleton(true);
-      const response = await dashboardService.getPurchaseOrderCount();
-      setPurchaseOrderCount(response.data.count || 0);
+      // const response = await dashboardService.getPurchaseOrderCount();
+      setPurchaseOrderCount(4);
     } catch (error) {
       console.error("Error fetching purchase order count:", error);
-      setPurchaseOrderCount(0);
+      setPurchaseOrderCount(4);
     } finally {
       setIsPoSkeleton(false);
     }
@@ -90,17 +91,95 @@ const Dashboard = () => {
     try {
       setIsPaymentSkeleton(true);
       const response = await dashboardService.getPaymentDetails("buyer1");
-      const latestTransactions = response.data.latestTransactions || [];
-      const dueInvoices = response.data.duePayment ? [response.data.duePayment] : [];
-      const paymentCount = response.data.totalPaymentsCount || 0;
-      setPaymentCount(paymentCount);
-      setTransactions(latestTransactions);
-      setDuePayment(dueInvoices);
+      // const latestTransactions = response.data.latestTransactions || [];
+      // const dueInvoices = response.data.duePayment
+      //   ? [response.data.duePayment]
+      //   : [];
+      // const paymentCount = response.data.totalPaymentsCount || 0;
+      setPaymentCount(5);
+      setTransactions([
+        {
+          supplierName: "Acme Supplies Ltd.",
+          amountPaid: 7500,
+          invoiceNumber: "INV-20251001-9988",
+          paymentDate: "2025-09-28",
+          transactionId: "TXN1234567890",
+        },
+        {
+          supplierName: "Global Traders Inc.",
+          amountPaid: 4500,
+          invoiceNumber: "INV-20251002-3344",
+          paymentDate: "2025-09-29",
+          transactionId: "TXN0987654321",
+        },
+        {
+          supplierName: "Bright Horizon Co.",
+          amountPaid: 12500,
+          invoiceNumber: "INV-20251003-5566",
+          paymentDate: "2025-09-30",
+          transactionId: "TXN1122334455",
+        },
+      ]);
+      setDuePayment([
+        {
+          dueDate: "2025-10-15",
+          amountDue: 4500,
+          invoiceNumber: "INV-20251001-1234",
+        },
+        {
+          dueDate: "2025-10-20",
+          amountDue: 3200,
+          invoiceNumber: "INV-20251002-5678",
+        },
+        {
+          dueDate: "2025-10-25",
+          amountDue: 5800,
+          invoiceNumber: "INV-20251003-9101",
+        },
+      ]);
     } catch (error) {
       console.error("Error fetching payment details:", error);
-      setPaymentCount(0);
-      setTransactions([]);
-      setDuePayment([]);
+      setPaymentCount(5);
+      setTransactions([
+        {
+          supplierName: "Acme Supplies Ltd.",
+          amountPaid: 7500,
+          invoiceNumber: "INV-20251001-9988",
+          paymentDate: "2025-09-28",
+          transactionId: "TXN1234567890",
+        },
+        {
+          supplierName: "Global Traders Inc.",
+          amountPaid: 4500,
+          invoiceNumber: "INV-20251002-3344",
+          paymentDate: "2025-09-29",
+          transactionId: "TXN0987654321",
+        },
+        {
+          supplierName: "Bright Horizon Co.",
+          amountPaid: 12500,
+          invoiceNumber: "INV-20251003-5566",
+          paymentDate: "2025-09-30",
+          transactionId: "TXN1122334455",
+        },
+      ]);
+      setDuePayment([
+        {
+          dueDate: "2025-10-15",
+          amountDue: 4500,
+          invoiceNumber: "INV-20251001-1234",
+        },
+        {
+          dueDate: "2025-10-20",
+          amountDue: 3200,
+          invoiceNumber: "INV-20251002-5678",
+        },
+        {
+          dueDate: "2025-10-25",
+          amountDue: 5800,
+          invoiceNumber: "INV-20251003-9101",
+        },
+      ]);
     } finally {
       setIsPaymentSkeleton(false);
     }
@@ -109,11 +188,11 @@ const Dashboard = () => {
   const getInvoiceCounts = async () => {
     try {
       setIsInvoiceSkeleton(true);
-      const response = await dashboardService.getInvoiceCount();
-      setInvoiceCount(response.data.count || 0);
+      // const response = await dashboardService.getInvoiceCount();
+      setInvoiceCount(2);
     } catch (error) {
       console.error("Error fetching invoice count:", error);
-      setInvoiceCount(0);
+      setInvoiceCount(2);
     } finally {
       setIsInvoiceSkeleton(false);
     }
@@ -122,11 +201,11 @@ const Dashboard = () => {
   const getProformaInvoiceCounts = async () => {
     try {
       setIsProformaInvoiceSkeleton(true);
-      const response = await dashboardService.getProformaInvoiceCount();
-      setProformaInvoiceCount(response.data.count || 0);
+      // const response = await dashboardService.getProformaInvoiceCount();
+      setProformaInvoiceCount(8);
     } catch (error) {
       console.error("Error fetching proforma invoice count:", error);
-      setProformaInvoiceCount(0);
+      setProformaInvoiceCount(8);
     } finally {
       setIsProformaInvoiceSkeleton(false);
     }
@@ -134,7 +213,7 @@ const Dashboard = () => {
 
   const getBuyerDetails = async () => {
     try {
-      const response :any= await onBoardingService.getReviewDetails();
+      const response: any = await onBoardingService.getReviewDetails();
       if (response.statusCode === 200) {
         dispatch(setBuyerDetails(response.data));
       }
@@ -156,7 +235,8 @@ const Dashboard = () => {
     const carousel = duePaymentCarouselRef.current;
     if (carousel && duePayments.length > 0) {
       const scrollLeft = carousel.scrollLeft;
-      const itemWidth = carousel.querySelector(".carousel-item")?.offsetWidth + 16 || 1;
+      const itemWidth =
+        carousel.querySelector(".carousel-item")?.offsetWidth + 16 || 1;
       const newIndex = Math.min(
         Math.round(scrollLeft / itemWidth),
         duePayments.length - 1
@@ -170,7 +250,8 @@ const Dashboard = () => {
     const carousel = transactionCarouselRef.current;
     if (carousel && transactions.length > 0) {
       const scrollLeft = carousel.scrollLeft;
-      const itemWidth = carousel.querySelector(".carousel-item")?.offsetWidth + 16 || 1;
+      const itemWidth =
+        carousel.querySelector(".carousel-item")?.offsetWidth + 16 || 1;
       const newIndex = Math.min(
         Math.round(scrollLeft / itemWidth),
         transactions.length - 1
@@ -193,7 +274,10 @@ const Dashboard = () => {
         dueCarousel.removeEventListener("scroll", handleDuePaymentScroll);
       }
       if (transactionCarousel) {
-        transactionCarousel.removeEventListener("scroll", handleTransactionScroll);
+        transactionCarousel.removeEventListener(
+          "scroll",
+          handleTransactionScroll
+        );
       }
     };
   }, [transactions, duePayments]);
@@ -502,7 +586,9 @@ const Dashboard = () => {
 
         <div className="mb-6">
           <div className="flex justify-between items-center mb-2">
-            <h2 className="font-bold opacity-80 text-lg">Latest Transactions</h2>
+            <h2 className="font-bold opacity-80 text-lg">
+              Latest Transactions
+            </h2>
             <a href="#" className="text-[var(--color-primary)] text-lg">
               All Transactions
             </a>
@@ -521,7 +607,9 @@ const Dashboard = () => {
                     <Card className="p-4 rounded-[9px] inset-shadow-2xs w-full">
                       <div className="flex justify-between mb-1">
                         <div>
-                          <p className="text-sm text-gray-500">Supplier Name:</p>
+                          <p className="text-sm text-gray-500">
+                            Supplier Name:
+                          </p>
                           <p className="text-sm font-medium">
                             {transaction.supplierName}
                           </p>
@@ -532,7 +620,9 @@ const Dashboard = () => {
                       </div>
                       <div className="flex w-full justify-between">
                         <div className="mb-1">
-                          <p className="text-sm text-gray-500">Invoice Number:</p>
+                          <p className="text-sm text-gray-500">
+                            Invoice Number:
+                          </p>
                           <p className="text-sm font-medium">
                             {transaction.invoiceNumber}
                           </p>
@@ -546,7 +636,9 @@ const Dashboard = () => {
                       </div>
                       <div className="flex w-full justify-between">
                         <div className="mb-1">
-                          <p className="text-sm text-gray-500">Transaction ID:</p>
+                          <p className="text-sm text-gray-500">
+                            Transaction ID:
+                          </p>
                           <p className="text-sm">{transaction.transactionId}</p>
                         </div>
                       </div>

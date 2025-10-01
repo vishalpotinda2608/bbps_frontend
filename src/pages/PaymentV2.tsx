@@ -113,23 +113,52 @@ const Payment = () => {
           "---------------------------- the dueInvoiceData data is ",
           dueInvoiceData
         );
-        setDueInvoice(dueInvoiceData.data.responseList);
-        setTotalPages((preValu) => ({
-          ...preValu,
-          payment: dueInvoiceData.data.totalPages,
-        }));
-        initialDueInvoiceCardDetailsRef.current =
-          dueInvoiceData.data.responseList;
+
+        // FIXME: comment this out
+        if ("data" in dueInvoiceData) {
+          setDueInvoice(dueInvoiceData.data.responseList);
+          setTotalPages((preValu) => ({
+            ...preValu,
+            payment: dueInvoiceData.data.totalPages,
+          }));
+          initialDueInvoiceCardDetailsRef.current =
+            dueInvoiceData.data.responseList;
+        }
+        // FIXME: comment this out
+
+        // FIXME: comment this in
+        // setDueInvoice(dueInvoiceData.data.responseList);
+        //   setTotalPages((preValu) => ({
+        //     ...preValu,
+        //     payment: dueInvoiceData.data.totalPages,
+        //   }));
+        //   initialDueInvoiceCardDetailsRef.current =
+        //     dueInvoiceData.data.responseList;
+        // FIXME: comment this in
         const invoiceHistoryData = await paymentService.getInvoiceHistory(
           0,
           "buyer1"
         );
-        setInvoiceHistoryCart(invoiceHistoryData.data.responseList);
-        setTotalPages((preValu) => ({
-          ...preValu,
-          transaction: invoiceHistoryData.data.totalPages,
-        }));
-        initialHistoryCardRef.current = invoiceHistoryData.data.responseList;
+
+        // FIXME: comment this out
+        if ("data" in invoiceHistoryData) {
+          setInvoiceHistoryCart(invoiceHistoryData.data.responseList);
+          setTotalPages((preValu) => ({
+            ...preValu,
+            transaction: invoiceHistoryData.data.totalPages,
+          }));
+          initialHistoryCardRef.current = invoiceHistoryData.data.responseList;
+        }
+        // FIXME: comment this out
+
+        // FIXME: comment this in
+        // setInvoiceHistoryCart(invoiceHistoryData.data.responseList);
+        // setTotalPages((preValu) => ({
+        //   ...preValu,
+        //   transaction: invoiceHistoryData.data.totalPages,
+        // }));
+        // initialHistoryCardRef.current = invoiceHistoryData.data.responseList;
+        // FIXME: comment this in
         setIsFirstRender(false);
       } else {
         let tempDataVari;
@@ -138,23 +167,51 @@ const Payment = () => {
             currInvoiceHistoryPage,
             "buyer1"
           );
-          tempDataVari = tempDataVaribl.data.responseList;
+          // FIXME: comment this out
+          if ("data" in tempDataVaribl) {
+            tempDataVari = tempDataVaribl.data.responseList;
+          }
+          // FIXME: comment this out
+
+          // FIXME: comment this in
+          // tempDataVari = tempDataVaribl.data.responseList;
+          // FIXME: comment this in
           initialHistoryCardRef.current = [
             ...initialHistoryCardRef.current,
             ...tempDataVari,
           ];
           dispatch(updateInvoiceHistory([...initialHistoryCardRef.current]));
           setInvoiceHistoryCart(initialHistoryCardRef.current);
-          setTotalPages((preValu) => ({
-            ...preValu,
-            transaction: tempDataVaribl.data.totalPages,
-          }));
+
+          // FIXME: comment this out
+          if ("data" in tempDataVaribl) {
+            setTotalPages((preValu) => ({
+              ...preValu,
+              transaction: tempDataVaribl.data.totalPages,
+            }));
+          }
+          // FIXME: comment this out
+
+          // FIXME: comment this in
+          // setTotalPages((preValu) => ({
+          //   ...preValu,
+          //   transaction: tempDataVaribl.data.totalPages,
+          // }));
+          // FIXME: comment this in
         } else {
           const tempDataVaribl = await paymentService.getAllDueInvoice(
             currDueInvoicePage,
             "buyer1"
           );
-          tempDataVari = tempDataVaribl.data.responseList;
+          // FIXME: comment this out
+          if ("data" in tempDataVaribl) {
+            tempDataVari = tempDataVaribl.data.responseList;
+          }
+          // FIXME: comment this out
+
+          // FIXME: comment this in
+          // tempDataVari = tempDataVaribl.data.responseList;
+          // FIXME: comment this in
           initialDueInvoiceCardDetailsRef.current = [
             ...initialDueInvoiceCardDetailsRef.current,
             tempDataVari,
@@ -165,10 +222,22 @@ const Payment = () => {
             ])
           );
           setDueInvoice(initialDueInvoiceCardDetailsRef.current);
-          setTotalPages((preValu) => ({
-            ...preValu,
-            payment: tempDataVaribl.data.totalPages,
-          }));
+
+          // FIXME: comment this out
+          if ("data" in tempDataVaribl) {
+            setTotalPages((preValu) => ({
+              ...preValu,
+              payment: tempDataVaribl.data.totalPages,
+            }));
+          }
+          // FIXME: comment this out
+
+          // FIXME: comment this in
+          // setTotalPages((preValu) => ({
+          //     ...preValu,
+          //     payment: tempDataVaribl.data.totalPages,
+          //   }));
+          // FIXME: comment this in
         }
         return tempDataVari;
       }

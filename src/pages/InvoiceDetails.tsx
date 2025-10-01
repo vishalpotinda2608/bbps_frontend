@@ -92,17 +92,17 @@ const InvoiceDetails = () => {
     console.log(invoice);
     const payload = {
       invoiceConfirmation: {
-        objectId: invoice.objectId,
+        objectId: invoice?.objectId,
         buyerResponse: actionStatus,
         buyerRemarks: buyerRemarks,
         statusTransition: {
-          fromStatus: invoice.currentStatus,
-          toStatus: invoice.newStatus,
+          fromStatus: invoice?.currentStatus,
+          toStatus: invoice?.newStatus,
         },
       },
       b2bIds: {
-        buyerB2BId: invoice.buyerDetails.b2bId,
-        supplierB2BId: invoice.supplierDetails.b2bId,
+        buyerB2BId: invoice?.buyerDetails?.b2bId,
+        supplierB2BId: invoice?.supplierDetails?.b2bId,
       },
     };
     const response = await invoiceService.confirmInvoice(payload);
@@ -210,29 +210,29 @@ const InvoiceDetails = () => {
                   <div>
                     <p className="text-gray-500 text-sm">Version</p>
                     <p className="font-medium">
-                      {invoice.objectVersion?.currentVersion ?? "N/A"}
+                      {invoice?.objectVersion?.currentVersion ?? "N/A"}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Invoice Status</p>
 
-                    {invoice.statusTransition.newStatus ? (
+                    {invoice?.statusTransition?.newStatus ? (
                       <div className="flex items-center">
                         <img
                           className="mr-1"
                           src={
-                            handleIconColor(invoice.statusTransition.newStatus)
+                            handleIconColor(invoice?.statusTransition?.newStatus)
                               .icon
                           }
                         />
                         <span
                           style={{
                             color: handleIconColor(
-                              invoice.statusTransition.newStatus
+                              invoice?.statusTransition?.newStatus
                             ).color,
                           }}
                         >
-                          {invoice.statusTransition.newStatus}
+                          {invoice?.statusTransition?.newStatus}
                         </span>
                       </div>
                     ) : (
@@ -242,50 +242,50 @@ const InvoiceDetails = () => {
                   <div>
                     <p className="text-gray-500 text-sm">Creation Date</p>
                     <p className="font-medium">
-                      {invoice.invoiceDetails?.creationDate ?? "N/A"}
+                      {invoice?.invoiceDetails?.creationDate ?? "N/A"}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Start Date</p>
                     <p className="font-medium">
-                      {invoice.invoiceReferenceDetails?.invoiceStartDate ??
+                      {invoice?.invoiceReferenceDetails?.invoiceStartDate ??
                         "N/A"}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">End Date</p>
                     <p className="font-medium">
-                      {invoice.invoiceReferenceDetails?.invoiceEndDate ?? "N/A"}
+                      {invoice?.invoiceReferenceDetails?.invoiceEndDate ?? "N/A"}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Tax Scheme</p>
                     <p className="font-medium">
-                      {invoice.transactionDetails?.taxScheme ?? "N/A"}
+                      {invoice?.transactionDetails?.taxScheme ?? "N/A"}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Supply Type</p>
                     <p className="font-medium">
-                      {invoice.transactionDetails?.supplyType ?? "N/A"}
+                      {invoice?.transactionDetails?.supplyType ?? "N/A"}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Tax Liability</p>
                     <p className="font-medium">
-                      {invoice.transactionDetails?.reverseChargeTax ?? "N/A"}
+                      {invoice?.transactionDetails?.reverseChargeTax ?? "N/A"}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">E-Commerce GSTIN</p>
                     <p className="font-medium">
-                      {invoice.transactionDetails?.eCommerceGstin ?? "N/A"}
+                      {invoice?.transactionDetails?.eCommerceGstin ?? "N/A"}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">IGST Chargeable</p>
                     <p className="font-medium">
-                      {invoice.transactionDetails?.igstChargable ?? "N/A"}
+                      {invoice?.transactionDetails?.igstChargable ?? "N/A"}
                     </p>
                   </div>
                   <div>
@@ -312,20 +312,20 @@ const InvoiceDetails = () => {
                   <div>
                     <p className="text-gray-500 text-sm">Remarks</p>
                     <p className="font-medium">
-                      {invoice.invoiceReferenceDetails?.invoiceRemarks ?? "N/A"}
+                      {invoice?.invoiceReferenceDetails?.invoiceRemarks ?? "N/A"}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Start Date</p>
                     <p className="font-medium">
-                      {invoice.invoiceReferenceDetails?.invoiceStartDate ??
+                      {invoice?.invoiceReferenceDetails?.invoiceStartDate ??
                         "N/A"}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">End Date</p>
                     <p className="font-medium">
-                      {invoice.invoiceReferenceDetails?.invoiceEndDate ?? "N/A"}
+                      {invoice?.invoiceReferenceDetails?.invoiceEndDate ?? "N/A"}
                     </p>
                   </div>
                 </div>
@@ -346,14 +346,14 @@ const InvoiceDetails = () => {
                   <div>
                     <p className="text-gray-500 text-sm">Invoice Number</p>
                     <p className="font-medium">
-                      {invoice.precedingInvoiceDetails?.[0]?.invoiceNumber ??
+                      {invoice?.precedingInvoiceDetails?.[0]?.invoiceNumber ??
                         "N/A"}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Date</p>
                     <p className="font-medium">
-                      {invoice.precedingInvoiceDetails?.[0]?.date ?? "N/A"}
+                      {invoice?.precedingInvoiceDetails?.[0]?.date ?? "N/A"}
                     </p>
                   </div>
                   <div>
@@ -361,7 +361,7 @@ const InvoiceDetails = () => {
                       Other Reference Details
                     </p>
                     <p className="font-medium">
-                      {invoice.precedingInvoiceDetails?.[0]?.otherReferenceNo ??
+                      {invoice?.precedingInvoiceDetails?.[0]?.otherReferenceNo ??
                         "N/A"}
                     </p>
                   </div>
@@ -383,13 +383,13 @@ const InvoiceDetails = () => {
                   <div>
                     <p className="text-gray-500 text-sm">PO ID</p>
                     <p className="font-medium">
-                      {invoice.poDetails?.[0]?.poObjId ?? "N/A"}
+                      {invoice?.poDetails?.[0]?.poObjId ?? "N/A"}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Date</p>
                     <p className="font-medium">
-                      {invoice.poDetails?.[0]?.poDate ?? "N/A"}
+                      {invoice?.poDetails?.[0]?.poDate ?? "N/A"}
                     </p>
                   </div>
                 </div>
@@ -411,19 +411,19 @@ const InvoiceDetails = () => {
                     <div>
                       <p className="text-gray-500 text-sm">B2B ID</p>
                       <p className="font-medium">
-                        {invoice.supplierDetails?.b2bId ?? "N/A"}
+                        {invoice?.supplierDetails?.b2bId ?? "N/A"}
                       </p>
                     </div>
                     <div>
                       <p className="text-gray-500 text-sm">GSTIN</p>
                       <p className="font-medium">
-                        {invoice.supplierDetails?.gstin ?? "N/A"}
+                        {invoice?.supplierDetails?.gstin ?? "N/A"}
                       </p>
                     </div>
                     <div>
                       <p className="text-gray-500 text-sm">Legal Name</p>
                       <p className="font-medium">
-                        {invoice.supplierDetails?.legalName ?? "N/A"}
+                        {invoice?.supplierDetails?.legalName ?? "N/A"}
                       </p>
                     </div>
                   </div>
@@ -434,45 +434,45 @@ const InvoiceDetails = () => {
                       <div>
                         <p className="text-gray-500 text-sm">Address Type</p>
                         <p className="font-medium">
-                          {invoice.supplierDetails?.address?.type ?? "N/A"}
+                          {invoice?.supplierDetails?.address?.type ?? "N/A"}
                         </p>
                       </div>
                       <div>
                         <p className="text-gray-500 text-sm">Address Line 1</p>
                         <p className="font-medium">
-                          {invoice.supplierDetails?.address?.addressLine1 ??
+                          {invoice?.supplierDetails?.address?.addressLine1 ??
                             "N/A"}
                         </p>
                       </div>
                       <div>
                         <p className="text-gray-500 text-sm">Address Line 2</p>
                         <p className="font-medium">
-                          {invoice.supplierDetails?.address?.addressLine2 ??
+                          {invoice?.supplierDetails?.address?.addressLine2 ??
                             "N/A"}
                         </p>
                       </div>
                       <div>
                         <p className="text-gray-500 text-sm">State</p>
                         <p className="font-medium">
-                          {invoice.supplierDetails?.address?.state ?? "N/A"}
+                          {invoice?.supplierDetails?.address?.state ?? "N/A"}
                         </p>
                       </div>
                       <div>
                         <p className="text-gray-500 text-sm">Country</p>
                         <p className="font-medium">
-                          {invoice.supplierDetails?.address?.country ?? "N/A"}
+                          {invoice?.supplierDetails?.address?.country ?? "N/A"}
                         </p>
                       </div>
                       <div>
                         <p className="text-gray-500 text-sm">City</p>
                         <p className="font-medium">
-                          {invoice.supplierDetails?.address?.city ?? "N/A"}
+                          {invoice?.supplierDetails?.address?.city ?? "N/A"}
                         </p>
                       </div>
                       <div>
                         <p className="text-gray-500 text-sm">Pin Code</p>
                         <p className="font-medium">
-                          {invoice.supplierDetails?.address?.pinCode ?? "N/A"}
+                          {invoice?.supplierDetails?.address?.pinCode ?? "N/A"}
                         </p>
                       </div>
                     </div>
@@ -484,14 +484,14 @@ const InvoiceDetails = () => {
                       <div>
                         <p className="text-gray-500 text-sm">Mobile No</p>
                         <p className="font-medium">
-                          {invoice.supplierDetails?.contactDetails?.mobileNo ??
+                          {invoice?.supplierDetails?.contactDetails?.mobileNo ??
                             "N/A"}
                         </p>
                       </div>
                       <div>
                         <p className="text-gray-500 text-sm">Email</p>
                         <p className="font-medium">
-                          {invoice.supplierDetails?.contactDetails?.email ??
+                          {invoice?.supplierDetails?.contactDetails?.email ??
                             "N/A"}
                         </p>
                       </div>
@@ -504,14 +504,14 @@ const InvoiceDetails = () => {
                       <div>
                         <p className="text-gray-500 text-sm">Account Number</p>
                         <p className="font-medium">
-                          {invoice.supplierDetails?.bankAccountDetails
+                          {invoice?.supplierDetails?.bankAccountDetails
                             ?.accountNumber ?? "N/A"}
                         </p>
                       </div>
                       <div>
                         <p className="text-gray-500 text-sm">IFSC</p>
                         <p className="font-medium">
-                          {invoice.supplierDetails?.bankAccountDetails?.ifsc ??
+                          {invoice?.supplierDetails?.bankAccountDetails?.ifsc ??
                             "N/A"}
                         </p>
                       </div>
@@ -520,14 +520,14 @@ const InvoiceDetails = () => {
                           Beneficiary Name
                         </p>
                         <p className="font-medium">
-                          {invoice.supplierDetails?.bankAccountDetails
+                          {invoice?.supplierDetails?.bankAccountDetails
                             ?.beneficiaryName ?? "N/A"}
                         </p>
                       </div>
                       <div>
                         <p className="text-gray-500 text-sm">Nick Name</p>
                         <p className="font-medium">
-                          {invoice.supplierDetails?.bankAccountDetails
+                          {invoice?.supplierDetails?.bankAccountDetails
                             ?.nickName ?? "N/A"}
                         </p>
                       </div>
@@ -551,7 +551,7 @@ const InvoiceDetails = () => {
                 </span>
               </AccordionTrigger>
               <AccordionContent className="px-4 pb-4">
-                {invoice.itemLists?.map((item, index) => {
+                {invoice?.itemLists?.map((item, index) => {
                   const isOpen = openIndex === index;
                   const sumOfOtherCharges = calculateSumOfOtherCharges(item);
 
@@ -903,56 +903,56 @@ const InvoiceDetails = () => {
                   <div>
                     <p className="text-gray-500 text-sm">Payee Name</p>
                     <p className="font-medium">
-                      {invoice.advancePaymentDetails?.payeeName ?? "N/A"}
+                      {invoice?.advancePaymentDetails?.payeeName ?? "N/A"}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Mode of Payment</p>
                     <p className="font-medium">
-                      {invoice.advancePaymentDetails?.mode ?? "N/A"}
+                      {invoice?.advancePaymentDetails?.mode ?? "N/A"}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Payment Terms</p>
                     <p className="font-medium">
-                      {invoice.advancePaymentDetails?.paymentTerms ?? "N/A"}
+                      {invoice?.advancePaymentDetails?.paymentTerms ?? "N/A"}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Payment Instruction</p>
                     <p className="font-medium">
-                      {invoice.advancePaymentDetails?.paymentInstruction ??
+                      {invoice?.advancePaymentDetails?.paymentInstruction ??
                         "N/A"}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Payment Transfer</p>
                     <p className="font-medium">
-                      {invoice.advancePaymentDetails?.creditTransfer ?? "N/A"}
+                      {invoice?.advancePaymentDetails?.creditTransfer ?? "N/A"}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Direct Debit</p>
                     <p className="font-medium">
-                      {invoice.advancePaymentDetails?.directDebit ?? "N/A"}
+                      {invoice?.advancePaymentDetails?.directDebit ?? "N/A"}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Credit Days</p>
                     <p className="font-medium">
-                      {invoice.advancePaymentDetails?.creditDays ?? "N/A"}
+                      {invoice?.advancePaymentDetails?.creditDays ?? "N/A"}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Paid Amount</p>
                     <p className="font-medium">
-                      {invoice.advancePaymentDetails?.paidAmount ?? "N/A"}
+                      {invoice?.advancePaymentDetails?.paidAmount ?? "N/A"}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Amount Due</p>
                     <p className="font-medium">
-                      {invoice.advancePaymentDetails?.pendingDueAmount ?? "N/A"}
+                      {invoice?.advancePaymentDetails?.pendingDueAmount ?? "N/A"}
                     </p>
                   </div>
                 </div>
@@ -973,7 +973,7 @@ const InvoiceDetails = () => {
                   <div>
                     <p className="text-gray-500 text-sm">Receipt Advice No.</p>
                     <p className="font-medium">
-                      {invoice.contractReferenceDetails?.[0]?.receiptAdviceNo ??
+                      {invoice?.contractReferenceDetails?.[0]?.receiptAdviceNo ??
                         "N/A"}
                     </p>
                   </div>
@@ -982,7 +982,7 @@ const InvoiceDetails = () => {
                       Contract Reference Date
                     </p>
                     <p className="font-medium">
-                      {invoice.contractReferenceDetails?.[0]
+                      {invoice?.contractReferenceDetails?.[0]
                         ?.receiptAdviceDate ?? "N/A"}
                     </p>
                   </div>
@@ -991,7 +991,7 @@ const InvoiceDetails = () => {
                       Batch Reference Number
                     </p>
                     <p className="font-medium">
-                      {invoice.contractReferenceDetails?.[0]
+                      {invoice?.contractReferenceDetails?.[0]
                         ?.batchReferenceNo ?? "N/A"}
                     </p>
                   </div>
@@ -1000,14 +1000,14 @@ const InvoiceDetails = () => {
                       Contract Reference No.
                     </p>
                     <p className="font-medium">
-                      {invoice.contractReferenceDetails?.[0]
+                      {invoice?.contractReferenceDetails?.[0]
                         ?.contractReferenceNo ?? "N/A"}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Other Reference No</p>
                     <p className="font-medium">
-                      {invoice.contractReferenceDetails?.[0]
+                      {invoice?.contractReferenceDetails?.[0]
                         ?.extraReferenceNo ?? "N/A"}
                     </p>
                   </div>
@@ -1016,7 +1016,7 @@ const InvoiceDetails = () => {
                       Project Reference No.
                     </p>
                     <p className="font-medium">
-                      {invoice.contractReferenceDetails?.[0]
+                      {invoice?.contractReferenceDetails?.[0]
                         ?.projectReferenceNo ?? "N/A"}
                     </p>
                   </div>
@@ -1040,13 +1040,13 @@ const InvoiceDetails = () => {
                       Shipping Bill Number
                     </p>
                     <p className="font-medium">
-                      {invoice.exportDetails?.shipBillNo ?? "N/A"}
+                      {invoice?.exportDetails?.shipBillNo ?? "N/A"}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Shipping Bill Date</p>
                     <p className="font-medium">
-                      {invoice.exportDetails?.shipBillDate ?? "N/A"}
+                      {invoice?.exportDetails?.shipBillDate ?? "N/A"}
                     </p>
                   </div>
                   <div>
@@ -1054,31 +1054,31 @@ const InvoiceDetails = () => {
                       Port Code as per GST
                     </p>
                     <p className="font-medium">
-                      {invoice.exportDetails?.port ?? "N/A"}
+                      {invoice?.exportDetails?.port ?? "N/A"}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Claiming refund</p>
                     <p className="font-medium">
-                      {invoice.exportDetails?.refundClaim ?? "N/A"}
+                      {invoice?.exportDetails?.refundClaim ?? "N/A"}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Foreign Currency</p>
                     <p className="font-medium">
-                      {invoice.exportDetails?.foreignCurrency ?? "N/A"}
+                      {invoice?.exportDetails?.foreignCurrency ?? "N/A"}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Code of Country</p>
                     <p className="font-medium">
-                      {invoice.exportDetails?.countryCode ?? "N/A"}
+                      {invoice?.exportDetails?.countryCode ?? "N/A"}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Export Duty</p>
                     <p className="font-medium">
-                      {invoice.exportDetails?.exportDuty ?? "N/A"}
+                      {invoice?.exportDetails?.exportDuty ?? "N/A"}
                     </p>
                   </div>
                 </div>
@@ -1099,49 +1099,49 @@ const InvoiceDetails = () => {
                   <div>
                     <p className="text-gray-500 text-sm">Transaction ID</p>
                     <p className="font-medium">
-                      {invoice.ewayBillDetail?.transporterId ?? "N/A"}
+                      {invoice?.ewayBillDetail?.transporterId ?? "N/A"}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Name</p>
                     <p className="font-medium">
-                      {invoice.ewayBillDetail?.transporterName ?? "N/A"}
+                      {invoice?.ewayBillDetail?.transporterName ?? "N/A"}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Mode</p>
                     <p className="font-medium">
-                      {invoice.ewayBillDetail?.transportMode ?? "N/A"}
+                      {invoice?.ewayBillDetail?.transportMode ?? "N/A"}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Distance</p>
                     <p className="font-medium">
-                      {invoice.ewayBillDetail?.distance ?? "N/A"}
+                      {invoice?.ewayBillDetail?.distance ?? "N/A"}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Document Number</p>
                     <p className="font-medium">
-                      {invoice.ewayBillDetail?.transportDocumentNo ?? "N/A"}
+                      {invoice?.ewayBillDetail?.transportDocumentNo ?? "N/A"}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Document Date</p>
                     <p className="font-medium">
-                      {invoice.ewayBillDetail?.transportDocumentDate ?? "N/A"}
+                      {invoice?.ewayBillDetail?.transportDocumentDate ?? "N/A"}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Vehicle Number</p>
                     <p className="font-medium">
-                      {invoice.ewayBillDetail?.vehicleNo ?? "N/A"}
+                      {invoice?.ewayBillDetail?.vehicleNo ?? "N/A"}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Vehicle Type</p>
                     <p className="font-medium">
-                      {invoice.ewayBillDetail?.vehicleType ?? "N/A"}
+                      {invoice?.ewayBillDetail?.vehicleType ?? "N/A"}
                     </p>
                   </div>
                 </div>
@@ -1162,31 +1162,31 @@ const InvoiceDetails = () => {
                   <div>
                     <p className="text-gray-500 text-sm">Original Invoice Id</p>
                     <p className="font-medium">
-                      {invoice.recurringPayments?.originalInvoiceId ?? "N/A"}
+                      {invoice?.recurringPayments?.originalInvoiceId ?? "N/A"}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Frequency</p>
                     <p className="font-medium">
-                      {invoice.recurringPayments?.frequency ?? "N/A"}
+                      {invoice?.recurringPayments?.frequency ?? "N/A"}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">State Date</p>
                     <p className="font-medium">
-                      {invoice.recurringPayments?.startDate ?? "N/A"}
+                      {invoice?.recurringPayments?.startDate ?? "N/A"}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">End Date</p>
                     <p className="font-medium">
-                      {invoice.recurringPayments?.endDate ?? "N/A"}
+                      {invoice?.recurringPayments?.endDate ?? "N/A"}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Mandate Details</p>
                     <p className="font-medium">
-                      {invoice.recurringPayments?.mandateDetails ?? "N/A"}
+                      {invoice?.recurringPayments?.mandateDetails ?? "N/A"}
                     </p>
                   </div>
                   <div>
@@ -1194,13 +1194,13 @@ const InvoiceDetails = () => {
                       Mandate Execution Date
                     </p>
                     <p className="font-medium">
-                      {invoice.recurringPayments?.mandateExecutionDate ?? "N/A"}
+                      {invoice?.recurringPayments?.mandateExecutionDate ?? "N/A"}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Mandate Amount</p>
                     <p className="font-medium">
-                      {invoice.recurringPayments?.mandateAmount ?? "N/A"}
+                      {invoice?.recurringPayments?.mandateAmount ?? "N/A"}
                     </p>
                   </div>
                 </div>
@@ -1221,13 +1221,13 @@ const InvoiceDetails = () => {
                   <div>
                     <p className="text-gray-500 text-sm">Milestone Date</p>
                     <p className="font-medium">
-                      {invoice.paymentMilestones?.[0]?.milestoneDate ?? "N/A"}
+                      {invoice?.paymentMilestones?.[0]?.milestoneDate ?? "N/A"}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Due Amount</p>
                     <p className="font-medium">
-                      {invoice.paymentMilestones?.[0]?.dueAmount ?? "N/A"}
+                      {invoice?.paymentMilestones?.[0]?.dueAmount ?? "N/A"}
                     </p>
                   </div>
                 </div>
@@ -1248,19 +1248,19 @@ const InvoiceDetails = () => {
                   <div>
                     <p className="text-gray-500 text-sm">Terms</p>
                     <p className="font-medium">
-                      {invoice.shippingTermsDetails?.terms ?? "N/A"}
+                      {invoice?.shippingTermsDetails?.terms ?? "N/A"}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Bearing Party</p>
                     <p className="font-medium">
-                      {invoice.shippingTermsDetails?.bearingParty ?? "N/A"}
+                      {invoice?.shippingTermsDetails?.bearingParty ?? "N/A"}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500 text-sm">Shipping Charges</p>
                     <p className="font-medium">
-                      {invoice.shippingTermsDetails?.charges ?? "N/A"}
+                      {invoice?.shippingTermsDetails?.charges ?? "N/A"}
                     </p>
                   </div>
                 </div>
@@ -1283,7 +1283,7 @@ const InvoiceDetails = () => {
                       Total Invoice Amount Paid
                     </p>
                     <p className="font-medium">
-                      ₹ {invoice.invoicePaymentInfo?.totalPaidAmount ?? "N/A"}
+                      ₹ {invoice?.invoicePaymentInfo?.totalPaidAmount ?? "N/A"}
                     </p>
                   </div>
                   <div className="flex justify-between">
@@ -1291,7 +1291,7 @@ const InvoiceDetails = () => {
                       Total Invoice Amount Due
                     </p>
                     <p className="font-medium">
-                      ₹ {invoice.invoicePaymentInfo?.totalDueAmount ?? "N/A"}
+                      ₹ {invoice?.invoicePaymentInfo?.totalDueAmount ?? "N/A"}
                     </p>
                   </div>
                 </div>
@@ -1301,8 +1301,8 @@ const InvoiceDetails = () => {
 
           {/* Action Buttons */}
           <div className="flex justify-center gap-4 p-4 mt-auto">
-            {(invoice.statusTransition.currentStatus == "Partially Paid" ||
-              invoice.statusTransition.currentStatus == "Due Invoice") && (
+            {(invoice?.statusTransition?.currentStatus == "Partially Paid" ||
+              invoice?.statusTransition?.currentStatus == "Due Invoice") && (
               <Button
                 variant="outline"
                 className="flex-1 h-12 border-[var(--color-primary)] text-[var(--color-primary)] rounded-[8px]"

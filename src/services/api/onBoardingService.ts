@@ -763,13 +763,13 @@ const onBoardingService = {
   // Check User
   checkUser: async () => {
     // await someDelay()
-    const response = await httpClient.get(ONBOARDING_END_POINTS.checkUser);
-    return response.data;
-    // return {
-    //   data: {
-    //     userExists: true,
-    //   },
-    // };
+    // const response = await httpClient.get(ONBOARDING_END_POINTS.checkUser);
+    // return response.data;
+    return {
+      data: {
+        userExists: true,
+      },
+    };
   },
 
   equiryStatus: async (requestId: string) => {
@@ -790,10 +790,10 @@ const onBoardingService = {
 
   //PAN verification
   panVerify: async (panPayload: PanPayload) => {
-    const response = await httpClient.post(
-      ONBOARDING_END_POINTS.verifyPan,
-      panPayload
-    );
+    // const response = await httpClient.post(
+    //   ONBOARDING_END_POINTS.verifyPan,
+    //   panPayload
+    // );
     // return response.data;
     return {
       statusCode: 201,
@@ -847,16 +847,28 @@ const onBoardingService = {
 
     // return {data: ["some value 1", "some value 2", "some value 3"]};
 
-    const response = await httpClient.get(ONBOARDING_END_POINTS.generateB2bId);
-    console.log(
-      "-------------------its runnung",
-      response,
-      "the response--------------------------"
-    );
-    return response.data;
+    // const response = await httpClient.get(ONBOARDING_END_POINTS.generateB2bId);
+    // console.log(
+    //   "-------------------its runnung",
+    //   response,
+    //   "the response--------------------------"
+    // );
+    // return response.data;
     // return (
     //     {data: ["wdhqlhhrq38126"]}
     // )
+    return {
+      statusCode: 201,
+      status: "TI",
+      message: "TS",
+      data: [
+        "B2B-TECH-AJU-SO-251001-946",
+        "B2B-TECH-AJU-SO-251001-517",
+        "B2B-TECH-AJU-SO-251001-887",
+      ],
+      requestId: "6490a941-eed1-4af9-b337-0bbcca2f1391",
+      success: false,
+    };
   },
 
   enquireBusiness: async (requestId: string) => {
@@ -953,10 +965,9 @@ const onBoardingService = {
 
   getReviewDetails: async () => {
     try {
-      const response = await httpClient.get(
-        ONBOARDING_END_POINTS.fetchUserData
-      );
-
+      // const response = await httpClient.get(
+      //   ONBOARDING_END_POINTS.fetchUserData
+      // );
       // return null;
       // return response.data;
     } catch (error) {
@@ -976,9 +987,9 @@ const onBoardingService = {
 
   getCuurentProgress: async (reviewDetailsPayload: ReviewDetailsPayload) => {
     try {
-      const response = await httpClient.get(
-        ONBOARDING_END_POINTS.fetchUserData
-      );
+      // const response = await httpClient.get(
+      //   ONBOARDING_END_POINTS.fetchUserData
+      // );
       // return null;
       // return response.data;
     } catch (error) {
@@ -1050,13 +1061,13 @@ const onBoardingService = {
 
   addBusinessDetails: async (busiDetapayload: BusiDetapayload) => {
     try {
-      const response = await httpClient.post(
-        ONBOARDING_END_POINTS.addNewBusinessDetails,
-        busiDetapayload
-      );
+      // const response = await httpClient.post(
+      //   ONBOARDING_END_POINTS.addNewBusinessDetails,
+      //   busiDetapayload
+      // );
 
-      // return null;
-      return response;
+      return null;
+      // return response;
     } catch (error) {
       if (error.message) {
         console.log(
@@ -1072,13 +1083,13 @@ const onBoardingService = {
 
   addBusinessIdentifier: async (busIdentifier: BusIdentifier[]) => {
     try {
-      const response = await httpClient.post(
-        ONBOARDING_END_POINTS.addBusinessIdentifier,
-        busIdentifier
-      );
+      // const response = await httpClient.post(
+      //   ONBOARDING_END_POINTS.addBusinessIdentifier,
+      //   busIdentifier
+      // );
 
-      // return null;
-      return response;
+      return null;
+      // return response;
     } catch (error) {
       if (error.message) {
         console.log(
@@ -1094,13 +1105,13 @@ const onBoardingService = {
 
   addAddressDetails: async (addressDetails: AddressDetails) => {
     try {
-      const response = await httpClient.post(
-        ONBOARDING_END_POINTS.addBusinessAddress,
-        addressDetails
-      );
-      // return null;
+      // const response = await httpClient.post(
+      //   ONBOARDING_END_POINTS.addBusinessAddress,
+      //   addressDetails
+      // );
+      return null;
 
-      return response;
+      // return response;
     } catch (error) {
       if (error.message) {
         console.log(
@@ -1116,14 +1127,14 @@ const onBoardingService = {
 
   addBankDetails: async (bankDetails: BankDetails[]) => {
     try {
-      const response = await httpClient.post(
-        ONBOARDING_END_POINTS.addAccountInfo,
-        bankDetails
-      );
+      // const response = await httpClient.post(
+      //   ONBOARDING_END_POINTS.addAccountInfo,
+      //   bankDetails
+      // );
 
-      // return null;
+      return null;
 
-      return response;
+      // return response;
     } catch (error) {
       console.log(error);
       if (error.message) {
@@ -1140,14 +1151,14 @@ const onBoardingService = {
 
   addOtherDetails: async (otheDetails: otheDetails) => {
     try {
-      const response = await httpClient.post(
-        ONBOARDING_END_POINTS.saveOtherDeatils,
-        otheDetails
-      );
+      // const response = await httpClient.post(
+      //   ONBOARDING_END_POINTS.saveOtherDeatils,
+      //   otheDetails
+      // );
 
-      // return null;
+      return null;
 
-      return response;
+      // return response;
     } catch (error) {
       console.log(error);
       if (error.message) {
@@ -1168,20 +1179,20 @@ const onBoardingService = {
         "-------------------------------------------docList ",
         documentsPayload
       );
-      const response = await httpClient.post(
-        ONBOARDING_END_POINTS.uploadDocuments,
-        documentsPayload,
-        {
-          headers: {
-            // ✅ You can include custom headers here (e.g., auth)
-            // ✅ DO NOT set 'Content-Type'
-            // Authorization: `Bearer ${token}`,
-            "Content-Type": "multipart/form-data",
-          },
-        }
-      );
+      // const response = await httpClient.post(
+      //   ONBOARDING_END_POINTS.uploadDocuments,
+      //   documentsPayload,
+      //   {
+      //     headers: {
+      //       // ✅ You can include custom headers here (e.g., auth)
+      //       // ✅ DO NOT set 'Content-Type'
+      //       // Authorization: `Bearer ${token}`,
+      //       "Content-Type": "multipart/form-data",
+      //     },
+      //   }
+      // );
 
-      return response.data;
+      // return response.data;
       return null;
     } catch (error) {
       if (error.message) {
@@ -1198,12 +1209,14 @@ const onBoardingService = {
 
   SubmitReviewDetails: async () => {
     try {
-      const response = await httpClient.post(
-        ONBOARDING_END_POINTS.registerEntity
-      );
-      return response.data;
+      // const response = await httpClient.post(
+      //   ONBOARDING_END_POINTS.registerEntity
+      // );
+      // return response.data;
 
-      // return null;
+      return {
+        requestId : ""
+      };
     } catch (error) {
       if (error.message) {
         console.log(
@@ -1247,11 +1260,13 @@ const onBoardingService = {
   },
 
   downloadDocuments: async (documentId: string) => {
-    const resp = await httpClient.get(
-      ONBOARDING_END_POINTS.downloadDocument + "/" + documentId
-    );
+    // const resp = await httpClient.get(
+    //   ONBOARDING_END_POINTS.downloadDocument + "/" + documentId
+    // );
 
-    return resp.data;
+    // return resp.data;
+
+    return null
   },
 };
 

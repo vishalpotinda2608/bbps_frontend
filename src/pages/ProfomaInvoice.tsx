@@ -75,17 +75,19 @@ const InvoiceCard: React.FC<InvoiceCardProps> = ({
         <div className="flex justify-between mb-2">
           <div>
             <p className="text-sm text-gray-500">Invoice Number</p>
-            <p className="font-semibold">{id.slice(0,15)} {id.length > 15 && '...'}</p>
+            <p className="font-semibold">
+              {id?.slice(0, 15)} {id?.length > 15 && "..."}
+            </p>
           </div>
           <div className="text-right">
             <p className="text-sm text-gray-500">Invoice Date</p>
-            <p className="font-semibold">{invoiceDate || '2025-05-09'}</p>
+            <p className="font-semibold">{invoiceDate || "2025-05-09"}</p>
           </div>
         </div>
         <div className="flex justify-between mb-2">
           <div>
             <p className="text-sm text-gray-500">Payment Due Date</p>
-            <p className="font-semibold">{paymentDueDate  || '2025-05-09'}</p>
+            <p className="font-semibold">{paymentDueDate || "2025-05-09"}</p>
           </div>
           <div className="text-right">
             <p className="text-sm text-gray-500">Total Invoice Value</p>
@@ -160,13 +162,15 @@ const ProfomaInvoice = () => {
   const loaderRef = useRef<HTMLDivElement>(null);
   const searchAbortController = useRef<AbortController | null>(null);
   const [isCalender, setIsCalender] = useState(false);
-  const [selectedDateRange, setSelectedDateRange] = useState<[Date, Date] | null>(null);
+  const [selectedDateRange, setSelectedDateRange] = useState<
+    [Date, Date] | null
+  >(null);
   const openCalender = () => setIsCalender(true);
   const closeCalender = () => setIsCalender(false);
   const handleDateRangeSearch = (range: [Date, Date]) => {
     setSelectedDateRange(range);
     // TODO: filter invoices by date range here
-    console.log('Selected date range:', range);
+    console.log("Selected date range:", range);
   };
   const handleInvoiceClick = (invoiceId: string, type: string) => {
     dispatch(setInvoiceParams({ invoiceId, type }));
@@ -176,18 +180,59 @@ const ProfomaInvoice = () => {
   const fetchDueInvoice = async (pageNum: number) => {
     try {
       console.log(`Fetching due invoices page ${pageNum}`);
-      const response = await proformaInvoiceService.getPendingInvoices(
-        "buyer2",
-        pageNum - 1,
-        10
-      );
-      if (response.status !== "TS" || !response.success) {
-        throw new Error(response.message || "Failed to fetch pending invoices");
-      }
+      // const response = await proformaInvoiceService.getPendingInvoices(
+      //   "buyer2",
+      //   pageNum - 1,
+      //   10
+      // );
+      // if (response.status !== "TS" || !response.success) {
+      //   throw new Error(response.message || "Failed to fetch pending invoices");
+      // }
 
-      const invoices = response.data.responseList;
+      const invoices = [
+        {
+          id: "INV-20251001-0001",
+          supplierInvoiceNumber: "INV-2025-0001",
+          invoiceDate: "2025-10-01",
+          paymentDueDate: "2025-10-15",
+          totalValue: 12500.0,
+          status: "UNDER REVIEW",
+        },
+        {
+          id: "INV-20250925-0002",
+          supplierInvoiceNumber: "INV-2025-0002",
+          invoiceDate: "2025-09-25",
+          paymentDueDate: "2025-10-05",
+          totalValue: 7840.75,
+          status: "Unpaid",
+        },
+        {
+          id: "INV-20250910-0003",
+          supplierInvoiceNumber: "INV-2025-0003",
+          invoiceDate: "2025-09-10",
+          paymentDueDate: "2025-09-30",
+          totalValue: 45999.99,
+          status: "Partially Paid",
+        },
+        {
+          id: "INV-20250820-0004",
+          supplierInvoiceNumber: "INV-2025-0004",
+          invoiceDate: "2025-08-20",
+          paymentDueDate: "2025-09-10",
+          totalValue: 22000.0,
+          status: "CANCELLED",
+        },
+        {
+          id: "INV-20251002-0005",
+          supplierInvoiceNumber: "INV-2025-0005",
+          invoiceDate: "2025-10-02",
+          paymentDueDate: "2025-10-20",
+          totalValue: 16250.5,
+          status: "Partially Paid",
+        },
+      ];
 
-      return { invoices, isLastPage: response.data.last };
+      return { invoices, isLastPage: true };
     } catch (error) {
       console.error("Error fetching due invoices:", error);
       return { invoices: [], isLastPage: true };
@@ -197,7 +242,7 @@ const ProfomaInvoice = () => {
   const fetchAllInvoice = async (pageNum: number) => {
     try {
       console.log(`Fetching all invoices page ${pageNum}`);
-      const response:any = await proformaInvoiceService.getAllProformaInvoices(
+      const response: any = await proformaInvoiceService.getAllProformaInvoices(
         "buyer2",
         pageNum - 1,
         10
@@ -216,7 +261,7 @@ const ProfomaInvoice = () => {
 
   const serachInvoiceHandler = async (searchTerm: string) => {
     setSearchTerm(searchTerm);
-  
+
     // Abort previous search if it exists
     if (searchAbortController.current) {
       searchAbortController.current.abort();
@@ -224,7 +269,7 @@ const ProfomaInvoice = () => {
     // Create a new controller for this request
     const controller = new AbortController();
     searchAbortController.current = controller;
-  
+
     try {
       const response = await proformaInvoiceService.searchInvoiceDetails(
         "buyer2",
@@ -339,11 +384,12 @@ const ProfomaInvoice = () => {
   useEffect(() => {
     const currentInvoices =
       activeTab === "pending-invoice" ? pendingInvoices : historyInvoices;
-    const filtered = currentInvoices.filter((invoice) =>
-      invoice.supplierInvoiceNumber
-        .toLowerCase()
-        .includes(searchTerm.toLowerCase())
-    );
+    // const filtered = currentInvoices.filter((invoice) =>
+    //   invoice.supplierInvoiceNumber
+    //     .toLowerCase()
+    //     .includes(searchTerm.toLowerCase())
+    // );
+    const filtered = currentInvoices;
     setFilteredInvoices(filtered);
   }, [searchTerm, pendingInvoices, historyInvoices, activeTab]);
 
@@ -414,7 +460,7 @@ const ProfomaInvoice = () => {
 
   return (
     <PageLayout
-      onBack={() => navigate(-1)}
+      onBack={() => navigate("..")}
       isBottom={false}
       title="Profoma Invoice"
     >
@@ -430,9 +476,14 @@ const ProfomaInvoice = () => {
               placeholder="Search Invoice Number"
               value={searchTerm}
               onChange={(e) => serachInvoiceHandler(e.target.value)}
-              style={{ boxShadow: 'none' }}
+              style={{ boxShadow: "none" }}
             />
-            <Button variant="link" size="icon" onClick={openCalender} className="absolute right-2 top-1/2 -translate-y-1/2 p-0 h-7 w-7">
+            <Button
+              variant="link"
+              size="icon"
+              onClick={openCalender}
+              className="absolute right-2 top-1/2 -translate-y-1/2 p-0 h-7 w-7"
+            >
               <img src={CALENDER} className="h-5 w-5 text-[#09A0DC]" />
             </Button>
           </div>
@@ -548,7 +599,10 @@ const ProfomaInvoice = () => {
                             totalValue={invoice.totalInvoiceValue}
                             status={invoice.status}
                             onClick={() =>
-                              handleInvoiceClick(invoice.invoiceId, invoice.status)
+                              handleInvoiceClick(
+                                invoice.invoiceId,
+                                invoice.status
+                              )
                             }
                           />
                         ))
@@ -571,7 +625,7 @@ const ProfomaInvoice = () => {
       <CalendarModal
         isOpenModel={isCalender}
         closeModal={closeCalender}
-        onDateSelect={handleDateRangeSearch}
+        // onDateSelect={handleDateRangeSearch}
       />
     </PageLayout>
   );

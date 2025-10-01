@@ -72,7 +72,7 @@ const OnboardingDocumentDetails = ({
         }
       }
     };
-    callThisFunct();
+    // callThisFunct();
   }, []);
 
   console.log(
