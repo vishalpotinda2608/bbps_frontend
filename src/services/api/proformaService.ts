@@ -26,7 +26,6 @@ export interface B2BID {
 
 const proformaInvoiceService = {
   // Pending Invoices
-<<<<<<< HEAD
   getPendingInvoices: async (
     buyerId: string,
     page: number = 0,
@@ -314,15 +313,6 @@ const proformaInvoiceService = {
       requestId: "",
       success: true,
     };
-=======
-  getPendingInvoices: async (buyerId: string,page: number = 0,
-    size: number = 10) => {
-    const response = await httpClient.get(
-    PROFORMA_ENDPOINTS.getAllPendingInvoices +`buyer1/supplier1/UNPAID?page=${page}&size=${size}`
-    );
-    return response.data;
-
->>>>>>> 93902541d08a8632cf831b28cc142b63d8b3526c
   },
 
   // Get Invoice Details

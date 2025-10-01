@@ -92,7 +92,6 @@ const Dashboard = () => {
     try {
       setIsPaymentSkeleton(true);
       const response = await dashboardService.getPaymentDetails("buyer1");
-<<<<<<< HEAD
       // const latestTransactions = response.data.latestTransactions || [];
       // const dueInvoices = response.data.duePayment
       //   ? [response.data.duePayment]
@@ -139,16 +138,6 @@ const Dashboard = () => {
           invoiceNumber: "INV-20251003-9101",
         },
       ]);
-=======
-      const latestTransactions = response.data.latestTransactions || [];
-      const dueInvoices = response.data.duePayment
-        ? [response.data.duePayment]
-        : [];
-      const paymentCount = response.data.totalPaymentsCount || 0;
-      setPaymentCount(paymentCount);
-      setTransactions(latestTransactions);
-      setDuePayment(dueInvoices);
->>>>>>> 93902541d08a8632cf831b28cc142b63d8b3526c
     } catch (error) {
       console.error("Error fetching payment details:", error);
       setPaymentCount(5);
@@ -601,11 +590,7 @@ const Dashboard = () => {
             <h2 className="font-bold opacity-80 text-lg">
               Latest Transactions
             </h2>
-<<<<<<< HEAD
-            <a href="#" className="text-[var(--color-primary)] text-lg">
-=======
             <Link to="/payment" className="text-[var(--color-primary)] text-lg">
->>>>>>> 93902541d08a8632cf831b28cc142b63d8b3526c
               All Transactions
             </Link>
           </div>

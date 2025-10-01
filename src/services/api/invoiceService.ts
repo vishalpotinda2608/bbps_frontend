@@ -311,18 +311,11 @@ const invoiceService = {
 
   // Pending Invoices
   getPendingInvoices: async (buyerId: string, page = 0, size = 10) => {
-<<<<<<< HEAD
     // const response = await httpClient.get(
     //   INVOICE_ENDPOINTS.getAllPendingInvoices +
     //     `buyer1/supplier1/Unpaid?page=${page}&size=${size}`
     // );
     // return response.data;
-=======
-    const response = await httpClient.get(
-      INVOICE_ENDPOINTS.getAllPendingInvoices + `buyer1/supplier1/UNPAID?page=${page}&size=${size}`
-    );
-    return response.data;
->>>>>>> 93902541d08a8632cf831b28cc142b63d8b3526c
 
     return {
       statusCode: 200,

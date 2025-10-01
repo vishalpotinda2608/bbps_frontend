@@ -625,10 +625,7 @@ const ProfomaInvoice = () => {
       <CalendarModal
         isOpenModel={isCalender}
         closeModal={closeCalender}
-<<<<<<< HEAD
         // onDateSelect={handleDateRangeSearch}
-=======
->>>>>>> 93902541d08a8632cf831b28cc142b63d8b3526c
       />
     </PageLayout>
   );

@@ -180,17 +180,12 @@ const Invoice = () => {
   const fetchDueInvoice = async (pageNum: number) => {
     try {
       console.log(`Fetching due invoices page ${pageNum}`);
-<<<<<<< HEAD
       const buyerId = buyerDeails.pan.businesses[0].b2bId;
       const response = await invoiceService.getDueInvoices(
         "buyer1",
         pageNum - 1,
         10
       );
-=======
-      const buyerId = buyerDeails?.pan?.businesses[0]?.b2bId;
-      const response = await invoiceService.getDueInvoices('buyer1', pageNum - 1, 10);
->>>>>>> 93902541d08a8632cf831b28cc142b63d8b3526c
       if (response.status !== "TS" || !response.success) {
         throw new Error(response.message || "Failed to fetch due invoices");
       }
@@ -206,17 +201,12 @@ const Invoice = () => {
   const fetchPendingInvoice = async (pageNum: number) => {
     try {
       console.log(`Fetching pending invoices page ${pageNum}`);
-<<<<<<< HEAD
       const buyerId = buyerDeails.pan.businesses[0].b2bId;
       const response = await invoiceService.getPendingInvoices(
         buyerId,
         pageNum - 1,
         10
       );
-=======
-      const buyerId = buyerDeails?.pan?.businesses[0]?.b2bId;
-      const response = await invoiceService.getPendingInvoices(buyerId, pageNum - 1, 10);
->>>>>>> 93902541d08a8632cf831b28cc142b63d8b3526c
       if (response.status !== "TS" || !response.success) {
         throw new Error(response.message || "Failed to fetch pending invoices");
       }
@@ -235,17 +225,12 @@ const Invoice = () => {
   const fetchAllInvoice = async (pageNum: number) => {
     try {
       console.log(`Fetching all invoices page ${pageNum}`);
-<<<<<<< HEAD
       const buyerId = buyerDeails.pan.businesses[0].b2bId;
       const response = await invoiceService.getAllInvoices(
         "buyer1",
         pageNum - 1,
         10
       );
-=======
-      const buyerId = buyerDeails?.pan?.businesses[0]?.b2bId;
-      const response = await invoiceService.getAllInvoices('buyer1', pageNum - 1, 10);
->>>>>>> 93902541d08a8632cf831b28cc142b63d8b3526c
       if (response.status !== "TS" || !response.success) {
         throw new Error(response.message || "Failed to fetch all invoices");
       }
