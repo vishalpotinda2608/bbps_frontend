@@ -53,7 +53,7 @@ const InvoiceCard: React.FC<InvoiceCardProps> = ({
       "SENT TO BUYER": [SENT_ICON, "#568EFF"],
       "UNDER REVIEW": [WARNING_ICON, "#F6DD00"],
       Abandoned: [WARNING_ICON, "#F6DD00"],
-      Unpaid: [WARNING_ICON, "#F6DD00"],
+      UNPAID: [WARNING_ICON, "#F6DD00"],
       ACCEPTED: [CIRCLE_CHECK, "#02AE47"],
       APPROVED: [CIRCLE_CHECK, "#02AE47"],
       "Partially Paid": [PARTIALLY_PAYMENT, "#949494"],
@@ -176,7 +176,7 @@ const Invoice = () => {
   const fetchDueInvoice = async (pageNum: number) => {
     try {
       console.log(`Fetching due invoices page ${pageNum}`);
-      const buyerId = buyerDeails.pan.businesses[0].b2bId;
+      const buyerId = buyerDeails?.pan?.businesses[0]?.b2bId;
       const response = await invoiceService.getDueInvoices('buyer1', pageNum - 1, 10);
       if (response.status !== "TS" || !response.success) {
         throw new Error(response.message || "Failed to fetch due invoices");
@@ -193,13 +193,16 @@ const Invoice = () => {
   const fetchPendingInvoice = async (pageNum: number) => {
     try {
       console.log(`Fetching pending invoices page ${pageNum}`);
-      const buyerId = buyerDeails.pan.businesses[0].b2bId;
+      const buyerId = buyerDeails?.pan?.businesses[0]?.b2bId;
       const response = await invoiceService.getPendingInvoices(buyerId, pageNum - 1, 10);
       if (response.status !== "TS" || !response.success) {
         throw new Error(response.message || "Failed to fetch pending invoices");
       }
 
+      console.log(response)
+
       const invoices = response.data.responseList;
+      console.log(invoices)
       return { invoices, isLastPage: response.data.last };
     } catch (error) {
       console.error("Error fetching pending invoices:", error);
@@ -210,7 +213,7 @@ const Invoice = () => {
   const fetchAllInvoice = async (pageNum: number) => {
     try {
       console.log(`Fetching all invoices page ${pageNum}`);
-      const buyerId = buyerDeails.pan.businesses[0].b2bId;
+      const buyerId = buyerDeails?.pan?.businesses[0]?.b2bId;
       const response = await invoiceService.getAllInvoices('buyer1', pageNum - 1, 10);
       if (response.status !== "TS" || !response.success) {
         throw new Error(response.message || "Failed to fetch all invoices");
@@ -236,7 +239,7 @@ const Invoice = () => {
     searchAbortController.current = controller;
   
     try {
-      const buyerId = buyerDeails.pan.businesses[0].b2bId;
+      const buyerId = buyerDeails?.pan?.businesses[0]?.b2bId;
       const response = await invoiceService.searchInvoiceDetails(
         buyerId,
         searchTerm,

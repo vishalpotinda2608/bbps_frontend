@@ -56,6 +56,8 @@ import GET_STARTED_1 from '../assets/get_started_1.svg'
 import GET_STARTED_2 from '../assets/get_started_2.svg'
 import GET_STARTED_3 from '../assets/get_started_3.svg'
 import GET_STARTED_4 from '../assets/get_started_4.svg'
+// import USER_ICON from '../assets/circle-user-round.svg'
+import USER_ICON from '../assets/user-circle-svgrepo-com.svg'
 
 export {
 BHARAT_CONNECT,
@@ -115,6 +117,6 @@ GET_STARTED_1,
 GET_STARTED_2,
 GET_STARTED_3,
 GET_STARTED_4,
-POWERDBY_NPST_BLACK
-
+POWERDBY_NPST_BLACK,
+USER_ICON
 }

@@ -20,6 +20,7 @@ import {
   PARTIALLY_PAYMENT,
   SENT_ICON,
   WARNING_ICON,
+  EMPTY_DATA,
 } from "@/constants/images";
 
 import { useLocation } from "react-router-dom";
@@ -60,6 +61,7 @@ const InvoiceDetails = () => {
       const invoiceData = await invoiceService.getInvoiceDetails(
         invoiceParam?.invoiceId
       );
+      console.log(invoiceData);
       setInvoice(invoiceData);
       setLoading(false);
     };
@@ -187,7 +189,7 @@ const InvoiceDetails = () => {
 
   return (
     <PageLayout onBack={() => navigate(-1)} isBottom={false} title="Invoice">
-      {invoice && (
+      {invoice ? (
         <div className="flex flex-col min-h-[calc(100vh-120px)] pt-2 rounded-[10px] bg-[#fff]">
           <Accordion type="multiple" defaultValue={["invoice-information"]}>
             <AccordionItem
@@ -1378,6 +1380,10 @@ const InvoiceDetails = () => {
               </>
             )}
           </div>
+        </div>
+      ) : (
+        <div className="flex justify-center items-center h-[40vh]">
+          <img src={EMPTY_DATA} className="w-20 h-20" />
         </div>
       )}
     </PageLayout>

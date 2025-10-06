@@ -490,7 +490,7 @@ const paymentService = {
           "Partial or excess payments are not allowed. Please pay the exact due amount",
         data: null,
         requestId: "TRANSACTIONID89999",
-        success: false,
+        success: true,
       };
     } catch (error) {
       if (error.message) {

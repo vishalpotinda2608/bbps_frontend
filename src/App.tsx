@@ -43,6 +43,8 @@ import { BHARAT_CONNECT } from "@/constants/images";
 import LoadingScreen from "./utils/LoadingHome";
 import PaymentStatusPage from "./pages/PaymentConfirmationScreen";
 import GetStarted from "./pages/GetStarted";
+import OnlinePayment from "./pages/OnlinePayment";
+import Login from "./pages/Login";
 
 Modal.setAppElement("#root");
 
@@ -128,11 +130,11 @@ const App = () => {
       );
       window.localStorage.setItem("auth_token", response.data.data.accessToken);
 
-      const userExistResponse = await onBoardingService.checkUser();
+      // const userExistResponse = await onBoardingService.checkUser();
       // For redirecting directly to dashboard
       // dispatch(setNewUser({ isNewUser: !userExistResponse.data.userExists }));
       // For redirecting to onboarding
-      dispatch(setNewUser({ isNewUser: userExistResponse.data.userExists }));
+      dispatch(setNewUser({ isNewUser: isNewUser }));
     };
     getToken();
   }, [location.isLocationSet]);
@@ -163,7 +165,8 @@ const App = () => {
               <Routes>
                 {/* {isNewUser ? (
                   <Route path="/" element={<Onboarding />} />
-                ) : (
+                )}
+                {isNewUser == false && (
                   <Route path="/" element={<Dashboard />} />
                 )} */}
 
@@ -195,6 +198,7 @@ const App = () => {
                   path="/payment/confirmation"
                   element={<PaymentStatusPage />}
                 />
+                <Route path="/payment/online" element={<OnlinePayment />} />
                 <Route path="/po-details" element={<PODetails />} />
                 <Route path="/create-po" element={<CreatePO />} />
                 <Route path="/notification" element={<Notifications />} />

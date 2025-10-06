@@ -55,7 +55,7 @@ const PaymentMethodSelectionDrawer = ({
                     htmlFor="onPayment"
                     className="text-base text-gray-900 font-medium cursor-pointer"
                   >
-                    On Paymnet
+                    Online Payment
                   </label>
                 </div>
                 <div className="flex items-center space-x-3">
@@ -68,7 +68,7 @@ const PaymentMethodSelectionDrawer = ({
                     htmlFor="offPayment"
                     className="text-base text-gray-900 font-medium cursor-pointer"
                   >
-                    Off Payment
+                    Offline Payment
                   </label>
                 </div>
               </div>
