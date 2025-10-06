@@ -419,7 +419,7 @@ const PurchaseInformation = ({
                 <DownCaretIcon />
               </button>
             </DrawerTrigger>
-            <DrawerContent className="max-h-[90vh] pb-4 bg-white">
+            <DrawerContent className="max-h-[90vh] pb-4 bg-[#fff]">
               <h3 className="text-lg text-[#222] font-semibold px-4 pt-4">
                 Place of Supply
               </h3>
@@ -488,7 +488,7 @@ const PurchaseInformation = ({
                 <DownCaretIcon />
               </button>
             </DrawerTrigger>
-            <DrawerContent className="max-h-[90vh] pb-4 bg-white">
+            <DrawerContent className="max-h-[90vh] pb-4 bg-[#fff]">
               <h3 className="text-lg text-[#222] font-semibold px-4 pt-4">
                 Select Address Type
               </h3>
@@ -598,7 +598,7 @@ const PurchaseInformation = ({
                 <DownCaretIcon />
               </button>
             </DrawerTrigger>
-            <DrawerContent className="max-h-[90vh] pb-4 bg-white">
+            <DrawerContent className="max-h-[90vh] pb-4 bg-[#fff]">
               <h3 className="text-lg text-[#222] font-semibold px-4 pt-4">
                 Select State
               </h3>

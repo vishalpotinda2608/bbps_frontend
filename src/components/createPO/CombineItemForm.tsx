@@ -692,7 +692,7 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                         <DownCaretIcon />
                       </Button>
                     </DrawerTrigger>
-                    <DrawerContent className="max-h-[90vh] pb-4 bg-white">
+                    <DrawerContent className="max-h-[90vh] pb-4 bg-[#fff]">
                       <div className="pt-4 px-4">
                         <h3 className="text-lg text-[#222] font-semibold">
                           Units
