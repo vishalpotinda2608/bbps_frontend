@@ -45,6 +45,7 @@ import PaymentStatusPage from "./pages/PaymentConfirmationScreen";
 import GetStarted from "./pages/GetStarted";
 import OnlinePayment from "./pages/OnlinePayment";
 import Login from "./pages/Login";
+import SplashScreen from "./utils/SplashScreen";
 
 Modal.setAppElement("#root");
 
@@ -134,24 +135,13 @@ const App = () => {
       // For redirecting directly to dashboard
       // dispatch(setNewUser({ isNewUser: !userExistResponse.data.userExists }));
       // For redirecting to onboarding
-      dispatch(setNewUser({ isNewUser: isNewUser }));
+      dispatch(setNewUser({ isNewUser: !isNewUser }));
     };
     getToken();
   }, [location.isLocationSet]);
 
   // if (isNewUser == null || isLoading) {
-  if (isNewUser == null || isLoading) {
-    // dispatch(updateLoadingDetails({ isLoading: true }));
-    return (
-      <>
-        <LoadingScreen
-          setIsLoading={(valu) => setIsLoading(valu)}
-          isLoading={isNewUser == null}
-          // isFadeOut={false}
-        />
-      </>
-    );
-  }
+ 
   // dispatch(updateLoadingDetails({ isLoading: false }));
   return (
     <React.StrictMode>
@@ -170,8 +160,9 @@ const App = () => {
                   <Route path="/" element={<Dashboard />} />
                 )} */}
 
-                <Route path="/" element={<GetStarted />} />
+                <Route path="/" element={<SplashScreen />}  />
                 <Route path="/onboarding" element={<Onboarding />} />
+                <Route path="/started" element={<GetStarted />} />
                 <Route path="/dashboard" element={<Dashboard />} />
                 <Route path="/search" element={<Search />} />
                 <Route path="/saved-supplier" element={<SavedSupplier />} />

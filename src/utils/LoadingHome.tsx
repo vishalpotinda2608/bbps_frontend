@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { BHARAT_CONNECT, POWER_BY_NPST, SPLASH_LOGO } from "@/constants/images";
+import { useNavigate } from "react-router-dom";
 
 const LoadingScreen = ({
   setIsLoading,
@@ -13,12 +14,13 @@ const LoadingScreen = ({
   // const isLoading = true;
   // const [showLoading, setShowLoading] = useState(isLoading);
   const [fadeOut, setFadeOut] = useState(false);
+  const navigate=useNavigate()
 
   useEffect(() => {
     const timer = setTimeout(() => {
       setFadeOut(true);
       setIsLoading(false);
-      
+      navigate('started')
     }, 500);
 
     return () => clearTimeout(timer);
