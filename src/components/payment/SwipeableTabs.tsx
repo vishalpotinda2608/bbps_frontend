@@ -417,13 +417,14 @@ const SwipeableTabs = ({
                   {/* </div> */}
                 </div>
               ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-1">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-1 ">
                   {/* This below line is commented */}
                   {/* {...tab.cards} */}
                   {/* This above line is commented */}
                   {cards[0]?.cards?.map((card, index) => (
                     <div
                       key={index}
+                      className="bg-[#fff]"
                       ref={
                         index == cards[0].cards.length - 1
                           ? cards[0].title == "Due Invoice"
@@ -475,7 +476,7 @@ const SwipeableTabs = ({
           ))} */}
           </div>
           {/* Invoice History Cards */}
-          <div className="w-1 relative w-full flex-shrink-0 h-full bg-white overflow-hidden">
+          <div className="w-1 relative w-full flex-shrink-0 h-full  overflow-hidden">
             <div
               // ref={usersScrollRef}
               className={`${
@@ -489,7 +490,7 @@ const SwipeableTabs = ({
                   <InvoiceHistoryCardSkeleton />
                 </div>
               ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-1">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-1 ">
                   {/* This below line is commented */}
                   {/* {...tab.cards} */}
                   {/* This above line is commented */}

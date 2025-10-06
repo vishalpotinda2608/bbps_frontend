@@ -68,7 +68,7 @@ const InvoiceCard: React.FC<InvoiceCardProps> = ({
 
   return (
     <div
-      className="bg-white rounded-lg mb-4 overflow-hidden shadow-md"
+      className="bg-[#fff] rounded-lg mb-4 overflow-hidden shadow-md"
       onClick={onClick}
     >
       <div className="p-4">
@@ -457,16 +457,16 @@ const ProfomaInvoice = () => {
             value={activeTab}
             onValueChange={setActiveTab}
           >
-            <TabsList className="w-full h-12 bg-transparent p-0 flex border-b border-gray-200">
+            <TabsList className="w-full h-12 bg-transparent p-0 flex border-b border-[#fff]">
               <TabsTrigger
                 value="pending-invoice"
-                className="flex-1 h-full data-[state=active]:border-b-4 border-b-2 data-[state=active]:border-[#09A0DC] data-[state=active]:font-semibold rounded-none data-[state=active]:bg-transparent bg-transparent"
+                className="flex-1 text-[#eee] h-full data-[state=active]:border-b-4 border-b-2 data-[state=active]:border-[#00DBA4] data-[state=active]:font-semibold rounded-none data-[state=active]:bg-transparent data-[state=active]:text-[#fff] bg-transparent"
               >
                 Pending Invoice
               </TabsTrigger>
               <TabsTrigger
                 value="history"
-                className="flex-1 h-full data-[state=active]:border-b-4 border-b-2 data-[state=active]:border-[#09A0DC] data-[state=active]:font-semibold rounded-none data-[state=active]:bg-transparent bg-transparent"
+                className="flex-1 text-[#eee] h-full data-[state=active]:border-b-4 border-b-2 data-[state=active]:border-[#00DBA4] data-[state=active]:font-semibold rounded-none data-[state=active]:bg-transparent data-[state=active]:text-[#fff] bg-transparent"
               >
                 All
               </TabsTrigger>
@@ -571,7 +571,6 @@ const ProfomaInvoice = () => {
       <CalendarModal
         isOpenModel={isCalender}
         closeModal={closeCalender}
-        onDateSelect={handleDateRangeSearch}
       />
     </PageLayout>
   );

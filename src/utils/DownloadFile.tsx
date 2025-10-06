@@ -10,7 +10,7 @@ const DownloadFile = ({ base64Data, fileName }) => {
     document.body.removeChild(link);
   };
 
-  return <button className="bg-blue-400 text-white px-1 py-1 rounded" onClick={handleDownload}>Download</button>;
+  return <button className="bg-[#0E7077] text-white  px-1 py-1 rounded" onClick={handleDownload}>Download</button>;
 };
 
 export default DownloadFile;

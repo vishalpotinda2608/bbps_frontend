@@ -1,3 +1,4 @@
+import { BRIEFCASE_ICON, CREATE_PO } from "@/constants/images";
 import { ONBOARDING_STEPS } from "@/constants/onboarding";
 import { useAppSelector } from "@/store/hooks";
 
@@ -35,37 +36,22 @@ const POStepper3 = ({
     circumference - (progressPercentage / 100) * circumference;
 
   return (
-    <div className="fixed bg-white w-full ml-4 pt-4 flex items-center mb-0">
+    <div className="fixed w-[94%]  flex items-center mb-0"
+    style={{
+      background:'#fff',
+      margin:'5px 10px 0 10px',
+      borderRadius:'10px',
+      padding:'5px 10px 5px 10px'
+    }}
+    >
       {/* Circular Progress */}
-      <div className="relative w-20 h-20 mr-4">
-        {/* Background ring - light blue */}
-        <svg className="w-20 h-20 transform -rotate-90" viewBox="0 0 40 40">
-          <circle
-            cx="20"
-            cy="20"
-            r="16"
-            // stroke="#BFDBFE"
-            stroke="#ccebf7ff"
-            strokeWidth="8"
-            fill="white"
-          />
-          {/* Progress ring - dark blue */}
-          <circle
-            cx="20"
-            cy="20"
-            r="16"
-            // stroke="#3B82F6"
-            stroke="#0fb3ffff"
-            strokeWidth="8"
-            fill="none"
-            // strokeDasharray={100.53}
-            strokeDasharray={strokeDasharray}
-            // strokeDashoffset={100.53 - (progressPercentage / 100) * 100.53}
-            strokeDashoffset={strokeDashoffset}
-            className="transition-all duration-500 ease-out"
-            strokeLinecap="round"
-          />
-        </svg>
+      <div className="relative justify-center items-center w-20 h-20 mr-4">
+        <img
+          src={CREATE_PO}
+          alt="Bharat Connect Logo"
+          className="w-16 h-16 "
+          style={{ objectFit: "contain" }}
+        />
       </div>
 
       {/* Step Info */}

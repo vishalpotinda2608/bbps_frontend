@@ -19,7 +19,7 @@ const ErrorModal = ({title ,errorMessage, open, clearError }) => {
   return (
     <dialog ref={dialog} onCancel={closeDialog}>
       <div
-        className="fixed top-4 left-1/2 transform -translate-x-1/2 z-50 w-[90%] max-w-md px-6 py-4 bg-red-200 text-red-500 rounded-lg shadow-lg animate-slide-in-down"
+        className="fixed top-4 left-1/2 transform -translate-x-1/2 z-50 w-[90%]  max-w-md px-6 py-4 bg-[#fff] text-red-500 rounded-lg shadow-lg animate-slide-in-down"
         role="alert"
       >
         <div className="flex justify-between items-start">

@@ -63,7 +63,7 @@ const InvoiceCard: React.FC<InvoiceCardProps> = ({
 
   return (
     <div
-      className="bg-white rounded-lg mb-4 overflow-hidden shadow-md"
+      className="bg-[#fff] rounded-[10px] mb-4 overflow-hidden shadow-md"
       onClick={onClick}
     >
       <div className="p-4">
@@ -485,19 +485,19 @@ const Invoice = () => {
             <TabsList className="w-full h-12 bg-transparent p-0 flex border-b border-gray-200">
               <TabsTrigger
                 value="due-invoice"
-                className="flex-1 h-full data-[state=active]:border-b-4 border-b-2 data-[state=active]:border-[#09A0DC] data-[state=active]:font-semibold rounded-none data-[state=active]:bg-transparent bg-transparent"
+                className="flex-1 text-[#eee] h-full data-[state=active]:border-b-4 border-b-2 data-[state=active]:border-[#09A0DC] data-[state=active]:font-bold  rounded-none data-[state=active]:bg-transparent  data-[state=active]:text-[#fff] bg-transparent"
               >
                 Due Invoice
               </TabsTrigger>
               <TabsTrigger
                 value="pending-invoice"
-                className="flex-1 h-full data-[state=active]:border-b-4 border-b-2 data-[state=active]:border-[#09A0DC] data-[state=active]:font-semibold rounded-none data-[state=active]:bg-transparent bg-transparent"
+                className="flex-1 text-[#eee] h-full data-[state=active]:border-b-4 border-b-2 data-[state=active]:border-[#09A0DC] data-[state=active]:font-bold rounded-none data-[state=active]:bg-transparent  data-[state=active]:text-[#fff] bg-transparent"
               >
                 Pending Invoice
               </TabsTrigger>
               <TabsTrigger
                 value="history"
-                className="flex-1 h-full data-[state=active]:border-b-4 border-b-2 data-[state=active]:border-[#09A0DC] data-[state=active]:font-semibold rounded-none data-[state=active]:bg-transparent bg-transparent"
+                className="flex-1 text-[#eee] h-full data-[state=active]:border-b-4 border-b-2 data-[state=active]:border-[#09A0DC] data-[state=active]:font-bold rounded-none data-[state=active]:bg-transparent  data-[state=active]:text-[#fff] bg-transparent"
               >
                 All
               </TabsTrigger>

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { BHARAT_CONNECT } from "@/constants/images";
+import { BHARAT_CONNECT, POWER_BY_NPST, SPLASH_LOGO } from "@/constants/images";
 
 const LoadingScreen = ({
   setIsLoading,
@@ -18,54 +18,36 @@ const LoadingScreen = ({
     const timer = setTimeout(() => {
       setFadeOut(true);
       setIsLoading(false);
-    }, 5000);
+    }, 3000);
 
     return () => clearTimeout(timer);
-    // if (!isLoading) {
-    //   setFadeOut(true);
-    //   const timer = setTimeout(() => {
-    //     setIsLoading(false);
-    //     // if (onLoadingComplete) {
-    //     //   onLoadingComplete();
-    //     // }
-    //   }, 1000);
-    //   return () => clearTimeout(timer);
-    // }
-    // }, [isLoading]);
+   
   }, []);
 
-  // if (!showLoading) return null;
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex flex-col items-center justify-center bg-white transition-opacity duration-1000 ${
-        fadeOut ? "opacity-0" : "opacity-100"
-      }`}
+      className={`fixed inset-0 z-50 flex flex-col items-center justify-center`}
     >
-      {/* Pulse background effect */}
-      <div className="absolute inset-0 flex items-center justify-center">
-        <div className="w-96 h-96 bg-gray-100 bg-opacity-30 rounded-full animate-pulse"></div>
-      </div>
-
+     
       {/* Logo container */}
       <div className="relative z-10 mb-8">
         <img
-          src={BHARAT_CONNECT}
+          src={SPLASH_LOGO}
           alt="Bharat Connect Logo"
-          className="w-40 max-w-[80vw] h-auto drop-shadow-lg animate-pulse sm:w-72 md:w-80"
-          style={{
-            animation: "blink 1.5s ease-in-out infinite",
-          }}
+          className="w-40 max-w-[80vw] h-auto"
         />
       </div>
 
-      {/* Loading text */}
-      {/* <div className="text-gray-700 text-lg font-light tracking-widest animate-pulse">
-        Loading
-        <span className="inline-block animate-bounce">...</span>
-      </div> */}
-
-      {/* Custom CSS for blink animation */}
+      {/* Powered by at bottom */}
+      <div className="fixed inset-x-0 bottom-8 z-10 flex justify-center">
+        <img
+          src={POWER_BY_NPST}
+          alt="Powered by NPST"
+          className="w-100 h-auto opacity-90"
+        />
+      </div>
+     
       <style>{`
         @keyframes blink {
           0%,

@@ -267,7 +267,7 @@ const PurchaseOthersDetails = ({
   };
 
   return (
-    <div className="flex flex-col p-4 space-y-6 mt-28">
+    <div className="flex flex-col gap-5 bg-[#fff] p-6 flex-1 mx-4 rounded-[10px]  mt-28 self-center">
       <div className="space-y-4">
         {/* Term Description */}
         <div>
@@ -590,16 +590,16 @@ const PurchaseOthersDetails = ({
           />
         </div>
 
-        <div className="flex z-4 p-4 mt-4 gap-4 fixed bottom-0 self-center bg-white border border-white justify-center w-[95%]">
+        <div className="flex  fixed bottom-0 left-0 gap-4 px-5 py-4 self-center bg-[#98EFCE] justify-center w-full">
           <Button
             variant="outline"
-            className="w-full border border-[#e1e1e1] text-[#222] hover:bg-[#f3f3f3] rounded-[8px] h-12"
+            className="flex-1 text-[#0E7077] border-[#0E7077] bg-transparent"
             onClick={handleClear}
           >
             Clear
           </Button>
           <Button
-            className="w-full bg-[#09A0DC] hover:bg-[#0890c4] text-white rounded-[8px] h-12"
+            className="flex-1 bg-[#0E7077] hover:bg-[#0E7077] text-white font-semibold"
             onClick={handleNext}
           >
             {purchaseInfo.isEdit ? "Update" : "Save"} & Proceed

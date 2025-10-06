@@ -1,7 +1,10 @@
 import BHARAT_CONNECT from '../assets/bharat-connect.png'
+import BHARAT_CONNECT_1 from '../assets/bharat_connect.svg'
+import BHARAT_BIZZ from '../assets/bharat_bizz.svg'
+import MENU from '../assets/main-menu 1.svg'
 import MENU_BAR from '../assets/humburger_ic.svg'
-import NOTIFICATION_BAR from '../assets/notification_ic.svg'
-import LOGOUT from '../assets/logout_ic.svg'
+import NOTIFICATION_BAR from '../assets/notification.svg'
+import LOGOUT from '../assets/log_out.svg'
 import PROFORMA_INVOICE from '../assets/proforma_invoice_infographic.svg'
 import INVOICE from '../assets/invoice_infographic.svg'
 import PAYMENT from '../assets/payments_infographic.svg'
@@ -25,13 +28,41 @@ import RETURN_ICON from '../assets/return_ic.svg'
 import INVOICE_ICON from '../assets/invoice.svg'
 import PO_ICON from '../assets/purchase_order.svg'
 import POWERDBY_NPST from '../assets/power_by_npst.svg'
+import POWERDBY_NPST_BLACK from '../assets/npst_logo_ic.svg'
 import DEACTIVATE from '../assets/deactivate_ic.svg'
 import EMPTY_DATA from '../assets/empty-box.png'
 import ACTIVATE from '../assets/activate_ic.svg'
+import SPLASH_LOGO from '../assets/bharat_connect_main.svg'
+import POWER_BY_NPST from '../assets/Vector (1).svg'
+import BACK_BUTTON from '../assets/back_button.png'
+import BRIEFCASE_ICON from '../assets/briefcase.png'
+import HOME_LOGO from '../assets/Dashboard.svg'
+import ADD_LOGO from '../assets/Add.svg'
+import INVOICE_LOGO from '../assets/Invoices.svg'
+import SUPPORT from '../assets/Customer Support.svg'
+import TIMEPAY from '../assets/Timepay.svg'
+import HOME_ACTIVE from '../assets/Dashboard_active.svg'
+import ADD_ACTIVE from '../assets/Add_active.svg'
+import INVOICE_ACTIVE from '../assets/Invoices_active.svg'
+import SUPPORT_ACTIVE from '../assets/Customer Support_active.svg'
+import TIMEPAY_ACTIVE from '../assets/Timepay_active.svg'
+import PI_LOGO from '../assets/document 1.svg'
+import INVOICE_LOGO1 from '../assets/invoice (4) 1.svg'
+import PAYMENT_ICON from '../assets/pay-credit-card 1.svg'
+import PO_LOGO from '../assets/shopping-bag (1) 1.svg'
+import RIGHT_CHEVRON from '../assets/chevron_big_right.svg'
+import CREATE_PO from '../assets/shopping-cart (2) 1.svg'
+import GET_STARTED_1 from '../assets/get_started_1.svg'
+import GET_STARTED_2 from '../assets/get_started_2.svg'
+import GET_STARTED_3 from '../assets/get_started_3.svg'
+import GET_STARTED_4 from '../assets/get_started_4.svg'
 
 export {
 BHARAT_CONNECT,
+BHARAT_CONNECT_1,
+BHARAT_BIZZ,
 MENU_BAR,
+MENU,
 NOTIFICATION_BAR,
 LOGOUT,
 PROFORMA_INVOICE,
@@ -59,5 +90,31 @@ PO_ICON,
 POWERDBY_NPST,
 DEACTIVATE,
 EMPTY_DATA,
-ACTIVATE
+ACTIVATE,
+SPLASH_LOGO,
+POWER_BY_NPST,
+BACK_BUTTON,
+BRIEFCASE_ICON,
+HOME_LOGO,
+ADD_LOGO,
+INVOICE_LOGO,
+SUPPORT,
+TIMEPAY,
+HOME_ACTIVE,
+ADD_ACTIVE,
+INVOICE_ACTIVE,
+SUPPORT_ACTIVE,
+TIMEPAY_ACTIVE,
+PI_LOGO,
+INVOICE_LOGO1,
+PAYMENT_ICON,
+PO_LOGO,
+RIGHT_CHEVRON,
+CREATE_PO,
+GET_STARTED_1,
+GET_STARTED_2,
+GET_STARTED_3,
+GET_STARTED_4,
+POWERDBY_NPST_BLACK
+
 }

@@ -1,6 +1,8 @@
 import {
+  BHARAT_BIZZ,
   BHARAT_CONNECT,
   LOGOUT,
+  MENU,
   MENU_BAR,
   NOTIFICATION_BAR,
 } from "@/constants/images";
@@ -9,17 +11,15 @@ const DashboardHeader = () => {
   return (
     <div
       style={{ marginTop: -1 }}
-      className="flex items-center px-4 py-3 border-b justify-between fixed top-0 left-0 w-full bg-white z-30"
+      className="flex items-center px-4 py-3 justify-between fixed top-0 left-0 w-full h-[65px] bg-[#13666B] z-30"
     >
       <div className="flex items-center">
         <Link to="/profile">
-          <img src={MENU_BAR} style={{ height: "30px" }} />
+          <img src={MENU} style={{ height: "30px" }} />
         </Link>
         <div className="ml-4">
-          {/* <p className="font-semibold text-[#000000] ">Hello, Welcome!</p>
-          <p className="text-sm text-[#000000] opacity-100">Diwakar Patel</p> */}
           <img
-            src={BHARAT_CONNECT}
+            src={BHARAT_BIZZ}
             alt="Bharat Connect Logo"
             className="h-7 w-auto"
             style={{ objectFit: "contain" }}

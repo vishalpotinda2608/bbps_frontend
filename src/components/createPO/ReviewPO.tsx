@@ -233,7 +233,7 @@ const ReviewPO = ({
             </Button>
             <Button
               onClick={onSendPOHandler}
-              className="bg-[#09A0DC] text-white hover:bg-[#09A0DC]/90 rounded-[12px] h-12 w-full"
+              className="flex flex-col gap-5 bg-[#fff] p-6 flex-1 mx-4 rounded-[10px]  mt-28 self-center"
             >
               Confirm
             </Button>
@@ -244,7 +244,7 @@ const ReviewPO = ({
   };
 
   return (
-    <div className="flex flex-col p-4 space-y-4 mt-20">
+    <div className="flex flex-col gap-5 bg-[#fff] p-6 flex-1 mx-4 rounded-[10px]  mt-28 self-center">
       {/* Purchase Information */}
       <div>
         <h2 className="text-lg font-medium text-[var(--color-bharat-connect)] mb-4">
@@ -743,10 +743,10 @@ const ReviewPO = ({
         </div>
       </div>
 
-      <div className="flex z-4 p-4 mt-4 gap-4 fixed bottom-0 self-center bg-white border border-white justify-center w-[95%]">
+      <div className="flex  fixed bottom-0 left-0 gap-4 px-5 py-4 self-center bg-[#98EFCE] justify-center w-full">
         <Button
           variant="outline"
-          className="w-full border border-[#e1e1e1] text-[#222] hover:bg-[#f3f3f3] rounded-[8px] h-12"
+          className="flex-1 text-[#0E7077] border-[#0E7077] bg-transparent"
           onClick={() => setActiveStep(activeStep - 1)}
         >
           Edit

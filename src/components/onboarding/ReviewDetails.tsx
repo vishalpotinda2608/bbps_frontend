@@ -245,7 +245,7 @@ const ReviewDetails = ({
   if (reviewDetails !== null) {
     return (
       <>
-        <div className="flex flex-col gap-0  flex-1 mx-5 px-2 mt-28 self-center">
+        <div className="flex flex-col gap-5 bg-[#fff] p-6 flex-1 mx-4 rounded-[10px]  mt-28 self-center">
           {/* <ValidationErrorModal
             title={displayErrorModal == "success" ? "Success" : "Error"}
             errorMessage={displayErrorModal == "success" ? 'Onboarding process completed' : 'Sorry unable to save your data'}
@@ -278,14 +278,14 @@ const ReviewDetails = ({
               <div className="flex flex-row gap-3 pb-6">
                 <Button
                   onClick={handleCancel}
-                  className="bg-[#09A0DC] text-white hover:bg-[#09A0DC]/90 rounded-[12px] h-12 w-full"
+                  className="bg-[#0E7077] text-white hover:bg-[#0E7077]/90 rounded-[12px] h-12 w-full"
                 >
                   Cancel
                 </Button>
                 <Button
                   onClick={handleSaveChanges}
                   variant="outline"
-                  className="bg-gray-200 text-[#979797] border-[#979797] hover:bg-gray-300  rounded-[12px] h-12 w-full"
+                  className="bg-gray-200 text-[#0E7077] border-[#0E7077] hover:bg-gray-300  rounded-[12px] h-12 w-full"
                 >
                   Save Changes
                 </Button>
@@ -709,10 +709,10 @@ const ReviewDetails = ({
                 undefined && <p>No file uploaded</p>}
             </p>
           )}
-          <div className="flex z-4 pb-2 fixed bottom-0 self-center bg-white border border-white justify-center w-full">
+          <div className="flex z-4 pb-2 fixed bottom-0 self-center bg-white justify-center w-full">
             <Button
               type="submit"
-              className="bg-[#09A0DC] hover:bg-[#1eaedb] text-white w-[90%] mt-4 py-6 rounded-[8px]"
+              className="bg-[#0E7077] hover:bg-[#0E7077] text-white w-[90%] mt-4 py-6 rounded-[8px]"
               onClick={submitHandler}
             >
               Submit

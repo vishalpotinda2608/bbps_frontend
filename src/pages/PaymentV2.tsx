@@ -615,7 +615,7 @@ const Payment = () => {
             className="transition-opacity duration-300 ease-in-out px-4 pt-[6rem]"
           > */}
 
-        <div className="w-full h-12 bg-white p-0 flex border-b border-gray-200 fixed mt-[3rem] ml-0 mr-0 px-4 z-[5]">
+        <div className="w-full h-12 p-0 flex border-b border-gray-200 fixed mt-[3rem] ml-0 mr-0 px-4 z-[5]">
           {TABS_NAME.map((tabName) => (
             <PaymentTabs
               currActiveTab={activeTab}

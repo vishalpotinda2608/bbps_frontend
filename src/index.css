@@ -96,8 +96,18 @@
     @apply border-border;
   }
 
+  /* Ensure app fills viewport and apply global background image */
+  html, body, #root {
+    min-height: 100%;
+  }
+
   body {
     @apply bg-background text-foreground;
+    background-image: url('./assets/bg.png');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
   }
 }
 
@@ -121,5 +131,10 @@
   
   .bg-neutral-color {
     background-color: var(--color-neutral-100);
+  }
+
+  /* Override Tailwind's bg-white to be transparent across the app */
+  .bg-white {
+    background-color: transparent !important;
   }
 }

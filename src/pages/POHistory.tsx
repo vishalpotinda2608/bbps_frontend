@@ -9,6 +9,7 @@ import {
   CircleAlert,
   CircleCheck,
   CircleX,
+  Plus,
   SquarePen,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -50,7 +51,7 @@ const POHistory = () => {
   };
 
   const handleEditPO = (id: string) => {
-    navigate("/po-details",{state:id});
+    navigate("/po-details", { state: id });
   };
 
   // Handle touch events for swipe functionality
@@ -191,7 +192,7 @@ const POHistory = () => {
       onBack={() => backHandler()}
     >
       <div className="flex flex-col p-4 pt-2 ">
-        <div className="flex justify-between items-center mb-2">
+        {/* <div className="flex justify-between items-center mb-2">
           <h2 className="text-lg font-medium">History</h2>
           <Button
             onClick={handleCreatePO}
@@ -201,7 +202,7 @@ const POHistory = () => {
           >
             + Create PO
           </Button>
-        </div>
+        </div> */}
 
         <div
           ref={tabsRef}
@@ -222,13 +223,13 @@ const POHistory = () => {
             <TabsList className="w-full grid grid-cols-2 h-10 mb-4 p-0 bg-transparent">
               <TabsTrigger
                 value="active"
-                className="data-[state=active]:border-b-4 border-b-2 data-[state=active]:border-[#09A0DC] data-[state=active]:text-[#09A0DC] data-[state=active]:font-bold data-[state=active]:bg-transparent data-[state=active]:shadow-none rounded-none"
+                className="text-[#fff] data-[state=active]:border-b-4 border-b-2 data-[state=active]:border-[#09A0DC] data-[state=active]:text-[#fff] data-[state=active]:font-bold data-[state=active]:bg-transparent data-[state=active]:shadow-none rounded-none"
               >
                 Active
               </TabsTrigger>
               <TabsTrigger
                 value="completed"
-                className="data-[state=active]:border-b-4 border-b-2 data-[state=active]:border-[#09A0DC] data-[state=active]:text-[#09A0DC] data-[state=active]:font-bold data-[state=active]:bg-transparent data-[state=active]:shadow-none rounded-none"
+                className="text-[#fff] data-[state=active]:border-b-4 border-b-2 data-[state=active]:border-[#09A0DC] data-[state=active]:text-[#fff] data-[state=active]:font-bold data-[state=active]:bg-transparent data-[state=active]:shadow-none rounded-none"
               >
                 All
               </TabsTrigger>
@@ -270,7 +271,7 @@ const POHistory = () => {
                       <div
                         key={po.buyerPONumber}
                         onClick={() => handleEditPO(po.buyerPONumber)}
-                        className={`rounded-[15px] p-4 shadow cursor-pointer relative`}
+                        className={`rounded-[15px] p-4 shadow cursor-pointer bg-[#fff]  relative`}
                       >
                         <div>
                           <div className="cursor-pointer flex justify-between">
@@ -362,7 +363,7 @@ const POHistory = () => {
                         <div
                           key={po.buyerPONumber}
                           onClick={() => handleEditPO(po.buyerPONumber)}
-                          className={`rounded-[15px] p-4 shadow cursor-pointer relative`}
+                          className={`rounded-[15px] p-4 shadow cursor-pointer bg-[#fff] relative`}
                         >
                           <div>
                             <div className="cursor-pointer flex justify-between">
@@ -420,6 +421,13 @@ const POHistory = () => {
         </div>
       </div>
       <CalendarModal isOpenModel={isCalender} closeModal={closeCalender} />
+      <Button
+        onClick={handleCreatePO}
+        className="fixed bottom-6 right-6 bg-[#0E7077] hover:bg-[#0E7077] text-white w-14 h-14 rounded-full flex items-center justify-center shadow-lg"
+        aria-label="Search Suppliers"
+      >
+        <Plus size={20} />
+      </Button>
     </PageLayout>
   );
 };

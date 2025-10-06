@@ -26,7 +26,7 @@ const ValidationErrorModal = ({
   return (
     <dialog ref={dialog} onCancel={closeDialog}>
       <div
-        className={`fixed top-4 left-1/2 transform -translate-x-1/2 z-50 w-[90%] max-w-md bg-white text-gray-800 border-l-[16px] ${
+        className={`fixed top-4 left-1/2 transform -translate-x-1/2 z-50 w-[90%] max-w-md bg-[#fff] text-gray-800 border-l-[16px] ${
           success ? "border-green-500" : "border-red-500"
         } p-2 flex items-start gap-3 rounded-[12px] shadow-lg animate-slide-in-down`}
         role="alert"

@@ -407,22 +407,20 @@ const Onboarding = () => {
   };
   if (isStagePanVerification) {
     return (
-      <PageLayout title="PAN Validation" isBottom={false} onBack={handleBack}>
+      <PageLayout title="PAN Validation" isBottom={false} isLogo={false} onBack={handleBack}>
         <PanValidaionScreen goToOnboarding={handleGoToOnboarding} />
       </PageLayout>
     );
   } else {
     return (
-      <PageLayout title="Sign Up" isBottom={false} onBack={handleBack}>
+      <PageLayout title="Onboarding" isBottom={false} isLogo={false} onBack={handleBack}>
         {/* <OnboardingStepper2 activeStep={activeStep} /> */}
         {
           activeStep != null && (
             // (activeStep == 0 ? (
             <OnboardingStepper3 activeStep={activeStep + 1} totalSteps={7} />
           )
-          // ) : (
-          //   <OnboardingStepper3 activeStep={activeStep} totalSteps={7} />
-          // ))
+         
         }
         {renderStep()}
       </PageLayout>

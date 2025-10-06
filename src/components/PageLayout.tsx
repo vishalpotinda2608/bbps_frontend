@@ -1,7 +1,7 @@
 import React from "react";
 import { ArrowLeft } from "lucide-react";
 import BottomNav from "./BottomNav";
-import { BHARAT_CONNECT } from "@/constants/images";
+import { BACK_BUTTON, BHARAT_CONNECT } from "@/constants/images";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import ValidationErrorModal from "@/error/ValidationError";
 import { updateErrorDetails } from "@/store/slices/errorSlice";
@@ -17,7 +17,7 @@ interface PageLayoutProps {
   onBack?: () => void;
   isHeader?: boolean;
   isBottom?: boolean;
-  isLogo?:boolean
+  isLogo?: boolean;
 }
 
 const PageLayout: React.FC<PageLayoutProps> = ({
@@ -26,12 +26,12 @@ const PageLayout: React.FC<PageLayoutProps> = ({
   onBack,
   isHeader = true,
   isBottom = true,
-  isLogo=true
+  isLogo = true,
 }) => {
   const { isNewUser } = useAppSelector((state) => state.auth);
   const { errorDetails } = useAppSelector((state) => state.error);
   const dispatch = useAppDispatch();
-  const {loadingDetails} = useAppSelector((state) => state.loading)
+  const { loadingDetails } = useAppSelector((state) => state.loading);
 
   if (errorDetails.displayError) {
     setTimeout(() => {
@@ -57,11 +57,8 @@ const PageLayout: React.FC<PageLayoutProps> = ({
 
   return (
     <div className="min-h-[calc(100vh-56px)] bg-white flex flex-col pb-20">
-      {/* <Box sx={{ display: "flex" }}>
-        <CircularProgress />
-      </Box> */}
       {/* <CircularIndeterminate />  */}
-      {loadingDetails.isLoading && <LoadingSpinner/>}
+      {loadingDetails.isLoading && <LoadingSpinner />}
       <ValidationErrorModal
         // title="Error"
         title={errorDetails.title}
@@ -73,33 +70,34 @@ const PageLayout: React.FC<PageLayoutProps> = ({
       {/* Fixed header */}
       {isHeader && (
         <div
-          className="flex items-center px-4 py-3 justify-between fixed top-0 left-0 w-full bg-gradient-to-b from-blue-100 to-blue-300 z-30"
+          className="flex items-center px-4 py-3 justify-between fixed top-0 left-0 w-full"
           style={{
             height: 60,
-            marginTop:-3
+            marginTop: 0,
+            background: "#13666B",
           }}
         >
-          {/* <ValidationErrorModal
-            // title="Error"
-            title={errorDetails.title}
-            errorMessage={errorDetails.displayError}
-            open={errorDetails.displayError ? true : false}
-            clearError={handleClearError}
-            success={errorDetails.success}
-          ></ValidationErrorModal> */}
           <button className="flex items-center" onClick={onBack}>
-            <ArrowLeft className="mr-2 text-[#222] w-6 h-6" />
+            <img  
+              src={BACK_BUTTON}
+              alt="Bharat Connect Logo"
+              className="h-7 w-auto"
+              style={{ objectFit: "contain" }}
+            />
           </button>
-          <h1 className="text-lg font-semibold tracking-tight">{title}</h1>
-          {isLogo ? <img
-            src={BHARAT_CONNECT}
-            alt="Bharat Connect Logo"
-            className="h-7 w-auto"
-            style={{ objectFit: "contain" }}
-          />:
-          <p>
-          </p>
-        }
+          <h1 className="text-lg font-semibold tracking-tight text-white">
+            {title}
+          </h1>
+          {isLogo ? (
+            <img
+              src={BHARAT_CONNECT}
+              alt="Bharat Connect Logo"
+              className="h-7 w-auto"
+              style={{ objectFit: "contain" }}
+            />
+          ) : (
+            <p></p>
+          )}
         </div>
       )}
       {/* Spacer to prevent content under header */}
@@ -107,7 +105,6 @@ const PageLayout: React.FC<PageLayoutProps> = ({
       {/* Page content */}
       <div className="flex-1">{children}</div>
       {isBottom && <BottomNav />}
-      
     </div>
   );
 };

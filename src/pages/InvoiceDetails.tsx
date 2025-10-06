@@ -188,7 +188,7 @@ const InvoiceDetails = () => {
   return (
     <PageLayout onBack={() => navigate(-1)} isBottom={false} title="Invoice">
       {invoice && (
-        <div className="flex flex-col min-h-[calc(100vh-120px)] pt-2">
+        <div className="flex flex-col min-h-[calc(100vh-120px)] pt-2 rounded-[10px] bg-[#fff]">
           <Accordion type="multiple" defaultValue={["invoice-information"]}>
             <AccordionItem
               value="invoice-information"

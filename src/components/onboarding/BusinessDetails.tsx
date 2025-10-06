@@ -16,7 +16,6 @@ import B2bIdSection from "./B2bIdSection";
 import { Button } from "../ui/button";
 import { ValidatedInput } from "../ui/validated-input";
 import { ALPHABET_REGEX, EMAIL_REGEX, MOBILE_REGEX } from "@/constants/regex";
-// import PanVerification from "./PanVerification";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import {
   updateBusinessDetails,
@@ -30,7 +29,6 @@ import ValidationErrorModal from "@/error/ValidationError";
 import { updateErrorDetails } from "@/store/slices/errorSlice";
 import { updateLoadingDetails } from "@/store/slices/LoadingSlice";
 
-// const requiredVals = ["legalBusinessName", "businessType", "b2bId"];
 const requiredVals = ["legalBusinessName", "businessType", "primaryEmail"];
 
 const BusinessDetails = ({
@@ -47,11 +45,6 @@ const BusinessDetails = ({
 
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [lobDrawerOpen, setLobDrawerOpen] = useState(false);
-  // const [formValues, setFormValues] = useState({
-  //   legalBusinessName: businessDetails.legalBusinessName || "",
-  //   brandName: businessDetails.brandName || "",
-  //   contactNumber: businessDetails.contactNumber || "",
-  // });
   const [formValues, setFormValues] = useState({
     legalBusinessName: businessDetails.legalBusinessName,
     brandName: businessDetails.brandName,
@@ -67,9 +60,7 @@ const BusinessDetails = ({
   const [b2bId, setB2bId] = useState(businessDetails.b2bId);
   const [isPanVerified, setIsPanVerified] = useState(reduxPanVerified);
   const [error, setError] = React.useState([]);
-  // let permDefault = false;
   const [permDefault, setPremDefault] = React.useState(false);
-  // const [notShowSubm, setNotShowSubm] = React.useState(true);
   const [isVerified, setIsVerified] = React.useState(false);
   const [isCustomise, setIsCustomise] = React.useState(false);
   const [displayError, setDisplayError] = React.useState(null);
@@ -77,18 +68,11 @@ const BusinessDetails = ({
   const [customB2bIdError, setCustomB2bIdError] = useState([]);
   const { errorDetails } = useAppSelector((state) => state.error);
 
-  // console.log(displayError);
   console.log(permDefault);
   console.log(error);
   console.log(businessDetails.legalBusinessName);
 
-  // if (errorDetails.displayError) {
-  //   setTimeout(() => {
-  //     dispatch(
-  //       updateErrorDetails({ title: null, displayError: null, success: null })
-  //     );
-  //   }, 5000);
-  // }
+
 
   useEffect(() => {
     navigator.geolocation.getCurrentPosition((location) => {
@@ -119,39 +103,9 @@ const BusinessDetails = ({
         )
       );
     }
-    // if (businessDetails.b2bId) {
-    //   setIsEdit(true);
-    // }
   }, []);
 
-  // Sync local state with Redux when component mounts
-  // useEffect(() => {
-  //   setFormValues({
-  //     legalBusinessName: businessDetails.legalBusinessName || "",
-  //     brandName: businessDetails.brandName || "",
-  //     contactNumber: businessDetails.contactNumber || "",
-  //   });
-  //   setBusinessType(businessDetails.businessType || "");
-  //   setLineOfBusiness(businessDetails.lineOfBusiness || "");
-  //   setB2bId(businessDetails.b2bId || "");
-  //   setIsPanVerified(reduxPanVerified);
-  // }, [businessDetails, reduxPanVerified]);
-
-  // useEffect(() => {
-  //   if (businessDetails.legalBusinessName !== "") {
-  //     console.log("---------------------------running");
-  //     setNotShowSubm(false);
-  //   }
-  //   setFormValues({
-  //     legalBusinessName: businessDetails.legalBusinessName || "",
-  //     brandName: businessDetails.brandName || "",
-  //     contactNumber: businessDetails.contactNumber || "",
-  //   });
-  //   setBusinessType(businessDetails.businessType || "");
-  //   setLineOfBusiness(businessDetails.lineOfBusiness || "");
-  //   setB2bId(businessDetails.b2bId || "");
-  //   setIsPanVerified(reduxPanVerified);
-  // }, []);
+  
 
   const handleSaveContinue = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -224,15 +178,6 @@ const BusinessDetails = ({
       dispatch(updateLoadingDetails({isLoading: false}))
     }
 
-    // Update Redux store
-    // dispatch(
-    //   updateBusinessDetails({
-    //     ...formValues,
-    //     businessType,
-    //     lineOfBusiness,
-    //     b2bId,
-    //   })
-    // );
     dispatch(setCurrentStep(1));
 
     console.log({ ...formValues, businessType, lineOfBusiness, b2bId });
@@ -263,32 +208,11 @@ const BusinessDetails = ({
     setError((preValu) => preValu.filter((valu) => valu != "b2bId"));
   };
 
-  //API
-
-  // const onVerifiedAPIHandler = (value) => {
-  //   onBoardingService
-  //     .panVerify({
-  //       pan: value,
-  //       registeredName: "Vishal PVD LTD",
-  //       type: "SOLO",
-  //       // geoCode: "10 98 923",
-  //       mobileNumber: "some",
-  //     })
-  //     .then((response) => {
-  //       console.log(response);
-  //       enquireBusinessApi(response.requestId);
-  //     });
-  //   setIsPanVerified(true);
-  //   dispatch(setPanVerified(true));
-  // };
+  
 
   const enquireBusinessApi = (requestId: string) => {
     onBoardingService.enquireBusiness(requestId).then((response) => {
-      // FIXME:
-      // if(response.data.NameOfBusiness !== ''){
-      //   console.log('---------------------------running')
-      //   setNotShowSubm(false)
-      // }
+     
       !response.data.isNew &&
         setFormValues({
           legalBusinessName: response.data.NameOfBusiness || "",
@@ -303,57 +227,19 @@ const BusinessDetails = ({
     setError((preValu) => preValu.filter((valu) => valu != "businessType"));
   };
 
-  // const handleClearError = () => {
-  //   setDisplayError(null);
-  // };
-
-  // const onSubmit = async (event) => {
-  //   if((!window.localStorage.getItem('location') || window.localStorage.getItem('location') == '') && notShowSubm){
-  //     event.preventDefault()
-  //     setPremDefault(true)
-  //     return
-  //   }
-
-  //   try{
-  //     const res = await onBoardingService.addBusinessDetails({legalBusinessName: formValues.legalBusinessName,
-  //       brandName: formValues.brandName,
-  //       contactNumber: formValues.contactNumber,
-  //       businessType: businessType,
-  //       lineOfBusiness: lineOfBusiness,
-  //       b2bId: b2bId,
-  //       geoCode: window.localStorage.getItem('location'),})
-  //       setDisplayError(null)
-  //   } catch(error){
-  //       console.log("---------------------%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%")
-  //       setDisplayError(error.message)
-  //   }
-  // }
+ 
 
   const verifyHandler = (idIsVerified: boolean) => {
     setIsVerified(idIsVerified);
   };
 
-  // return(
-  //   <ErrorModal open={true} errorMessage="some" />
-  // )
 
   return (
     <form
-      className="flex flex-col gap-5  flex-1 mx-5 px-2 mt-28 self-center"
+      className="flex flex-col gap-5 bg-[#fff] p-8 flex-1 mx-4 rounded-[10px]  mt-28 self-center"
       onSubmit={handleSaveContinue}
     >
-      {/* <ValidationErrorModal
-        title="Error"
-        errorMessage={displayError}
-        open={displayError ? true : false}
-        clearError={handleClearError}
-        success={false}
-      ></ValidationErrorModal> */}
-      {/* // FIXME: */}
-      {/* <PanVerification onPanVerified={onVerifiedAPIHandler} /> */}
-
-      {/* FIXME: */}
-      {/* {isPanVerified && ( */}
+     
       <>
         <div>
           <label className="block mb-1 text-[15px] font-semibold text">
@@ -559,19 +445,14 @@ const BusinessDetails = ({
             </DrawerContent>
           </Drawer>
         </div>
-        {/* <B2bIdSection
-            value={b2bId}
-            onChange={handleB2bIdChange}
-            onVerify={verifyHandler}
-            onCustomise={setIsCustomise}
-          /> */}
+       
         {/* <div className="flex gap-4 mt-2 mb-3"> */}
-        <div className="flex z-4 fixed bottom-0 gap-4 px-5 py-2 self-center bg-white border border-white justify-center w-full">
+        <div className="flex z-4 fixed bottom-0 gap-4 px-5 py-2 self-center bg-[#98EFCE] justify-center w-full">
           <Button
             type="button"
             variant="outline"
             size="lg"
-            className="flex-1 text-[#8E9196] border-[#e1e1e1] bg-[#fff]"
+            className="flex-1 text-[#0E7077] border-[#0E7077] bg-transparent"
             onClick={handleClear}
           >
             Clear
@@ -579,7 +460,7 @@ const BusinessDetails = ({
           <Button
             type="submit"
             size="lg"
-            className="flex-1 bg-[#09A0DC] hover:bg-[#1eaedb] text-white font-semibold"
+            className="flex-1 bg-[#0E7077] hover:bg-[#0E7077] text-white font-semibold"
             disabled={
               // error.length > 0 || permDefault || (isCustomise && !isVerified)
               error.length > 0 || permDefault

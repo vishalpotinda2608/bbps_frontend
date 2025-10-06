@@ -12,6 +12,7 @@ import ValidationErrorModal from "@/error/ValidationError";
 import ErrorModal from "@/error/Error";
 import { updateErrorDetails } from "@/store/slices/errorSlice";
 import { updateLoadingDetails } from "@/store/slices/LoadingSlice";
+import { BHARAT_CONNECT_1, POWERDBY_NPST_BLACK } from "@/constants/images";
 
 const requiredVals = ["panNumber", "nameOnCard", "b2bId"];
 
@@ -43,31 +44,15 @@ const PanValidaionScreen = ({
   const dispatch = useAppDispatch();
   const [permaDisable, setPermaDisable] = useState(false);
   const { errorDetails } = useAppSelector((state) => state.error);
-  //   const onVerifiedAPIHandler = (isVerified, panNumber) => {
-  //     dispatch;
-  //   };
-  console.log(
-    "------------------Saved State Value-------------",
-    formValu.b2bId,
-    "---------------------"
-  );
-
-  console.log("--------------------- formValu", formValu);
-  // if(errorDetails.displayError){
-  //     setTimeout(() => {
-  //       dispatch(updateErrorDetails({title: null, displayError: null, success: null}))
-  //     },5000)
-  //   }
 
   useEffect(() => {
-    console.log('------------------------- validation effect', panValidation)
     setForrmValu({
       mobileNumber: panValidation.mobileNumber,
       panNumber: panValidation.panNumber,
       nameOnCard: panValidation.nameOnCard,
       b2bId: businessDetails.b2bId,
     });
-  },[panValidation]);
+  }, [panValidation]);
 
   useEffect(() => {
     setError(requiredVals.filter((valu) => panValidation[valu] == ""));
@@ -102,18 +87,6 @@ const PanValidaionScreen = ({
     }
   };
 
-  //   useEffect(() => {
-  //     if (panNumber == "" || nameOnCard == "") {
-  //       setError(() =>
-  //         requiredVals.filter(
-  //           (valu) =>
-  //             (valu == "panNumber" && panNumber == "") ||
-  //             (valu == "nameOnCard" && nameOnCard == "")
-  //         )
-  //       );
-  //     }
-  //   }, []);
-
   const handleCheckEligibility = async (event) => {
     event.preventDefault();
     dispatch(updateLoadingDetails({ isLoading: true }));
@@ -121,18 +94,11 @@ const PanValidaionScreen = ({
       pan: formValu.panNumber,
       registeredName: formValu.nameOnCard,
       type: "some type",
-      // geoCode: window.localStorage.getItem("location"),
-      // mobileNumber: formValu.mobileNumber,
     });
     if (response.status == "Verified") {
       setForrmValu((preValu) => ({ ...preValu, b2bId: response.data.b2bId }));
       setPermaDisable(false);
       setIsPanVerified(true);
-      // setDisplayError({
-      //   title: "PAN Validation Successful!",
-      //   errorMessage:
-      //     "Please proceed with creating unique B2B ID for your account.",
-      // });
       dispatch(
         updateErrorDetails({
           title: "PAN Validation Successful!",
@@ -153,11 +119,7 @@ const PanValidaionScreen = ({
         setPermaDisable(true);
       }
       setIsPanVerified(false);
-      // setDisplayError({
-      //   title: "Duplicate PAN!",
-      //   errorMessage:
-      //     "Please login using the mobile number assigned to B2B Id.",
-      // });
+
       dispatch(
         updateErrorDetails({
           title: "Duplicate PAN!",
@@ -166,16 +128,8 @@ const PanValidaionScreen = ({
           success: false,
         })
       );
-      console.log(
-        "--------------------------------------Setting Error--------------------------"
-      );
     }
     dispatch(updateLoadingDetails({ isLoading: false }));
-    console.log(
-      "-----------------------------------",
-      error,
-      "-------------------------------"
-    );
   };
 
   const isError = (fieldName: string) => {
@@ -214,31 +168,20 @@ const PanValidaionScreen = ({
     );
   };
 
-  // const handleClearError = () => {
-  //   setDisplayError({ title: "", errorMessage: "" });
-  //   console.log(
-  //     "--------------------------------------Clearing Error--------------------------"
-  //   );
-  // };
-
   return (
-    <div className="min-h-screen">
+    <div
+      style={{
+        background: "#fff",
+        borderRadius: "10px",
+        margin:'15px',
+        paddingTop:'1px',
+        paddingBottom:'10px'
+      }}
+    >
       <form
         className="flex flex-col gap-5 flex-1 mx-5 px-2 mt-8 self-center"
         onSubmit={() => goToOnboarding(formValu.b2bId)}
       >
-        {/* <ValidationErrorModal
-          title={displayError.title}
-          errorMessage={displayError.errorMessage}
-          open={displayError.title != "" ? true : false}
-          clearError={handleClearError}
-          success={
-            displayError.title.includes("Successful!") ||
-            displayError.title.includes("Success!")
-              ? true
-              : false
-          }
-        ></ValidationErrorModal> */}
         <div>
           <label className="block mb-1 text-[15px] font-semibold text">
             Buyer Mobile Number<span className="text-[#ea384c] ml-1">*</span>
@@ -311,11 +254,11 @@ const PanValidaionScreen = ({
           />
         )}
         {/* <div className="flex fixed bottom-0 self-center justify-center w-full"> */}
-        <div className="flex z-4 pb-2 fixed bottom-0 self-center bg-white border border-white justify-center w-full">
+        <div className="flex  pb-2 fixed bottom-8 self-center bg-white justify-center w-full">
           {isPanVerified ? (
             <Button
               type="submit"
-              className="bg-[#09A0DC] hover:bg-[#1eaedb] text-white w-[90%] mb-2 py-6 rounded-[8px]"
+              className="bg-[#0E7077] hover:bg-[#0E7077] text-white w-[90%] mb-2 py-6 rounded-[8px]"
               disabled={
                 error.length > 0 ||
                 (!isCustomise &&
@@ -332,7 +275,7 @@ const PanValidaionScreen = ({
           ) : (
             <Button
               type="button"
-              className="bg-[#09A0DC] hover:bg-[#1eaedb] text-white w-[90%] mb-2 py-6 rounded-[8px]"
+              className="bg-[#0E7077] hover:bg-[#0E7077] text-white w-[90%] mb-2 py-6 rounded-[8px]"
               disabled={error.length > 0 || permaDisable}
               onClick={handleCheckEligibility}
             >
@@ -340,6 +283,10 @@ const PanValidaionScreen = ({
             </Button>
           )}
         </div>
+          <div className="flex  w-full fixed bottom-2 items-center justify-center mt-4 space-x-6 opacity-90">
+            <img src={BHARAT_CONNECT_1} alt="Bharat Connect" className="h-7 w-auto" />
+            <img src={POWERDBY_NPST_BLACK} alt="NPST" className="h-7 w-auto" />
+          </div>
       </form>
     </div>
   );

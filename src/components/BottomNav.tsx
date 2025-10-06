@@ -1,68 +1,120 @@
 import { Link, useLocation } from "react-router-dom";
-import { Search, User, CopyPlus, ReceiptText, Headset } from "lucide-react";
-import {
-  BHARAT_CONNECT,
-  DASHBOARD_CONTACT,
-  DASHBOARD_PLUS,
-  DASHBOARD_TRANSACTION,
-} from "@/constants/images";
 import React from "react";
+import {
+  ADD_ACTIVE,
+  ADD_LOGO,
+  HOME_ACTIVE,
+  HOME_LOGO,
+  INVOICE_ACTIVE,
+  INVOICE_LOGO,
+  SUPPORT,
+  SUPPORT_ACTIVE,
+  TIMEPAY,
+  TIMEPAY_ACTIVE,
+  
+} from "@/constants/images"; // Update with your actual image imports
 
 const navItems = [
   {
-    label: "Dashboard",
+    label: "Home",
+    to: "/dashboard",
+    icon: HOME_LOGO,
+    activeIcon:HOME_ACTIVE
+  },
+  {
+    label: "Add",
     to: "/create-po",
-    icon: DASHBOARD_PLUS,
+    icon: ADD_LOGO,
+    activeIcon:ADD_ACTIVE
   },
   {
-    label: "Search",
-    to: "/transactions",
-    icon: DASHBOARD_TRANSACTION,
+    label: "Invoices",
+    to: "/invoice",
+    icon: INVOICE_LOGO,
+    activeIcon:INVOICE_ACTIVE
+
   },
   {
-    label: "Profile",
-    to: "/profile",
-    icon: DASHBOARD_CONTACT,
+    label: "Support",
+    to: "/support",
+    icon: SUPPORT,
+    activeIcon:SUPPORT_ACTIVE
+
+  },
+  {
+    label: "Timepay",
+    to: "/tlogo",
+    icon: TIMEPAY,
+    activeIcon:TIMEPAY_ACTIVE,
+    isLogo: true,
   },
 ];
 
 const BottomNav = () => {
   const location = useLocation();
   return (
-    <>
-      <nav
-        className="fixed  bottom-0 h-[80px] pt-4 rounded-tl-[20px] rounded-tr-[20px] left-0 w-full bg-[var(--color-primary)] border-t flex justify-between z-40 shadow-md px-3 py-2"
-        style={{
-          marginBottom: -2,
-        }}
-      >
-        {navItems.map((item,index) => {
-          const isActive = location.pathname === item.to;
-          return (
-            <React.Fragment key={index}>
-              <Link
-                to={item.to}
-                className={`flex flex-col items-center flex-1 ${
-                  isActive ? "text-white font-bold" : "text-white"
-                }`}
-              >
-                <img src={item.icon} className="mb-3 h-[46px]" />
-              </Link>
-            </React.Fragment>
-          );
-        })}
-        <div className="flex absolute justify-center w-full bottom-3">
-          <div
-            style={{
-              height: "4px",
-              width: "40%",
-              borderRadius: "10px",
-              background: "white",
-            }}
-          ></div>
-        </div>
-      </nav>
-    </>
+    <nav
+      className="fixed bottom-0 pb-2 left-0 w-full h-[70px] bg-[#fff] border-t flex justify-between items-end z-40 "
+    >
+      {navItems.map((item, index) => {
+        const isActive = location.pathname === item.to;
+
+        return (
+          <Link
+            to={item.to}
+            className="flex-1 flex flex-col items-center justify-end relative"
+            key={index}
+            style={{ zIndex: isActive ? 2 : 1 }}
+          >
+            {/* Active tab with curve & circle */}
+            {isActive && !item.isLogo && (
+              <>
+                <div
+                  className="absolute -top-30 left-1/2 -translate-x-1/2 flex flex-col items-center"
+                  style={{ zIndex: 3 }}
+                >
+                  <div
+                    className="bg-[#18585A] flex items-center justify-center rounded-full"
+                    style={{ width: 56, height: 56 }}
+                  >
+                    <img src={item.activeIcon} alt={item.label} style={{ width: 32, height: 32 }} />
+                  </div>
+                  <span
+                    className="mt-1 font-bold text-[15px] text-[#18585A]"
+                    style={{ letterSpacing: ".02em" }}
+                  >
+                    {item.label}
+                  </span>
+                </div>
+              </>
+            )}
+
+            {/* Inactive tabs (no curve/circle, just icon and label) */}
+            {!isActive && (
+              <div className="flex flex-col items-center">
+                <img
+                  src={item.icon}
+                  alt={item.label}
+                  style={{
+                    width: item.isLogo ? 34 : 32,
+                    height: item.isLogo ? 28 : 32,
+                    opacity: item.isLogo ? 1 : 0.5,
+                  }}
+                />
+                {item.label && (
+                  <span
+                    className="mt-1 text-xs text-black font-medium"
+                    style={{ opacity: 0.7, letterSpacing: ".03em" }}
+                  >
+                    {item.label}
+                  </span>
+                )}
+              </div>
+            )}
+          </Link>
+        );
+      })}
+    </nav>
   );
 };
 

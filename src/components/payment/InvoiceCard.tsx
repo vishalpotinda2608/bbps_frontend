@@ -15,7 +15,7 @@ const InvoiceCard = ({
 }) => {
   return (
     <div
-      className="bg-white rounded-lg mb-4 overflow-hidden shadow-md"
+      className="bg-[#fff] rounded-lg mb-4 overflow-hidden shadow-md "
       onClick={() => onClick(invoiceNumber)}
     >
       <div className="p-4">

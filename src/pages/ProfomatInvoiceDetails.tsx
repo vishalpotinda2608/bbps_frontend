@@ -123,7 +123,7 @@ const ProformaInvoiceDetails = () => {
   return (
     <PageLayout onBack={() => navigate(-1)} isBottom={false} title="Invoice">
       {invoice && (
-        <div className="flex flex-col min-h-[calc(100vh-120px)] pt-2">
+        <div className="flex flex-col min-h-[calc(100vh-120px)] m-4 rounded-[10px] bg-[#fff]">
           <Accordion type="multiple" defaultValue={["invoice-information"]}>
             <AccordionItem
               value="invoice-information"
@@ -1624,7 +1624,7 @@ const ProformaInvoiceDetails = () => {
               </Button>
             )}
             {invoiceParam?.type == "SENT TO BUYER" && (
-              <div className="flex z-4 p-4 mt-4 gap-4 fixed bottom-0 self-center bg-white border border-white justify-center w-[95%]">
+              <div className="flex z-4 fixed bottom-0 gap-4 px-5 py-4 self-center bg-[#98EFCE] justify-center w-full">
                 <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
                   <SheetTrigger asChild>
                     <div className="flex justify-between w-full">
