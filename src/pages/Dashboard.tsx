@@ -492,10 +492,10 @@ const Dashboard = () => {
           </div>
 
           <div className="relative px-4 pt-2 pb-6 bg-white rounded-t-[24px] -mt-3">
-            {/* <div className="flex space-x-2 mb-4">
+            <div className="flex space-x-2 mb-4">
               <Button
                 variant="outline"
-                className="flex-1 bg-white border-[var(--color-primary-border)] text-[var(--color-primary)] rounded-full"
+                className="flex-1 bg-white border-[#fff] text-[#fff] rounded-full"
                 onClick={() => navigate("/search")}
               >
                 Search Supplier
@@ -503,11 +503,11 @@ const Dashboard = () => {
               <Button
                 variant="outline"
                 onClick={() => navigate("/saved-supplier")}
-                className="flex-1 w-full bg-white border-[var(--color-primary)] text-[var(--color-primary)] rounded-full"
+                className="flex-1 w-full bg-white border-[#fff] text-[#fff] rounded-full"
               >
                 Supplier List
               </Button>
-            </div> */}
+            </div>
 
             <div className="mb-4">
               <div className="flex justify-between items-center mb-2 ">

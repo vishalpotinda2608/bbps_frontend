@@ -84,9 +84,7 @@ const SavedSupplier = () => {
         const supplierList = response.data.responseList;
 
         if (tab === "saved") {
-          setSavedSuppliers((prev) =>
-            page === 0 ? supplierList : [...prev, ...supplierList]
-          );
+          setSavedSuppliers((prev) =>page === 0 ? supplierList : [...prev, ...supplierList]);
           setHasMoreSaved(supplierList.length === PAGE_SIZE);
           setSavedPage(page);
         } else {
@@ -353,17 +351,17 @@ const SavedSupplier = () => {
             onValueChange={setActiveTab}
             className="w-full"
           >
-            <TabsList className="w-full h-12 bg-white border-b border-gray-200 flex">
+            <TabsList className="w-full h-12 bg-[#0E7077] text-[#fff] border-b border-gray-200 flex">
               <TabsTrigger
                 value="saved"
-                className="flex-1 h-full text-gray-700 font-medium text-sm data-[state=active]:text-[var(--color-primary)] data-[state=active]:border-b-2 data-[state=active]:border-[var(--color-primary)] transition-all duration-200"
+                className="flex-1 h-full text-[#fff] font-medium text-sm data-[state=active]:text-[#0E7077] data-[state=active]:border-b-2 data-[state=active]:border-[#0E7077] transition-all duration-200"
                 aria-label="Saved Suppliers Tab"
               >
                 Saved
               </TabsTrigger>
               <TabsTrigger
                 value="invited"
-                className="flex-1 h-full text-gray-700 font-medium text-sm data-[state=active]:text-[var(--color-primary)] data-[state=active]:border-b-2 data-[state=active]:border-[var(--color-primary)] transition-all duration-200"
+                className="flex-1 h-full text-[#fff] font-medium text-sm data-[state=active]:text-[#0E7077] data-[state=active]:border-b-2 data-[state=active]:border-[#0E7077] transition-all duration-200"
                 aria-label="Invited Suppliers Tab"
               >
                 Invited
@@ -389,7 +387,7 @@ const SavedSupplier = () => {
                   <Empty />
                   <Button
                     onClick={handleSearchSupplier}
-                    className="mt-2 bg-[var(--color-primary)] hover:bg-blue-700 text-white"
+                    className="mt-2 bg-[#0E7077] hover:bg-[#0E7077] text-white"
                   >
                     Search Suppliers
                   </Button>
@@ -422,7 +420,7 @@ const SavedSupplier = () => {
                   <Empty />
                   <Button
                     onClick={handleSearchSupplier}
-                    className="mt-2 bg-[var(--color-primary)] hover:bg-blue-700 text-white"
+                    className="mt-2 bg-[#0E7077] hover:bg-[#0E7077] text-white"
                   >
                     Search Suppliers
                   </Button>
@@ -442,7 +440,7 @@ const SavedSupplier = () => {
         <div ref={loadMoreRef} className="h-1" />
         <Button
           onClick={handleSearchSupplier}
-          className="fixed bottom-6 right-6 bg-[var(--color-primary)] hover:bg-blue-700 text-white w-12 h-12 rounded-full flex items-center justify-center shadow-lg"
+          className="fixed bottom-6 right-6 bg-[#0E7077] hover:bg-[#0E7077] text-white w-12 h-12 rounded-full flex items-center justify-center shadow-lg"
           aria-label="Search Suppliers"
         >
           <Search size={20} />

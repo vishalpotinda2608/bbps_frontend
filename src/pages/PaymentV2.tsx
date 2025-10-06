@@ -624,7 +624,7 @@ const Payment = () => {
       onBack={() => navigate("/dashboard")}
     >
       {/* Search Bar */}
-      <div className="w-full p-4 fixed z-[5] bg-white">
+      <div className="w-full p-4 pb-0 fixed z-[5] bg-[#13666B]">
         <SearchBox
           ref={inputRef}
           onCalanderClick={handleCalanderClick}
@@ -639,7 +639,7 @@ const Payment = () => {
           isModalOpen={isShowCalander}
         />
       ) : null}
-      <div className=" min-h-[calc(100vh-120px)] pt-4  z-[5]">
+      <div className=" min-h-[calc(100vh-120px)] pt-4 z-[5] bg-[#13666B] ">
         {/* Tabs */}
         {/* <div
           ref={tabsRef}
@@ -684,7 +684,7 @@ const Payment = () => {
             className="transition-opacity duration-300 ease-in-out px-4 pt-[6rem]"
           > */}
 
-        <div className="w-full h-12 p-0 flex border-b border-gray-200 fixed mt-[3rem] ml-0 mr-0 px-4 z-[5]">
+        <div className="w-full h-12 p-0 flex border-b border-gray-200 fixed mt-[3rem] ml-0 mr-0 px-4 ">
           {TABS_NAME.map((tabName) => (
             <PaymentTabs
               currActiveTab={activeTab}

@@ -112,7 +112,7 @@ const SearchForm: React.FC<SearchFormProps> = ({
       autoComplete="off"
     >
       <div className="w-full mb-4">
-        <label className="text-base font-semibold text-[#222] mb-2 block">
+        <label className="text-base font-semibold text-[#fff] mb-2 block">
           Supplier Identifier
         </label>
         <Drawer open={drawerOpen} onOpenChange={setDrawerOpen}>
@@ -127,7 +127,7 @@ const SearchForm: React.FC<SearchFormProps> = ({
               <DownCaretIcon />
             </button>
           </DrawerTrigger>
-          <DrawerContent className="max-h-[80vh] pb-4 bg-white">
+          <DrawerContent className="max-h-[80vh] pb-4 bg-[#fff]">
             <h3 className="text-lg text-[#222] font-semibold px-2">
               Supplier Identifier
             </h3>
@@ -162,7 +162,7 @@ const SearchForm: React.FC<SearchFormProps> = ({
 
       <div className="w-full mb-4">
         {identifier !== null && (
-          <label className="text-base font-semibold text-[#222] mb-2 block">
+          <label className="text-base font-semibold text-[#fff] mb-2 block">
             {identifier}
             <span className="text-[#ea384c] ml-1">*</span>
           </label>
@@ -183,7 +183,7 @@ const SearchForm: React.FC<SearchFormProps> = ({
       {isSearch && (
         <>
           <Card className="rounded-[10px]">
-            <div className="w-full bg-[var(--color-primary)] rounded-[10px] p-3">
+            <div className="w-full bg-[#0E7077] rounded-[10px] p-3">
               <h1 className="text-[#fff] font-bold">Supplier Details</h1>
             </div>
             {!isSkeleton ? (
@@ -230,18 +230,18 @@ const SearchForm: React.FC<SearchFormProps> = ({
         </>
       )}
 
-      <div className="flex z-4 p-4 mt-4 gap-4 fixed bottom-0 self-center bg-white border border-white justify-center w-full">
+      <div className="flex z-4 fixed bottom-0 gap-4 px-5 py-2 self-center bg-[#98EFCE] justify-center w-full">
         <button
           type="button"
           onClick={handleClear}
-          className="flex-1 h-12 rounded-[12px] border border-[#C8C8C9] text-[#8E9196] bg-white text-base font-medium"
+          className="flex-1 h-10 rounded-[12px] text-[#0E7077] border-[#0E7077] bg-transparent"
         >
           Clear
         </button>
         <button
           type="button"
           onClick={handleSubmit}
-          className="flex-1 h-12 rounded-[12px] bg-[#09A0DC] text-white text-base font-medium"
+          className="flex-1 h-10 rounded-[12px] bg-[#0E7077] hover:bg-[#0E7077] text-white font-semibold"
           disabled={!identifier || !supplierId}
         >
           {!isSearch ? "Search" : "Save & Continue"}

@@ -18,7 +18,7 @@ const SupplierDetailsDrawer: React.FC<SupplierDetailsDrawerProps> = ({
 }) => {
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent className="px-4 py-6">
+      <DrawerContent className="px-4 py-6 ">
         <div className="flex flex-col divide-y max-h-[80vh] overflow-y-auto">
           <div className="text-xl font-semibold mb-4">Supplier Details</div>
           <div className="space-y-4">

@@ -58,6 +58,13 @@ import GET_STARTED_3 from '../assets/get_started_3.svg'
 import GET_STARTED_4 from '../assets/get_started_4.svg'
 // import USER_ICON from '../assets/circle-user-round.svg'
 import USER_ICON from '../assets/user-circle-svgrepo-com.svg'
+import ONBOARDING_BUSINESS from '../assets/onboarding_business-1.svg'
+import ONBOARDING_IDENTIFIER from '../assets/onboarding_identifer.svg'
+import ONBOARDING_ADDRESS from '../assets/onboarding_address.svg'
+import ONBOARDING_BANK from '../assets/onboarding_account.svg'
+import ONBOARDING_OTHER from '../assets/onboarding_other.svg'
+import ONBOARDING_DOCUMENT from '../assets/onboarding_docuement.svg'
+import ONBOARDING_REVIEW from '../assets/review.svg'
 
 export {
 BHARAT_CONNECT,
@@ -118,5 +125,12 @@ GET_STARTED_2,
 GET_STARTED_3,
 GET_STARTED_4,
 POWERDBY_NPST_BLACK,
-USER_ICON
+USER_ICON,
+ONBOARDING_BUSINESS,
+ONBOARDING_IDENTIFIER,
+ONBOARDING_ADDRESS,
+ONBOARDING_BANK,
+ONBOARDING_OTHER,
+ONBOARDING_DOCUMENT,
+ONBOARDING_REVIEW
 }

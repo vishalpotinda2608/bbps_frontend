@@ -30,7 +30,7 @@ const OnboardingStepper3 = ({
     >
       <div className="relative justify-center items-center w-20 h-20 mr-4">
         <img
-          src={BRIEFCASE_ICON}
+          src={ONBOARDING_STEPS[activeStep - 1].logo}
           alt="Bharat Connect Logo"
           className="w-16 h-16 "
           style={{ objectFit: "contain" }}

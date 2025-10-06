@@ -35,7 +35,7 @@ const SupplierTabs: React.FC<SupplierTabsProps> = ({
     <Card 
       key={supplier.id} 
       className={`mb-3 cursor-pointer transition-all ${
-        isSelected ? 'border-[#09A0DC] border-2 bg-blue-50' : 'hover:shadow-md'
+        isSelected ? 'border-[#0E7077] border-2 bg-blue-50' : 'hover:shadow-md'
       }`}
       onClick={() => setSelectedSupplier(isSelected ? null : supplier.id)}
     >

@@ -75,6 +75,7 @@ const PageLayout: React.FC<PageLayoutProps> = ({
             height: 60,
             marginTop: 0,
             background: "#13666B",
+            zIndex:10
           }}
         >
           <button className="flex items-center" onClick={onBack}>

@@ -15,6 +15,8 @@
 //   },
 // ];
 
+import { ONBOARDING_ADDRESS, ONBOARDING_BANK, ONBOARDING_BUSINESS, ONBOARDING_DOCUMENT, ONBOARDING_IDENTIFIER, ONBOARDING_OTHER, ONBOARDING_REVIEW } from "./images";
+
 const BUSINESS_TYPE_OPTIONS = [
   { value: "Sole Proprietorship", label: "Sole Proprietorship" },
   { value: "Body of Individuals", label: "Body of Individuals" },
@@ -61,13 +63,13 @@ const LINE_OF_BUSINESS_OPTIONS = [
 ];
 
 const ONBOARDING_STEPS = [
-  { label: "Business Details", nestStep: "Next Step: Business Identifier" },
-  { label: "Business Identifier", nestStep: "Next Step: Address" },
-  { label: "Address", nestStep: "Next Step: Bank Account" },
-  { label: "Bank Account", nestStep: "Next Step: Other Details" },
-  { label: "Other Details", nestStep: "Next Step: Documents" },
-  { label: "Documents", nestStep: "Next Step: Review" },
-  { label: "Review", nestStep: "" },
+  { label: "Business Details",logo:ONBOARDING_BUSINESS, nestStep: "Next Step: Business Identifier" },
+  { label: "Business Identifier",logo:ONBOARDING_IDENTIFIER, nestStep: "Next Step: Address" },
+  { label: "Address",logo:ONBOARDING_ADDRESS, nestStep: "Next Step: Bank Account" },
+  { label: "Bank Account",logo:ONBOARDING_BANK, nestStep: "Next Step: Other Details" },
+  { label: "Other Details",logo:ONBOARDING_OTHER, nestStep: "Next Step: Documents" },
+  { label: "Documents",logo:ONBOARDING_DOCUMENT, nestStep: "Next Step: Review" },
+  { label: "Review",logo:ONBOARDING_REVIEW, nestStep: "" },
 ];
 
 const PLACE_OF_SUPPLY = [

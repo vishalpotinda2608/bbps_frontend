@@ -226,7 +226,7 @@ const Search = () => {
         {/* Supplier Not Found Sheet */}
         <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
           <SheetTrigger asChild></SheetTrigger>
-          <SheetContent side="bottom" className="h-auto rounded-t-[16px]">
+          <SheetContent side="bottom" className="h-auto rounded-t-[16px] bg-[#fff]">
             <SheetHeader className="text-center pb-2">
               <SheetTitle className="text-left font-medium text-gray-700">
                 Search Supplier Not Found!
@@ -254,7 +254,7 @@ const Search = () => {
         {/* Invite Supplier Form Sheet */}
         <Sheet open={isInviteSheetOpen} onOpenChange={setIsInviteSheetOpen}>
           <SheetTrigger asChild></SheetTrigger>
-          <SheetContent side="bottom" className="h-auto rounded-t-[16px]">
+          <SheetContent side="bottom" className="h-auto rounded-t-[16px]" >
             <SheetHeader className="text-center pb-2">
               <SheetTitle className="text-left font-medium text-gray-700">
                 Invite Supplier
@@ -262,8 +262,8 @@ const Search = () => {
             </SheetHeader>
             <div className="flex flex-col gap-4">
               <div>
-                <Label htmlFor="countryCode">
-                  Supplier Identifer <span className="text-red-500">*</span>
+                <Label htmlFor="countryCode" >
+                  <p style={{color:'#fff'}} >Supplier Identifer</p> <span className="text-red-500">*</span>
                 </Label>
                 <Input
                   id="supplierIdentifer"
