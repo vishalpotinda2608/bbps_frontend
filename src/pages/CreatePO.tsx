@@ -148,7 +148,7 @@ const CreatePO = () => {
   };
 
   return (
-    <PageLayout isBottom={false} title="Purchase Order" onBack={handleBack}>
+    <PageLayout isBottom={false} title="Purchase Order" onBack={handleBack} isLogo={false}>
       <FormProvider>
         {/* <POStepper2 activeStep={activeStep} /> */}
         {activeStep != null && (

@@ -109,11 +109,11 @@ const Dashboard = () => {
   const getPurchaseOrderCount = async () => {
     try {
       setIsPoSkeleton(true);
-      const response = await dashboardService.getPurchaseOrderCount();
-      setPurchaseOrderCount(response.data.count || 0);
+      // const response = await dashboardService.getPurchaseOrderCount();
+      setPurchaseOrderCount(4);
     } catch (error) {
       console.error("Error fetching purchase order count:", error);
-      setPurchaseOrderCount(0);
+      setPurchaseOrderCount(4);
     } finally {
       setIsPoSkeleton(false);
     }
@@ -122,7 +122,7 @@ const Dashboard = () => {
   const getPaymentDetails = async () => {
     try {
       setIsPaymentSkeleton(true);
-      const response = await dashboardService.getPaymentDetails("buyer1");
+      const response:any = await dashboardService.getPaymentDetails("buyer1");
       const latestTransactions = response.data.latestTransactions || [];
       const dueInvoices = response.data.duePayment
         ? [response.data.duePayment]
@@ -268,11 +268,11 @@ const Dashboard = () => {
   const getInvoiceCounts = async () => {
     try {
       setIsInvoiceSkeleton(true);
-      const response = await dashboardService.getInvoiceCount();
-      setInvoiceCount(response.data.count || 0);
+      // const response = await dashboardService.getInvoiceCount();
+      setInvoiceCount(2);
     } catch (error) {
       console.error("Error fetching invoice count:", error);
-      setInvoiceCount(0);
+      setInvoiceCount(2);
     } finally {
       setIsInvoiceSkeleton(false);
     }
@@ -281,11 +281,11 @@ const Dashboard = () => {
   const getProformaInvoiceCounts = async () => {
     try {
       setIsProformaInvoiceSkeleton(true);
-      const response = await dashboardService.getProformaInvoiceCount();
-      setProformaInvoiceCount(response.data.count || 0);
+      // const response = await dashboardService.getProformaInvoiceCount();
+      setProformaInvoiceCount(8);
     } catch (error) {
       console.error("Error fetching proforma invoice count:", error);
-      setProformaInvoiceCount(0);
+      setProformaInvoiceCount(8);
     } finally {
       setIsProformaInvoiceSkeleton(false);
     }
@@ -425,7 +425,7 @@ const Dashboard = () => {
         <div className="flex w-full justify-between">
           <div className="mb-1">
             <div className="h-4 bg-gray-300 rounded w-24 mb-1"></div>
-            <div className="h-4 bg-gray-300 rounded w-32"></div>
+            <div className="h-4 bg-gray-300 round/starteded w-32"></div>
           </div>
           <div className="mb-2">
             <div className="h-4 bg-gray-300 rounded w-20 mb-1"></div>

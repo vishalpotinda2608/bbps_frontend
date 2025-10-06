@@ -29,17 +29,53 @@ const someDelay = async () => {
 const paymentService = {
   getAllDueInvoice: async (pageNumbe: number, buyerId: string) => {
     try {
-      const response = await httpClient.get(
-        PAYMENT_ENDPOINTS.getDueInvoice +
-          "?buyerId=" +
-          buyerId +
-          "&page=" +
-          pageNumbe +
-          "&size=" +
-          10
-      );
-      response.data.supplierName = "Some Name";
-      return response.data;
+      // FIXME: comment this in
+      // const response = await httpClient.get(
+      //   PAYMENT_ENDPOINTS.getDueInvoice +
+      //     "?buyerId=" +
+      //     buyerId +
+      //     "&page=" +
+      //     pageNumbe +
+      //     "&size=" +
+      //     10
+      // );
+      // FIXME: comment this in
+
+      // FIXME: comment this out
+      const response = {
+        statusCode: 200,
+        status: "TS",
+        message: "SUCCESS",
+        data: {
+          responseList: [
+            {
+              invoiceNumber: "INV001",
+              creationDate: "2025-06-01",
+              paymentAmount: "15000.0",
+              dueDate: "2025-06-25",
+              supplierName: "Supplier Pvt Ltd",
+            },
+          ],
+          pageNumber: 0,
+          pageSize: 10,
+          totalElements: 1,
+          totalPages: 1,
+          last: true,
+          first: true,
+          empty: false,
+        },
+        requestId: "",
+        success: true,
+      };
+      // FIXME: comment this out
+
+      // response.data.supplierName = "Some Name";
+
+      // FIXME: comment this in
+      // return response.data;
+      // FIXME: comment this in
+
+      return response;
       console.log("------------------------ getAllInvoice", pageNumbe);
       const num = Math.ceil(Math.random() * 100);
       await someDelay();
@@ -237,15 +273,109 @@ const paymentService = {
 
   getInvoiceHistory: async (pageNumbe: number, buyerId: string) => {
     try {
-      const response = await httpClient.get(
-        PAYMENT_ENDPOINTS.getInvoiceHistory +
-          "?buyerId=" +
-          buyerId +
-          "&page=" +
-          pageNumbe +
-          "&size=" +
-          10
-      );
+      // FIXME: comment this in
+      // const response = await httpClient.get(
+      //   PAYMENT_ENDPOINTS.getInvoiceHistory +
+      //     "?buyerId=" +
+      //     buyerId +
+      //     "&page=" +
+      //     pageNumbe +
+      //     "&size=" +
+      //     10
+      // );
+      // FIXME: comment this in
+
+      // FIXME: comment this out
+      const response = {
+        statusCode: 200,
+        status: "TS",
+        message: "SUCCESS",
+        data: {
+          responseList: [
+            {
+              invoiceNumber: "INV001",
+              totalInvoiceAmount: "15000.0",
+              paymentStatus: "TI",
+              paymentDate: "2025-06-27",
+              transactionId: "TNFnPElGzVWlvlnYto7NQ3FGslwottbgR8A",
+            },
+            {
+              invoiceNumber: "INV001",
+              totalInvoiceAmount: "15000.0",
+              paymentStatus: "TI",
+              paymentDate: "2025-07-16",
+              transactionId: "TNFnPElGzVWlvlnYto7NQ3FGslwottbgR8A",
+            },
+            {
+              invoiceNumber: "INV001",
+              totalInvoiceAmount: "15000.0",
+              paymentStatus: "TI",
+              paymentDate: "2025-06-27",
+              transactionId: "TNFnPElGzVWlvlnYto7NQ3FGslwottbgR8A",
+            },
+            {
+              invoiceNumber: "INV001",
+              totalInvoiceAmount: "15000.0",
+              paymentStatus: "TI",
+              paymentDate: "2025-06-27",
+              transactionId: "TNFnPElGzVWlvlnYto7NQ3FGslwottbgR8A",
+            },
+            {
+              invoiceNumber: "INV001",
+              totalInvoiceAmount: "15000.0",
+              paymentStatus: "TI",
+              paymentDate: "2025-06-27",
+              transactionId: "TNFnPElGzVWlvlnYto7NQ3FGslwottbgR8A",
+            },
+            {
+              invoiceNumber: "INV001",
+              totalInvoiceAmount: "15000.0",
+              paymentStatus: "TI",
+              paymentDate: "2025-06-27",
+              transactionId: "TNFnPElGzVWlvlnYto7NQ3FGslwottbgR8A",
+            },
+            {
+              invoiceNumber: "INV001",
+              totalInvoiceAmount: "15000.0",
+              paymentStatus: "TI",
+              paymentDate: "2025-06-26",
+              transactionId: "TNFnPElGzVWlvlnYto7NQ3FGslwottbgR8A",
+            },
+            {
+              invoiceNumber: "INV001",
+              totalInvoiceAmount: "15000.0",
+              paymentStatus: "TI",
+              paymentDate: "2025-06-25",
+              transactionId: "TNFnPElGzVWlvlnYto7NQ3FGslwottbgR8A",
+            },
+            {
+              invoiceNumber: "INV001",
+              totalInvoiceAmount: "15000.0",
+              paymentStatus: "TI",
+              paymentDate: "2025-06-27",
+              transactionId: "TNFnPElGzVWlvlnYto7NQ3FGslwottbgR8A",
+            },
+            {
+              invoiceNumber: "INV001",
+              totalInvoiceAmount: "15000.0",
+              paymentStatus: "TI",
+              paymentDate: "2025-06-27",
+              transactionId: "TNFnPElGzVWlvlnYto7NQ3FGslwottbgR8A",
+            },
+          ],
+          pageNumber: 0,
+          pageSize: 10,
+          totalElements: 16,
+          totalPages: 2,
+          last: false,
+          first: true,
+          empty: false,
+        },
+        requestId: "",
+        success: true,
+      };
+      // FIXME: comment this out
+
       console.log(
         "------------------------------------ The pageNumber Inside Service Is ",
         pageNumbe
@@ -254,7 +384,7 @@ const paymentService = {
         "----------------------------------------- The value Of Returned Response Is ",
         response.data
       );
-      return response.data;
+      return response;
       console.log(
         "--------------------------------- getInvoiceHistory",
         pageNumbe
@@ -441,14 +571,28 @@ const paymentService = {
           buyerId
       );
 
-      const response = await httpClient.get(
-        PAYMENT_ENDPOINTS.getInvoiceDetails +
-          "?invoiceId=" +
-          invoiceNumber +
-          "&buyerId=" +
-          buyerId
-      );
-      return response.data;
+      // const response = await httpClient.get(
+      //   PAYMENT_ENDPOINTS.getInvoiceDetails +
+      //     "?invoiceId=" +
+      //     invoiceNumber +
+      //     "&buyerId=" +
+      //     buyerId
+      // );
+      // return response.data;
+
+      return {
+        data: {
+          supplierName: "Global Tech Supplies Pvt. Ltd.",
+          invoiceNumber: "INV-20251015-4567",
+          invoiceStatus: "Accepted",
+          poNumber: "PO-20251001-3344",
+          poDate: "2025-10-01",
+          dueDate: "2025-10-25",
+          paymentDate: "2025-10-15",
+          totalInvoiceAmount: 24000.0,
+          paidAmount: 0.0,
+        },
+      };
       await someDelay();
 
       return {
@@ -478,10 +622,10 @@ const paymentService = {
 
   recordPayment: async (recoPyament: recordInvoiceData) => {
     try {
-      const response = await httpClient.post(
-        PAYMENT_ENDPOINTS.recordPayment,
-        recoPyament
-      );
+      // const response = await httpClient.post(
+      //   PAYMENT_ENDPOINTS.recordPayment,
+      //   recoPyament
+      // );
       await someDelay();
       return {
         statusCode: 500,
@@ -509,15 +653,33 @@ const paymentService = {
 
   getInvoiceHistoryDetails: async (invoiceNumber: string, buyerId: string) => {
     try {
-      const response = await httpClient.get(
-        PAYMENT_ENDPOINTS.getInvoiceHistoryDetails +
-          "?invoiceId=" +
-          invoiceNumber +
-          "&&buyerId=" +
-          buyerId
-      );
+      // const response = await httpClient.get(
+      //   PAYMENT_ENDPOINTS.getInvoiceHistoryDetails +
+      //     "?invoiceId=" +
+      //     invoiceNumber +
+      //     "&&buyerId=" +
+      //     buyerId
+      // );
 
-      return response.data;
+      // return response.data;
+
+      return {
+        data: {
+          supplierName: "Acme Corporation",
+          invoiceNumber: "INV-20251005-7788",
+          paymentStatus: "Completed",
+          transactionId: "TXN9876543210",
+          milestoneReferenceID: "MS-20251001-1001",
+          invoiceDate: "2025-09-25",
+          invoiceStatus: "Paid",
+          dueDate: "2025-10-10",
+          purchaseOrderId: "PO-20250915-5566",
+          poDate: "2025-09-15",
+          paymentDate: "2025-10-01",
+          totalInvoiceAmount: 15000.0,
+          paidAmount: 15000.0,
+        },
+      };
 
       await someDelay();
 

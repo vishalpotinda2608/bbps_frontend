@@ -41,14 +41,14 @@ const DashboardHeader = () => {
         <Link to="/notification">
           <img src={NOTIFICATION_BAR} style={{ height: "30px" }} />
         </Link>
-        {/* <Link to="/login"> */}
+        <Link to="/">
         <img
           src={LOGOUT}
           className="ml-2"
           style={{ height: "30px" }}
           onClick={handleLogout}
         />
-        {/* </Link> */}
+        </Link>
       </div>
     </div>
   );

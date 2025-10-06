@@ -351,7 +351,7 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
   };
 
   const handleNext = () => {
-    if (validateForm()) {
+    if (!validateForm()) {
       dispatch(updateItemsDetails(items));
       setActiveStep(activeStep + 1);
     } else {

@@ -53,12 +53,15 @@ const InvoiceCard: React.FC<InvoiceCardProps> = ({
       "SENT TO BUYER": [SENT_ICON, "#568EFF"],
       "UNDER REVIEW": [WARNING_ICON, "#F6DD00"],
       Abandoned: [WARNING_ICON, "#F6DD00"],
-      UNPAID: [WARNING_ICON, "#F6DD00"],
+      Unpaid: [WARNING_ICON, "#F6DD00"],
       ACCEPTED: [CIRCLE_CHECK, "#02AE47"],
       APPROVED: [CIRCLE_CHECK, "#02AE47"],
       "Partially Paid": [PARTIALLY_PAYMENT, "#949494"],
     };
-    return { icon: colorIcons[status][0], color: colorIcons[status][1] };
+    return {
+      icon: colorIcons[status] ? colorIcons[status][0] : [CIRCLE_CHECK],
+      color: colorIcons[status] ? colorIcons[status][1] : "#02AE47",
+    };
   };
 
   return (
@@ -70,17 +73,19 @@ const InvoiceCard: React.FC<InvoiceCardProps> = ({
         <div className="flex justify-between mb-2">
           <div>
             <p className="text-sm text-gray-500">Invoice Number</p>
-            <p className="font-semibold">{id.slice(0,15)} {id.length > 15 && '...'}</p>
+            <p className="font-semibold">
+              {id.slice(0, 15)} {id.length > 15 && "..."}
+            </p>
           </div>
           <div className="text-right">
             <p className="text-sm text-gray-500">Invoice Date</p>
-            <p className="font-semibold">{invoiceDate || '2025-05-09'}</p>
+            <p className="font-semibold">{invoiceDate || "2025-05-09"}</p>
           </div>
         </div>
         <div className="flex justify-between mb-2">
           <div>
             <p className="text-sm text-gray-500">Payment Due Date</p>
-            <p className="font-semibold">{paymentDueDate || '2025-05-09'}</p>
+            <p className="font-semibold">{paymentDueDate || "2025-05-09"}</p>
           </div>
           <div className="text-right">
             <p className="text-sm text-gray-500">Total Invoice Value</p>
@@ -159,13 +164,15 @@ const Invoice = () => {
   const loaderRef = useRef<HTMLDivElement>(null);
   const searchAbortController = useRef<AbortController | null>(null);
   const [isCalender, setIsCalender] = useState(false);
-  const [selectedDateRange, setSelectedDateRange] = useState<[Date, Date] | null>(null);
+  const [selectedDateRange, setSelectedDateRange] = useState<
+    [Date, Date] | null
+  >(null);
   const openCalender = () => setIsCalender(true);
   const closeCalender = () => setIsCalender(false);
   const handleDateRangeSearch = (range: [Date, Date]) => {
     setSelectedDateRange(range);
     // TODO: filter invoices by date range here
-    console.log('Selected date range:', range);
+    console.log("Selected date range:", range);
   };
 
   const handleInvoiceClick = (invoiceId: string, type: string) => {
@@ -176,8 +183,12 @@ const Invoice = () => {
   const fetchDueInvoice = async (pageNum: number) => {
     try {
       console.log(`Fetching due invoices page ${pageNum}`);
-      const buyerId = buyerDeails?.pan?.businesses[0]?.b2bId;
-      const response = await invoiceService.getDueInvoices('buyer1', pageNum - 1, 10);
+      const buyerId = buyerDeails.pan.businesses[0].b2bId;
+      const response = await invoiceService.getDueInvoices(
+        "buyer1",
+        pageNum - 1,
+        10
+      );
       if (response.status !== "TS" || !response.success) {
         throw new Error(response.message || "Failed to fetch due invoices");
       }
@@ -193,16 +204,20 @@ const Invoice = () => {
   const fetchPendingInvoice = async (pageNum: number) => {
     try {
       console.log(`Fetching pending invoices page ${pageNum}`);
-      const buyerId = buyerDeails?.pan?.businesses[0]?.b2bId;
-      const response = await invoiceService.getPendingInvoices(buyerId, pageNum - 1, 10);
+      const buyerId = buyerDeails.pan.businesses[0].b2bId;
+      const response = await invoiceService.getPendingInvoices(
+        buyerId,
+        pageNum - 1,
+        10
+      );
       if (response.status !== "TS" || !response.success) {
         throw new Error(response.message || "Failed to fetch pending invoices");
       }
 
-      console.log(response)
+      console.log(response);
 
       const invoices = response.data.responseList;
-      console.log(invoices)
+      console.log(invoices);
       return { invoices, isLastPage: response.data.last };
     } catch (error) {
       console.error("Error fetching pending invoices:", error);
@@ -213,8 +228,12 @@ const Invoice = () => {
   const fetchAllInvoice = async (pageNum: number) => {
     try {
       console.log(`Fetching all invoices page ${pageNum}`);
-      const buyerId = buyerDeails?.pan?.businesses[0]?.b2bId;
-      const response = await invoiceService.getAllInvoices('buyer1', pageNum - 1, 10);
+      const buyerId = buyerDeails.pan.businesses[0].b2bId;
+      const response = await invoiceService.getAllInvoices(
+        "buyer1",
+        pageNum - 1,
+        10
+      );
       if (response.status !== "TS" || !response.success) {
         throw new Error(response.message || "Failed to fetch all invoices");
       }
@@ -229,7 +248,7 @@ const Invoice = () => {
 
   const searchInvoiceHandler = async (searchTerm: string) => {
     setSearchTerm(searchTerm);
-  
+
     // Abort previous search if it exists
     if (searchAbortController.current) {
       searchAbortController.current.abort();
@@ -237,7 +256,7 @@ const Invoice = () => {
     // Create a new controller for this request
     const controller = new AbortController();
     searchAbortController.current = controller;
-  
+
     try {
       const buyerId = buyerDeails?.pan?.businesses[0]?.b2bId;
       const response = await invoiceService.searchInvoiceDetails(
@@ -248,7 +267,7 @@ const Invoice = () => {
       if (response.status !== "TS" || !response.success) {
         throw new Error(response.message || "Failed to search invoices");
       } else {
-        setFilteredInvoices(response.data.responseList);
+        setFilteredInvoices([response.data]);
       }
     } catch (error: any) {
       if (error.name === "AbortError") {
@@ -307,7 +326,10 @@ const Invoice = () => {
         setDueInvoices(invoices);
         setFilteredInvoices(invoices);
         setHasMoreDue(!isLastPage);
-      } else if (activeTab === "pending-invoice" && pendingInvoices.length === 0) {
+      } else if (
+        activeTab === "pending-invoice" &&
+        pendingInvoices.length === 0
+      ) {
         const { invoices, isLastPage } = await fetchPendingInvoice(1);
         setPendingInvoices(invoices);
         setFilteredInvoices(invoices);
@@ -319,8 +341,11 @@ const Invoice = () => {
         setHasMoreHistory(!isLastPage);
       } else {
         setFilteredInvoices(
-          activeTab === "due-invoice" ? dueInvoices : 
-          activeTab === "pending-invoice" ? pendingInvoices : historyInvoices
+          activeTab === "due-invoice"
+            ? dueInvoices
+            : activeTab === "pending-invoice"
+            ? pendingInvoices
+            : historyInvoices
         );
       }
       setIsLoading(false);
@@ -334,8 +359,11 @@ const Invoice = () => {
       (entries) => {
         if (
           entries[0].isIntersecting &&
-          (activeTab === "due-invoice" ? hasMoreDue : 
-           activeTab === "pending-invoice" ? hasMorePending : hasMoreHistory) &&
+          (activeTab === "due-invoice"
+            ? hasMoreDue
+            : activeTab === "pending-invoice"
+            ? hasMorePending
+            : hasMoreHistory) &&
           !isLoading &&
           !isLoadingMore
         ) {
@@ -369,8 +397,11 @@ const Invoice = () => {
 
   useEffect(() => {
     const currentInvoices =
-      activeTab === "due-invoice" ? dueInvoices : 
-      activeTab === "pending-invoice" ? pendingInvoices : historyInvoices;
+      activeTab === "due-invoice"
+        ? dueInvoices
+        : activeTab === "pending-invoice"
+        ? pendingInvoices
+        : historyInvoices;
     const filtered = currentInvoices.filter((invoice) =>
       invoice.supplierInvoiceNumber
         .toLowerCase()
@@ -458,9 +489,14 @@ const Invoice = () => {
               placeholder="Search Invoice Number"
               value={searchTerm}
               onChange={(e) => searchInvoiceHandler(e.target.value)}
-              style={{ boxShadow: 'none' }}
+              style={{ boxShadow: "none" }}
             />
-            <Button variant="link" size="icon" onClick={openCalender} className="absolute right-2 top-1/2 -translate-y-1/2 p-0 h-7 w-7">
+            <Button
+              variant="link"
+              size="icon"
+              onClick={openCalender}
+              className="absolute right-2 top-1/2 -translate-y-1/2 p-0 h-7 w-7"
+            >
               <img src={CALENDER} className="h-5 w-5 text-[#09A0DC]" />
             </Button>
           </div>
@@ -511,10 +547,23 @@ const Invoice = () => {
                 key={activeTab}
                 initial={{
                   opacity: 0,
-                  x: activeTab === "history" ? 100 : activeTab === "pending-invoice" ? 50 : -100,
+                  x:
+                    activeTab === "history"
+                      ? 100
+                      : activeTab === "pending-invoice"
+                      ? 50
+                      : -100,
                 }}
                 animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: activeTab === "history" ? -100 : activeTab === "pending-invoice" ? -50 : 100 }}
+                exit={{
+                  opacity: 0,
+                  x:
+                    activeTab === "history"
+                      ? -100
+                      : activeTab === "pending-invoice"
+                      ? -50
+                      : 100,
+                }}
                 transition={{ duration: 0.3, ease: "easeInOut" }}
                 className="mt-4"
               >
@@ -623,7 +672,10 @@ const Invoice = () => {
                             totalValue={invoice.totalInvoiceValue}
                             status={invoice.status}
                             onClick={() =>
-                              handleInvoiceClick(invoice.invoiceId, invoice.status)
+                              handleInvoiceClick(
+                                invoice.invoiceId,
+                                invoice.status
+                              )
                             }
                           />
                         ))
@@ -643,10 +695,7 @@ const Invoice = () => {
           </Tabs>
         </div>
       </div>
-      <CalendarModal
-        isOpenModel={isCalender}
-        closeModal={closeCalender}
-      />
+      <CalendarModal isOpenModel={isCalender} closeModal={closeCalender} />
     </PageLayout>
   );
 };

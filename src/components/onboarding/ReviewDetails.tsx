@@ -131,11 +131,11 @@ const ReviewDetails = ({
           //   panCard: tempResp.data.documentName,
           // }));
           // FIXME:
-          deatils.data.pan.businesses[0].documents[docu]["content"] =
-            tempResp.data.content;
+          // deatils.data.pan.businesses[0].documents[docu]["content"] =
+          //   tempResp.data.content;
 
-          deatils.data.pan.businesses[0].documents[docu]["fileName"] =
-            tempResp.data.documentName;
+          // deatils.data.pan.businesses[0].documents[docu]["fileName"] =
+          //   tempResp.data.documentName;
           // tempResp.data.content;
           // } else {
           //   setDocs((prevDocu) => ({

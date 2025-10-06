@@ -55,7 +55,7 @@ const ProformaInvoiceDetails = () => {
         invoiceParam?.invoiceId
       );
       // Use response.data.proformaInvoice as the main invoice object
-      setInvoice(response.data);
+      setInvoice(response);
     };
     getInvoiceDetails();
   }, []);

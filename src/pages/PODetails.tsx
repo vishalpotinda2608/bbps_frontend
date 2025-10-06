@@ -110,7 +110,7 @@ const PODetails = () => {
       onBack={() => navigate(-1)}
     >
       {purchaseInfo != null && (
-        <div className="flex flex-col p-4 space-y-4">
+        <div className="flex flex-col p-4 space-y-4 bg-[#fff] m-4 rounded-[12px]">
           {/* Purchase Information */}
           <div>
             <div className="flex justify-between items-center mb-4">

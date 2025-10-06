@@ -72,7 +72,7 @@ const OnboardingDocumentDetails = ({
         }
       }
     };
-    callThisFunct();
+    // callThisFunct();
   }, []);
 
   console.log(
@@ -304,7 +304,7 @@ const OnboardingDocumentDetails = ({
           type="submit"
           size="lg"
           className="flex-1 bg-[#0E7077] hover:bg-[#0E7077] text-white font-semibold"
-          disabled={docs.panCard ? false : true}
+          // disabled={docs.panCard ? false : true}
         >
           Review Details
         </Button>

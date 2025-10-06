@@ -73,12 +73,12 @@ const PaymentMethodSelectionDrawer = ({
                 </div>
               </div>
               {/* <div className="mt-[6rem]"> */}
-              <div className="flex z-4 fixed bottom-0 gap-4 px-5 py-2 self-center bg-white border border-white justify-center w-full">
+              <div className="flex z-4 fixed bottom-0 left-0 gap-4 px-5 py-2 self-center bg-[#fff] justify-center w-full">
                 <Button
                   type="button"
                   variant="outline"
                   size="lg"
-                  className="flex-1 text-[#222] border-[#e1e1e1] bg-[#fff]"
+                  className="flex-1 text-[#0E7077] border-[#0E7077] bg-transparent"
                   onClick={onOpenChange}
                 >
                   Cancel
@@ -86,7 +86,7 @@ const PaymentMethodSelectionDrawer = ({
                 <Button
                   type="submit"
                   size="lg"
-                  className="flex-1 bg-[#09A0DC] hover:bg-[#1eaedb] text-white font-semibold"
+                  className="flex-1 bg-[#0E7077] hover:bg-[#0E7077] text-white font-semibold"
                   // disabled={error.length > 0 && notShowSubm}
                   onClick={handleNext}
                 >

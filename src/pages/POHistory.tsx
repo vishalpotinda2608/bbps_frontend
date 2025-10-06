@@ -162,11 +162,14 @@ const POHistory = () => {
     switch (status) {
       case "ACTIVE":
       case "UPDATED":
+      case "PO Accepted":
       case "SUPPLIER_ACCEPTED":
+  
         return { color: "#02AE47", Icon: CircleCheck }; // green check
 
       case "CREATION_IN_PROGRESS":
       case "UPDATION_IN_PROGRESS":
+      case "Under Review":
       case "CANCELLATION_IN_PROGRESS":
         return { color: "#ee9025", Icon: CircleAlert }; // orange alert
 

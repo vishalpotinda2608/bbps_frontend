@@ -6,7 +6,6 @@ import { BrowserRouter, Routes, Route, useNavigate } from "react-router-dom";
 import React, { useEffect, useState } from "react";
 import Dashboard from "./pages/Dashboard";
 import NotFound from "./pages/NotFound";
-import Onboarding from "./pages/Onboarding";
 import Search from "./pages/Search";
 import Profile from "./pages/Profile";
 import POHistory from "./pages/POHistory";
@@ -46,6 +45,7 @@ import GetStarted from "./pages/GetStarted";
 import OnlinePayment from "./pages/OnlinePayment";
 import Login from "./pages/Login";
 import SplashScreen from "./utils/SplashScreen";
+import Onboarding from "./pages/Onboarding";
 
 Modal.setAppElement("#root");
 
@@ -112,24 +112,24 @@ const App = () => {
   useEffect(() => {
     console.log("--------------------------running--------------------------");
     const getToken = async () => {
-      const response = await httpClient.post(
-        AUTH_TOKEN,
-        {
-          mobileNumber: "9988776655",
-          requestToken: "sample-token-123",
-          deviceId: "device-abc-123",
-        },
-        {
-          headers: {
-            "X-Parent-App": "phone_pe",
-          },
-        }
-      );
-      console.log(
-        "---------------------------------------- response",
-        response
-      );
-      window.localStorage.setItem("auth_token", response.data.data.accessToken);
+      // const response = await httpClient.post(
+      //   AUTH_TOKEN,
+      //   {
+      //     mobileNumber: "9988776655",
+      //     requestToken: "sample-token-123",
+      //     deviceId: "device-abc-123",
+      //   },
+      //   {
+      //     headers: {
+      //       "X-Parent-App": "phone_pe",
+      //     },
+      //   }
+      // );
+      // console.log(
+      //   "---------------------------------------- response",
+      //   response
+      // );
+      window.localStorage.setItem("auth_token", "response.data.data.accessToken");
 
       // const userExistResponse = await onBoardingService.checkUser();
       // For redirecting directly to dashboard

@@ -33,7 +33,7 @@ const allNotifications = Array.from({ length: 500 }, (_, index) => ({
 
 const NotificationSkeleton = () => (
   <div className="mb-4">
-    <div className="bg-white rounded-lg shadow-md p-4 animate-pulse">
+    <div className="bg-[#fff] rounded-lg shadow-md p-4 animate-pulse">
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-3">
           <div className="h-3 w-3 bg-gray-200 rounded-full"></div>
@@ -159,12 +159,12 @@ const Notifications = () => {
         <div className="overflow-y-auto" style={{ maxHeight: 'calc(100vh - 200px)' }}>
           {isLoading ? (
             Array(10)
-              .fill(0)
+            .fill(0)
               .map((_, index) => <NotificationSkeleton key={`skeleton-${index}`} />)
           ) : filteredNotifications.length > 0 ? (
             filteredNotifications.map((notification) => (
               <div key={notification.id} className="mb-4">
-                <div className="bg-white rounded-lg shadow-md p-4 flex items-center justify-between">
+                <div className="bg-[#fff] rounded-lg shadow-md p-4 flex items-center justify-between">
                   <div className="flex items-center space-x-3">
                     {!notification.isRead && (
                       <div className="h-3 w-3 bg-blue-500 rounded-full"></div>

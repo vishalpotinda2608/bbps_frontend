@@ -140,7 +140,7 @@ const Onboarding = () => {
         respoType = "unRegisteredUser"
       }
 
-      const previousDetails = await onBoardingService.getCuurentProgress({
+      const previousDetails:any = await onBoardingService.getCuurentProgress({
         mobileNumber: "9876453212",
         deviceId: "device456",
         appName: "App",

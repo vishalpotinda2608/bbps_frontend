@@ -91,7 +91,7 @@ export default function PaymentStatusPage() {
           {/* Mobile Payment Details Card */}
           <div className="bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden mb-6">
             {/* Mobile Card Header */}
-            <div className="bg-[var(--color-primary)] px-4 py-3">
+            <div className="bg-[#0E7077] px-4 py-3">
               <div className="flex items-center justify-between">
                 <h3 className="text-white font-medium">Transaction Details</h3>
                 <div
@@ -201,7 +201,7 @@ export default function PaymentStatusPage() {
         {/* Mobile Bottom Navigation */}
         <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 px-4 py-4 safe-area-bottom">
           <button
-            className="w-full bg-[#09A0DC] active:scale-95 text-white font-semibold py-4 px-6 rounded-lg transition-all duration-150 shadow-lg"
+            className="w-full bg-[#0E7077] active:scale-95 text-white font-semibold py-4 px-6 rounded-lg transition-all duration-150 shadow-lg"
             onClick={handleClick}
           >
             {/* {isSuccess ? "Make Another Payment" : "Try Again"} */}

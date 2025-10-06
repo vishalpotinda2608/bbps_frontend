@@ -47,7 +47,7 @@ const ReviewPO = ({
     (state) => state.purchaseOrder.purchaseOrder
   );
   const isEdit = useAppSelector((state) => state.purchaseOrder.isEdit);
-  const [finalAmount, setFinalAmount] = useState(0)
+  const [finalAmount, setFinalAmount] = useState(0);
 
   const sumOfOtherAmount = (item: any) => {
     const excludeTypes = ["DISCOUNT", "PRETAXVAL"];
@@ -71,13 +71,10 @@ const ReviewPO = ({
     );
     const otherTaxAmount = parseFloat(item.otherTaxes[0]?.amount || "0");
 
-    const baseAmount =
-       totalTax + preTax + otherTaxAmount;
+    const baseAmount = totalTax + preTax + otherTaxAmount;
     const discountAmount = (discount / 100) * baseAmount;
     return (baseAmount - discountAmount).toFixed(2);
   };
-
-
 
   const calculateTotalPOValue = () => {
     if (!purchaseInfo.itemLists || purchaseInfo.itemLists.length === 0) {
@@ -85,8 +82,9 @@ const ReviewPO = ({
     }
 
     const total = purchaseInfo.itemLists.reduce((sum: number, item: any) => {
-      const itemTotal = parseFloat(sumOfOtherAmount(item))+parseFloat(item.totalAmt);
-      console.log(itemTotal,item.totalAmt)
+      const itemTotal =
+        parseFloat(sumOfOtherAmount(item)) + parseFloat(item.totalAmt);
+      console.log(itemTotal, item.totalAmt);
       return sum + (isNaN(itemTotal) ? 0 : itemTotal);
     }, 0);
 
@@ -137,7 +135,7 @@ const ReviewPO = ({
       <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
         <SheetTrigger asChild>
           <Button
-            className="w-full bg-[#09A0DC] hover:bg-[#0890c4] text-white rounded-[8px] h-12"
+            className="w-full bg-[#0E7077] hover:bg-[#0E7077] text-white rounded-[8px] h-10"
             onClick={onSubmitHandler}
           >
             {isEdit ? "Update" : "Send"} PO to supplier
@@ -197,7 +195,7 @@ const ReviewPO = ({
             <Button
               disabled={!supplierDetails}
               variant="outline"
-              className="bg-[#09A0DC] text-white hover:bg-[#09A0DC]/90 rounded-[12px] h-12 w-full"
+              className="bg-[#0E7077] text-white hover:bg-[#0E7077]/90 rounded-[12px] h-12 w-full"
               onClick={() => {
                 setIsSheetOpen(false);
                 setIsSheetPOOpen(true);
@@ -223,17 +221,18 @@ const ReviewPO = ({
               {isEdit ? "Update" : "Send"} PO to supplier?
             </SheetTitle>
           </SheetHeader>
-          <div className="flex flex-row gap-3 pb-6">
+          <div className="flex justify-between gap-4 pb-6">
             <Button
               variant="outline"
-              className="bg-gray-200 text-[#979797] border-[#979797] hover:bg-gray-300 rounded-[12px] h-12 w-full"
+              className="bg-gray-200 text-[#0E7077] border border-[#0E7077] hover:bg-gray-300 rounded-[12px] h-12 w-1/2"
               onClick={() => setIsSheetPOOpen(false)}
             >
               Cancel
             </Button>
+
             <Button
               onClick={onSendPOHandler}
-              className="flex flex-col gap-5 bg-[#fff] p-6 flex-1 mx-4 rounded-[10px]  mt-28 self-center"
+              className="bg-[#0E7077] text-white rounded-[12px] h-12 w-1/2 hover:bg-[#0c5c63]"
             >
               Confirm
             </Button>
@@ -620,7 +619,7 @@ const ReviewPO = ({
         {purchaseInfo.paymentMilestones.length > 0 ? (
           purchaseInfo.paymentMilestones.map((milestone, index) => (
             <div key={index}>
-              <h3>Payment Milestone {index+1}</h3>
+              <h3>Payment Milestone {index + 1}</h3>
               <div className="grid grid-cols-2 gap-4 mb-4">
                 <div>
                   <p className="text-sm text-gray-600">Payment Date</p>

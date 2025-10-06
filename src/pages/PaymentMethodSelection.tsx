@@ -254,7 +254,7 @@ const PaymentMethodSelection = () =>
         {isPending ? (
           <PaymentMethodSelectionSkeleton />
         ) : (
-          <div className="px-6 py-4">
+          <div className="px-6 py-4 bg-[#fff] m-4 rounded-[12px]">
             {/* Company Name */}
             <div className="text-center mb-2">
               <h2 className="text-lg font-medium text-gray-900">
@@ -467,12 +467,12 @@ const PaymentMethodSelection = () =>
                       />
                     </div>
                   ) : null}
-                  <div className="flex z-4 fixed bottom-0 left-0 gap-4 px-5 py-2 self-center bg-white border border-white justify-center w-full">
+                  <div className="flex z-4 fixed bottom-0 left-0 gap-4 px-5 py-2 self-center bg-[#98EFCE] justify-center w-full">
                     <Button
                       type="button"
                       variant="outline"
                       size="lg"
-                      className="flex-1 text-[#222] border-[#e1e1e1] bg-[#fff]"
+                      className="flex-1 text-[#0E7077] border-[#0E7077] bg-transparent"
                       onClick={handleClear}
                     >
                       Clear Form
@@ -480,7 +480,7 @@ const PaymentMethodSelection = () =>
                     <Button
                       type="button"
                       size="lg"
-                      className="flex-1 bg-[#09A0DC] hover:bg-[#1eaedb] text-white font-semibold"
+                      className="flex-1 bg-[#0E7077] hover:bg-[#0E7077] text-white font-semibold"
                       disabled={error.length > 0}
                       onClick={recordPayment}
                     >
@@ -492,10 +492,10 @@ const PaymentMethodSelection = () =>
                 <div></div>
               )
             ) : (
-              <div className="flex z-4 pb-2 fixed bottom-0 left-0 self-center bg-white border border-white justify-center w-full">
+              <div className="flex z-4 fixed bottom-0 left-0 gap-4 px-5 py-2 self-center  justify-center w-full">
                 <Button
                   type="submit"
-                  className="bg-[#09A0DC] hover:bg-[#1eaedb] text-white w-[90%] mt-4 py-6 rounded-[8px]"
+                  className="flex-1 bg-[#0E7077] hover:bg-[#0E7077] text-white font-semibold"
                   onClick={payNowHandler}
                 >
                   Pay Now: {isPending ? "" : Number(paymentAmount).toFixed(2)}

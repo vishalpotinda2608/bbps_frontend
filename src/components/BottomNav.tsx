@@ -36,14 +36,14 @@ const navItems = [
   },
   {
     label: "Support",
-    to: "/support",
+    to: "",
     icon: SUPPORT,
     activeIcon:SUPPORT_ACTIVE
 
   },
   {
     label: "Timepay",
-    to: "/tlogo",
+    to: "",
     icon: TIMEPAY,
     activeIcon:TIMEPAY_ACTIVE,
     isLogo: true,

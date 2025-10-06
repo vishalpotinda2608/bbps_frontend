@@ -232,6 +232,7 @@ const Profile = () => {
         mobileNumber: "9876453212",
         deviceId: "device456",
         appName: "App",
+        respoType:"regiteredUser",
         contactDetails: [
           {
             contactType: "MOBILE",

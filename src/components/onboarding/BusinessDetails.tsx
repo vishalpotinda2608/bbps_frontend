@@ -49,7 +49,7 @@ const BusinessDetails = ({
     legalBusinessName: businessDetails.legalBusinessName,
     brandName: businessDetails.brandName,
     contactNumber: businessDetails.contactNumber,
-    primaryEmail: businessDetails.primaryEmail
+    primaryEmail: businessDetails.primaryEmail || 'support@npstx.com'
   });
   const [businessType, setBusinessType] = useState(
     businessDetails.businessType || ""
