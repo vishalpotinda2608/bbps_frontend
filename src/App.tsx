@@ -76,14 +76,14 @@ const App = () => {
   useEffect(() => {
     // navigator.geolocation.getCurrentPosition((location) => {
     let location = {
-      "accuracy": 13.27,
-      "altitude": null,
-      "altitudeAccuracy": null,
-      "heading": null,
-      "latitude": 19.1981882,
-      "longitude": 72.9477347,
-      "speed": null
-    }
+      accuracy: 13.27,
+      altitude: null,
+      altitudeAccuracy: null,
+      heading: null,
+      latitude: 19.1981882,
+      longitude: 72.9477347,
+      speed: null,
+    };
     window.localStorage.setItem("location", JSON.stringify(location));
     // setPremDefault(true)
     dispatch(
@@ -137,6 +137,7 @@ const App = () => {
     getToken();
   }, [location.isLocationSet]);
 
+  // if (isNewUser == null || isLoading) {
   if (isNewUser == null || isLoading) {
     // dispatch(updateLoadingDetails({ isLoading: true }));
     return (
@@ -144,7 +145,7 @@ const App = () => {
         <LoadingScreen
           setIsLoading={(valu) => setIsLoading(valu)}
           isLoading={isNewUser == null}
-        // isFadeOut={false}
+          // isFadeOut={false}
         />
       </>
     );
@@ -160,12 +161,14 @@ const App = () => {
               <Sonner />
               {/* <CircularIndeterminate /> */}
               <Routes>
-                {isNewUser ? (
+                {/* {isNewUser ? (
                   <Route path="/" element={<Onboarding />} />
                 ) : (
                   <Route path="/" element={<Dashboard />} />
-                )}
+                )} */}
 
+                <Route path="/" element={<GetStarted />} />
+                <Route path="/onboarding" element={<Onboarding />} />
                 <Route path="/dashboard" element={<Dashboard />} />
                 <Route path="/search" element={<Search />} />
                 <Route path="/saved-supplier" element={<SavedSupplier />} />
@@ -188,7 +191,10 @@ const App = () => {
                   path="/payment/history/:invoiceNumber"
                   element={<PaymentHistory />}
                 />
-                <Route path="/payment/confirmation" element={<PaymentStatusPage />}/>
+                <Route
+                  path="/payment/confirmation"
+                  element={<PaymentStatusPage />}
+                />
                 <Route path="/po-details" element={<PODetails />} />
                 <Route path="/create-po" element={<CreatePO />} />
                 <Route path="/notification" element={<Notifications />} />

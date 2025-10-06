@@ -51,7 +51,7 @@ const GetStarted = () => {
   const total = slides.length
   const isLast = index === total - 1
 
-  const handleSkip = () => navigate('/dashboard')
+  const handleSkip = () => navigate('onboarding')
   const handleNext = () => (isLast ? handleSkip() : setIndex((i) => Math.min(i + 1, total - 1)))
   // Add previous handler and touch swipe support
   const handlePrev = () => setIndex((i) => Math.max(i - 1, 0))
