@@ -1,6 +1,6 @@
 const InvoiceCardSkeleton = () => {
   return (
-    <div className="bg-white rounded-lg mb-4 overflow-hidden shadow-md animate-pulse">
+    <div className="bg-[#fff] rounded-lg mb-4 overflow-hidden shadow-md animate-pulse">
       <div className="p-4">
         <div className="mb-3">
           <div className="mb-3">

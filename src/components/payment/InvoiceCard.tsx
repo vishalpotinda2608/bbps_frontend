@@ -11,48 +11,83 @@ const InvoiceCard = ({
   creationDate: string;
   dueDate: string;
   paymentAmount: string;
-  onClick: (invoiceNumber:string) => void;
+  onClick: (invoiceNumber: string) => void;
 }) => {
+  // return (
+  //   <div
+  //     className="bg-[#fff] rounded-[12px] shadow-md "
+  //     onClick={() => onClick(invoiceNumber)}
+  //   >
+  //     <div className="p-4">
+  //       <div>
+  //         <p className="text-sm text-gray-500">
+  //           Supplier Name:{" "}
+  //           {<span className="font-semibold text-black">{supplierName}</span>}
+  //         </p>
+  //       </div>
+  //       <div className="flex justify-between mb-2">
+  //         <div>
+  //           <p className="text-sm text-gray-500">Invoice Number</p>
+  //           <p className="font-semibold">{invoiceNumber}</p>
+  //         </div>
+  //         <div className="text-right">
+  //           <p className="text-sm text-gray-500">Creation Date</p>
+  //           <p className="font-semibold">{creationDate}</p>
+  //         </div>
+  //       </div>
+  //       <div className="flex justify-between mb-2">
+  //         <div>
+  //           <p className="text-sm text-gray-500">Payment Amount</p>
+  //           <p className="font-semibold">
+  //             ₹ {Number(paymentAmount).toFixed(2)}
+  //           </p>
+  //         </div>
+  //         <div className="text-right">
+  //           <p className="text-sm text-gray-500">Due Date</p>
+  //           <p className="font-semibold">{dueDate}</p>
+  //         </div>
+  //       </div>
+  //       {/* <div className="flex items-center mt-2">
+  //         <p className="text-sm text-gray-500 mr-2">Status:</p>
+  //         <div className="flex items-center">
+  //           <img className="mr-1" src={handleIconColor(status).icon} />
+  //           <span style={{ color: handleIconColor(status).color }}>
+  //             {status}
+  //           </span>
+  //         </div>
+  //       </div> */}
+  //     </div>
+  //   </div>
+  // );
+
   return (
     <div
-      className="bg-[#fff] rounded-[12px] shadow-md "
-      onClick={() => onClick(invoiceNumber)}
+      key={invoiceNumber}
+      className="bg-[#fff] rounded-2xl p-5 mb-4 shadow-sm"
     >
-      <div className="p-4">
+      <h3 className="font-semibold text-gray-900 text-base mb-1">
+        {supplierName}
+      </h3>
+      <p className="text-gray-500 text-sm pb-4 border-b border-gray-200">
+        Invoice No. : {invoiceNumber}
+      </p>
+
+      <div className="grid grid-cols-2 gap-8 mt-4">
         <div>
-          <p className="text-sm text-gray-500">
-            Supplier Name: {<span className="font-semibold text-black">{supplierName}</span>}
+          <p className="text-gray-500 text-xs mb-2">Creation Date</p>
+          <p className="text-gray-900 text-sm font-medium">{creationDate}</p>
+        </div>
+        <div>
+          <p className="text-gray-500 text-xs mb-2">Payment Amount</p>
+          <p className="text-gray-900 text-sm font-medium">
+            ₹ {Number(paymentAmount).toFixed(2)}/-
           </p>
         </div>
-        <div className="flex justify-between mb-2">
-          <div>
-            <p className="text-sm text-gray-500">Invoice Number</p>
-            <p className="font-semibold">{invoiceNumber}</p>
-          </div>
-          <div className="text-right">
-            <p className="text-sm text-gray-500">Creation Date</p>
-            <p className="font-semibold">{creationDate}</p>
-          </div>
-        </div>
-        <div className="flex justify-between mb-2">
-          <div>
-            <p className="text-sm text-gray-500">Payment Amount</p>
-            <p className="font-semibold">₹ {Number(paymentAmount).toFixed(2)}</p>
-          </div>
-          <div className="text-right">
-            <p className="text-sm text-gray-500">Due Date</p>
-            <p className="font-semibold">{dueDate}</p>
-          </div>
-        </div>
-        {/* <div className="flex items-center mt-2">
-          <p className="text-sm text-gray-500 mr-2">Status:</p>
-          <div className="flex items-center">
-            <img className="mr-1" src={handleIconColor(status).icon} />
-            <span style={{ color: handleIconColor(status).color }}>
-              {status}
-            </span>
-          </div>
-        </div> */}
+      </div>
+
+      <div className="mt-4">
+        <p className="text-gray-500 text-xs mb-2">Payment Due Date</p>
+        <p className="text-gray-900 text-sm font-medium">{dueDate}</p>
       </div>
     </div>
   );

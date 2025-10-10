@@ -9,7 +9,7 @@ import CircularIndeterminate from "./LoadingSpinner";
 import LoadingSpinner from "./LoadingSpinner";
 // import * as React from 'react';
 // import CircularProgress from "@mui/material/CircularProgress";
-// import Box from "@mui/material/Box";
+// import Box from "@mui/material/Box"; 57
 
 interface PageLayoutProps {
   children: React.ReactNode;
@@ -56,7 +56,8 @@ const PageLayout: React.FC<PageLayoutProps> = ({
   }
 
   return (
-    <div className="min-h-[calc(100vh-56px)] bg-white flex flex-col pb-20">
+    // <div className="min-h-[calc(100vh-56px)] flex flex-col pb-20">
+    <div className="flex flex-col flex-1 min-h-0 bg-white">
       {/* <CircularIndeterminate />  */}
       {loadingDetails.isLoading && <LoadingSpinner />}
       <ValidationErrorModal
@@ -75,11 +76,11 @@ const PageLayout: React.FC<PageLayoutProps> = ({
             height: 60,
             marginTop: 0,
             background: "#13666B",
-            zIndex:10
+            zIndex: 10,
           }}
         >
           <button className="flex items-center" onClick={onBack}>
-            <img  
+            <img
               src={BACK_BUTTON}
               alt="Bharat Connect Logo"
               className="h-7 w-auto"
@@ -102,9 +103,10 @@ const PageLayout: React.FC<PageLayoutProps> = ({
         </div>
       )}
       {/* Spacer to prevent content under header */}
-      {isHeader && <div style={{ height: 57 }} />}
+      {isHeader && <div style={{ height: 0 }} />}
       {/* Page content */}
-      <div className="flex-1">{children}</div>
+      {/* <div className="flex-1">{children}</div> */}
+      <div className="flex flex-col flex-1 min-h-0">{children}</div>
       {isBottom && <BottomNav />}
     </div>
   );
