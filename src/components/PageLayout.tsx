@@ -103,7 +103,7 @@ const PageLayout: React.FC<PageLayoutProps> = ({
         </div>
       )}
       {/* Spacer to prevent content under header */}
-      {isHeader && <div style={{ height: 0 }} />}
+      {isHeader && <div style={{ height: 57 }} />}
       {/* Page content */}
       {/* <div className="flex-1">{children}</div> */}
       <div className="flex flex-col flex-1 min-h-0">{children}</div>
