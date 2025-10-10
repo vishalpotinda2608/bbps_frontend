@@ -12,9 +12,9 @@ import PURCHASE_ORDER from '../assets/purchase_order_infographic.svg'
 import DASHBOARD_PLUS from '../assets/Group 36174.svg'
 import DASHBOARD_TRANSACTION from '../assets/Group 36175.svg'
 import DASHBOARD_CONTACT from '../assets/Group 36173.svg'
-import SEARCH_ICON from '../assets/Group 2.svg'
-import RELOAD_ICON from '../assets/reload (1).svg'
-import CALENDER from '../assets/calendar (1).svg'
+import SEARCH_ICON from '../assets/search.svg'
+import RELOAD_ICON from '../assets/coolicon.svg'
+import CALENDER from '../assets/Auto-added frame.svg'
 import CIRCLE_CHECK from '../assets/Group 42525.svg'
 import EDIT from '../assets/edit.svg'
 import WARNING_ICON from '../assets/Group 42525 (1).svg'
@@ -39,6 +39,7 @@ import BRIEFCASE_ICON from '../assets/briefcase.png'
 import HOME_LOGO from '../assets/Dashboard.svg'
 import ADD_LOGO from '../assets/Add.svg'
 import INVOICE_LOGO from '../assets/Invoices.svg'
+import INVOICE_BLUE from '../assets/invoice (7) 1.svg'
 import SUPPORT from '../assets/Customer Support.svg'
 import TIMEPAY from '../assets/Timepay.svg'
 import HOME_ACTIVE from '../assets/Dashboard_active.svg'
@@ -76,6 +77,7 @@ NOTIFICATION_BAR,
 LOGOUT,
 PROFORMA_INVOICE,
 INVOICE,
+INVOICE_BLUE,
 PAYMENT,
 PURCHASE_ORDER,
 DASHBOARD_PLUS,

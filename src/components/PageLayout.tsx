@@ -26,7 +26,7 @@ const PageLayout: React.FC<PageLayoutProps> = ({
   onBack,
   isHeader = true,
   isBottom = true,
-  isLogo = true,
+  isLogo = false,
 }) => {
   const { isNewUser } = useAppSelector((state) => state.auth);
   const { errorDetails } = useAppSelector((state) => state.error);
@@ -70,7 +70,7 @@ const PageLayout: React.FC<PageLayoutProps> = ({
       {/* Fixed header */}
       {isHeader && (
         <div
-          className="flex items-center px-4 py-3 justify-between fixed top-0 left-0 w-full"
+          className="flex items-center px-4 py-3 fixed top-0 left-0 w-full"
           style={{
             height: 60,
             marginTop: 0,
@@ -82,11 +82,11 @@ const PageLayout: React.FC<PageLayoutProps> = ({
             <img  
               src={BACK_BUTTON}
               alt="Bharat Connect Logo"
-              className="h-7 w-auto"
+              className="h-10 w-10"
               style={{ objectFit: "contain" }}
             />
           </button>
-          <h1 className="text-lg font-semibold tracking-tight text-white">
+          <h1 className="text-[20px] ml-4 font-semibold tracking-tight text-white">
             {title}
           </h1>
           {isLogo ? (

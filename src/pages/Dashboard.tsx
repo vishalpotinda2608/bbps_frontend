@@ -446,7 +446,7 @@ const Dashboard = () => {
     <PageLayout isHeader={false} title="" onBack={() => navigate(-1)}>
       <div className="px-0 py-0">
         <div className="relative">
-          <div className="absolute inset-0 bg-gradient-to-b from-[#0E6E64] via-[#0C8A7B] to-[#56C2A4]" />
+          <div className="absolute inset-0" />
           <div className="relative px-4 pt-6 pb-4">
             <DashboardHeader />
             <div style={{ height: 50 }} />

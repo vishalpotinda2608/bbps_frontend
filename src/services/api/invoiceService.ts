@@ -2364,6 +2364,8 @@ const invoiceService = {
       supplierInvoiceNumber: "INV-2025-001",
       objectVersion: {
         currentVersion: "1.0",
+         newStatus: "Partially Paid",
+        currentStatus: "Partially Paid",
       },
       statusTransition: {
         newStatus: "Partially Paid",

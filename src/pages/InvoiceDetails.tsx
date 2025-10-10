@@ -21,6 +21,7 @@ import {
   SENT_ICON,
   WARNING_ICON,
   EMPTY_DATA,
+  INVOICE_BLUE,
 } from "@/constants/images";
 
 import { useLocation } from "react-router-dom";
@@ -190,7 +191,54 @@ const InvoiceDetails = () => {
   return (
     <PageLayout onBack={() => navigate(-1)} isBottom={false} title="Invoice">
       {invoice ? (
-        <div className="flex flex-col min-h-[calc(100vh-120px)] pt-2 rounded-[10px] bg-[#fff]">
+        <div className="flex flex-col min-h-[calc(100vh-120px)] pt-2 m-4 rounded-[10px] bg-[#fff]">
+          <div className="flex items-center gap-3 p-3 rounded-xl shadow-sm bg-white">
+            {/* Left column — icon */}
+            <div className="flex-shrink-0">
+              <img
+                src={INVOICE_BLUE}
+                alt="Bharat Connect"
+                className="h-20 w-20"
+              />
+            </div>
+
+            {/* Right column — details */}
+            <div className="flex flex-col">
+              {/* Invoice number */}
+              <div className="mb-2">
+                <p className="text-sm text-[#042A2F]">
+                  Proforma Invoice Number
+                </p>
+                <p className="font-semibold text-base">00124356</p>
+              </div>
+
+              {/* Status */}
+              <div className="mb-2">
+                <p className="text-sm text-[#042A2F]">Status</p>
+                <div className="flex items-center gap-1">
+                  <img
+                    className="h-4 w-4"
+                    src={
+                      handleIconColor(
+                        invoice?.statusTransition?.newStatus || "N/A"
+                      ).icon
+                    }
+                    alt="status"
+                  />
+                  <span
+                    className="font-medium"
+                    style={{
+                      color: handleIconColor(
+                        invoice?.statusTransition?.newStatus || "N/A"
+                      ).color,
+                    }}
+                  >
+                    {invoice?.statusTransition?.newStatus || "N/A"}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
           <Accordion type="multiple" defaultValue={["invoice-information"]}>
             <AccordionItem
               value="invoice-information"
@@ -223,8 +271,9 @@ const InvoiceDetails = () => {
                         <img
                           className="mr-1"
                           src={
-                            handleIconColor(invoice?.statusTransition?.newStatus)
-                              .icon
+                            handleIconColor(
+                              invoice?.statusTransition?.newStatus
+                            ).icon
                           }
                         />
                         <span
@@ -257,7 +306,8 @@ const InvoiceDetails = () => {
                   <div>
                     <p className="text-gray-500 text-sm">End Date</p>
                     <p className="font-medium">
-                      {invoice?.invoiceReferenceDetails?.invoiceEndDate ?? "N/A"}
+                      {invoice?.invoiceReferenceDetails?.invoiceEndDate ??
+                        "N/A"}
                     </p>
                   </div>
                   <div>
@@ -314,7 +364,8 @@ const InvoiceDetails = () => {
                   <div>
                     <p className="text-gray-500 text-sm">Remarks</p>
                     <p className="font-medium">
-                      {invoice?.invoiceReferenceDetails?.invoiceRemarks ?? "N/A"}
+                      {invoice?.invoiceReferenceDetails?.invoiceRemarks ??
+                        "N/A"}
                     </p>
                   </div>
                   <div>
@@ -327,7 +378,8 @@ const InvoiceDetails = () => {
                   <div>
                     <p className="text-gray-500 text-sm">End Date</p>
                     <p className="font-medium">
-                      {invoice?.invoiceReferenceDetails?.invoiceEndDate ?? "N/A"}
+                      {invoice?.invoiceReferenceDetails?.invoiceEndDate ??
+                        "N/A"}
                     </p>
                   </div>
                 </div>
@@ -363,8 +415,8 @@ const InvoiceDetails = () => {
                       Other Reference Details
                     </p>
                     <p className="font-medium">
-                      {invoice?.precedingInvoiceDetails?.[0]?.otherReferenceNo ??
-                        "N/A"}
+                      {invoice?.precedingInvoiceDetails?.[0]
+                        ?.otherReferenceNo ?? "N/A"}
                     </p>
                   </div>
                 </div>
@@ -954,7 +1006,8 @@ const InvoiceDetails = () => {
                   <div>
                     <p className="text-gray-500 text-sm">Amount Due</p>
                     <p className="font-medium">
-                      {invoice?.advancePaymentDetails?.pendingDueAmount ?? "N/A"}
+                      {invoice?.advancePaymentDetails?.pendingDueAmount ??
+                        "N/A"}
                     </p>
                   </div>
                 </div>
@@ -975,8 +1028,8 @@ const InvoiceDetails = () => {
                   <div>
                     <p className="text-gray-500 text-sm">Receipt Advice No.</p>
                     <p className="font-medium">
-                      {invoice?.contractReferenceDetails?.[0]?.receiptAdviceNo ??
-                        "N/A"}
+                      {invoice?.contractReferenceDetails?.[0]
+                        ?.receiptAdviceNo ?? "N/A"}
                     </p>
                   </div>
                   <div>
@@ -1196,7 +1249,8 @@ const InvoiceDetails = () => {
                       Mandate Execution Date
                     </p>
                     <p className="font-medium">
-                      {invoice?.recurringPayments?.mandateExecutionDate ?? "N/A"}
+                      {invoice?.recurringPayments?.mandateExecutionDate ??
+                        "N/A"}
                     </p>
                   </div>
                   <div>

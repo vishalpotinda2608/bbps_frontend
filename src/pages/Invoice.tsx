@@ -6,11 +6,13 @@ import { Search, Calendar, RefreshCw } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import {
+  BHARAT_CONNECT_1,
   CALENDER,
   CANCELLED_ICON,
   CIRCLE_CHECK,
   EMPTY_DATA,
   PARTIALLY_PAYMENT,
+  POWERDBY_NPST_BLACK,
   RELOAD_ICON,
   SEARCH_ICON,
   SENT_ICON,
@@ -22,6 +24,7 @@ import invoiceService from "@/services/api/invoiceService";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { setInvoiceParams } from "@/store/slices/invoiceSlice";
 import CalendarModal from "@/components/ui/CalenderModel";
+import DateRangePicker from "@/components/ui/DateRangePicker";
 
 interface InvoiceCardProps {
   id: string;
@@ -66,39 +69,49 @@ const InvoiceCard: React.FC<InvoiceCardProps> = ({
 
   return (
     <div
-      className="bg-[#fff] rounded-[10px] mb-4 overflow-hidden shadow-md"
+      className="bg-[#fff] rounded-[12px] mb-4 overflow-hidden shadow-md"
       onClick={onClick}
     >
       <div className="p-4">
         <div className="flex justify-between mb-2">
           <div>
-            <p className="text-sm text-gray-500">Invoice Number</p>
-            <p className="font-semibold">
+            <p className="text-md text-[#042A2F] mb-2">
+              Proforma Invoice Number
+            </p>
+            <p className="font-weight-600">00124356</p>
+          </div>
+          <div className="text-right">
+            <p className="text-md text-[#042A2F] mb-2">Status</p>
+            <div className="flex items-center">
+              <img className="mr-1" src={handleIconColor(status).icon} />
+              <span style={{ color: handleIconColor(status).color }}>
+                {status}
+              </span>
+            </div>
+          </div>
+        </div>
+        <hr></hr>
+
+        <div className="flex justify-between mb-2 mt-1">
+          <div className="flex-1">
+            <p className="text-md text-[#515151]">Invoice Number</p>
+            <p className="font-weight-600">
               {id.slice(0, 15)} {id.length > 15 && "..."}
             </p>
           </div>
-          <div className="text-right">
-            <p className="text-sm text-gray-500">Invoice Date</p>
-            <p className="font-semibold">{invoiceDate || "2025-05-09"}</p>
+          <div className="text-right flex-1">
+            <p className="text-md text-[#515151]">Invoice Date</p>
+            <p className="font-weight-600">{invoiceDate || "2025-05-09"}</p>
           </div>
         </div>
         <div className="flex justify-between mb-2">
-          <div>
-            <p className="text-sm text-gray-500">Payment Due Date</p>
-            <p className="font-semibold">{paymentDueDate || "2025-05-09"}</p>
+          <div className="flex-1">
+            <p className="text-md text-[#515151]">Payment Due Date</p>
+            <p className="font-weight-600">{paymentDueDate || "2025-05-09"}</p>
           </div>
-          <div className="text-right">
-            <p className="text-sm text-gray-500">Total Invoice Value</p>
-            <p className="font-semibold">₹ {totalValue}</p>
-          </div>
-        </div>
-        <div className="flex items-center mt-2">
-          <p className="text-sm text-gray-500 mr-2">Status:</p>
-          <div className="flex items-center">
-            <img className="mr-1" src={handleIconColor(status).icon} />
-            <span style={{ color: handleIconColor(status).color }}>
-              {status}
-            </span>
+          <div className="text-right flex-1">
+            <p className="text-md text-[#515151]">Total Invoice Value</p>
+            <p className="font-weight-600">₹ {totalValue}</p>
           </div>
         </div>
       </div>
@@ -108,7 +121,7 @@ const InvoiceCard: React.FC<InvoiceCardProps> = ({
 
 const InvoiceSkeleton = () => (
   <div className="mb-4">
-    <Card className="p-4 rounded-lg shadow-md w-full animate-pulse">
+    <Card className="p-4 rounded-[12px] shadow-md w-full animate-pulse">
       <div className="flex justify-between mb-2">
         <div>
           <div className="h-4 bg-gray-200 rounded w-24 mb-1"></div>
@@ -119,7 +132,8 @@ const InvoiceSkeleton = () => (
           <div className="h-5 bg-gray-200 rounded w-32"></div>
         </div>
       </div>
-      <div className="flex justify-between mb-2">
+      <hr />
+      <div className="flex justify-between mb-2 mt-2">
         <div>
           <div className="h-4 bg-gray-200 rounded w-24 mb-1"></div>
           <div className="h-5 bg-gray-200 rounded w-32"></div>
@@ -129,11 +143,14 @@ const InvoiceSkeleton = () => (
           <div className="h-5 bg-gray-200 rounded w-32"></div>
         </div>
       </div>
-      <div className="flex items-center mt-2">
-        <div className="h-4 bg-gray-200 rounded w-16 mr-2"></div>
-        <div className="flex items-center">
-          <div className="h-5 w-5 bg-gray-200 rounded-full mr-1"></div>
-          <div className="h-5 bg-gray-200 rounded w-20"></div>
+      <div className="flex justify-between mb-2 mt-2">
+        <div>
+          <div className="h-4 bg-gray-200 rounded w-24 mb-1"></div>
+          <div className="h-5 bg-gray-200 rounded w-32"></div>
+        </div>
+        <div className="text-right">
+          <div className="h-4 bg-gray-200 rounded w-24 mb-1"></div>
+          <div className="h-5 bg-gray-200 rounded w-32"></div>
         </div>
       </div>
     </Card>
@@ -164,11 +181,13 @@ const Invoice = () => {
   const loaderRef = useRef<HTMLDivElement>(null);
   const searchAbortController = useRef<AbortController | null>(null);
   const [isCalender, setIsCalender] = useState(false);
+  const [isShowCalander, setIsShowCalander] = useState(false);
+
   const [selectedDateRange, setSelectedDateRange] = useState<
     [Date, Date] | null
   >(null);
-  const openCalender = () => setIsCalender(true);
-  const closeCalender = () => setIsCalender(false);
+  const openCalender = () => setIsShowCalander(true);
+  const closeCalender = () => setIsShowCalander(false);
   const handleDateRangeSearch = (range: [Date, Date]) => {
     setSelectedDateRange(range);
     // TODO: filter invoices by date range here
@@ -475,34 +494,64 @@ const Invoice = () => {
     }
   };
 
+  const handleDateSelectionDone = (valu) => {
+    const startDate = new Date(valu.start);
+
+    const startYear = startDate.getFullYear();
+    const startMonth = String(startDate.getMonth() + 1).padStart(2, "0"); // +1 since months are 0-indexed
+    const startDay = String(startDate.getDate()).padStart(2, "0");
+
+    const startFormatedDate = `${startYear}-${startMonth}-${startDay}`;
+
+    const endDate = new Date(valu.end);
+
+    const endYear = endDate.getFullYear();
+    const endMonth = String(endDate.getMonth() + 1).padStart(2, "0"); // +1 since months are 0-indexed
+    const endDay = String(endDate.getDate()).padStart(2, "0");
+
+    const endFormatedDate = `${endYear}-${endMonth}-${endDay}`;
+    setIsShowCalander((preValu) => !preValu);
+  };
+
+  const handleCalanderClick = () => {
+    setIsShowCalander((preValu) => !preValu);
+  };
+
   return (
-    <PageLayout onBack={() => navigate(-1)} isBottom={false} title="Invoices">
+    <PageLayout
+      onBack={() => navigate(-1)}
+      isBottom={false}
+      title="Invoices"
+      isLogo={false}
+    >
       <div className="min-h-[calc(100vh-120px)] p-4 pt-4">
         <div className="relative flex justify-between mb-4 gap-2">
           <div className="relative flex-1 flex items-center bg-gray-50 border border-[#9A9CB2] rounded-[10px] overflow-hidden">
-            <img
-              src={SEARCH_ICON}
-              className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 pointer-events-none"
-            />
             <Input
-              className="pl-10 pr-10 bg-transparent border-none focus:ring-0 focus:outline-none shadow-none"
+              className="pl-4 pr-10 bg-transparent border-none focus:ring-0 focus:outline-none shadow-none"
               placeholder="Search Invoice Number"
               value={searchTerm}
               onChange={(e) => searchInvoiceHandler(e.target.value)}
               style={{ boxShadow: "none" }}
             />
+            <img
+              src={SEARCH_ICON}
+              className="absolute right-3 top-1/2 transform -translate-y-1/2 w-6 h-6 pointer-events-none"
+            />
+          </div>
+          <div className="flex justify-between items-center ">
             <Button
               variant="link"
               size="icon"
               onClick={openCalender}
-              className="absolute right-2 top-1/2 -translate-y-1/2 p-0 h-7 w-7"
+              className="p-0 h-7 w-7 ml-4"
             >
-              <img src={CALENDER} className="h-5 w-5 text-[#09A0DC]" />
+              <img src={CALENDER} className="h-7 w-7 " />
+            </Button>
+            <Button variant="link" size="icon" className="ml-2">
+              <img src={RELOAD_ICON} className="h-6 w-6 text-[#09A0DC]" />
             </Button>
           </div>
-          <Button variant="link" size="icon" className="ml-2">
-            <img src={RELOAD_ICON} className="h-5 w-5 text-[#09A0DC]" />
-          </Button>
         </div>
         <div
           ref={tabsRef}
@@ -521,22 +570,22 @@ const Invoice = () => {
             value={activeTab}
             onValueChange={setActiveTab}
           >
-            <TabsList className="w-full h-12 bg-transparent p-0 flex border-b border-gray-200">
+            <TabsList className="w-full h-12 bg-transparent p-0 flex border-b border-[#00DBA4]">
               <TabsTrigger
                 value="due-invoice"
-                className="flex-1 text-[#eee] h-full data-[state=active]:border-b-4 border-b-2 data-[state=active]:border-[#09A0DC] data-[state=active]:font-bold  rounded-none data-[state=active]:bg-transparent  data-[state=active]:text-[#fff] bg-transparent"
+                className="flex-1 text-[#eee] border-[#00DBA4] h-full data-[state=active]:border-b-4 border-b-2 data-[state=active]:border-[#00DBA4] data-[state=active]:font-bold  rounded-none data-[state=active]:bg-transparent  data-[state=active]:text-[#fff] bg-transparent"
               >
                 Due Invoice
               </TabsTrigger>
               <TabsTrigger
                 value="pending-invoice"
-                className="flex-1 text-[#eee] h-full data-[state=active]:border-b-4 border-b-2 data-[state=active]:border-[#09A0DC] data-[state=active]:font-bold rounded-none data-[state=active]:bg-transparent  data-[state=active]:text-[#fff] bg-transparent"
+                className="flex-1 text-[#eee] border-[#00DBA4] h-full data-[state=active]:border-b-4 border-b-2 data-[state=active]:border-[#00DBA4] data-[state=active]:font-bold rounded-none data-[state=active]:bg-transparent  data-[state=active]:text-[#fff] bg-transparent"
               >
                 Pending Invoice
               </TabsTrigger>
               <TabsTrigger
                 value="history"
-                className="flex-1 text-[#eee] h-full data-[state=active]:border-b-4 border-b-2 data-[state=active]:border-[#09A0DC] data-[state=active]:font-bold rounded-none data-[state=active]:bg-transparent  data-[state=active]:text-[#fff] bg-transparent"
+                className="flex-1 text-[#eee] border-[#00DBA4] h-full data-[state=active]:border-b-4 border-b-2 data-[state=active]:border-[#00DBA4] data-[state=active]:font-bold rounded-none data-[state=active]:bg-transparent  data-[state=active]:text-[#fff] bg-transparent"
               >
                 All
               </TabsTrigger>
@@ -606,6 +655,18 @@ const Invoice = () => {
                         <div ref={loaderRef} className="h-10"></div>
                       )}
                     </div>
+                    <div className="flex p-3 fixed bottom-0 left-0 w-full items-center justify-center mt-4 space-x-6  bg-[#79D0B7]">
+                      <img
+                        src={BHARAT_CONNECT_1}
+                        alt="Bharat Connect"
+                        className="h-7 w-auto"
+                      />
+                      <img
+                        src={POWERDBY_NPST_BLACK}
+                        alt="NPST"
+                        className="h-7 w-auto"
+                      />
+                    </div>
                   </TabsContent>
                 )}
                 {activeTab === "pending-invoice" && (
@@ -646,6 +707,18 @@ const Invoice = () => {
                       {hasMorePending && !isLoading && !isLoadingMore && (
                         <div ref={loaderRef} className="h-10"></div>
                       )}
+                      <div className="flex p-3 fixed bottom-0 left-0 w-full items-center justify-center mt-4 space-x-6  bg-[#79D0B7]">
+                        <img
+                          src={BHARAT_CONNECT_1}
+                          alt="Bharat Connect"
+                          className="h-7 w-auto"
+                        />
+                        <img
+                          src={POWERDBY_NPST_BLACK}
+                          alt="NPST"
+                          className="h-7 w-auto"
+                        />
+                      </div>
                     </div>
                   </TabsContent>
                 )}
@@ -687,6 +760,18 @@ const Invoice = () => {
                       {hasMoreHistory && !isLoading && !isLoadingMore && (
                         <div ref={loaderRef} className="h-10"></div>
                       )}
+                      <div className="flex p-3 fixed bottom-0 left-0 w-full items-center justify-center mt-4 space-x-6  bg-[#79D0B7]">
+                        <img
+                          src={BHARAT_CONNECT_1}
+                          alt="Bharat Connect"
+                          className="h-7 w-auto"
+                        />
+                        <img
+                          src={POWERDBY_NPST_BLACK}
+                          alt="NPST"
+                          className="h-7 w-auto"
+                        />
+                      </div>
                     </div>
                   </TabsContent>
                 )}
@@ -695,7 +780,13 @@ const Invoice = () => {
           </Tabs>
         </div>
       </div>
-      <CalendarModal isOpenModel={isCalender} closeModal={closeCalender} />
+      {isShowCalander && (
+        <DateRangePicker
+          handleDateSelectionDone={handleDateSelectionDone}
+          handleCalanderClose={handleCalanderClick}
+          isModalOpen={isShowCalander}
+        />
+      )}{" "}
     </PageLayout>
   );
 };

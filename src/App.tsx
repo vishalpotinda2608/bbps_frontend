@@ -135,7 +135,7 @@ const App = () => {
       // For redirecting directly to dashboard
       // dispatch(setNewUser({ isNewUser: !userExistResponse.data.userExists }));
       // For redirecting to onboarding
-      dispatch(setNewUser({ isNewUser: !isNewUser }));
+      dispatch(setNewUser({ isNewUser: isNewUser }));
     };
     getToken();
   }, [location.isLocationSet]);

@@ -11,12 +11,24 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+
 import {
   ACCEPTED_ICON,
-  CIRCLE_CHECK,
   REJECT_ICON,
   RETURN_ICON,
   SECURE_PAYMENT,
+  BHARAT_CONNECT_1,
+  CALENDER,
+  CANCELLED_ICON,
+  CIRCLE_CHECK,
+  EMPTY_DATA,
+  PARTIALLY_PAYMENT,
+  POWERDBY_NPST_BLACK,
+  RELOAD_ICON,
+  SEARCH_ICON,
+  SENT_ICON,
+  WARNING_ICON,
+  INVOICE_BLUE,
 } from "@/constants/images";
 import { useLocation } from "react-router-dom";
 import invoiceService, { ConfirmInvoice } from "@/services/api/invoiceService";
@@ -119,11 +131,82 @@ const ProformaInvoiceDetails = () => {
   const handleCancel = () => {
     setIsSheetOpen(false);
   };
+  const handleIconColor = (status: string) => {
+    const colorIcons = {
+      CANCELLED: [CANCELLED_ICON, "#E21B1B"],
+      REJECTED: [CANCELLED_ICON, "#E21B1B"],
+      Closed: [CIRCLE_CHECK, "#02AE47"],
+      CREATED: [CIRCLE_CHECK, "#02AE47"],
+      "SENT TO BUYER": [SENT_ICON, "#568EFF"],
+      "UNDER REVIEW": [WARNING_ICON, "#F6DD00"],
+      Abandoned: [WARNING_ICON, "#F6DD00"],
+      Unpaid: [WARNING_ICON, "#F6DD00"],
+      ACCEPTED: [CIRCLE_CHECK, "#02AE47"],
+      APPROVED: [CIRCLE_CHECK, "#02AE47"],
+      "Partially Paid": [PARTIALLY_PAYMENT, "#949494"],
+    };
+    return {
+      icon: colorIcons[status] ? colorIcons[status][0] : [CIRCLE_CHECK],
+      color: colorIcons[status] ? colorIcons[status][1] : "#02AE47",
+    };
+  };
 
   return (
     <PageLayout onBack={() => navigate(-1)} isBottom={false} title="Invoice">
       {invoice && (
-        <div className="flex flex-col min-h-[calc(100vh-120px)] m-4 rounded-[10px] bg-[#fff]">
+        <div className="flex relative flex-col min-h-[calc(100vh-120px)] m-4 rounded-[10px] bg-[#fff]">
+          <div className="flex items-center gap-3 p-3 rounded-xl shadow-sm bg-white">
+            {/* Left column — icon */}
+            <div className="flex-shrink-0">
+              <img
+                src={INVOICE_BLUE}
+                alt="Bharat Connect"
+                className="h-20 w-20"
+              />
+            </div>
+
+            {/* Right column — details */}
+            <div className="flex flex-col">
+              {/* Invoice number */}
+              <div className="mb-2">
+                <p className="text-sm text-[#042A2F]">
+                  Proforma Invoice Number
+                </p>
+                <p className="font-semibold text-base">00124356</p>
+              </div>
+
+              {/* Status */}
+              <div className="mb-2">
+                <p className="text-sm text-[#042A2F]">Status</p>
+                <div className="flex items-center gap-1">
+                  <img
+                    className="h-4 w-4"
+                    src={handleIconColor(get(invoice, [
+                      "proformaInvoice",
+                      "statusTransition",
+                      "newStatus",
+                    ])).icon}
+                    alt="status"
+                  />
+                  <span
+                    className="font-medium"
+                    style={{ color: handleIconColor(get(invoice, [
+                      "proformaInvoice",
+                      "statusTransition",
+                      "newStatus",
+                    ])).color }}
+                  >
+                    {get(invoice, [
+                      "proformaInvoice",
+                      "statusTransition",
+                      "newStatus",
+                    ])}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <Accordion type="multiple" defaultValue={["invoice-information"]}>
             <AccordionItem
               value="invoice-information"
@@ -135,8 +218,8 @@ const ProformaInvoiceDetails = () => {
                 </span>
               </AccordionTrigger>
               <AccordionContent className="px-4 pb-4">
-                <div className="grid grid-cols-3 gap-y-4">
-                  <div>
+                <div className="grid grid-cols-2 gap-y-4">
+                  {/* <div>
                     <p className="text-gray-500 text-sm">Invoice Number</p>
                     <p className="font-medium">
                       {get(invoice, [
@@ -144,7 +227,7 @@ const ProformaInvoiceDetails = () => {
                         "supplierInvoiceNumber",
                       ])}
                     </p>
-                  </div>
+                  </div> */}
                   <div>
                     <p className="text-gray-500 text-sm">Version</p>
                     <p className="font-medium">
@@ -155,7 +238,7 @@ const ProformaInvoiceDetails = () => {
                       ])}
                     </p>
                   </div>
-                  <div>
+                  {/* <div>
                     <p className="text-gray-500 text-sm">Invoice Status</p>
                     <div className="flex items-center">
                       <div className="w-3 h-3 rounded-full bg-blue-500 mr-1"></div>
@@ -167,7 +250,7 @@ const ProformaInvoiceDetails = () => {
                         ])}
                       </span>
                     </div>
-                  </div>
+                  </div> */}
                   <div>
                     <p className="text-gray-500 text-sm">Creation Date</p>
                     <p className="font-medium">
@@ -1553,7 +1636,44 @@ const ProformaInvoiceDetails = () => {
               </AccordionContent>
             </AccordionItem>
 
-            <AccordionItem
+                <div className=" absolute bottom-[-2] w-full left-0 rounded-[12px] p-4  bg-[#515151] grid grid-row-3 gap-y-4">
+                  <div className="flex justify-between">
+                    <p className="text-[#FFFFFF] text-sm">
+                      Total Invoice Amount Paid
+                    </p>
+                    <p className="font-medium text-[#2CD1D5]">
+                      ₹{" "}
+                      {get(
+                        invoice,
+                        [
+                          "proformaInvoice",
+                          "valueDetails",
+                          "totalInvoiceValue",
+                        ],
+                        get(invoice, ["totalInvoiceValue"], "0")
+                      )}
+                    </p>
+                  </div>
+                  <div className="flex justify-between">
+                    <p className="text-[#FFFFFF] text-sm">
+                      Total Invoice Amount Due
+                    </p>
+                    <p className="font-medium text-[#2CD1D5]">
+                      ₹{" "}
+                      {get(
+                        invoice,
+                        [
+                          "proformaInvoice",
+                          "invoicePaymentInfo",
+                          "totalDueAmount",
+                        ],
+                        get(invoice, ["totalDueAmount"], "0")
+                      )}
+                    </p>
+                  </div>
+                </div>
+
+            {/* <AccordionItem
               value="payment-details"
               className="border-b border-gray-200"
             >
@@ -1600,7 +1720,7 @@ const ProformaInvoiceDetails = () => {
                   </div>
                 </div>
               </AccordionContent>
-            </AccordionItem>
+            </AccordionItem> */}
           </Accordion>
 
           {/* Action Buttons */}
