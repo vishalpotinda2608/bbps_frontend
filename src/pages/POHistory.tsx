@@ -15,7 +15,7 @@ import {
 import { useNavigate } from "react-router-dom";
 import CalendarModal from "@/components/ui/CalenderModel";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { CALENDER, EDIT, RELOAD_ICON, SEARCH_ICON } from "@/constants/images";
+import { CIRCLE_CHECK, PLUS_ICON } from "@/constants/images";
 import { purchaseOrderService } from "@/services";
 import ListSupplierSkeleton from "@/components/ui/skeleton/ListSupplierSkeleton";
 import Empty from "@/components/ui/empty";
@@ -24,6 +24,7 @@ import {
   resetPurchaseOrder,
   updateIsEdit,
 } from "@/store/slices/purchaseOrderSlice";
+import BBPSNPSTFooter from "@/utils/BBPSNPSTFooter";
 
 const POHistory = () => {
   const navigate = useNavigate();
@@ -158,13 +159,12 @@ const POHistory = () => {
     setIsSkeleton(false);
   };
 
-  const getStatusIcon = (status) => {
+  const getStatusIcon = (status): any => {
     switch (status) {
       case "ACTIVE":
       case "UPDATED":
       case "PO Accepted":
       case "SUPPLIER_ACCEPTED":
-  
         return { color: "#02AE47", Icon: CircleCheck }; // green check
 
       case "CREATION_IN_PROGRESS":
@@ -191,7 +191,7 @@ const POHistory = () => {
   return (
     <PageLayout
       isBottom={false}
-      title="Purchase Order"
+      title="Purchase Order History"
       onBack={() => backHandler()}
     >
       <div className="flex flex-col p-4 pt-2 ">
@@ -223,23 +223,23 @@ const POHistory = () => {
             onValueChange={setActiveTab}
             className="w-full"
           >
-            <TabsList className="w-full grid grid-cols-2 h-10 mb-4 p-0 bg-transparent">
+            <TabsList className="w-full grid grid-cols-2 h-10 mb-4 p-0 bg-transparent border-[#00DBA4]">
               <TabsTrigger
                 value="active"
-                className="text-[#fff] data-[state=active]:border-b-4 border-b-2 data-[state=active]:border-[#09A0DC] data-[state=active]:text-[#fff] data-[state=active]:font-bold data-[state=active]:bg-transparent data-[state=active]:shadow-none rounded-none"
+                className="text-[#fff] border-[#00DBA4] data-[state=active]:border-b-4 border-b-2 data-[state=active]:border-[#00DBA4] data-[state=active]:text-[#fff] data-[state=active]:font-bold data-[state=active]:bg-transparent data-[state=active]:shadow-none rounded-none"
               >
                 Active
               </TabsTrigger>
               <TabsTrigger
                 value="completed"
-                className="text-[#fff] data-[state=active]:border-b-4 border-b-2 data-[state=active]:border-[#09A0DC] data-[state=active]:text-[#fff] data-[state=active]:font-bold data-[state=active]:bg-transparent data-[state=active]:shadow-none rounded-none"
+                className="text-[#fff] border-[#00DBA4] data-[state=active]:border-b-4 border-b-2 data-[state=active]:border-[#00DBA4] data-[state=active]:text-[#fff] data-[state=active]:font-bold data-[state=active]:bg-transparent data-[state=active]:shadow-none rounded-none"
               >
                 All
               </TabsTrigger>
             </TabsList>
 
             <TabsContent value="active" className="mt-0 animate-slide-in-right">
-              <div className="relative flex justify-between mb-4 gap- 2">
+              {/* <div className="relative flex justify-between mb-4 gap- 2">
                 <div
                   className="relative flex-1 "
                   style={{
@@ -265,57 +265,75 @@ const POHistory = () => {
                     <img src={RELOAD_ICON} className="h-5 w-5 text-[#09A0DC]" />
                   </Button>
                 </div>
-              </div>
+              </div> */}
 
               {!isSkeleton ? (
                 <div className="space-y-4">
                   {purchaseActiveOrders.length > 0 ? (
-                    purchaseActiveOrders.map((po) => (
-                      <div
-                        key={po.buyerPONumber}
-                        onClick={() => handleEditPO(po.buyerPONumber)}
-                        className={`rounded-[15px] p-4 shadow cursor-pointer bg-[#fff]  relative`}
-                      >
-                        <div>
-                          <div className="cursor-pointer flex justify-between">
-                            <div className="flex justify-between">
-                              <div className="font-medium">
-                                {po.buyerPONumber}
+                    purchaseActiveOrders.map((po) => {
+                      const { color, Icon } = getStatusIcon(po.status || "");
+
+                      return (
+                        <div
+                          key={po.buyerPONumber}
+                          onClick={() => handleEditPO(po.buyerPONumber)}
+                          className={`rounded-[15px] p-4 shadow cursor-pointer bg-[#fff]  relative`}
+                        >
+                          <div className="flex justify-between items-center mb-2">
+                            <div>
+                              <p className="text-md text-[#042A2F]">
+                                PO Number
+                              </p>
+                              <p className="font-weight-600">00124356</p>
+                            </div>
+                            <div className="text-right">
+                              <p className="text-md text-[#042A2F]">Status</p>
+                              <div className="flex items-center">
+                                <Icon
+                                  fill={color}
+                                  className="w-5 h-5 mr-1 text-white"
+                                />
+                                <span
+                                  style={{
+                                    color: getStatusIcon(po.status).color,
+                                  }}
+                                >
+                                  {po.status}
+                                </span>
                               </div>
                             </div>
+                          </div>
+                          <hr></hr>
 
-                            <div className="flex justify-between ">
-                              <p className="font-sm mr-1">{po.orderDate}</p>
-                              {/* <img
-                              src={EDIT}
-                              className=" ml-1 h-5 w-5 text-[#09A0DC]"
-                            /> */}
+                          <div className="flex justify-between items-start mt-2">
+                            <div className="flex-1">
+                              <div className="text-sm text-gray-600">
+                                Total PO Value
+                              </div>
+                              <div className="font-medium mt-1">
+                                ₹ {po.totalPOValue || 0}
+                              </div>
+                            </div>
+                            <div className="flex-1">
+                              <div className="text-sm text-gray-600">
+                                Creation Date
+                              </div>
+                              <div className="font-medium mt-1">
+                                {"2025-10-15"}
+                              </div>
+                            </div>
+                          </div>
+                          <div className="flex justify-around items-center mt-4 mb-2 w-[50%]">
+                            <div className="font-medium text-[#175A60]">
+                              Edit
+                            </div>
+                            <div className="font-medium text-[#175A60]">
+                              Cancel
                             </div>
                           </div>
                         </div>
-                        <div className="flex justify-between items-start mt-2">
-                          <div>
-                            <div className="text-sm text-gray-600">
-                              Total PO Value
-                            </div>
-                            <div className="font-medium mt-1">
-                              ₹ {po.totalPOValue || 0}
-                            </div>
-                          </div>
-                          <div className="">
-                            <div className="text-sm text-gray-600">Status</div>
-
-                            <div className=" flex items-center font-medium mt-1 ">
-                              <CircleCheck
-                                fill="#02AE47"
-                                className="text-[#fff] w-5 h-5"
-                              />
-                              <p className="ml-1 text-[#02AE47]">{po.status}</p>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    ))
+                      );
+                    })
                   ) : (
                     <Empty />
                   )}
@@ -329,7 +347,7 @@ const POHistory = () => {
               value="completed"
               className="mt-0 animate-slide-in-right"
             >
-              <div className="relative flex justify-between mb-4 gap- 2">
+              {/* <div className="relative flex justify-between mb-4 gap- 2">
                 <div
                   className="relative flex-1 "
                   style={{
@@ -355,7 +373,7 @@ const POHistory = () => {
                     <img src={RELOAD_ICON} className="h-5 w-5 text-[#09A0DC]" />
                   </Button>
                 </div>
-              </div>
+              </div> */}
 
               {!isSkeleton ? (
                 <div className="space-y-4">
@@ -368,25 +386,34 @@ const POHistory = () => {
                           onClick={() => handleEditPO(po.buyerPONumber)}
                           className={`rounded-[15px] p-4 shadow cursor-pointer bg-[#fff] relative`}
                         >
-                          <div>
-                            <div className="cursor-pointer flex justify-between">
-                              <div className="flex justify-between">
-                                <div className="font-medium">
-                                  {po.buyerPONumber}
-                                </div>
-                              </div>
-
-                              <div className="flex justify-between ">
-                                <p className="font-sm mr-1">{po.orderDate}</p>
-                                {/* <img
-                              src={EDIT}
-                              className=" ml-1 h-5 w-5 text-[#09A0DC]"
-                            /> */}
+                          <div className="flex justify-between items-center mb-2">
+                            <div>
+                              <p className="text-md text-[#042A2F]">
+                                PO Number
+                              </p>
+                              <p className="font-weight-600">00124356</p>
+                            </div>
+                            <div className="text-right">
+                              <p className="text-md text-[#042A2F]">Status</p>
+                              <div className="flex items-center">
+                                <Icon
+                                  fill={color}
+                                  className="w-5 h-5 mr-1 text-white"
+                                />
+                                <span
+                                  style={{
+                                    color: getStatusIcon(po.status).color,
+                                  }}
+                                >
+                                  {po.status}
+                                </span>
                               </div>
                             </div>
                           </div>
+                          <hr></hr>
+
                           <div className="flex justify-between items-start mt-2">
-                            <div>
+                            <div className="flex-1">
                               <div className="text-sm text-gray-600">
                                 Total PO Value
                               </div>
@@ -394,19 +421,22 @@ const POHistory = () => {
                                 ₹ {po.totalPOValue || 0}
                               </div>
                             </div>
-                            <div>
+                            <div className="flex-1">
                               <div className="text-sm text-gray-600">
-                                Status
+                                Creation Date
                               </div>
-                              <div className="flex items-center font-medium mt-1">
-                                <Icon
-                                  fill={color}
-                                  className="w-5 h-5 text-white"
-                                />
-                                <p className="ml-1 text-sm" style={{ color }}>
-                                  {po.status}
-                                </p>
+                              <div className="font-medium mt-1">
+                                {"2025-10-15"}
                               </div>
+                            </div>
+                          </div>
+
+                          <div className="flex justify-around items-center mt-4 mb-2 w-[50%]">
+                            <div className="font-medium text-[#175A60]">
+                              Edit
+                            </div>
+                            <div className="font-medium text-[#175A60]">
+                              Cancel
                             </div>
                           </div>
                         </div>
@@ -426,11 +456,12 @@ const POHistory = () => {
       <CalendarModal isOpenModel={isCalender} closeModal={closeCalender} />
       <Button
         onClick={handleCreatePO}
-        className="fixed bottom-6 right-6 bg-[#0E7077] hover:bg-[#0E7077] text-white w-14 h-14 rounded-full flex items-center justify-center shadow-lg"
+        className="fixed bottom-15 right-6 bg-[#0E7077] hover:bg-[#0E7077] text-white w-14 h-14 rounded-full flex items-center justify-center shadow-lg"
         aria-label="Search Suppliers"
       >
-        <Plus size={20} />
+        <img src={PLUS_ICON} className="h-7 w-7 " />
       </Button>
+      <BBPSNPSTFooter />
     </PageLayout>
   );
 };

@@ -66,7 +66,8 @@ import ONBOARDING_BANK from '../assets/onboarding_account.svg'
 import ONBOARDING_OTHER from '../assets/onboarding_other.svg'
 import ONBOARDING_DOCUMENT from '../assets/onboarding_docuement.svg'
 import ONBOARDING_REVIEW from '../assets/review.svg'
-
+import PLUS_ICON from '../assets/plus_icon.svg'
+import PO_DETAILS_BAG from '../assets/po_details_bag.svg'
 export {
 BHARAT_CONNECT,
 BHARAT_CONNECT_1,
@@ -134,5 +135,7 @@ ONBOARDING_ADDRESS,
 ONBOARDING_BANK,
 ONBOARDING_OTHER,
 ONBOARDING_DOCUMENT,
-ONBOARDING_REVIEW
+ONBOARDING_REVIEW,
+PLUS_ICON,
+PO_DETAILS_BAG
 }

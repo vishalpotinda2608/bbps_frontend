@@ -25,6 +25,7 @@ import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { setInvoiceParams } from "@/store/slices/invoiceSlice";
 import CalendarModal from "@/components/ui/CalenderModel";
 import DateRangePicker from "@/components/ui/DateRangePicker";
+import BBPSNPSTFooter from "@/utils/BBPSNPSTFooter";
 
 interface InvoiceCardProps {
   id: string;
@@ -760,18 +761,7 @@ const Invoice = () => {
                       {hasMoreHistory && !isLoading && !isLoadingMore && (
                         <div ref={loaderRef} className="h-10"></div>
                       )}
-                      <div className="flex p-3 fixed bottom-0 left-0 w-full items-center justify-center mt-4 space-x-6  bg-[#79D0B7]">
-                        <img
-                          src={BHARAT_CONNECT_1}
-                          alt="Bharat Connect"
-                          className="h-7 w-auto"
-                        />
-                        <img
-                          src={POWERDBY_NPST_BLACK}
-                          alt="NPST"
-                          className="h-7 w-auto"
-                        />
-                      </div>
+                     <BBPSNPSTFooter />
                     </div>
                   </TabsContent>
                 )}

@@ -152,7 +152,7 @@ const ProformaInvoiceDetails = () => {
   };
 
   return (
-    <PageLayout onBack={() => navigate(-1)} isBottom={false} title="Invoice">
+    <PageLayout onBack={() => navigate(-1)} isBottom={false} title="Profoma Invoice">
       {invoice && (
         <div className="flex relative flex-col min-h-[calc(100vh-120px)] m-4 rounded-[10px] bg-[#fff]">
           <div className="flex items-center gap-3 p-3 rounded-xl shadow-sm bg-white">
