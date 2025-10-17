@@ -670,69 +670,80 @@ const SwipeableTabs = ({
   }
 
   return (
-    <div
-      className="flex-1 overflow-y-auto relative touch-pan-y scroll-payment"
-      style={{
-        overflowY: "auto",
-      }}
-      onTouchStart={handleTouchStart}
-      onTouchMove={handleTouchMove}
-      onTouchEnd={handleEnd}
-    >
+    // <div className="flex-1 overflow-y-auto relative touch-pan-y scroll-payment mt-10 mb-4">
+    <div className="flex-1 relative touch-pan-y h-full mt-10 scroll-payment mb-4">
       <div
-        className="flex h-full transition-transform duration-300 ease-out scroll-payment"
+        className="absolute inset-0 flex transition-transform duration-300 ease-out"
         style={{
           transform: `translateX(-${
-            (activeTab == "Payment History" ? 0 : 1) * 100
+            activeTab == "Payment History" ? 0 : 1 * 100
           }%)`,
-          overflowY: "auto",
         }}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleEnd}
       >
-        <div
-          className="w-full flex-shrink-0 overflow-y-auto px-4 pt-4 pb-24 scroll-payment"
-          style={{ overflowY: "auto" }}
-        >
-          {isPending ? (
-            <InvoiceCardSkeleton />
-          ) : (
-            cards[0]?.cards?.map((card, index) => (
-              <div
-                key={index}
-                ref={
-                  index == cards[0].cards.length - 1
-                    ? dueInvoiceLastElementRef
-                    : null
-                }
-                style={{ overflowY: "auto" }}
-              >
-                {card}
-              </div>
-            ))
-          )}
-        </div>
+        {/* <div
+          className="flex h-full transition-transform duration-300 ease-out scroll-payment"
+          style={{
+            transform: `translateX(-${
+              (activeTab == "Payment History" ? 0 : 1) * 100
+            }%)`,
+            overflowY: "auto",
+          }}
+        > */}
+          {/* <div
+            className="w-full flex-shrink-0 overflow-y-auto px-4 pt-4 pb-24 scroll-payment"
+            style={{ overflowY: "auto" }}
+          > */}
+          <div className="w-full flex-shrink-0 overflow-y-auto px-4 pt-4 pb-24">
+            {/* <div className="min-h-full"> */}
+            {isPending ? (
+              <InvoiceCardSkeleton />
+            ) : (
+              cards[0]?.cards?.map((card, index) => (
+                <div
+                  key={index}
+                  ref={
+                    index == cards[0].cards.length - 1
+                      ? dueInvoiceLastElementRef
+                      : null
+                  }
+                  // style={{ overflowY: "auto" }}
+                >
+                  {card}
+                </div>
+              ))
+            )}
+            {/* </div> */}
+          </div>
 
-        <div
-          className="w-full flex-shrink-0 overflow-y-auto px-4 pt-4 pb-24 scroll-payment"
-          style={{ overflowY: "auto" }}
-        >
-          {isPending ? (
-            <InvoiceHistoryCardSkeleton />
-          ) : (
-            cards[1]?.cards?.map((card, index) => (
-              <div
-                key={index}
-                ref={
-                  index == cards[1].cards.length - 1
-                    ? invoiceHistoryLastElementRef
-                    : null
-                }
-                style={{ overflowY: "auto" }}
-              >
-                {card}
-              </div>
-            ))
-          )}
-        </div>
+          {/* <div
+            className="w-full flex-shrink-0 overflow-y-auto px-4 pt-4 pb-24 scroll-payment"
+            style={{ overflowY: "auto" }}
+          > */}
+          <div className="w-full flex-shrink-0 overflow-y-auto px-4 pt-4 pb-24">
+            {/* <div className="min-h-full"> */}
+            {isPending ? (
+              <InvoiceHistoryCardSkeleton />
+            ) : (
+              cards[1]?.cards?.map((card, index) => (
+                <div
+                  key={index}
+                  ref={
+                    index == cards[1].cards.length - 1
+                      ? invoiceHistoryLastElementRef
+                      : null
+                  }
+                  // style={{ overflowY: "auto" }}
+                >
+                  {card}
+                </div>
+              ))
+            )}
+            {/* </div> */}
+          </div>
+        {/* </div> */}
       </div>
     </div>
   );

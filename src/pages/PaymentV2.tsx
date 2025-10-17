@@ -644,7 +644,8 @@ const Payment = () => {
   return (
     // <div className="h-screen">
     // <div className="h-screen bg-[#13666B] flex flex-col overflow-hidden select-none">
-    <div className="h-screen bg-[#13666B] flex flex-col mt-14">
+    // <div className="">
+    <div className="h-screen bg-[#13666B] flex flex-col mt-14 fixed top-0 left-0 right-0">
       <PageLayout
         title="Payment"
         isBottom={false}
@@ -659,24 +660,25 @@ const Payment = () => {
             style={{ maxHeight: "fit-content" }}
           >
             {/* Non-scrollable area */}
-            <div className="flex-none fixed">
-              <SearchBox
-                ref={inputRef}
-                onCalanderClick={handleCalanderClick}
-                onReload={onReload}
-              />
-              {/* </div> */}
-              {isShowCalander ? (
-                <DateRangePicker
-                  // setSelectedDateRange={handleSelectDateRange}
-                  handleDateSelectionDone={handleDateSelectionDone}
-                  handleCalanderClose={handleCalanderClick}
-                  isModalOpen={isShowCalander}
+            <div className="h-auto">
+              <div className="flex-none fixed">
+                <SearchBox
+                  ref={inputRef}
+                  onCalanderClick={handleCalanderClick}
+                  onReload={onReload}
                 />
-              ) : null}
-              {/* <div className=" min-h-[calc(100vh-120px)] pt-2 z-[5] bg-[#13666B] "> */}
-              {/* Tabs */}
-              {/* <div
+                {/* </div> */}
+                {isShowCalander ? (
+                  <DateRangePicker
+                    // setSelectedDateRange={handleSelectDateRange}
+                    handleDateSelectionDone={handleDateSelectionDone}
+                    handleCalanderClose={handleCalanderClick}
+                    isModalOpen={isShowCalander}
+                  />
+                ) : null}
+                {/* <div className=" min-h-[calc(100vh-120px)] pt-2 z-[5] bg-[#13666B] "> */}
+                {/* Tabs */}
+                {/* <div
           ref={tabsRef}
           onTouchStart={onTouchStart}
           onTouchMove={onTouchMove}
@@ -687,7 +689,7 @@ const Payment = () => {
           // onWheel={onWheel}
           className="select-none"
         > */}
-              {/* <Tabs
+                {/* <Tabs
           defaultValue="Payment History"
           className="w-full"
           value={activeTab}
@@ -706,31 +708,32 @@ const Payment = () => {
             >
               HISTORY
             </TabsTrigger> */}
-              {/* <TabsTrigger
+                {/* <TabsTrigger
                 value="Transaction History"
                 className="flex-1 h-full data-[state=active]:border-b-4 border-b-2 data-[state=active]:border-[#09A0DC] data-[state=active]:font-semibold rounded-none data-[state=active]:bg-transparent bg-transparent"
               >
                 All
               </TabsTrigger> */}
-              {/* </TabsList> */}
+                {/* </TabsList> */}
 
-              {/* <TabsContent
+                {/* <TabsContent
             value="Payment History"
             className="transition-opacity duration-300 ease-in-out px-4 pt-[6rem]"
           > */}
 
-              {/* <div className="w-full h-12 p-0 flex border-b border-gray-200 fixed ml-0 mr-0 px-4 "> */}
-              <div className="relative">
-                <div className="flex px-4 pt-2 bg-[#13666B]">
-                  {TABS_NAME.map((tabName) => (
-                    <PaymentTabs
-                      currActiveTab={activeTab}
-                      tabName={tabName}
-                      onClick={onClick}
-                    />
-                  ))}
+                {/* <div className="w-full h-12 p-0 flex border-b border-gray-200 fixed ml-0 mr-0 px-4 "> */}
+                <div className="">
+                  <div className="flex px-4 pt-2 bg-[#13666B]">
+                    {TABS_NAME.map((tabName) => (
+                      <PaymentTabs
+                        currActiveTab={activeTab}
+                        tabName={tabName}
+                        onClick={onClick}
+                      />
+                    ))}
+                  </div>
+                  <div className="absolute bottom-0 left-0 right-0 h-px bg-[#00DBA4] bg-opacity-30 mx-4"></div>
                 </div>
-                <div className="absolute bottom-0 left-0 right-0 h-px bg-[#00DBA4] bg-opacity-30 mx-4"></div>
               </div>
             </div>
           </div>
@@ -800,8 +803,9 @@ const Payment = () => {
           </TabsContent>
         </Tabs> */}
         {/* </div> */}
-        <div className="absolute bottom-0 left-0 right-0 bg-teal-700 py-4 flex items-center justify-center gap-2">
-        {/* <div className="bg-teal-700 py-4 flex items-center justify-center gap-2"> */}
+        {/* <div className="absolute bottom-0 left-0 right-0 bg-teal-700 py-4 flex items-center justify-center gap-2"> */}
+        <div className="fixed bottom-0 left-0 right-0 bg-teal-700 py-4 flex items-center justify-center gap-2 z-50 pb-5">
+          {/* <div className="bg-teal-700 py-4 flex items-center justify-center gap-2"> */}
           <div className="flex items-center gap-1">
             <div className="text-orange-500 font-bold text-sm">Bharat</div>
             <div className="text-orange-500 font-bold text-sm">Connect</div>
@@ -810,7 +814,6 @@ const Payment = () => {
           <div className="text-white font-bold text-lg">NPST</div>
         </div>
       </PageLayout>
-
       {/* <div className="absolute bottom-0 left-0 right-0 bg-teal-700 py-4 flex items-center justify-center gap-2"> */}
       {/* <div className="bg-teal-700 py-4 flex items-center justify-center gap-2"> */}
       {/* <div className="flex items-center gap-1">

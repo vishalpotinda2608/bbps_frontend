@@ -94,7 +94,7 @@ const SearchBox = forwardRef<HTMLInputElement, SearchBoxProps>(
     //   </div>
     // );
     return (
-      <div className="px-4 pt-2 bg-[#13666B]">
+      <div className="px-2 pt-2 bg-[#13666B]">
         <div className="flex items-center gap-2">
           <div className="flex-1 bg-[#fff] rounded-lg px-4 py-3 flex items-center active:bg-gray-50 transition-colors">
             <input
