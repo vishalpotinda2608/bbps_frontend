@@ -91,7 +91,7 @@ const GetStarted = () => {
             <div className="flex items-center justify-between mb-2">
               <span className="text-[#22C55E] font-semibold"># {index + 1}/{total}</span>
               {!isLast && (
-                <button className="text-[#0EA5E9]" onClick={handleSkip}>Skip</button>
+                <button className="text-[#175A60]" onClick={handleSkip}>Skip</button>
               )}
             </div>
 
@@ -116,7 +116,7 @@ const GetStarted = () => {
                 <span
                   key={i}
                   className={`h-2 w-2 rounded-full transition-colors ${
-                    i === index ? 'bg-[#0EA5E9]' : 'bg-[#D1FAE5]'
+                    i === index ? 'bg-[#175A60]' : 'bg-[#D1FAE5]'
                   }`}
                   onClick={() => setIndex(i)}
                   role="button"
