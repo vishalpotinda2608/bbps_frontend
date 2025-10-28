@@ -25,6 +25,7 @@ import { onBoardingService } from "@/services";
 import { setBuyerDetails } from "@/store/slices/dashboardSlice";
 import { debounce } from "lodash";
 import { Link } from "react-router-dom";
+import { format } from "date-fns";
 const cardData = [
   {
     title: "Proforma Invoice",
@@ -122,7 +123,7 @@ const Dashboard = () => {
   const getPaymentDetails = async () => {
     try {
       setIsPaymentSkeleton(true);
-      const response:any = await dashboardService.getPaymentDetails("buyer1");
+      const response: any = await dashboardService.getPaymentDetails("buyer1");
       const latestTransactions = response.data.latestTransactions || [];
       const dueInvoices = response.data.duePayment
         ? [response.data.duePayment]
@@ -465,7 +466,7 @@ const Dashboard = () => {
                     style={{ minWidth: "75px" }}
                   >
                     <div
-                    onClick={card.onClick}
+                      onClick={card.onClick}
                       className={`flex justify-center items-center p-3 h-[70px] w-[70px] rounded-full ${card.bgColor} ${card.borderColor} border-2`}
                     >
                       <img
@@ -532,31 +533,55 @@ const Dashboard = () => {
                       className="flex-none w-full carousel-item snap-start"
                     >
                       {!isPaymentSkeleton ? (
-                        <Card className="p-6 rounded-[12px] shadow-sm w-full bg-[#fff]">
-                          <div className="flex justify-between mb-1">
-                            <p className="text-sm text-gray-500">Date</p>
-                            <p className="text-sm text-gray-500">Amount Due</p>
+                        <Card className="p-6 rounded-[12px] shadow-sm w-full bg-[#fff] pb-4">
+                          <div className="flex items-center justify-between mb-4">
+                            <div className="flex items-center gap-3">
+                              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#3EB290] text-white font-semibold">
+                                {"Vishal Potinda"
+                                  .split(" ")
+                                  .map((n) => n[0])
+                                  .slice(0, 2)
+                                  .join("")
+                                  .toUpperCase()}
+                              </div>
+                              <div>
+                                <p className="text-base font-medium text-gray-900">
+                                  {"Vishal Potinda"}
+                                </p>
+                                <p className="text-sm text-gray-500">
+                                  Invoice No. {"0480834"}
+                                </p>
+                              </div>
+                            </div>
+                            <div className="text-right">
+                              <p className="text-xs text-gray-500">
+                                {format(
+                                  new Date("2025-04-05T15:45:00"),
+                                  "hh:mm a,"
+                                )}
+                              </p>
+                              <p className="text-xs text-gray-500">
+                                {format(
+                                  new Date("2025-04-05T15:45:00"),
+                                  "dd MMM yyyy"
+                                )}
+                              </p>
+                            </div>
                           </div>
-                          <div className="flex justify-between mb-3">
-                            <p className="text-sm font-medium">
-                              {(duePayment as any).dueDate}
-                            </p>
-                            <p className="text-sm font-medium text-[#E8D100]">
-                              ₹ {(duePayment as any).amountDue} /-
-                            </p>
-                          </div>
-                          <div className="flex justify-between mb-1">
+                          <hr />
+
+                          <div className="flex justify-between mt-3">
                             <div>
                               <p className="text-sm text-gray-500">
-                                Invoice Number
+                                Amount Due
                               </p>
-                              <p className="text-sm font-medium">
-                                {(duePayment as any).invoiceNumber}
+                              <p className="text-sm font-medium text-[#FFBB00]">
+                                ₹ 50000.00 /-
                               </p>
                             </div>
                             <div>
                               <Button
-                                className="rounded-[12px] bg-[#0E7077] px-6 pt-1 pb-1"
+                                className="rounded-[12px] bg-[#0E7077] px-7 pt-1 pb-1"
                                 onClick={() =>
                                   navigate(
                                     `/payment/due-invoice/${
@@ -644,7 +669,7 @@ const Dashboard = () => {
                     >
                       {!isPaymentSkeleton ? (
                         <Card
-                          className="p-6 rounded-[12px] shadow-sm w-full"
+                          className="p-6 rounded-[12px] shadow-sm w-full pb-2"
                           onClick={() => {
                             navigate(
                               `/payment/history/${
@@ -653,42 +678,33 @@ const Dashboard = () => {
                             );
                           }}
                         >
-                          <div className="flex justify-between mb-1">
-                            <div>
-                              <p className="text-sm text-gray-500">
-                                Supplier Name:
-                              </p>
-                              <p className="text-sm font-medium">
-                                {(transaction as any).supplierName}
-                              </p>
+
+                          <div className="flex items-center justify-between mb-4">
+                            <div className="flex items-center gap-3">
+                              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#FF8A71] text-white font-semibold">
+                                {"Vishal Potinda"
+                                  .split(" ")
+                                  .map((n) => n[0])
+                                  .slice(0, 2)
+                                  .join("")
+                                  .toUpperCase()}
+                              </div>
+                              <div>
+                                <p className="text-base font-medium text-gray-900">
+                                  {"Vishal Potinda"}
+                                </p>
+                                <p className="text-sm text-gray-500">
+                                  04/05/2025, 03:45 pm
+                                </p>
+                              </div>
                             </div>
-                            <p className="text-green-500 font-medium">
-                              ₹ {(transaction as any).amountPaid} /-
-                            </p>
-                          </div>
-                          <div className="flex w-full justify-between">
-                            <div className="mb-1">
-                              <p className="text-sm text-gray-500">
-                                Invoice Number:
+                            <div className="text-right">
+                               <p className="text-sm font-medium text-[#2AB500]">
+                                ₹ 50000.00 /-
                               </p>
-                              <p className="text-sm font-medium">
-                                {(transaction as any).invoiceNumber}
-                              </p>
-                            </div>
-                            <div className="mb-2">
-                              <p className="text-sm text-gray-500">Date:</p>
-                              <p className="text-sm font-medium">
-                                {(transaction as any).paymentDate}
-                              </p>
-                            </div>
-                          </div>
-                          <div className="flex w-full justify-between">
-                            <div className="mb-1">
-                              <p className="text-sm text-gray-500">
-                                Transaction ID:
-                              </p>
-                              <p className="text-sm">
-                                {(transaction as any).transactionId}
+                              
+                               <p className="text-sm font-medium mt-1">
+                                <span className="bg-[#2AB500] p-[2px] pl-2 pr-2 pb-1 rounded-[5px] text-[#fff]">Success</span>
                               </p>
                             </div>
                           </div>

@@ -7,6 +7,7 @@ import ValidationErrorModal from "@/error/ValidationError";
 import { updateErrorDetails } from "@/store/slices/errorSlice";
 import CircularIndeterminate from "./LoadingSpinner";
 import LoadingSpinner from "./LoadingSpinner";
+import Loader from "./ui/Loader/Loader";
 // import * as React from 'react';
 // import CircularProgress from "@mui/material/CircularProgress";
 // import Box from "@mui/material/Box";
@@ -58,7 +59,7 @@ const PageLayout: React.FC<PageLayoutProps> = ({
   return (
     <div className="min-h-[calc(100vh-56px)] bg-white flex flex-col pb-20">
       {/* <CircularIndeterminate />  */}
-      {loadingDetails.isLoading && <LoadingSpinner />}
+      {loadingDetails.isLoading && <Loader />}
       <ValidationErrorModal
         // title="Error"
         title={errorDetails.title}

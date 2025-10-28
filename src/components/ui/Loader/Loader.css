@@ -1,0 +1,27 @@
+.loader-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.5); /* transparent layer */
+  backdrop-filter: blur(8px); /* glass blur */
+  z-index: 9999;
+}
+
+.loader-icon {
+  width: 80px;
+  height: 80px;
+  animation: rotate 3s linear infinite;
+  filter: drop-shadow(0 0 10px #00e0ff); /* glowing effect */
+}
+
+/* Smooth rotation */
+@keyframes rotate {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
