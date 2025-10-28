@@ -228,6 +228,9 @@
   .bg-white {
     background-color: transparent !important;
   }
+  .scroll-payment{
+    overflow: auto !important;
+  }
 }
  
  

@@ -44,12 +44,12 @@ import DateRangePicker from "@/components/ui/DateRangePicker";
 // let initialDueInvoiceCardDetails;
 // let initialHistoryCard;
 
-const TABS_NAME = ["Due Invoice", "History"];
+const TABS_NAME = ["Payment History", "Transaction History"];
 
 const Payment = () => {
   const navigate = useNavigate();
   const inputRef = useRef<HTMLInputElement>(null);
-  const [activeTab, setActiveTab] = useState("Due Invoice");
+  const [activeTab, setActiveTab] = useState("Payment History");
   // const [invoice, setInvoice] = useState([])
   const { dueInvoiceCartDetails } = useAppSelector((state) => state.payment);
   const { invoiceHistory } = useAppSelector((state) => state.payment);
@@ -59,13 +59,14 @@ const Payment = () => {
   const [invoiceHistoryCart, setInvoiceHistoryCart] = useState(
     Array.isArray(invoiceHistory) ? invoiceHistory : []
   );
-  const dispatch = useAppDispatch();
+  // const dispatch = useAppDispatch();
   const activeTabRef = useRef(activeTab);
-  const [isFirstRender, setIsFirstRender] = useState(true);
+  const [reRender, setReRender] = useState(false);
+  // const [isFirstRender, setIsFirstRender] = useState(true);
   // const invoiceHistoryRef = useRef(invoiceHistory);
   // const dueInvoiceCartDetailsRef = useRef(dueInvoiceCartDetails);
-  const initialDueInvoiceCardDetailsRef = useRef([]);
-  const initialHistoryCardRef = useRef([]);
+  // const initialDueInvoiceCardDetailsRef = useRef([]);
+  // const initialHistoryCardRef = useRef([]);
   const [currDueInvoicePage, setCurrDueInvoicePage] = useState(0);
   const [currInvoiceHistoryPage, setCurrInvoiceHistoryPage] = useState(0);
   const [totalPages, setTotalPages] = useState({ payment: 0, transaction: 0 });
@@ -102,143 +103,157 @@ const Payment = () => {
   );
 
   const { data, isError, error, isFetching, refetch } = useQuery({
-    queryKey: ["invoice-cart", "history-cart"],
+    queryKey: [
+      "invoice-cart",
+      "history-cart",
+      currDueInvoicePage,
+      currInvoiceHistoryPage,
+      activeTab,
+    ],
     queryFn: async ({ signal }) => {
-      if (isFirstRender) {
-        const dueInvoiceData = await paymentService.getAllDueInvoice(
-          0,
+      // if (isFirstRender) {
+      //   const dueInvoiceData = await paymentService.getAllDueInvoice(
+      //     0,
+      //     "buyer1"
+      //   );
+      //   console.log(
+      //     "---------------------------- the dueInvoiceData data is ",
+      //     dueInvoiceData
+      //   );
+
+      //   // FIXME: comment this out
+      //   if ("data" in dueInvoiceData) {
+      //     setDueInvoice(dueInvoiceData.data.responseList);
+      //     setTotalPages((preValu) => ({
+      //       ...preValu,
+      //       payment: dueInvoiceData.data.totalPages,
+      //     }));
+      //     initialDueInvoiceCardDetailsRef.current =
+      //       dueInvoiceData.data.responseList;
+      //   }
+      //   // FIXME: comment this out
+
+      //   // FIXME: comment this in
+      //   // setDueInvoice(dueInvoiceData.data.responseList);
+      //   //   setTotalPages((preValu) => ({
+      //   //     ...preValu,
+      //   //     payment: dueInvoiceData.data.totalPages,
+      //   //   }));
+      //   //   initialDueInvoiceCardDetailsRef.current =
+      //   //     dueInvoiceData.data.responseList;
+      //   // FIXME: comment this in
+      //   const invoiceHistoryData = await paymentService.getInvoiceHistory(
+      //     0,
+      //     "buyer1"
+      //   );
+
+      //   // FIXME: comment this out
+      //   if ("data" in invoiceHistoryData) {
+      //     setInvoiceHistoryCart(invoiceHistoryData.data.responseList);
+      //     setTotalPages((preValu) => ({
+      //       ...preValu,
+      //       transaction: invoiceHistoryData.data.totalPages,
+      //     }));
+      //     initialHistoryCardRef.current = invoiceHistoryData.data.responseList;
+      //   }
+      //   // FIXME: comment this out
+
+      //   // FIXME: comment this in
+      //   // setInvoiceHistoryCart(invoiceHistoryData.data.responseList);
+      //   // setTotalPages((preValu) => ({
+      //   //   ...preValu,
+      //   //   transaction: invoiceHistoryData.data.totalPages,
+      //   // }));
+      //   // initialHistoryCardRef.current = invoiceHistoryData.data.responseList;
+      //   // FIXME: comment this in
+      //   setIsFirstRender(false);
+      // } else {
+      let tempDataVari;
+      if (activeTab == "Transaction History") {
+        const tempDataVaribl = await paymentService.getInvoiceHistory(
+          currInvoiceHistoryPage,
           "buyer1"
         );
+        // FIXME: comment this out
+        if ("data" in tempDataVaribl) {
+          tempDataVari = tempDataVaribl.data.responseList;
+          console.log(
+            "The value of invoHist is ----------------------",
+            tempDataVari
+          );
+        }
         console.log(
-          "---------------------------- the dueInvoiceData data is ",
-          dueInvoiceData
+          "The value of invoHist is ----------------------",
+          tempDataVari
         );
+        // FIXME: comment this out
+
+        // FIXME: comment this in
+        // tempDataVari = tempDataVaribl.data.responseList;
+        // FIXME: comment this in
+        // initialHistoryCardRef.current = [
+        //   ...initialHistoryCardRef.current,
+        //   ...tempDataVari,
+        // ];
+        // dispatch(updateInvoiceHistory([...initialHistoryCardRef.current]));
+        setInvoiceHistoryCart((prevalu) => [...prevalu, ...tempDataVari]);
 
         // FIXME: comment this out
-        if ("data" in dueInvoiceData) {
-          setDueInvoice(dueInvoiceData.data.responseList);
+        if ("data" in tempDataVaribl) {
           setTotalPages((preValu) => ({
             ...preValu,
-            payment: dueInvoiceData.data.totalPages,
+            transaction: tempDataVaribl.data.totalPages,
           }));
-          initialDueInvoiceCardDetailsRef.current =
-            dueInvoiceData.data.responseList;
         }
         // FIXME: comment this out
 
         // FIXME: comment this in
-        // setDueInvoice(dueInvoiceData.data.responseList);
-        //   setTotalPages((preValu) => ({
-        //     ...preValu,
-        //     payment: dueInvoiceData.data.totalPages,
-        //   }));
-        //   initialDueInvoiceCardDetailsRef.current =
-        //     dueInvoiceData.data.responseList;
-        // FIXME: comment this in
-        const invoiceHistoryData = await paymentService.getInvoiceHistory(
-          0,
-          "buyer1"
-        );
-
-        // FIXME: comment this out
-        if ("data" in invoiceHistoryData) {
-          setInvoiceHistoryCart(invoiceHistoryData.data.responseList);
-          setTotalPages((preValu) => ({
-            ...preValu,
-            transaction: invoiceHistoryData.data.totalPages,
-          }));
-          initialHistoryCardRef.current = invoiceHistoryData.data.responseList;
-        }
-        // FIXME: comment this out
-
-        // FIXME: comment this in
-        // setInvoiceHistoryCart(invoiceHistoryData.data.responseList);
         // setTotalPages((preValu) => ({
         //   ...preValu,
-        //   transaction: invoiceHistoryData.data.totalPages,
+        //   transaction: tempDataVaribl.data.totalPages,
         // }));
-        // initialHistoryCardRef.current = invoiceHistoryData.data.responseList;
         // FIXME: comment this in
-        setIsFirstRender(false);
       } else {
-        let tempDataVari;
-        if (activeTab == "History") {
-          const tempDataVaribl = await paymentService.getInvoiceHistory(
-            currInvoiceHistoryPage,
-            "buyer1"
-          );
-          // FIXME: comment this out
-          if ("data" in tempDataVaribl) {
-            tempDataVari = tempDataVaribl.data.responseList;
-          }
-          // FIXME: comment this out
-
-          // FIXME: comment this in
-          // tempDataVari = tempDataVaribl.data.responseList;
-          // FIXME: comment this in
-          initialHistoryCardRef.current = [
-            ...initialHistoryCardRef.current,
-            ...tempDataVari,
-          ];
-          dispatch(updateInvoiceHistory([...initialHistoryCardRef.current]));
-          setInvoiceHistoryCart(initialHistoryCardRef.current);
-
-          // FIXME: comment this out
-          if ("data" in tempDataVaribl) {
-            setTotalPages((preValu) => ({
-              ...preValu,
-              transaction: tempDataVaribl.data.totalPages,
-            }));
-          }
-          // FIXME: comment this out
-
-          // FIXME: comment this in
-          // setTotalPages((preValu) => ({
-          //   ...preValu,
-          //   transaction: tempDataVaribl.data.totalPages,
-          // }));
-          // FIXME: comment this in
-        } else {
-          const tempDataVaribl = await paymentService.getAllDueInvoice(
-            currDueInvoicePage,
-            "buyer1"
-          );
-          // FIXME: comment this out
-          if ("data" in tempDataVaribl) {
-            tempDataVari = tempDataVaribl.data.responseList;
-          }
-          // FIXME: comment this out
-
-          // FIXME: comment this in
-          // tempDataVari = tempDataVaribl.data.responseList;
-          // FIXME: comment this in
-          initialDueInvoiceCardDetailsRef.current = [
-            ...initialDueInvoiceCardDetailsRef.current,
-            tempDataVari,
-          ];
-          dispatch(
-            updateDueInvoiceCartDetails([
-              ...initialDueInvoiceCardDetailsRef.current,
-            ])
-          );
-          setDueInvoice(initialDueInvoiceCardDetailsRef.current);
-
-          // FIXME: comment this out
-          if ("data" in tempDataVaribl) {
-            setTotalPages((preValu) => ({
-              ...preValu,
-              payment: tempDataVaribl.data.totalPages,
-            }));
-          }
-          // FIXME: comment this out
-
-          // FIXME: comment this in
-          // setTotalPages((preValu) => ({
-          //     ...preValu,
-          //     payment: tempDataVaribl.data.totalPages,
-          //   }));
-          // FIXME: comment this in
+        const tempDataVaribl = await paymentService.getAllDueInvoice(
+          currDueInvoicePage,
+          "buyer1"
+        );
+        // FIXME: comment this out
+        if ("data" in tempDataVaribl) {
+          tempDataVari = tempDataVaribl.data.responseList;
         }
+        // FIXME: comment this out
+
+        // FIXME: comment this in
+        // tempDataVari = tempDataVaribl.data.responseList;
+        // FIXME: comment this in
+        // initialDueInvoiceCardDetailsRef.current = [
+        //   ...initialDueInvoiceCardDetailsRef.current,
+        //   tempDataVari,
+        // ];
+        // dispatch(
+        //   updateDueInvoiceCartDetails([
+        //     ...initialDueInvoiceCardDetailsRef.current,
+        //   ])
+        // );
+        setDueInvoice((preValu) => [...preValu, ...tempDataVari]);
+
+        // FIXME: comment this out
+        if ("data" in tempDataVaribl) {
+          setTotalPages((preValu) => ({
+            ...preValu,
+            payment: tempDataVaribl.data.totalPages,
+          }));
+        }
+        // FIXME: comment this out
+
+        // FIXME: comment this in
+        // setTotalPages((preValu) => ({
+        //     ...preValu,
+        //     payment: tempDataVaribl.data.totalPages,
+        //   }));
+        // FIXME: comment this in
+        // }
         return tempDataVari;
       }
     },
@@ -260,17 +275,17 @@ const Payment = () => {
     activeTab
   );
 
-  console.log(
-    "-------------------------------------- The value in " +
-      currInvoiceHistoryPage +
-      " and " +
-      isFirstRender
-  );
+  // console.log(
+  //   "-------------------------------------- The value in " +
+  //     currInvoiceHistoryPage +
+  //     " and " +
+  //     isFirstRender
+  // );
 
   // useEffect(() => {
   //   if (Array.isArray(data)) {
   //     if (
-  //       activeTab == "History" &&
+  //       activeTab == "Transaction History" &&
   //       (inputRef.current.value == "" ||
   //         inputRef.current.value == null ||
   //         inputRef.current.value == undefined)
@@ -285,7 +300,7 @@ const Payment = () => {
   //         ...data,
   //       ];
   //     } else if (
-  //       activeTab == "Due Invoice" &&
+  //       activeTab == "Payment History" &&
   //       (inputRef.current.value == "" ||
   //         inputRef.current.value == null ||
   //         inputRef.current.value == undefined)
@@ -306,21 +321,21 @@ const Payment = () => {
   //   }
   // }, [data]);
 
-  useEffect(() => {
-    if (
-      inputRef.current &&
-      inputRef.current.value != null &&
-      inputRef.current.value != "" &&
-      inputRef.current.value != undefined
-    ) {
-      inputRef.current.value = "";
-      // queryClient.invalidateQueries({
-      //   queryKey: ["invoice-cart", "history-cart"],
-      // });
-      setDueInvoice(initialDueInvoiceCardDetailsRef.current);
-      setInvoiceHistoryCart(initialHistoryCardRef.current);
-    }
-  }, [activeTab]);
+  // useEffect(() => {
+  //   if (
+  //     inputRef.current &&
+  //     inputRef.current.value != null &&
+  //     inputRef.current.value != "" &&
+  //     inputRef.current.value != undefined
+  //   ) {
+  //     inputRef.current.value = "";
+  //     // queryClient.invalidateQueries({
+  //     //   queryKey: ["invoice-cart", "history-cart"],
+  //     // });
+  //     setDueInvoice(initialDueInvoiceCardDetailsRef.current);
+  //     setInvoiceHistoryCart(initialHistoryCardRef.current);
+  //   }
+  // }, [activeTab]);
 
   const { mutate, isPending } = useMutation({
     mutationFn: async ({
@@ -331,7 +346,7 @@ const Payment = () => {
       searchBy: string;
     }) => {
       if (searchBy == "invoiceNumber") {
-        if (activeTab == "History") {
+        if (activeTab == "Transaction History") {
           const data = await paymentService.searchInvoiceHistory(
             searchData.invoiceNumber,
             "buyer1"
@@ -345,7 +360,7 @@ const Payment = () => {
           return data;
         }
       } else {
-        if (activeTab == "History") {
+        if (activeTab == "Transaction History") {
           const data = await paymentService.searchInvoiceHistoryByDate(
             searchData,
             "buyer1"
@@ -363,7 +378,7 @@ const Payment = () => {
     onSuccess: (data) => {
       console.log("------------------- search retur data", data);
       if (Array.isArray(data)) {
-        if (activeTab == "History") {
+        if (activeTab == "Transaction History") {
           const invoHist = data as InvoiceHistory[];
           // dispatch(updateInvoiceHistory(invoHist));
           setInvoiceHistoryCart(invoHist);
@@ -379,11 +394,11 @@ const Payment = () => {
   });
 
   useEffect(() => {
-    if (isReloaded) {
-      setIsReloaded(false);
-      refetch();
-    }
-  }, [isFirstRender]);
+    // if (isReloaded) {
+    // setIsReloaded(false);
+    refetch();
+    // }
+  }, [isReloaded]);
 
   const handleClick = (
     invoiceNumber: string,
@@ -392,7 +407,7 @@ const Payment = () => {
     createdOn,
     paymentStatus
   ) => {
-    if (activeTab == "History") {
+    if (activeTab == "Transaction History") {
       // navigate("/payment/history/" + invoiceNumber, {
       //   state: {
       //     paymentAmount: paymentAmount,
@@ -431,12 +446,13 @@ const Payment = () => {
         console.log("--------------------------- query", typeof query);
         if (query == "" || query == null || query == undefined) {
           console.log("----------------------- type data is ", typeof data);
-          if (activeTabRef.current == "History") {
+          if (activeTabRef.current == "Transaction History") {
             // console.log(
             //   "------------------------------ search histor data",
             //   initialHistoryCardRef.current
             // );
-            setInvoiceHistoryCart(initialHistoryCardRef.current);
+            // setInvoiceHistoryCart(initialHistoryCardRef.current);
+            // setIsReloaded((preValu) => !preValu)
             // console.log(
             //   "------------------------------ search invoic invoHisto",
             //   initialHistoryCardRef.current
@@ -444,13 +460,13 @@ const Payment = () => {
             queryClient.invalidateQueries({
               queryKey: ["invoice-cart", "history-cart"],
             });
-          } else if (activeTabRef.current == "Due Invoice") {
+          } else if (activeTabRef.current == "Payment History") {
             // console.log(
             //   "------------------------------ search invoic data",
             //   initialDueInvoiceCardDetailsRef.current
             // );
             // if(dueInvoiceCartDetails.length > 0){
-            setDueInvoice(initialDueInvoiceCardDetailsRef.current);
+            // setDueInvoice(initialDueInvoiceCardDetailsRef.current)
             // }
             // console.log(
             //   "------------------------------ search invoic invoData",
@@ -477,31 +493,31 @@ const Payment = () => {
     return () => subscription.unsubscribe();
   }, []);
 
-  useEffect(() => {
-    if (!isReloaded) {
-      queryClient.invalidateQueries({
-        queryKey: ["invoice-cart", "history-cart"],
-      });
-    }
-  }, [currInvoiceHistoryPage]);
+  // useEffect(() => {
+  //   if (!isReloaded) {
+  //     queryClient.invalidateQueries({
+  //       queryKey: ["invoice-cart", "history-cart"],
+  //     });
+  //   }
+  // }, [currInvoiceHistoryPage]);
 
-  useEffect(() => {
-    if (!isReloaded) {
-      queryClient.invalidateQueries({ queryKey: ["invoice-cart"] });
-    }
-  }, [currDueInvoicePage]);
+  // useEffect(() => {
+  //   if (!isReloaded) {
+  //     queryClient.invalidateQueries({ queryKey: ["invoice-cart"] });
+  //   }
+  // }, [currDueInvoicePage]);
 
   console.log("-----------------------------------", invoiceHistoryCart);
 
   console.log(
-    "--------------------------------------------------------- The Invoice Due Invoice Is",
+    "--------------------------------------------------------- The Invoice Payment History Is",
     dueInvoice
   );
 
   const cardTabs = [
     {
       id: 0,
-      title: "Due Invoice",
+      title: "Payment History",
       cards: dueInvoice
         ? dueInvoice.map((invoice) => (
             <InvoiceCard
@@ -526,7 +542,7 @@ const Payment = () => {
     },
     {
       id: 1,
-      title: "History",
+      title: "Transaction History",
       cards: invoiceHistoryCart
         ? invoiceHistoryCart.map((invoice) => (
             <InvoiceHistoryCard
@@ -550,6 +566,10 @@ const Payment = () => {
         : null,
     },
   ];
+
+  useEffect(() => {
+    setReRender((preValu) => !preValu);
+  }, [dueInvoice, invoiceHistoryCart]);
   console.log("---------------------------- The cards tab is", cardTabs);
 
   const onClick = (tanName: string) => {
@@ -612,36 +632,53 @@ const Payment = () => {
   const onReload = () => {
     setCurrDueInvoicePage(0);
     setCurrInvoiceHistoryPage(0);
-    setIsFirstRender(true);
-    setIsReloaded(true);
+    setDueInvoice([]);
+    setInvoiceHistoryCart([]);
+    // setIsFirstRender(true);
+    setIsReloaded((prevValu) => !prevValu);
+    queryClient.invalidateQueries({
+      queryKey: ["invoice-cart", "history-cart"],
+    });
   };
 
   return (
-    // <div className="h-screen overflow-hidden">
-    <PageLayout
-      title="Payment"
-      isBottom={false}
-      onBack={() => navigate("/dashboard")}
-    >
-      {/* Search Bar */}
-      <div className="w-full p-4 pb-0 fixed z-[5] bg-[#13666B]">
-        <SearchBox
-          ref={inputRef}
-          onCalanderClick={handleCalanderClick}
-          onReload={onReload}
-        />
-      </div>
-      {isShowCalander ? (
-        <DateRangePicker
-          // setSelectedDateRange={handleSelectDateRange}
-          handleDateSelectionDone={handleDateSelectionDone}
-          handleCalanderClose={handleCalanderClick}
-          isModalOpen={isShowCalander}
-        />
-      ) : null}
-      <div className=" min-h-[calc(100vh-120px)] pt-4 z-[5] bg-[#13666B] ">
-        {/* Tabs */}
-        {/* <div
+    // <div className="h-screen">
+    // <div className="h-screen bg-[#13666B] flex flex-col overflow-hidden select-none">
+    // <div className="">
+    <div className="h-screen bg-[#13666B] flex flex-col mt-14 fixed top-0 left-0 right-0">
+      <PageLayout
+        title="Payment"
+        isBottom={false}
+        onBack={() => navigate("/dashboard")}
+      >
+        {/* Search Bar */}
+        {/* <div className="w-full p-4 pb-0 fixed z-[5] bg-[#13666B]"> */}
+        {/* <div className="fixed top-0 left-0 right-0"> */}
+        <div className="fixed top-[60px] left-0 right-0 z-20 bg-[#13666B]">
+          <div
+            className="flex flex-col flex-1 min-h-0"
+            style={{ maxHeight: "fit-content" }}
+          >
+            {/* Non-scrollable area */}
+            <div className="h-auto">
+              <div className="flex-none fixed">
+                <SearchBox
+                  ref={inputRef}
+                  onCalanderClick={handleCalanderClick}
+                  onReload={onReload}
+                />
+                {/* </div> */}
+                {isShowCalander ? (
+                  <DateRangePicker
+                    // setSelectedDateRange={handleSelectDateRange}
+                    handleDateSelectionDone={handleDateSelectionDone}
+                    handleCalanderClose={handleCalanderClick}
+                    isModalOpen={isShowCalander}
+                  />
+                ) : null}
+                {/* <div className=" min-h-[calc(100vh-120px)] pt-2 z-[5] bg-[#13666B] "> */}
+                {/* Tabs */}
+                {/* <div
           ref={tabsRef}
           onTouchStart={onTouchStart}
           onTouchMove={onTouchMove}
@@ -652,59 +689,77 @@ const Payment = () => {
           // onWheel={onWheel}
           className="select-none"
         > */}
-        {/* <Tabs
-          defaultValue="Due Invoice"
+                {/* <Tabs
+          defaultValue="Payment History"
           className="w-full"
           value={activeTab}
           onValueChange={setActiveTab}
         >
           <TabsList className="w-full h-12 bg-white p-0 flex border-b border-gray-200 fixed mt-10 ml-0 mr-0 px-4">
             <TabsTrigger
-              value="Due Invoice"
+              value="Payment History"
               className="flex-1 h-full data-[state=active]:border-b-4 border-b-2 data-[state=active]:border-[#09A0DC] data-[state=active]:font-semibold rounded-none data-[state=active]:bg-transparent bg-transparent"
             >
-              Due Invoice
+              Payment History
             </TabsTrigger>
             <TabsTrigger
-              value="History"
+              value="Transaction History"
               className="flex-1 h-full data-[state=active]:border-b-4 border-b-2 data-[state=active]:border-[#09A0DC] data-[state=active]:font-semibold rounded-none data-[state=active]:bg-transparent bg-transparent"
             >
               HISTORY
             </TabsTrigger> */}
-        {/* <TabsTrigger
-                value="history"
+                {/* <TabsTrigger
+                value="Transaction History"
                 className="flex-1 h-full data-[state=active]:border-b-4 border-b-2 data-[state=active]:border-[#09A0DC] data-[state=active]:font-semibold rounded-none data-[state=active]:bg-transparent bg-transparent"
               >
                 All
               </TabsTrigger> */}
-        {/* </TabsList> */}
+                {/* </TabsList> */}
 
-        {/* <TabsContent
-            value="Due Invoice"
+                {/* <TabsContent
+            value="Payment History"
             className="transition-opacity duration-300 ease-in-out px-4 pt-[6rem]"
           > */}
 
-        <div className="w-full h-12 p-0 flex border-b border-gray-200 fixed mt-[3rem] ml-0 mr-0 px-4 ">
-          {TABS_NAME.map((tabName) => (
-            <PaymentTabs
-              currActiveTab={activeTab}
-              tabName={tabName}
-              onClick={onClick}
-            />
-          ))}
+                {/* <div className="w-full h-12 p-0 flex border-b border-gray-200 fixed ml-0 mr-0 px-4 "> */}
+                <div className="">
+                  <div className="flex px-4 pt-2 bg-[#13666B]">
+                    {TABS_NAME.map((tabName) => (
+                      <PaymentTabs
+                        currActiveTab={activeTab}
+                        tabName={tabName}
+                        onClick={onClick}
+                      />
+                    ))}
+                  </div>
+                  <div className="absolute bottom-0 left-0 right-0 h-px bg-[#00DBA4] bg-opacity-30 mx-4"></div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
-        <SwipeableTabs
-          cards={cardTabs}
-          activeTab={activeTab}
-          setActiveTab={setActiveTab}
-          handleDueInvoice={handleDueInvoice}
-          handleInvoiceHistory={handleInvoiceHistory}
-          isFetching={isFetching}
-          isPending={isPending}
-          totalPaymentHistoryPage={totalPages.payment}
-          totalTransactionHistoryPage={totalPages.transaction}
-          // handleClick = {handleClick}
-        />
+        {/* <div className="overflow-y-auto"> */}
+        {/* <div
+          className="flex-1 overflow-y-auto scroll-payment"
+          style={{
+            overflowY: "auto",
+          }}
+        > */}
+        <div className="flex-1 overflow-y-auto min-h-0">
+          <SwipeableTabs
+            cards={cardTabs}
+            activeTab={activeTab}
+            setActiveTab={setActiveTab}
+            handleDueInvoice={handleDueInvoice}
+            handleInvoiceHistory={handleInvoiceHistory}
+            isFetching={isFetching}
+            isPending={isPending}
+            totalPaymentHistoryPage={totalPages.payment}
+            totalTransactionHistoryPage={totalPages.transaction}
+            // handleClick = {handleClick}
+          />
+        </div>
+        {/* </div> */}
 
         {/* {dueInvoice?.length > 0 ? (
               dueInvoice.map((invoice, index) => (
@@ -747,8 +802,28 @@ const Payment = () => {
             )}
           </TabsContent>
         </Tabs> */}
-      </div>
-    </PageLayout>
+        {/* </div> */}
+        {/* <div className="absolute bottom-0 left-0 right-0 bg-teal-700 py-4 flex items-center justify-center gap-2"> */}
+        <div className="fixed bottom-0 left-0 right-0 bg-teal-700 py-4 flex items-center justify-center gap-2 z-50 pb-5">
+          {/* <div className="bg-teal-700 py-4 flex items-center justify-center gap-2"> */}
+          <div className="flex items-center gap-1">
+            <div className="text-orange-500 font-bold text-sm">Bharat</div>
+            <div className="text-orange-500 font-bold text-sm">Connect</div>
+          </div>
+          <div className="w-px h-6 bg-white opacity-30 mx-2"></div>
+          <div className="text-white font-bold text-lg">NPST</div>
+        </div>
+      </PageLayout>
+      {/* <div className="absolute bottom-0 left-0 right-0 bg-teal-700 py-4 flex items-center justify-center gap-2"> */}
+      {/* <div className="bg-teal-700 py-4 flex items-center justify-center gap-2"> */}
+      {/* <div className="flex items-center gap-1">
+          <div className="text-orange-500 font-bold text-sm">Bharat</div>
+          <div className="text-orange-500 font-bold text-sm">Connect</div>
+        </div>
+        <div className="w-px h-6 bg-white opacity-30 mx-2"></div>
+        <div className="text-white font-bold text-lg">NPST</div>
+      </div> */}
+    </div>
     // </div>
   );
 };
