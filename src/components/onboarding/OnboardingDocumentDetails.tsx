@@ -8,6 +8,8 @@ import { setCurrentStep, updateDocument } from "@/store/slices/onboardingSlice";
 import ErrorModal from "@/error/Error";
 import { updateErrorDetails } from "@/store/slices/errorSlice";
 import { updateLoadingDetails } from "@/store/slices/LoadingSlice";
+import BBPSNPSTFooter from "@/utils/BBPSNPSTFooter";
+import { ADD_LOGO, DOCUMENT, INVOICE_ICON } from "@/constants/images";
 
 // const docList = [
 //   { label: "PAN Card", required: true, fieldName: "panCard" },
@@ -243,7 +245,10 @@ const OnboardingDocumentDetails = ({
   // };
 
   return (
-    <form onSubmit={submitHandler} className="flex flex-col gap-5 bg-[#fff] p-8 flex-1 mx-4 rounded-[10px]  mt-28 self-center">
+    <form
+      onSubmit={submitHandler}
+      className="flex flex-col gap-5 bg-[#fff] p-8 flex-1 mx-4 rounded-[10px]  mt-28 mb-[130px]"
+    >
       {/* <ErrorModal
         title="Error"
         errorMessage={displayError}
@@ -265,24 +270,51 @@ const OnboardingDocumentDetails = ({
                 {doc.label}
                 {doc.required && <span className="text-[#ea384c] ml-1">*</span>}
               </span>
+
+              <label
+                htmlFor={doc.fieldName}
+                className="w-full flex items-center justify-center py-6 px-4 rounded-[12px] bg-[#F3F3F3] hover:bg-[#e1f5fc] transition-colors cursor-pointer border border-dashed border-gray-300 text-[#09A0DC] font-semibold"
+              >
+                {docs[doc.fieldName] ? (
+                  <div className="flex flex-col items-center gap-2">
+                    <img
+                      src={DOCUMENT}
+                      alt="Select Document"
+                      style={{ width: 32, height: 32 }}
+                    />
+                    <span className="text-gray-700 text-sm truncate max-w-[250px]">
+                      {docs[doc.fieldName].name || "Uploaded File"}
+                    </span>
+                  </div>
+                ) : (
+                  <div className="flex flex-col items-center gap-2">
+                    <img
+                      src={ADD_LOGO}
+                      alt="Select Document"
+                      style={{ width: 32, height: 32 }}
+                    />
+                  </div>
+                )}
+              </label>
+
               <input
+                id={doc.fieldName}
                 type="file"
                 name={doc.fieldName}
-                className="w-full flex items-center py-4 px-4 rounded-[12px] bg-[#F3F3F3] text-[#09A0DC] font-semibold justify-center gap-2 hover:bg-[#e1f5fc] border-none outline-none transition-colors"
-                style={{ border: "none" }}
+                className="hidden"
                 onChange={handleFileChange}
                 accept="image/*,.pdf"
-                // onClick for file picker could be added later
-              >
-                {/* <Paperclip className="w-6 h-6" />
-                Attach Document */}
-              </input>
+              />
+
               {docs[doc.fieldName] &&
                 (fileType[doc.fieldName].endsWith(".png") ||
                   fileType[doc.fieldName].endsWith(".jpg")) && (
-                  <div>
-                    {/* <p>Base64 Encoded File:</p> */}
-                    <img src={docs[doc.fieldName]} />
+                  <div className="mt-2">
+                    <img
+                      src={docs[doc.fieldName]}
+                      alt="Preview"
+                      className="w-40 rounded-lg border"
+                    />
                   </div>
                 )}
             </div>
@@ -291,7 +323,7 @@ const OnboardingDocumentDetails = ({
       </div>
       {/* Actions */}
       {/* <div className="flex gap-4 mt-10 px-4 mb-6 max-w-md self-center w-full"> */}
-      <div className="flex z-4 fixed bottom-0 gap-4 px-5 py-2 self-center bg-[#98EFCE] justify-center w-full">
+      <div className="flex z-4 fixed bottom-[45px] gap-4 px-5 py-2 self-center bg-[#79D0B7] justify-center w-full">
         <Button
           type="button"
           variant="outline"
@@ -309,6 +341,7 @@ const OnboardingDocumentDetails = ({
           Review Details
         </Button>
       </div>
+      <BBPSNPSTFooter />
     </form>
   );
 };

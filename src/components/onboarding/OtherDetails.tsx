@@ -18,6 +18,7 @@ import {
 import ErrorModal from "@/error/Error";
 import { updateErrorDetails } from "@/store/slices/errorSlice";
 import { updateLoadingDetails } from "@/store/slices/LoadingSlice";
+import BBPSNPSTFooter from "@/utils/BBPSNPSTFooter";
 
 const OtherDetails = ({
   activeStep,
@@ -174,7 +175,7 @@ const OtherDetails = ({
 
   return (
     <form
-      className="flex flex-col gap-5 bg-[#fff] p-8 flex-1 mx-4 rounded-[10px]  mt-28 self-center"
+      className="flex flex-col gap-5 bg-[#fff] p-8 flex-1 mx-4 rounded-[10px]  mt-28 mb-[130px]"
       onSubmit={handleContinue}
     >
       {/* Alternate contact Number */}
@@ -269,7 +270,7 @@ const OtherDetails = ({
       </div>
       {/* Actions */}
       {/* <div className="flex gap-4 mt-2 mb-3"> */}
-      <div className="flex z-4 fixed bottom-0 gap-4 px-5 py-2 self-center bg-[#98EFCE] justify-center w-full">
+      <div className="flex z-4 fixed bottom-[45px] gap-4 px-5 py-2 self-center bg-[#79D0B7] justify-center w-full">
         <Button
           type="button"
           variant="outline"
@@ -288,6 +289,7 @@ const OtherDetails = ({
           Save & Proceed
         </Button>
       </div>
+      <BBPSNPSTFooter />
     </form>
   );
 };

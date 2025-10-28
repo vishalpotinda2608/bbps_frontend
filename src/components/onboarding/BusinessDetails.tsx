@@ -28,6 +28,7 @@ import ErrorModal from "@/error/Error";
 import ValidationErrorModal from "@/error/ValidationError";
 import { updateErrorDetails } from "@/store/slices/errorSlice";
 import { updateLoadingDetails } from "@/store/slices/LoadingSlice";
+import BBPSNPSTFooter from "@/utils/BBPSNPSTFooter";
 
 const requiredVals = ["legalBusinessName", "businessType", "primaryEmail"];
 
@@ -49,7 +50,7 @@ const BusinessDetails = ({
     legalBusinessName: businessDetails.legalBusinessName,
     brandName: businessDetails.brandName,
     contactNumber: businessDetails.contactNumber,
-    primaryEmail: businessDetails.primaryEmail || 'support@npstx.com'
+    primaryEmail: businessDetails.primaryEmail || "support@npstx.com",
   });
   const [businessType, setBusinessType] = useState(
     businessDetails.businessType || ""
@@ -72,8 +73,6 @@ const BusinessDetails = ({
   console.log(error);
   console.log(businessDetails.legalBusinessName);
 
-
-
   useEffect(() => {
     navigator.geolocation.getCurrentPosition((location) => {
       window.localStorage.setItem("location", JSON.stringify(location.coords));
@@ -94,7 +93,11 @@ const BusinessDetails = ({
   };
 
   useEffect(() => {
-    if (formValues.legalBusinessName == "" || businessType == "" || formValues.primaryEmail == "") {
+    if (
+      formValues.legalBusinessName == "" ||
+      businessType == "" ||
+      formValues.primaryEmail == ""
+    ) {
       setError(() =>
         requiredVals.filter(
           (valu) =>
@@ -104,8 +107,6 @@ const BusinessDetails = ({
       );
     }
   }, []);
-
-  
 
   const handleSaveContinue = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -120,7 +121,7 @@ const BusinessDetails = ({
     }
 
     try {
-      dispatch(updateLoadingDetails({isLoading: true}))
+      dispatch(updateLoadingDetails({ isLoading: true }));
       dispatch(
         updateBusinessDetails({
           ...formValues,
@@ -171,11 +172,15 @@ const BusinessDetails = ({
       );
       // setDisplayError(error);
       dispatch(
-        updateErrorDetails({ title: "Error", displayError: error, success: false })
+        updateErrorDetails({
+          title: "Error",
+          displayError: error,
+          success: false,
+        })
       );
       return;
-    } finally{
-      dispatch(updateLoadingDetails({isLoading: false}))
+    } finally {
+      dispatch(updateLoadingDetails({ isLoading: false }));
     }
 
     dispatch(setCurrentStep(1));
@@ -196,7 +201,7 @@ const BusinessDetails = ({
       legalBusinessName: "",
       brandName: "",
       contactNumber: "",
-      primaryEmail: ""
+      primaryEmail: "",
     });
     setBusinessType("");
     setLineOfBusiness("");
@@ -208,17 +213,14 @@ const BusinessDetails = ({
     setError((preValu) => preValu.filter((valu) => valu != "b2bId"));
   };
 
-  
-
   const enquireBusinessApi = (requestId: string) => {
     onBoardingService.enquireBusiness(requestId).then((response) => {
-     
       !response.data.isNew &&
         setFormValues({
           legalBusinessName: response.data.NameOfBusiness || "",
           brandName: response.data.brandName,
           contactNumber: "",
-          primaryEmail: ""
+          primaryEmail: "",
         });
     });
   };
@@ -227,20 +229,15 @@ const BusinessDetails = ({
     setError((preValu) => preValu.filter((valu) => valu != "businessType"));
   };
 
- 
-
   const verifyHandler = (idIsVerified: boolean) => {
     setIsVerified(idIsVerified);
   };
 
-
   return (
     <form
-      className="flex flex-col gap-5 bg-[#fff] p-8 flex-1 mx-4 rounded-[10px]  mt-28 self-center"
+      className="flex flex-col gap-5 mb-[130px] bg-[#fff] p-8 flex-1 mx-4 rounded-[10px]  mt-28"
       onSubmit={handleSaveContinue}
     >
-     
-      <>
         <div>
           <label className="block mb-1 text-[15px] font-semibold text">
             Legal Business Name<span className="text-[#ea384c] ml-1">*</span>
@@ -304,26 +301,26 @@ const BusinessDetails = ({
             removErr={removError}
           />
         </div>
-         <div>
-        <label className="block mb-1 text-[15px] font-semibold">
-          Primary Email ID<span className="text-[#ea384c] ml-1">*</span>
-        </label>
-        <ValidatedInput
-          className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
-          placeholder="Enter Primary Email ID"
-          value={formValues.primaryEmail}
-          name="primaryEmail"
-          onChange={handleInputChange}
-          required
-          pattern={EMAIL_REGEX}
-          errorMessages={{
-            pattern: "Please enter a valid email",
-          }}
-          errorClassName="border-red-500"
-          addError={isError}
-          removErr={removError}
-        />
-      </div>
+        <div>
+          <label className="block mb-1 text-[15px] font-semibold">
+            Primary Email ID<span className="text-[#ea384c] ml-1">*</span>
+          </label>
+          <ValidatedInput
+            className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
+            placeholder="Enter Primary Email ID"
+            value={formValues.primaryEmail}
+            name="primaryEmail"
+            onChange={handleInputChange}
+            required
+            pattern={EMAIL_REGEX}
+            errorMessages={{
+              pattern: "Please enter a valid email",
+            }}
+            errorClassName="border-red-500"
+            addError={isError}
+            removErr={removError}
+          />
+        </div>
         <div>
           <label className="block mb-1 text-[15px] font-semibold text">
             Business Type<span className="text-[#ea384c] ml-1">*</span>
@@ -445,9 +442,8 @@ const BusinessDetails = ({
             </DrawerContent>
           </Drawer>
         </div>
-       
-        {/* <div className="flex gap-4 mt-2 mb-3"> */}
-        <div className="flex z-4 fixed bottom-0 gap-4 px-5 py-2 self-center bg-[#98EFCE] justify-center w-full">
+
+        <div className="flex z-4 fixed bottom-[45px] gap-4 px-5 py-2 self-center bg-[#79D0B7] justify-center w-full">
           <Button
             type="button"
             variant="outline"
@@ -471,13 +467,15 @@ const BusinessDetails = ({
             Save & Proceed
           </Button>
         </div>
+        <BBPSNPSTFooter />
+        
         {permDefault && (
           <div className="text-center">
             <p className="block ">Location Is Required To Prooced Further</p>
           </div>
         )}
-      </>
-      {/* )} */}
+    
+    
     </form>
   );
 };

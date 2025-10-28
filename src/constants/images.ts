@@ -69,6 +69,7 @@ import ONBOARDING_REVIEW from '../assets/review.svg'
 import PLUS_ICON from '../assets/plus_icon.svg'
 import PO_DETAILS_BAG from '../assets/po_details_bag.svg'
 import LOADER from '../assets/loaderr.svg'
+import DOCUMENT from '../assets/word.svg'
 export {
 BHARAT_CONNECT,
 BHARAT_CONNECT_1,
@@ -139,5 +140,6 @@ ONBOARDING_DOCUMENT,
 ONBOARDING_REVIEW,
 PLUS_ICON,
 PO_DETAILS_BAG,
-LOADER
+LOADER,
+DOCUMENT
 }
