@@ -456,7 +456,7 @@ const POHistory = () => {
       <CalendarModal isOpenModel={isCalender} closeModal={closeCalender} />
       <Button
         onClick={handleCreatePO}
-        className="fixed bottom-15 right-6 bg-[#0E7077] hover:bg-[#0E7077] text-white w-14 h-14 rounded-full flex items-center justify-center shadow-lg"
+        className="fixed bottom-[75px] right-7 bg-[#0E7077] hover:bg-[#0E7077] text-white w-14 h-14 rounded-full flex items-center justify-center shadow-lg"
         aria-label="Search Suppliers"
       >
         <img src={PLUS_ICON} className="h-7 w-7 " />

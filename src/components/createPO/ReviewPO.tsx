@@ -24,6 +24,7 @@ import { Input } from "../ui/input";
 import { updateErrorDetails } from "@/store/slices/errorSlice";
 import searchService from "@/services/api/searchSupplierService";
 import { format } from "date-fns";
+import BBPSNPSTFooter from "@/utils/BBPSNPSTFooter";
 
 const ReviewPO = ({
   activeStep,
@@ -243,7 +244,7 @@ const ReviewPO = ({
   };
 
   return (
-    <div className="flex flex-col gap-5 bg-[#fff] p-6 flex-1 mx-4 rounded-[10px]  mt-28 self-center">
+    <div className="flex flex-col gap-5 bg-[#fff] p-6 flex-1 mx-4 rounded-[10px]  mt-28 mb-[150px]">
       {/* Purchase Information */}
       <div>
         <h2 className="text-lg font-medium text-[var(--color-bharat-connect)] mb-4">
@@ -742,7 +743,7 @@ const ReviewPO = ({
         </div>
       </div>
 
-      <div className="flex  fixed bottom-0 left-0 gap-4 px-5 py-4 self-center bg-[#98EFCE] justify-center w-full">
+      <div className="flex  fixed bottom-[45px] left-0 gap-4 px-5 py-4 self-center bg-[#79D0B7] justify-center w-full">
         <Button
           variant="outline"
           className="flex-1 text-[#0E7077] border-[#0E7077] bg-transparent"
@@ -753,6 +754,7 @@ const ReviewPO = ({
         {SupplierList()}
         {!isSheetOpen && SupplierSendPO()}
       </div>
+      <BBPSNPSTFooter />
     </div>
   );
 };

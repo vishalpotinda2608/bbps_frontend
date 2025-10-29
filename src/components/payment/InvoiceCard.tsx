@@ -65,29 +65,29 @@ const InvoiceCard = ({
       key={invoiceNumber}
       className="bg-[#fff] rounded-2xl p-5 mb-4 shadow-sm"
     >
-      <h3 className="font-semibold text-gray-900 text-base mb-1">
+      <h3 className="font-semibold text-[#042A2F] text-base mb-1">
         {supplierName}
       </h3>
       <p className="text-gray-500 text-sm pb-4 border-b border-gray-200">
-        Invoice No. : {invoiceNumber}
+        Invoice No. : <span className="text-[#042A2F] font-semibold">{invoiceNumber}</span>
       </p>
 
-      <div className="grid grid-cols-2 gap-8 mt-4">
+      <div className="grid grid-cols-2 gap-8 mt-2">
         <div>
-          <p className="text-gray-500 text-xs mb-2">Creation Date</p>
-          <p className="text-gray-900 text-sm font-medium">{creationDate}</p>
+          <p className="text-gray-500 text-sm mb-1">Creation Date</p>
+          <p className="text-gray-900 text-md font-medium">{creationDate}</p>
         </div>
         <div>
-          <p className="text-gray-500 text-xs mb-2">Payment Amount</p>
-          <p className="text-gray-900 text-sm font-medium">
+          <p className="text-gray-500 text-sm mb-1">Payment Amount</p>
+          <p className="text-gray-900 text-md font-medium">
             ₹ {Number(paymentAmount).toFixed(2)}/-
           </p>
         </div>
       </div>
 
       <div className="mt-4">
-        <p className="text-gray-500 text-xs mb-2">Payment Due Date</p>
-        <p className="text-gray-900 text-sm font-medium">{dueDate}</p>
+        <p className="text-gray-500 text-sm mb-1">Payment Due Date</p>
+        <p className="text-gray-900 text-md font-medium">{dueDate}</p>
       </div>
     </div>
   );

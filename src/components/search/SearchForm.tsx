@@ -15,6 +15,8 @@ import { useNavigate } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { updateErrorDetails } from "@/store/slices/errorSlice";
 import { setIsSearch } from "@/store/slices/searchSlice";
+import { Button } from "../ui/button";
+import BBPSNPSTFooter from "@/utils/BBPSNPSTFooter";
 
 const IDENTIFIER_OPTIONS = [
   { label: "PAN", value: "PAN", regex: PAN_REGEX },
@@ -97,7 +99,7 @@ const SearchForm: React.FC<SearchFormProps> = ({
     console.log(buttonType == "Save & Continue");
     if (buttonType == "Save & Continue") {
       onSearchResult(searchResults[0]);
-    }else{
+    } else {
       onSearch(identifier, supplierId);
     }
   };
@@ -230,23 +232,25 @@ const SearchForm: React.FC<SearchFormProps> = ({
         </>
       )}
 
-      <div className="flex z-4 fixed bottom-0 gap-4 px-5 py-2 self-center bg-[#98EFCE] justify-center w-full">
-        <button
+      <div className="flex z-4 fixed bottom-[45px] gap-4 px-5 py-2 self-center bg-[#79D0B7] justify-center w-full">
+        <Button
           type="button"
+          variant="outline"
+          className="flex-1 text-[#0E7077] border-[#0E7077] bg-transparent hover:bg-[#98EFCE]"
           onClick={handleClear}
-          className="flex-1 h-10 rounded-[12px] text-[#0E7077] border-[#0E7077] bg-transparent"
         >
           Clear
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
           onClick={handleSubmit}
           className="flex-1 h-10 rounded-[12px] bg-[#0E7077] hover:bg-[#0E7077] text-white font-semibold"
           disabled={!identifier || !supplierId}
         >
           {!isSearch ? "Search" : "Save & Continue"}
-        </button>
+        </Button>
       </div>
+      <BBPSNPSTFooter />
     </form>
   );
 };

@@ -31,6 +31,7 @@ import {
 import { updateOtherDetails } from "@/store/slices/purchaseOrderSlice";
 import { useMutation } from "@tanstack/react-query";
 import profileService from "@/services/api/profileService";
+import BBPSNPSTFooter from "@/utils/BBPSNPSTFooter";
 
 const EditProfileV2 = ({
   drawerState,
@@ -270,13 +271,19 @@ const EditProfileV2 = ({
           <DrawerContent className="max-h-[90vh] pb-4">
             {isActionButtonClicked ? (
               <form>
-                <p className="text-center my-2">{displayContent}</p>
+                <p className="text-start ml-4 mb-2 text-[#042A2F]" style={{fontSize:'20px'}}>
+                  Confirmation
+                </p>
+                <hr />
+                <p className="text-center my-2 text-[#042A2F]">
+                  {displayContent}
+                </p>
                 <div className="flex gap-4 px-5 py-2 self-center bg-white border border-white justify-center w-full">
                   <Button
                     type="button"
                     variant="outline"
                     size="lg"
-                    className="flex-1 text-[#222] border-[#e1e1e1] bg-[#fff]"
+                    className="flex-1 text-[#0E7077] border-[#0E7077] bg-transparent hover:bg-[#98EFCE]"
                     onClick={handleBack}
                   >
                     Cancel
@@ -284,7 +291,7 @@ const EditProfileV2 = ({
                   <Button
                     type="button"
                     size="lg"
-                    className="flex-1 bg-[#09A0DC] hover:bg-[#1eaedb] text-white font-semibold"
+                    className="flex-1 h-10 rounded-[12px] bg-[#0E7077] hover:bg-[#0E7077] text-white font-semibold"
                     disabled={error.length > 0 && notShowSubm}
                     onClick={handleContinue}
                   >
@@ -299,15 +306,15 @@ const EditProfileV2 = ({
                     Edit Profile
                   </p>
                 </div>
-                <div className="mt-6">
+                <div className="mt-6 pb-12">
                   {...formsMap}
                   {/* <div className="flex gap-4 px-5 py-2 self-center bg-white border border-white justify-center w-full"> */}
-                  <div className="flex z-4 fixed bottom-0 gap-4 px-5 py-2 self-center bg-white border border-white justify-center w-full">
+                  <div className="flex z-4 fixed bottom-[45px] gap-4 px-5 py-2 self-center bg-[#79D0B7] justify-center w-full">
                     <Button
                       type="button"
                       variant="outline"
                       size="lg"
-                      className="flex-1 text-[#222] border-[#e1e1e1] bg-[#fff]"
+                      className="flex-1 text-[#0E7077] border-[#0E7077] bg-transparent hover:bg-[#98EFCE]"
                       onClick={handleBack}
                     >
                       Back
@@ -315,13 +322,14 @@ const EditProfileV2 = ({
                     <Button
                       type="submit"
                       size="lg"
-                      className="flex-1 bg-[#09A0DC] hover:bg-[#1eaedb] text-white font-semibold"
+                      className="flex-1 h-10 rounded-[12px] bg-[#0E7077] hover:bg-[#0E7077] text-white font-semibold"
                       disabled={error.length > 0 && notShowSubm}
                       onClick={handleSave}
                     >
                       Save Changes
                     </Button>
                   </div>
+                  <BBPSNPSTFooter />
                 </div>
               </form>
             )}

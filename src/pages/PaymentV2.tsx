@@ -40,6 +40,7 @@ import PaymentTabs from "@/components/payment/PaymentTabs";
 import InvoiceCardSkeleton from "@/components/payment/InvoiceCardSkeleton";
 import InvoiceHistoryCardSkeleton from "@/components/payment/invoiceHistoryCardSkeleton";
 import DateRangePicker from "@/components/ui/DateRangePicker";
+import BBPSNPSTFooter from "@/utils/BBPSNPSTFooter";
 
 // let initialDueInvoiceCardDetails;
 // let initialHistoryCard;
@@ -645,7 +646,7 @@ const Payment = () => {
     // <div className="h-screen">
     // <div className="h-screen bg-[#13666B] flex flex-col overflow-hidden select-none">
     // <div className="">
-    <div className="h-screen bg-[#13666B] flex flex-col mt-14 fixed top-0 left-0 right-0">
+    <div className="h-screen  flex flex-col mt-14 fixed top-0 left-0 right-0">
       <PageLayout
         title="Payment"
         isBottom={false}
@@ -724,8 +725,9 @@ const Payment = () => {
                 {/* <div className="w-full h-12 p-0 flex border-b border-gray-200 fixed ml-0 mr-0 px-4 "> */}
                 <div className="">
                   <div className="flex px-4 pt-2 bg-[#13666B]">
-                    {TABS_NAME.map((tabName) => (
+                    {TABS_NAME.map((tabName, index) => (
                       <PaymentTabs
+                        key={index}
                         currActiveTab={activeTab}
                         tabName={tabName}
                         onClick={onClick}
@@ -804,15 +806,8 @@ const Payment = () => {
         </Tabs> */}
         {/* </div> */}
         {/* <div className="absolute bottom-0 left-0 right-0 bg-teal-700 py-4 flex items-center justify-center gap-2"> */}
-        <div className="fixed bottom-0 left-0 right-0 bg-teal-700 py-4 flex items-center justify-center gap-2 z-50 pb-5">
-          {/* <div className="bg-teal-700 py-4 flex items-center justify-center gap-2"> */}
-          <div className="flex items-center gap-1">
-            <div className="text-orange-500 font-bold text-sm">Bharat</div>
-            <div className="text-orange-500 font-bold text-sm">Connect</div>
-          </div>
-          <div className="w-px h-6 bg-white opacity-30 mx-2"></div>
-          <div className="text-white font-bold text-lg">NPST</div>
-        </div>
+        
+        <BBPSNPSTFooter />
       </PageLayout>
       {/* <div className="absolute bottom-0 left-0 right-0 bg-teal-700 py-4 flex items-center justify-center gap-2"> */}
       {/* <div className="bg-teal-700 py-4 flex items-center justify-center gap-2"> */}

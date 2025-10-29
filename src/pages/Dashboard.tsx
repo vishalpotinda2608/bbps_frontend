@@ -645,7 +645,7 @@ const Dashboard = () => {
               </div>
             </div>
 
-            <div className="mb-6">
+            <div className="mb-8">
               <div className="flex justify-between items-center mb-2">
                 <h2 className="font-bold opacity-80 text-lg text-[#fff]">
                   Latest Transactions

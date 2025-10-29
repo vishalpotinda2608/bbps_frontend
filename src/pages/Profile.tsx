@@ -38,6 +38,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { updateErrorDetails } from "@/store/slices/errorSlice";
 import ProfileStatusChange from "@/components/Profile/ProfileStatusChange";
 import { updateLoadingDetails } from "@/store/slices/LoadingSlice";
+import BBPSNPSTFooter from "@/utils/BBPSNPSTFooter";
 
 const NUMBER_OF_STAGES = 5;
 
@@ -133,94 +134,6 @@ const Profile = () => {
     },
   });
 
-  // const [isDragging, setIsDragging] = useState(false);
-  // const [startX, setStartX] = useState(0);
-  // const [isTransitioning, setIsTransitioning] = useState(false);
-
-  // const goToNext = () => {
-  //   if (isTransitioning) return;
-  //   setIsTransitioning(true);
-  //   setTimeout(() => {
-  //     setCurrStage((prevValu) =>
-  //       prevValu == NUMBER_OF_STAGES ? 0 : prevValu + 1
-  //     );
-  //     setIsTransitioning(false);
-  //   }, 150);
-  // };
-
-  // const goToPrev = () => {
-  //   if (isTransitioning) return;
-  //   setIsTransitioning(true);
-  //   setTimeout(() => {
-  //     setCurrStage((prevValu) =>
-  //       prevValu == 0 ? NUMBER_OF_STAGES : prevValu - 1
-  //     );
-  //     setIsTransitioning(false);
-  //   }, 150);
-  // };
-
-  // // Touch/Mouse event handlers
-  // const handleStart = (clientX) => {
-  //   if (isTransitioning) return;
-  //   setIsDragging(true);
-  //   setStartX(clientX);
-  // };
-
-  // const handleMove = (clientX) => {
-  //   if (!isDragging || isTransitioning) return;
-  //   // Optional: Add visual feedback during drag
-  // };
-
-  // const handleEnd = (clientX) => {
-  //   if (!isDragging || isTransitioning) return;
-
-  //   setIsDragging(false);
-
-  //   const deltaX = clientX - startX;
-  //   const threshold = 50; // Minimum swipe distance
-
-  //   if (deltaX > threshold) {
-  //     // Swiped right - go to previous
-  //     goToPrev();
-  //   } else if (deltaX < -threshold) {
-  //     // Swiped left - go to next
-  //     goToNext();
-  //   }
-  // };
-
-  // // Touch events
-  // const handleTouchStart = (e) => {
-  //   handleStart(e.touches[0].clientX);
-  // };
-
-  // const handleTouchMove = (e) => {
-  //   e.preventDefault();
-  //   handleMove(e.touches[0].clientX);
-  // };
-
-  // const handleTouchEnd = (e) => {
-  //   handleEnd(e.changedTouches[0].clientX);
-  // };
-
-  // // Mouse events
-  // const handleMouseDown = (e) => {
-  //   handleStart(e.clientX);
-  // };
-
-  // const handleMouseMove = (e) => {
-  //   handleMove(e.clientX);
-  // };
-
-  // const handleMouseUp = (e) => {
-  //   handleEnd(e.clientX);
-  // };
-
-  // const handleMouseLeave = (e) => {
-  //   if (isDragging) {
-  //     handleEnd(e.clientX);
-  //   }
-  // };
-
   useEffect(() => {
     // async function checkUser() {
     //   const doesUserExist = await onBoardingService.checkUser()
@@ -232,7 +145,7 @@ const Profile = () => {
         mobileNumber: "9876453212",
         deviceId: "device456",
         appName: "App",
-        respoType:"regiteredUser",
+        respoType: "regiteredUser",
         contactDetails: [
           {
             contactType: "MOBILE",
@@ -415,11 +328,11 @@ const Profile = () => {
       isBottom={false}
       onBack={() => navigate("/dashboard")}
     >
-      <div className="flex flex-col items-center pt-4 pl-4 pr-4">
-        <Card className="w-full rounded-xl  overflow-hidden mt-24 shadow mb-0 p-4">
+      <div className="flex flex-col items-center pl-4 pr-4 pb-20">
+        <Card className="w-full rounded-xl  overflow-hidden mt-4 shadow mb-0 p-4">
           {/* Profile Avatar */}
-          <div className=" absolute  bg-[#00AEFF] left-[50%] right-[50%] border-4-red flex justify-center items-center">
-            <Avatar className="h-[150px] relative w-[150px] bg-[white] border-8 border-[#00AEFF] top-[-100px] z-20 shadow-md">
+          <div className="border-4-red flex items-center justify-start">
+            <Avatar className="h-[60px] w-[60px] bg-[white] border-8  shadow-md">
               {userData.profileImage ? (
                 <AvatarImage
                   src={
@@ -433,83 +346,259 @@ const Profile = () => {
                 </AvatarFallback>
               )}
             </Avatar>
+
+            <div className="ml-4">
+              {/* User Name */}
+              <h2 className="text-xl font-semibold mb-4">{userData.name}</h2>
+              {/* Action Buttons */}
+              <div className="flex items-center justify-center w-full">
+                <button
+                  className="flex items-center mr-4 text-[#175A60] text-sm"
+                  onClick={handleEditClick}
+                >
+                  {/* <img src={EDIT} style={{ height: "16px" }} /> */}
+                  <span className="ml-1 font-semibold text-[#175A60]">
+                    Edit Profile
+                  </span>
+                </button>
+                <EditProfileV2
+                  drawerState={isEdit}
+                  setDrawerState={setIsEdit}
+                />
+                <button
+                  // className="flex items-center ml-4 text-[#09A0DC] text-sm"
+                  className="flex items-center mr-4 text-[#09A0DC] text-sm"
+                  onClick={handleProfileButtonClick}
+                >
+                  {/* <img
+                  src={profileStatus == "ACTIVE" ? DEACTIVATE : ACTIVATE}
+                  style={{ height: "16px" }}
+                /> */}
+                  <span className="ml-1 text-[#FF0000]">
+                    {profileStatus == "ACTIVE" ? "Deactivate" : "Activate"}
+                  </span>
+                </button>
+                <ProfileStatusChange
+                  actionName={
+                    profileStatus == "ACTIVE" ? "activate" : "deactivate"
+                  }
+                  drawerState={profileStatusChangeClicked}
+                  onOpenChange={changeStatusHandle}
+                  cancleHandle={setProfileStatusChangeClicked}
+                />
+              </div>
+            </div>
           </div>
 
-          {/* User Name */}
-          <h2 className="text-xl mt-16 text-center font-semibold mb-4">
-            {userData.name}
-          </h2>
+          {/*-----------Business Details----------------*/}
 
-          {/* Action Buttons */}
-          <div className="flex items-center justify-center w-full">
-            <button
-              className="flex items-center mr-4 text-[#09A0DC] text-sm"
-              onClick={handleEditClick}
-            >
-              <img src={EDIT} style={{ height: "16px" }} />
-              <span className="ml-1">Edit Profile</span>
-            </button>
-            <EditProfileV2
-              drawerState={isEdit}
-              setDrawerState={setIsEdit}
-              // editPage={currentStage}
-              // apiEndPoints={EditApi}
-              // businId = {businessDetails.businessId}
-            />
-            <button
-              // className="flex items-center ml-4 text-[#09A0DC] text-sm"
-              className="flex items-center mr-4 text-[#09A0DC] text-sm"
-              onClick={handleProfileButtonClick}
-            >
-              <img
-                src={profileStatus == "ACTIVE" ? DEACTIVATE : ACTIVATE}
-                style={{ height: "16px" }}
-              />
-              <span className="ml-1">
-                {profileStatus == "ACTIVE" ? "Deactivate" : "Activate"}
-              </span>
-            </button>
-            <ProfileStatusChange
-              actionName={profileStatus == "ACTIVE" ? "activate" : "deactivate"}
-              drawerState={profileStatusChangeClicked}
-              onOpenChange={changeStatusHandle}
-              cancleHandle={setProfileStatusChangeClicked}
-            />
+          <hr className="mt-4 mb-4"></hr>
+          <h3 className="text-[18px] font-bold mb-0 text-[#042A2F]">
+            Business Details
+          </h3>
+          <div className="flex justify-between mb-2">
+            <div className="flex-1">
+              <p className="text-md text-[#515151]">Legal Business name</p>
+              <p className="font-weight-600">Handloom Gifts Business</p>
+            </div>
+            <div className="text-left flex-1">
+              <p className="text-md text-[#515151]">Brand Name</p>
+              <p className="font-weight-600">Le Craft Impression</p>
+            </div>
           </div>
 
-          {/* Business Details */}
-          {/* <div className="bg-white mt-4">
-            <h3 className="text-lg font-medium mb-2">Business Details</h3>
-          </div> */}
-          {/* <BusinessDetails2
-            handlers={handlers}
-            displayDetails={displayDetails}
-            // onTouchStart={handleTouchStart}
-            // onTouchMove={handleTouchMove}
-            // onTouchEnd={handleTouchEnd}
-            // onMouseDown={handleMouseDown}
-            // isDragging={isDragging}
-            // handleMouseMove={handleMouseMove}
-            // onMouseUp={handleMouseUp}
-            // onMouseLeave={handleMouseLeave}
-            // isTransitioning={isTransitioning}
-          /> */}
+          <div className="flex justify-between mb-2">
+            <div className="flex-1">
+              <p className="text-md text-[#515151]">Contanct Number</p>
+              <p className="font-weight-600">+91 7987989833</p>
+            </div>
+            <div className="text-left flex-1">
+              <p className="text-md text-[#515151]">Business Type</p>
+              <p className="font-weight-600">Sole Proprietorship</p>
+            </div>
+          </div>
 
-          {/* TEst */}
-          <SwipeableSlider
-            displayDetailsBoxes={STAGE_NAME_ARRAY}
-            setCurrentStage={setCurrentStage}
-          />
+          <div className="flex justify-between mb-2">
+            <div className="flex-1">
+              <p className="text-md text-[#515151]">B2B ID</p>
+              <p className="font-weight-600">B2B-39487-JDDFH-34978</p>
+            </div>
+          </div>
 
-          {/* <MobileCarousel /> */}
+          {/*-----------Business Identifier----------------*/}
+          <hr className="mt-4 mb-4"></hr>
+          <h3 className="text-[18px] font-bold mb-0 text-[#042A2F]">
+            Business Identifier
+          </h3>
+
+          <div className="flex justify-between mb-2">
+            <div className="flex-1">
+              <p className="text-md text-[#515151]">PAN</p>
+              <p className="font-weight-600">GTVPP6774B</p>
+            </div>
+            <div className="text-left flex-1">
+              <p className="text-md text-[#515151]">Registered Name</p>
+              <p className="font-weight-600">Vishal Potinda</p>
+            </div>
+          </div>
+
+          {/*-----------Primary Business Identifier ----------------*/}
+          <hr className="mt-4 mb-4"></hr>
+          <h3 className="text-[18px] font-bold mb-0 text-[#042A2F]">
+            Primary Business Identifier
+          </h3>
+
+          <div className="flex justify-between mb-2">
+            <div className="flex-1">
+              <p className="text-md text-[#515151]">Document Type</p>
+              <p className="font-weight-600">GSTIN</p>
+            </div>
+            <div className="text-left flex-1">
+              <p className="text-md text-[#515151]">Document ID</p>
+              <p className="font-weight-600">ABCDE1234F8BZ</p>
+            </div>
+          </div>
+
+          <div className="flex justify-between mb-2">
+            <div className="flex-1">
+              <p className="text-md text-[#515151]">Name As per Document</p>
+              <p className="font-weight-600">Vishal Potinda</p>
+            </div>
+          </div>
+
+          {/*-----------Other Business Identifier ----------------*/}
+          <hr className="mt-4 mb-4"></hr>
+          <h3 className="text-[18px] font-bold mb-0 text-[#042A2F]">
+            Other Business Identifier
+          </h3>
+
+          <div className="flex justify-between mb-2">
+            <div className="flex-1">
+              <p className="text-md text-[#515151]">Document Type</p>
+              <p className="font-weight-600">GSTIN</p>
+            </div>
+            <div className="text-left flex-1">
+              <p className="text-md text-[#515151]">Document ID</p>
+              <p className="font-weight-600">ABCDE1234F8BZ</p>
+            </div>
+          </div>
+
+          <div className="flex justify-between mb-2">
+            <div className="flex-1">
+              <p className="text-md text-[#515151]">Name As per Document</p>
+              <p className="font-weight-600">Vishal Potinda</p>
+            </div>
+          </div>
+
+          {/*-----------Address ----------------*/}
+          <hr className="mt-4 mb-4"></hr>
+          <h3 className="text-[18px] font-bold mb-0 text-[#042A2F]">Address</h3>
+
+          <div className="flex justify-between mb-2">
+            <div className="flex-1">
+              <p className="text-md text-[#515151]">Address Type</p>
+              <p className="font-weight-600">REGISTERED ADDRESS</p>
+            </div>
+            <div className="text-left flex-1">
+              <p className="text-md text-[#515151]">Address Line 1</p>
+              <p className="font-weight-600">C -34, Block C</p>
+            </div>
+          </div>
+
+          <div className="flex justify-between mb-2">
+            <div className="flex-1">
+              <p className="text-md text-[#515151]">Address Line 2</p>
+              <p className="font-weight-600">Sector 82, Noida</p>
+            </div>
+            <div className="text-left flex-1">
+              <p className="text-md text-[#515151]">City</p>
+              <p className="font-weight-600">Noida</p>
+            </div>
+          </div>
+
+          <div className="flex justify-between mb-2">
+            <div className="flex-1">
+              <p className="text-md text-[#515151]">State</p>
+              <p className="font-weight-600">Uttar Pradesh</p>
+            </div>
+            <div className="text-left flex-1">
+              <p className="text-md text-[#515151]">Country</p>
+              <p className="font-weight-600">India</p>
+            </div>
+          </div>
+
+          <div className="flex justify-between mb-2">
+            <div className="flex-1">
+              <p className="text-md text-[#515151]">PIN Code</p>
+              <p className="font-weight-600">201308</p>
+            </div>
+          </div>
+
+          {/*-----------Bank Account ----------------*/}
+          <hr className="mt-4 mb-4"></hr>
+          <h3 className="text-[18px] font-bold mb-0 text-[#042A2F]">
+            Bank Account
+          </h3>
+
+          <div className="flex justify-between mb-2">
+            <div className="flex-1">
+              <p className="text-md text-[#515151]">Bank Name</p>
+              <p className="font-weight-600">CO12332ABCD</p>
+            </div>
+            <div className="text-left flex-1">
+              <p className="text-md text-[#515151]">Account Type</p>
+              <p className="font-weight-600">SAVING</p>
+            </div>
+          </div>
+
+          <div className="flex justify-between mb-2">
+            <div className="flex-1">
+              <p className="text-md text-[#515151]">IFSC</p>
+              <p className="font-weight-600">ICICI0000054</p>
+            </div>
+            <div className="text-left flex-1">
+              <p className="text-md text-[#515151]">Account Number</p>
+              <p className="font-weight-600">437734793878</p>
+            </div>
+          </div>
+
+          <div className="flex justify-between mb-2">
+            <div className="flex-1">
+              <p className="text-md text-[#515151]">Beneficiary Name</p>
+              <p className="font-weight-600">Diwakar Patel</p>
+            </div>
+          </div>
+
+          {/*-----------Other Details ----------------*/}
+          <hr className="mt-4 mb-4"></hr>
+          <h3 className="text-[18px] font-bold mb-0 text-[#042A2F]">
+            Other Details
+          </h3>
+
+          <div className="flex justify-between mb-2">
+            <div className="flex-1">
+              <p className="text-md text-[#515151]">Alternate Contact Number</p>
+              <p className="font-weight-600">0984080883</p>
+            </div>
+            <div className="text-left flex-1">
+              <p className="text-md text-[#515151]">Primary Email ID</p>
+              <p className="font-weight-600">vishal.potinda@npstx.com</p>
+            </div>
+          </div>
+
+          <div className="flex justify-between mb-2">
+            <div className="flex-1">
+              <p className="text-md text-[#515151]">CIN</p>
+              <p className="font-weight-600">L1235623GD6483G</p>
+            </div>
+            <div className="text-left flex-1">
+              <p className="text-md text-[#515151]">DIN</p>
+              <p className="font-weight-600">CBIC-YYYY MM ZCDR</p>
+            </div>
+          </div>
         </Card>
-        {/* App Version */}
-        <div className="mt-auto  pt-20 flex flex-col items-center text-gray-500 text-sm">
-          <p>App Version: 1.0.01</p>
-          <div className="flex items-center gap-2 mt-1">
-            <img src={POWERDBY_NPST} style={{ height: "25px" }} />
-          </div>
-        </div>
+
+        <BBPSNPSTFooter />
       </div>
     </PageLayout>
   );

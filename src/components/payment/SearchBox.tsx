@@ -96,7 +96,7 @@ const SearchBox = forwardRef<HTMLInputElement, SearchBoxProps>(
     return (
       <div className="px-2 pt-2 bg-[#13666B]">
         <div className="flex items-center gap-2">
-          <div className="flex-1 bg-[#fff] rounded-lg px-4 py-3 flex items-center active:bg-gray-50 transition-colors">
+          <div className="flex-1 ml-2 bg-[#fff] rounded-[12px] px-4 py-3 flex items-center active:bg-gray-50 transition-colors">
             <input
               type="text"
               placeholder="Search Invoice"
@@ -105,18 +105,25 @@ const SearchBox = forwardRef<HTMLInputElement, SearchBoxProps>(
             />
             <Search className="w-5 h-5 text-teal-700" />
           </div>
-          <button
-            className="w-12 h-12 bg-[#fff] rounded-lg flex items-center justify-center active:bg-gray-50 transition-colors"
-            onClick={onCalanderClick}
-          >
-            <Calendar className="w-6 h-6 text-teal-700" />
-          </button>
-          <button
-            className="w-12 h-12 bg-[#fff] rounded-lg flex items-center justify-center active:bg-gray-50 transition-colors"
-            onClick={onReload}
-          >
-            <RefreshCw className="w-6 h-6 text-teal-700" />
-          </button>
+
+          <div className="flex justify-between items-center ">
+            <Button
+              variant="link"
+              size="icon"
+              onClick={onCalanderClick}
+              className="p-0 h-7 w-7 ml-4"
+            >
+              <img src={CALENDER} className="h-7 w-7 " />
+            </Button>
+            <Button
+              onClick={onReload}
+              variant="link"
+              size="icon"
+              className="ml-2"
+            >
+              <img src={RELOAD_ICON} className="h-6 w-6 text-[#09A0DC]" />
+            </Button>
+          </div>
         </div>
       </div>
     );

@@ -23,6 +23,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { updateItemsDetails } from "@/store/slices/purchaseOrderSlice";
 import { updateErrorDetails } from "@/store/slices/errorSlice";
 import { SquareChevronUp, SquareChevronDown } from "lucide-react";
+import BBPSNPSTFooter from "@/utils/BBPSNPSTFooter";
 
 interface CombinedItemFormProps {
   activeStep: number;
@@ -1064,7 +1065,7 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
   };
 
   return (
-    <div className="flex flex-col gap-5 bg-[#fff] p-6 flex-1 mx-4 rounded-[10px]  mt-28 self-center">
+    <div className="flex flex-col gap-5 bg-[#fff] p-6 flex-1 mx-4 rounded-[10px]  mt-28 mb-[150px]">
       <div className="space-y-6 mt-4">
         <div className="flex items-center justify-between">
           <div className=""></div>
@@ -1079,7 +1080,7 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
         {items.map((item, index) => renderItemForm(item, index))}
 
         {/* Buttons */}
-        <div className="flex  fixed bottom-0 left-0 gap-4 px-5 py-4 self-center bg-[#98EFCE] justify-center w-full">
+        <div className="flex  fixed bottom-[45px] left-0 gap-4 px-5 py-4 self-center bg-[#79D0B7] justify-center w-full">
           <Button
             variant="outline"
             className="flex-1 text-[#0E7077] border-[#0E7077] bg-transparent"
@@ -1130,6 +1131,7 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
             {!purchaseInfo.isEdit ? "Save" : "Update"} & Proceed
           </Button>
         </div>
+        <BBPSNPSTFooter />
       </div>
     </div>
   );
