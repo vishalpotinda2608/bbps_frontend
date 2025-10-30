@@ -1,6 +1,5 @@
 
 import axios, { AxiosError, AxiosInstance, InternalAxiosRequestConfig, AxiosResponse } from 'axios';
-import { toast } from '@/hooks/use-toast';
 
 // Base API configuration
 const API_BASE_URL = 'https://api.example.com'; 
@@ -16,14 +15,12 @@ const httpClient: AxiosInstance = axios.create({
 // Request interceptor
 httpClient.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
-    const token = localStorage.getItem('auth_token');
-    const location = JSON.parse(localStorage.getItem('location'));
-    
+    const token = localStorage.getItem('auth_token');    
     if (token && config.headers) {
       config.headers.Authorization = `Bearer ${token}`;
     }
     
-    config.headers.GEO_CODE = `19.1981882,72.9477347`
+    config.headers.GEOCODE = `19.1981882,72.9477347`
 
     // if (location || location !== ""){
     //   config.headers.GEO_CODE = `${location.latitude},${location.longitude}`  

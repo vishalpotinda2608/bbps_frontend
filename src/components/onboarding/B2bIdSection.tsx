@@ -96,7 +96,6 @@ const B2bIdSection = ({
   //       console.log(res)
   //     })
 
-  //     // const parsedResponse = JSON.parse(response);
 
   //   }
 

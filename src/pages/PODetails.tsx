@@ -39,19 +39,7 @@ const PODetails = () => {
     setIsSheetOpen(false);
   };
 
-  const handleReviseCost = async () => {
-    const location = JSON.parse(localStorage.getItem("location"));
-    const payload = {
-      geoCode: `${location.latitude},${location.longitude}`,
-      buyerPONumber: purchaseInfo.buyerPONumber,
-      buyerAction: "CANCEL",
-      buyerRemarks: remark,
-    };
 
-    const response = await purchaseOrderService.cancelPurchaseOrder(payload);
-    console.log(response);
-    setIsSheetOpen(false);
-  };
 
   useEffect(() => {
     getPurchaseDetails();
