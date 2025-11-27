@@ -45,7 +45,9 @@ import LoadingScreen from "@/utils/LoadingHome";
 // ];
 
 const Onboarding = () => {
-  const { mobileNumber, deviceId, signupMobile } = useAppSelector((state) => state.auth);
+  const { mobileNumber, deviceId, signupMobile } = useAppSelector(
+    (state) => state.auth
+  );
   const { panValidation, currentStep } = useAppSelector(
     (state) => state.onboarding
   );
@@ -57,62 +59,12 @@ const Onboarding = () => {
   // const [isLoactionSet, setIsLocationSet] = useState(false)
   // const [isUserExist, setIsUserExist] = useState();
   const navigate = useNavigate();
-
-  console.log(
-    "-----------------------------------------------------------------",
-    "***************************"
-  );
-
-  // console.log('------------------------------------------- onboarding Bag value', businessDetails)
-
-  // FIXME:
-  // useEffect(() => {
-  //   navigator.geolocation.getCurrentPosition((location) => {
-  //     window.localStorage.setItem("location", JSON.stringify(location.coords));
-  //     // setPremDefault(true)
-  //     dispatch(
-  //       updateLocation(
-  //         window.localStorage.getItem("location") != null ||
-  //           window.localStorage.getItem("location") != ""
-  //           ? true
-  //           : false
-  //       )
-  //     );
-  //     setisFirstLoad(true);
-  //   });
-  // }, []);
-
-  // useEffect(() => {
-  //   console.log("--------------------------running--------------------------")
-  //   const getToken = async () => {
-  //     const response = await httpClient.post(
-  //       AUTH_TOKEN,
-  //       {
-  //         mobileNumber: "9876453212",
-  //         requestToken: "sample-token-123",
-  //         deviceId: "device-abc-123",
-  //       },
-  //       {
-  //         headers: {
-  //           "X-Parent-App": "phone_pe",
-  //         },
-  //       }
-  //     );
-  //     console.log(
-  //       "---------------------------------------- response",
-  //       response
-  //     );
-  //     window.localStorage.setItem("auth_token", response.data.data.accessToken);
-  //   };
-  //   getToken();
-  // }, []);
-
   const handleGoToOnboarding = (b2bId: string) => {
     if (panValidation.doesUserExist) {
       navigate("/dashboard");
     }
-    if(signupMobile == "9999999992"){
-      navigate("/dashboard")
+    if (signupMobile == "9999999992") {
+      navigate("/dashboard");
     }
     setIsStagePanVerification(false);
     dispatch(setCurrentStep(0));
@@ -129,22 +81,23 @@ const Onboarding = () => {
     //   setIsUserExist(doesUserExist.data.isUser)
     // }
 
+
     async function getDetails() {
       const userExistResponse = await onBoardingService.checkUser();
 
-      let respoType ;
+      let respoType;
 
-      if(signupMobile == "9999999992"){
-        respoType = "regiteredUser"
-      } else if(signupMobile == "9999999993"){
-        respoType = "unRegisteredUser"
+      if (signupMobile == "9999999992") {
+        respoType = "regiteredUser";
+      } else if (signupMobile == "9999999993") {
+        respoType = "unRegisteredUser";
       }
 
-      const previousDetails:any = await onBoardingService.getCuurentProgress({
+      const previousDetails: any = await onBoardingService.getCuurentProgress({
         mobileNumber: "9876453212",
         deviceId: "device456",
         appName: "App",
-        respoType : respoType,
+        respoType: respoType,
         contactDetails: [
           {
             contactType: "MOBILE",
@@ -160,11 +113,10 @@ const Onboarding = () => {
         "-----------------------running---------checkUser",
         userExistResponse.data.userExists
       );
-      console.log(previousDetails);
       if (
         previousDetails.data.stage == "STAGE_PAN" ||
-        previousDetails.data.stage == "STAGE_NEW"
-        // userExistResponse.data.userExists == false
+        previousDetails.data.stage == "STAGE_NEW" ||
+        userExistResponse.data.userExists == false
         // // FIXME:
         // || true
       ) {
@@ -419,21 +371,26 @@ const Onboarding = () => {
   };
   if (isStagePanVerification) {
     return (
-      <PageLayout title="PAN Validation" isBottom={false} isLogo={false} onBack={handleBack}>
+      <PageLayout
+        title="PAN Validation"
+        isBottom={false}
+        isLogo={false}
+        onBack={handleBack}
+      >
         <PanValidaionScreen goToOnboarding={handleGoToOnboarding} />
       </PageLayout>
     );
   } else {
     return (
-      <PageLayout title="Onboarding" isBottom={false} isLogo={false} onBack={handleBack}>
-        {/* <OnboardingStepper2 activeStep={activeStep} /> */}
-        {
-          activeStep != null && (
-            // (activeStep == 0 ? (
-            <OnboardingStepper3 activeStep={activeStep + 1} totalSteps={7} />
-          )
-         
-        }
+      <PageLayout
+        title="Onboarding"
+        isBottom={false}
+        isLogo={false}
+        onBack={handleBack}
+      >
+        {activeStep != null && (
+          <OnboardingStepper3 activeStep={activeStep + 1} totalSteps={7} />
+        )}
         {renderStep()}
       </PageLayout>
     );

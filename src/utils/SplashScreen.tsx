@@ -1,18 +1,23 @@
 import React, { useState, useEffect } from "react";
 import { BHARAT_CONNECT, POWER_BY_NPST, SPLASH_LOGO } from "@/constants/images";
 import { useNavigate } from "react-router-dom";
+import { useAppDispatch } from "@/store/hooks";
+import { setNewUser } from "@/store/slices/loginSlice";
 
 const SplashScreen = () => {
   // const isLoading = true;
   // const [showLoading, setShowLoading] = useState(isLoading);
   const [fadeOut, setFadeOut] = useState(false);
   const navigate=useNavigate()
+  const dispatch = useAppDispatch();
 
   useEffect(() => {
     const timer = setTimeout(() => {
       setFadeOut(true);
       navigate('/started')
+      dispatch(setNewUser({ isNewUser:true }));
     }, 3000);
+
 
     return () => clearTimeout(timer);
    

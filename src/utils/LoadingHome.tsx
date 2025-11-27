@@ -20,7 +20,6 @@ const LoadingScreen = ({
     const timer = setTimeout(() => {
       setFadeOut(true);
       setIsLoading(false);
-      navigate('started')
     }, 500);
 
     return () => clearTimeout(timer);

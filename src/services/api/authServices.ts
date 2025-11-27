@@ -1,3 +1,4 @@
+import { AUTH_TOKEN } from "../endpoint";
 import httpClient from "./httpClient";
 
 export interface LoginState {
@@ -8,9 +9,26 @@ export interface LoginState {
   stage: string;
 }
 const authService = {
-  login: async () => {
-    const response = await httpClient.get("/login");
-    return response.data;
+  login: async (mobile_number) => {
+    try {
+      const response = await httpClient.post(
+        AUTH_TOKEN,
+        {
+          mobileNumber: mobile_number,
+          requestToken: "sample-token-123",
+          deviceId: "device-abc-123",
+        },
+        {
+          headers: {
+            "X-Parent-App": "phone_pe",
+          },
+        }
+      );
+
+      return response;
+    } catch (error) {
+      console.log(error);
+    }
   },
 
   logout: async () => {

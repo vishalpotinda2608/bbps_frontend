@@ -762,14 +762,14 @@ const someDelay = async () => {
 const onBoardingService = {
   // Check User
   checkUser: async () => {
-    // await someDelay()
-    // const response = await httpClient.get(ONBOARDING_END_POINTS.checkUser);
-    // return response.data;
-    return {
-      data: {
-        userExists: true,
-      },
-    };
+    await someDelay()
+    const response = await httpClient.get(ONBOARDING_END_POINTS.checkUser);
+    return response.data;
+    // return {
+    //   data: {
+    //     userExists: true,
+    //   },
+    // };
   },
 
   equiryStatus: async (requestId: string) => {
@@ -1028,7 +1028,7 @@ const onBoardingService = {
             panNumber: "MNOPS4321P",
             panType: "SOLE_PROP",
             registeredName: "Dileep H L",
-            panVerified: true,
+            panVerified: false,
             created: "2025-07-07T10:54:27.155211",
             updated: "2025-07-07T10:54:27.155235",
             businesses: [

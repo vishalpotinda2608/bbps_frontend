@@ -2,7 +2,11 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes,HashRouter, Route, useNavigate } from "react-router-dom";
+import {
+  Routes,
+  HashRouter,
+  Route,
+} from "react-router-dom";
 import React, { useEffect, useState } from "react";
 import Dashboard from "./pages/Dashboard";
 import NotFound from "./pages/NotFound";
@@ -16,18 +20,11 @@ import Modal from "react-modal";
 import { Provider } from "react-redux";
 import { store } from "./store";
 import { useAppDispatch, useAppSelector } from "./store/hooks";
-import { httpClient, onBoardingService } from "./services";
-import { AUTH_TOKEN } from "./services/endpoint";
+import { authService, onBoardingService } from "./services";
 import Invoice from "./pages/Invoice";
 import InvoiceDetails from "./pages/InvoiceDetails";
 import SavedSupplier from "./pages/SavedSupplier";
-import StepperDemo from "./components/ui/stepers/animated-onboarding-stepper";
-import StepperDemo2 from "./components/ui/stepers/animated-onboardin-steeper2";
-import CircularIndeterminate from "./components/LoadingSpinner";
-// import Payment from "./pages/Payment";
-// import PaymentV2 from "./pages/PaymentV2";
 import PaymentMethodSelection from "./pages/PaymentMethodSelection";
-// import Payment from "./pages/Payment";
 import PaymentV2 from "./pages/PaymentV2";
 import Transactions from "./pages/Transactions";
 import AnimatedSteppers from "./components/ui/stepers/AnimatedSteppers";
@@ -35,114 +32,59 @@ import ProfomaInvoice from "./pages/ProfomaInvoice";
 import ProfomaInvoiceDetails from "./pages/ProfomatInvoiceDetails";
 import Notifications from "./pages/Notifications";
 import PaymentHistory from "./pages/paymentHistory";
-import { updateLocation } from "./store/slices/onboardingSlice";
 import { setNewUser } from "./store/slices/loginSlice";
-import { updateLoadingDetails } from "./store/slices/LoadingSlice";
-import { BHARAT_CONNECT } from "@/constants/images";
-import LoadingScreen from "./utils/LoadingHome";
 import PaymentStatusPage from "./pages/PaymentConfirmationScreen";
 import GetStarted from "./pages/GetStarted";
 import OnlinePayment from "./pages/OnlinePayment";
-import Login from "./pages/Login";
 import SplashScreen from "./utils/SplashScreen";
 import Onboarding from "./pages/Onboarding";
+import Support from "./pages/Support";
 
 Modal.setAppElement("#root");
-
-// export const queryClient = new QueryClient({
-//   defaultOptions: {
-//     queries: {
-//       refetchOnWindowFocus: false,
-//       retry: 1,
-//       staleTime: 5 * 60 * 1000, // 5 minutes
-//     },
-//   },
-// });
 
 export const queryClient = new QueryClient();
 
 const App = () => {
   const { isNewUser } = useAppSelector((state) => state.auth);
-  const { location } = useAppSelector((state) => state.onboarding);
-  const [isLoading, setIsLoading] = useState(true);
-
-  console.log(
-    "------------------------------- The Value Of isNewUser is ",
-    isNewUser
-  );
-  console.log(
-    "------------------------------- The Value Of isLoading is ",
-    isLoading
-  );
+  const [mobile_number, setMobile_number] = useState(null);
   const dispatch = useAppDispatch();
 
   useEffect(() => {
-    // navigator.geolocation.getCurrentPosition((location) => {
+    const hash = window.location.hash;
+    const queryString = hash.split("?")[1];
+    const params = new URLSearchParams(queryString);
+    const name = params.get("mobile_number");
+    const longitude = params.get("longitude");
+    const latitude = params.get("latitude");
+    setMobile_number(name);
     let location = {
-      accuracy: 13.27,
+      accuracy: null,
       altitude: null,
       altitudeAccuracy: null,
       heading: null,
-      latitude: 19.1981882,
-      longitude: 72.9477347,
+      latitude: latitude,
+      longitude: longitude,
       speed: null,
     };
-    window.localStorage.setItem("location", JSON.stringify(location));
-    // setPremDefault(true)
-    dispatch(
-      updateLocation(
-        window.localStorage.getItem("location") != null ||
-          window.localStorage.getItem("location") != ""
-          ? true
-          : false
-      )
-    );
-    // setisFirstLoad(true);
-    // });
+    localStorage.setItem("location", JSON.stringify(location));
   }, []);
 
-  // useEffect(() => {
-  //   const getUserExist = async () => {
-  //     const userExistResponse = await onBoardingService.checkUser();
-  //     dispatch(setNewUser({ isNewUser: userExistResponse.data.userExists }));
-  //   };
-  //   getUserExist();
-  // });
 
   useEffect(() => {
-    console.log("--------------------------running--------------------------");
     const getToken = async () => {
-      // const response = await httpClient.post(
-      //   AUTH_TOKEN,
-      //   {
-      //     mobileNumber: "9988776655",
-      //     requestToken: "sample-token-123",
-      //     deviceId: "device-abc-123",
-      //   },
-      //   {
-      //     headers: {
-      //       "X-Parent-App": "phone_pe",
-      //     },
-      //   }
-      // );
-      // console.log(
-      //   "---------------------------------------- response",
-      //   response
-      // );
-      window.localStorage.setItem("auth_token", "response.data.data.accessToken");
-
-      // const userExistResponse = await onBoardingService.checkUser();
-      // For redirecting directly to dashboard
-      // dispatch(setNewUser({ isNewUser: !userExistResponse.data.userExists }));
-      // For redirecting to onboarding
-      dispatch(setNewUser({ isNewUser: isNewUser }));
+      console.log(mobile_number);
+      const response = await authService.login(mobile_number);
+      window.localStorage.setItem("auth_token", response.data.data.accessToken);
+      const userExistResponse = await onBoardingService.checkUser();
+      console.log(userExistResponse);
+      dispatch(setNewUser({ isNewUser: !userExistResponse.data.userExists }));
     };
-    getToken();
-  }, [location.isLocationSet]);
 
-  // if (isNewUser == null || isLoading) {
- 
-  // dispatch(updateLoadingDetails({ isLoading: false }));
+    if (mobile_number != null) {
+      getToken();
+    }
+  }, [mobile_number]);
+
   return (
     <React.StrictMode>
       <Provider store={store}>
@@ -151,18 +93,24 @@ const App = () => {
             <HashRouter>
               <Toaster />
               <Sonner />
-              {/* <CircularIndeterminate /> */}
               <Routes>
-                {/* {isNewUser ? (
+                {isNewUser == true && (
                   <Route path="/" element={<Onboarding />} />
                 )}
+
                 {isNewUser == false && (
                   <Route path="/" element={<Dashboard />} />
-                )} */}
+                )}
 
-                <Route path="/" element={<SplashScreen />}  />
-                <Route path="/onboarding" element={<Onboarding />} />
+                {isNewUser == null && (
+                  <Route
+                    path="/"
+                    element={<SplashScreen  />}
+                  />
+                )}
+
                 <Route path="/started" element={<GetStarted />} />
+                <Route path="/onboarding" element={<Onboarding  />} />
                 <Route path="/dashboard" element={<Dashboard />} />
                 <Route path="/search" element={<Search />} />
                 <Route path="/saved-supplier" element={<SavedSupplier />} />
@@ -173,6 +121,7 @@ const App = () => {
                   element={<ProfomaInvoiceDetails />}
                 />
                 <Route path="/invoice" element={<Invoice />} />
+                <Route path="/support" element={<Support />} />
                 <Route path="/invoice-details" element={<InvoiceDetails />} />
                 <Route path="/profile" element={<Profile />} />
                 <Route path="/po-history" element={<POHistory />} />

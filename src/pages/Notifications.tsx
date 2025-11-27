@@ -132,69 +132,9 @@ const Notifications = () => {
 
   return (
     <PageLayout isHeader={true} isBottom={false} title='Notification' onBack={()=>navigate(-1)}>
-      <div className="max-w-3xl mx-auto p-4">
-        <div className="relative mb-4">
-          <input
-            type="text"
-            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
-            placeholder="Search notifications..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-          />
-          <svg
-            className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth="2"
-              d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-            />
-          </svg>
-        </div>
-        <div className="overflow-y-auto" style={{ maxHeight: 'calc(100vh - 200px)' }}>
-          {isLoading ? (
-            Array(10)
-            .fill(0)
-              .map((_, index) => <NotificationSkeleton key={`skeleton-${index}`} />)
-          ) : filteredNotifications.length > 0 ? (
-            filteredNotifications.map((notification) => (
-              <div key={notification.id} className="mb-4">
-                <div className="bg-[#fff] rounded-lg shadow-md p-4 flex items-center justify-between">
-                  <div className="flex items-center space-x-3">
-                    {!notification.isRead && (
-                      <div className="h-3 w-3 bg-blue-500 rounded-full"></div>
-                    )}
-                    <div>
-                      <p className="text-gray-800 font-medium">{notification.message}</p>
-                      <p className="text-sm text-gray-500">{notification.timestamp}</p>
-                    </div>
-                  </div>
-                  <span className={`text-sm ${notification.isRead ? 'text-gray-500' : 'text-blue-500'}`}>
-                    {notification.isRead ? 'Read' : 'Unread'}
-                  </span>
-                </div>
-              </div>
-            ))
-          ) : (
-            <div className="flex justify-center items-center h-[40vh]">
-              <p className="text-gray-500">No notifications found</p>
-            </div>
-          )}
-          {isLoadingMore && (
-            <div className="mt-4">
-              {Array(5)
-                .fill(0)
-                .map((_, index) => (
-                  <NotificationSkeleton key={`more-skeleton-${index}`} />
-                ))}
-            </div>
-          )}
-          {hasMore && !isLoading && <div ref={loaderRef} className="h-10"></div>}
+    <div className="min-h-screen mt-12 p-4 sm:p-6 flex items-center justify-center">
+        <div className="text-center">
+          <h1 className="text-3xl font-bold text-[#fff] mb-2">Coming Soon 🚀</h1>
         </div>
       </div>
     </PageLayout>

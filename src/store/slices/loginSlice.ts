@@ -1,4 +1,5 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+import { act } from "react";
 
 enum LOGIN_STATE {
   LOGIN_VERIFIED = "LOGIN_VERIFIED",
@@ -39,6 +40,7 @@ const loginSlice = createSlice({
     },
 
     setNewUser: (state, action: PayloadAction<Partial<LoginState>>) => {
+      console.log(action.payload.isNewUser)
       state.isNewUser = action.payload.isNewUser;
     },
 

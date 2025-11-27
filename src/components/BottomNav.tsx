@@ -36,7 +36,7 @@ const navItems = [
   },
   {
     label: "Support",
-    to: "",
+    to: "/support",
     icon: SUPPORT,
     activeIcon:SUPPORT_ACTIVE
 
