@@ -5,47 +5,27 @@ import OnboardingAddress from "../components/onboarding/OnboardingAddress";
 import OnboardingBankAccount from "../components/onboarding/OnboardingBankAccount";
 import OtherDetails from "../components/onboarding/OtherDetails";
 import OnboardingDocumentDetails from "../components/onboarding/OnboardingDocumentDetails";
-import OnboardingStepper from "@/components/onboarding/OnBoardinSteper";
 import BusinessDetails from "@/components/onboarding/BusinessDetails";
-import CalenderModel from "@/components/ui/CalenderModel";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import ReviewDetails from "@/components/onboarding/ReviewDetails";
-import onBoardingService from "@/services/api/onBoardingService";
 import {
   setCurrentStep,
-  setPanNumber,
   setPanVerified,
   updateAddress,
   updateBankAccountDetails,
   updateBusinessDetails,
   updateBusinessIdentifier,
   updateDocument,
-  updateLocation,
   updateOtherDetails,
   updatePanValidation,
 } from "@/store/slices/onboardingSlice";
 import PanValidaionScreen from "@/components/onboarding/PanValidationScreen";
-
-import { AUTH_TOKEN } from "@/services/endpoint";
-import httpClient from "@/services/api/httpClient";
 import { useNavigate } from "react-router-dom";
-import OnboardingStepper2 from "@/components/onboarding/OnboardingStepper2";
 import OnboardingStepper3 from "@/components/onboarding/OnboardingStepper3";
 import LoadingScreen from "@/utils/LoadingHome";
 
-// const STEP = [
-//   "STAGE_PAN",
-//   "STAGE_BUSINESS_DETAILS",
-//   "STAGE_BUSINESS_IDENTIFIER",
-//   "STAGE_BUSINESS_ADDRESS",
-//   "STAGE_BANK_ACCOUNT",
-//   "STAGE_OTHER_DETAILS",
-//   "STAGE_DOCUMENTS",
-//   "STAGE_NEW",
-// ];
-
 const Onboarding = () => {
-  const { mobileNumber, deviceId, signupMobile } = useAppSelector(
+  const { previousDetails, signupMobile, stage, mobileNumber } = useAppSelector(
     (state) => state.auth
   );
   const { panValidation, currentStep } = useAppSelector(
@@ -54,10 +34,6 @@ const Onboarding = () => {
   const dispatch = useAppDispatch();
   const [activeStep, setActiveStep] = React.useState(null);
   const [isStagePanVerification, setIsStagePanVerification] = useState(false);
-  const { location } = useAppSelector((state) => state.onboarding);
-  // const [isFirstLoad, setisFirstLoad] = useState(false);
-  // const [isLoactionSet, setIsLocationSet] = useState(false)
-  // const [isUserExist, setIsUserExist] = useState();
   const navigate = useNavigate();
   const handleGoToOnboarding = (b2bId: string) => {
     if (panValidation.doesUserExist) {
@@ -76,48 +52,12 @@ const Onboarding = () => {
   };
 
   useEffect(() => {
-    // async function checkUser() {
-    //   const doesUserExist = await onBoardingService.checkUser()
-    //   setIsUserExist(doesUserExist.data.isUser)
-    // }
-
-
+    console.log(stage);
+    console.log(previousDetails);
     async function getDetails() {
-      const userExistResponse = await onBoardingService.checkUser();
-
-      let respoType;
-
-      if (signupMobile == "9999999992") {
-        respoType = "regiteredUser";
-      } else if (signupMobile == "9999999993") {
-        respoType = "unRegisteredUser";
-      }
-
-      const previousDetails: any = await onBoardingService.getCuurentProgress({
-        mobileNumber: "9876453212",
-        deviceId: "device456",
-        appName: "App",
-        respoType: respoType,
-        contactDetails: [
-          {
-            contactType: "MOBILE",
-            countryCode: "+91",
-            phoneNumber: "9876453212",
-            email: "anmol@example.com",
-            primaryContact: true,
-          },
-        ],
-      });
-      // if (!userExistResponse.data.userExists) {
-      console.log(
-        "-----------------------running---------checkUser",
-        userExistResponse.data.userExists
-      );
       if (
         previousDetails.data.stage == "STAGE_PAN" ||
-        previousDetails.data.stage == "STAGE_NEW" ||
-        userExistResponse.data.userExists == false
-        // // FIXME:
+        previousDetails.data.stage == "STAGE_NEW" // // FIXME:
         // || true
       ) {
         setIsStagePanVerification(true);
@@ -140,7 +80,7 @@ const Onboarding = () => {
       if (
         //FIXME:
         // (previousDetails.data.onboardingStatus !== "COMPLETED" ||
-        userExistResponse.data.userExists == true &&
+        // userExistResponse.data.userExists == true &&
         previousDetails.data.profileStatus !== "COMPLETED" &&
         !isStagePanVerification
       ) {
@@ -261,11 +201,11 @@ const Onboarding = () => {
           updateDocument(previousDetails.data.pan.businesses[0].documents)
         );
       } else if (
-        (userExistResponse.data.userExists == true &&
-          // previousDetails.data.onboardingStatus !== "COMPLETED"
-          previousDetails.data.profileStatus !== "COMPLETED" &&
-          isStagePanVerification) ||
-        userExistResponse.data.userExists == false
+        // userExistResponse.data.userExists == true &&
+        // previousDetails.data.onboardingStatus !== "COMPLETED"
+        previousDetails.data.profileStatus !== "COMPLETED" &&
+        isStagePanVerification
+        // userExistResponse.data.userExists == false
       ) {
         setIsStagePanVerification(true);
         dispatch(
@@ -278,7 +218,7 @@ const Onboarding = () => {
           })
         );
       } else if (
-        userExistResponse.data.userExists == true &&
+        // userExistResponse.data.userExists == true &&
         // previousDetails.data.onboardingStatus == "COMPLETED"
         previousDetails.data.profileStatus == "COMPLETED"
       ) {
@@ -295,7 +235,21 @@ const Onboarding = () => {
         navigate("/dashboard");
       }
     }
-    getDetails();
+
+    if (stage !== null) {
+      getDetails();
+    } else {
+      console.log("Called");
+      setIsStagePanVerification(true);
+      console.log(mobileNumber)
+      dispatch(updatePanValidation({
+        buyerMobileNum: mobileNumber,
+        panNumber: "",
+        nameOnCard: "",
+        mobileNumber: mobileNumber,
+        doesUserExist: false,
+      }))
+    }
   }, []);
 
   const handleBack = () => {
@@ -305,7 +259,8 @@ const Onboarding = () => {
     }
   };
 
-  if (panValidation.mobileNumber == "") {
+
+  if (mobileNumber == "") {
     return (
       <>
         <LoadingScreen

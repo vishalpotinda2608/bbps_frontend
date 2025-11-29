@@ -1,69 +1,38 @@
-import React, { useState, useEffect } from "react";
+import React from "react";
 import { BHARAT_CONNECT, POWER_BY_NPST, SPLASH_LOGO } from "@/constants/images";
-import { useNavigate } from "react-router-dom";
-import { useAppDispatch } from "@/store/hooks";
-import { setNewUser } from "@/store/slices/loginSlice";
+import { motion } from "framer-motion";
 
 const SplashScreen = () => {
-  // const isLoading = true;
-  // const [showLoading, setShowLoading] = useState(isLoading);
-  const [fadeOut, setFadeOut] = useState(false);
-  const navigate=useNavigate()
-  const dispatch = useAppDispatch();
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setFadeOut(true);
-      navigate('/started')
-      dispatch(setNewUser({ isNewUser:true }));
-    }, 3000);
-
-
-    return () => clearTimeout(timer);
-   
-  }, []);
-
-
   return (
-    <div
-      className={`fixed inset-0 z-50 flex flex-col items-center justify-center`}
-    >
-     
-      {/* Logo container */}
-      <div className="relative z-10 mb-8">
-        <img
-          src={SPLASH_LOGO}
-          alt="Bharat Connect Logo"
-          className="w-40 max-w-[80vw] h-auto"
-        />
-      </div>
+    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-white">
 
-      {/* Powered by at bottom */}
-      <div className="fixed inset-x-0 bottom-8 z-10 flex justify-center">
+      {/* Animated Logo */}
+      <motion.img
+        src={SPLASH_LOGO}
+        alt="Bharat Connect Logo"
+        className="w-40 max-w-[80vw] h-auto"
+        initial={{ scale: 0.9, opacity: 1 }}
+        animate={{ scale: [1, 1.08, 1], opacity: 1 }}
+        transition={{
+          duration: 2,
+          repeat: Infinity,
+          ease: "easeInOut"
+        }}
+      />
+
+      {/* Powered by */}
+      <motion.div
+        className="fixed bottom-8 flex justify-center"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 0.4, duration: 1 }}
+      >
         <img
           src={POWER_BY_NPST}
           alt="Powered by NPST"
           className="w-100 h-auto opacity-90"
         />
-      </div>
-     
-      <style>{`
-        @keyframes blink {
-          0%,
-          50% {
-            opacity: 1;
-            transform: scale(1);
-          }
-          25% {
-            opacity: 0.3;
-            transform: scale(0.98);
-          }
-          75% {
-            opacity: 0.7;
-            transform: scale(1.02);
-          }
-        }
-      `}</style>
+      </motion.div>
     </div>
   );
 };

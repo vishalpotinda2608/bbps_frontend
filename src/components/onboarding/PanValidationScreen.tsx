@@ -27,7 +27,7 @@ const PanValidaionScreen = ({
   const { businessDetails } = useAppSelector((state) => state.onboarding);
   const [isPanVerified, setIsPanVerified] = useState(reduxPanVerified);
   const [isB2bIdVerified, setIsB2bIdVerified] = useState(false);
-  const [isCustomise, setIsCustomise] = useState(false);
+  const [isCustomise, setIsCustomise] = useState(true);
   const [formValu, setForrmValu] = useState({
     mobileNumber: panValidation.mobileNumber,
     panNumber: panValidation.panNumber,
@@ -46,6 +46,7 @@ const PanValidaionScreen = ({
   const { errorDetails } = useAppSelector((state) => state.error);
 
   useEffect(() => {
+    console.log(panValidation)
     setForrmValu({
       mobileNumber: panValidation.mobileNumber,
       panNumber: panValidation.panNumber,
@@ -55,6 +56,7 @@ const PanValidaionScreen = ({
   }, [panValidation]);
 
   useEffect(() => {
+    console.log("Called")
     setError(requiredVals.filter((valu) => panValidation[valu] == ""));
   }, []);
 
@@ -93,7 +95,7 @@ const PanValidaionScreen = ({
     const response = await onBoardingService.panVerify({
       pan: formValu.panNumber,
       registeredName: formValu.nameOnCard,
-      type: "some type",
+      type: "SOLE PROP",
     });
     if (response.status == "Verified") {
       setForrmValu((preValu) => ({ ...preValu, b2bId: response.data.b2bId }));

@@ -2,11 +2,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import {
-  Routes,
-  HashRouter,
-  Route,
-} from "react-router-dom";
+import { Routes, HashRouter, Route } from "react-router-dom";
 import React, { useEffect, useState } from "react";
 import Dashboard from "./pages/Dashboard";
 import NotFound from "./pages/NotFound";
@@ -32,20 +28,19 @@ import ProfomaInvoice from "./pages/ProfomaInvoice";
 import ProfomaInvoiceDetails from "./pages/ProfomatInvoiceDetails";
 import Notifications from "./pages/Notifications";
 import PaymentHistory from "./pages/paymentHistory";
-import { setNewUser } from "./store/slices/loginSlice";
+import { setDetails, setNewUser, setStage } from "./store/slices/loginSlice";
 import PaymentStatusPage from "./pages/PaymentConfirmationScreen";
 import GetStarted from "./pages/GetStarted";
 import OnlinePayment from "./pages/OnlinePayment";
 import SplashScreen from "./utils/SplashScreen";
 import Onboarding from "./pages/Onboarding";
 import Support from "./pages/Support";
-
+import { Stage } from "./services/api/onBoardingService";
 Modal.setAppElement("#root");
-
 export const queryClient = new QueryClient();
 
 const App = () => {
-  const { isNewUser } = useAppSelector((state) => state.auth);
+  const { isNewUser,stage } = useAppSelector((state) => state.auth);
   const [mobile_number, setMobile_number] = useState(null);
   const dispatch = useAppDispatch();
 
@@ -69,21 +64,41 @@ const App = () => {
     localStorage.setItem("location", JSON.stringify(location));
   }, []);
 
-
   useEffect(() => {
     const getToken = async () => {
-      console.log(mobile_number);
       const response = await authService.login(mobile_number);
       window.localStorage.setItem("auth_token", response.data.data.accessToken);
       const userExistResponse = await onBoardingService.checkUser();
-      console.log(userExistResponse);
+      const fetchUser: any = await onBoardingService.getReviewDetails();
       dispatch(setNewUser({ isNewUser: !userExistResponse.data.userExists }));
+      dispatch(setStage({stage:fetchUser.data?.stage ?? null}))
+      dispatch(setDetails({previousDetails:fetchUser ?? null,mobileNumber:mobile_number}))
+      console.log(userExistResponse);
+      console.log(fetchUser.data);
     };
 
     if (mobile_number != null) {
       getToken();
     }
   }, [mobile_number]);
+
+  const defaultActivePage = () => {
+    console.log(isNewUser, stage);
+    if (
+      isNewUser == true ||
+      (isNewUser == false && Stage.COMPLETED != stage)
+    ) {
+      //Onboarding
+      return <Route path="/" element={<Onboarding />} />;
+    }
+    if (isNewUser == false && Stage.COMPLETED == stage) {
+      //Dashboard
+      return <Route path="/" element={<Dashboard />} />;
+    }
+    if (isNewUser == null) {
+      return <Route path="/" element={<SplashScreen />} />;
+    }
+  };
 
   return (
     <React.StrictMode>
@@ -94,23 +109,12 @@ const App = () => {
               <Toaster />
               <Sonner />
               <Routes>
-                {isNewUser == true && (
-                  <Route path="/" element={<Onboarding />} />
-                )}
-
-                {isNewUser == false && (
-                  <Route path="/" element={<Dashboard />} />
-                )}
-
-                {isNewUser == null && (
-                  <Route
-                    path="/"
-                    element={<SplashScreen  />}
-                  />
-                )}
-
+                {defaultActivePage()}
                 <Route path="/started" element={<GetStarted />} />
-                <Route path="/onboarding" element={<Onboarding  />} />
+                <Route
+                  path="/onboarding"
+                  element={<Onboarding  />}
+                />
                 <Route path="/dashboard" element={<Dashboard />} />
                 <Route path="/search" element={<Search />} />
                 <Route path="/saved-supplier" element={<SavedSupplier />} />

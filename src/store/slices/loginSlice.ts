@@ -12,6 +12,7 @@ interface LoginState {
   token: string;
   stage: string;
   signupMobile: string;
+  previousDetails:any;
 }
 
 // interface SignUpState {
@@ -23,8 +24,9 @@ const initialState: LoginState = {
   deviceId: "",
   isNewUser: null,
   token: "",
-  stage: "LOGIN_VERIFIED",
+  stage: null,
   signupMobile: "",
+  previousDetails:null
 };
 
 // const signUpState: SignUpState = {
@@ -47,9 +49,17 @@ const loginSlice = createSlice({
     setSignUp: (state, action: PayloadAction<Partial<LoginState>>) => {
       state.signupMobile = action.payload.signupMobile;
     },
+    setStage:(state,action:PayloadAction<Partial<LoginState>>)=>{
+      state.stage=action.payload.stage;
+    },
+    setDetails:(state,action:PayloadAction<Partial<LoginState>>)=>{
+      console.log(action.payload)
+      state.previousDetails=action.payload.previousDetails;
+      state.mobileNumber=action.payload.mobileNumber;
+    },
   },
 });
 
-export const { login, setNewUser, setSignUp } = loginSlice.actions;
+export const { login, setNewUser, setSignUp ,setStage,setDetails} = loginSlice.actions;
 
 export default loginSlice.reducer;
