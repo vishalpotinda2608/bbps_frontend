@@ -198,59 +198,61 @@ const ProfomaInvoice = () => {
   const fetchDueInvoice = async (pageNum: number) => {
     try {
       console.log(`Fetching due invoices page ${pageNum}`);
-      // const response = await proformaInvoiceService.getPendingInvoices(
-      //   "buyer2",
-      //   pageNum - 1,
-      //   10
-      // );
-      // if (response.status !== "TS" || !response.success) {
-      //   throw new Error(response.message || "Failed to fetch pending invoices");
-      // }
+      const response = await proformaInvoiceService.getPendingInvoices(
+        "buyer2",
+        pageNum - 1,
+        10
+      );
+      if (response.status !== "TS" || !response.success) {
+        throw new Error(response.message || "Failed to fetch pending invoices");
+      }
 
-      const invoices = [
-        {
-          id: "INV-20251001-0001",
-          supplierInvoiceNumber: "INV-2025-0001",
-          invoiceDate: "2025-10-01",
-          paymentDueDate: "2025-10-15",
-          totalInvoiceValue: 12500.0,
-          status: "UNDER REVIEW",
-        },
-        {
-          id: "INV-20250925-0002",
-          supplierInvoiceNumber: "INV-2025-0002",
-          invoiceDate: "2025-09-25",
-          paymentDueDate: "2025-10-05",
-          totalInvoiceValue: 7840.75,
-          status: "Unpaid",
-        },
-        {
-          id: "INV-20250910-0003",
-          supplierInvoiceNumber: "INV-2025-0003",
-          invoiceDate: "2025-09-10",
-          paymentDueDate: "2025-09-30",
-          totalInvoiceValue: 45999.99,
-          status: "Partially Paid",
-        },
-        {
-          id: "INV-20250820-0004",
-          supplierInvoiceNumber: "INV-2025-0004",
-          invoiceDate: "2025-08-20",
-          paymentDueDate: "2025-09-10",
-          totalInvoiceValue: 22000.0,
-          status: "CANCELLED",
-        },
-        {
-          id: "INV-20251002-0005",
-          supplierInvoiceNumber: "INV-2025-0005",
-          invoiceDate: "2025-10-02",
-          paymentDueDate: "2025-10-20",
-          totalInvoiceValue: 16250.5,
-          status: "Partially Paid",
-        },
-      ];
+      // const invoices = [
+      //   {
+      //     id: "INV-20251001-0001",
+      //     supplierInvoiceNumber: "INV-2025-0001",
+      //     invoiceDate: "2025-10-01",
+      //     paymentDueDate: "2025-10-15",
+      //     totalInvoiceValue: 12500.0,
+      //     status: "UNDER REVIEW",
+      //   },
+      //   {
+      //     id: "INV-20250925-0002",
+      //     supplierInvoiceNumber: "INV-2025-0002",
+      //     invoiceDate: "2025-09-25",
+      //     paymentDueDate: "2025-10-05",
+      //     totalInvoiceValue: 7840.75,
+      //     status: "Unpaid",
+      //   },
+      //   {
+      //     id: "INV-20250910-0003",
+      //     supplierInvoiceNumber: "INV-2025-0003",
+      //     invoiceDate: "2025-09-10",
+      //     paymentDueDate: "2025-09-30",
+      //     totalInvoiceValue: 45999.99,
+      //     status: "Partially Paid",
+      //   },
+      //   {
+      //     id: "INV-20250820-0004",
+      //     supplierInvoiceNumber: "INV-2025-0004",
+      //     invoiceDate: "2025-08-20",
+      //     paymentDueDate: "2025-09-10",
+      //     totalInvoiceValue: 22000.0,
+      //     status: "CANCELLED",
+      //   },
+      //   {
+      //     id: "INV-20251002-0005",
+      //     supplierInvoiceNumber: "INV-2025-0005",
+      //     invoiceDate: "2025-10-02",
+      //     paymentDueDate: "2025-10-20",
+      //     totalInvoiceValue: 16250.5,
+      //     status: "Partially Paid",
+      //   },
+      // ];
 
-      return { invoices, isLastPage: true };
+      console.log(response)
+
+      return { invoices:response.data.responseList, isLastPage: true };
     } catch (error) {
       console.error("Error fetching due invoices:", error);
       return { invoices: [], isLastPage: true };
