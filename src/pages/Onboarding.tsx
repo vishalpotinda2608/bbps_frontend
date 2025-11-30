@@ -35,13 +35,9 @@ const Onboarding = () => {
   const [activeStep, setActiveStep] = React.useState(null);
   const [isStagePanVerification, setIsStagePanVerification] = useState(false);
   const navigate = useNavigate();
+
+
   const handleGoToOnboarding = (b2bId: string) => {
-    if (panValidation.doesUserExist) {
-      navigate("/dashboard");
-    }
-    if (signupMobile == "9999999992") {
-      navigate("/dashboard");
-    }
     setIsStagePanVerification(false);
     dispatch(setCurrentStep(0));
     dispatch(updateBusinessDetails({ b2bId: b2bId }));

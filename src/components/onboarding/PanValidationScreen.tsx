@@ -97,7 +97,9 @@ const PanValidaionScreen = ({
       registeredName: formValu.nameOnCard,
       type: "SOLE PROP",
     });
-    if (response.status == "Verified") {
+    console.log(response)
+    
+    if (response.statusCode == 201) {
       setForrmValu((preValu) => ({ ...preValu, b2bId: response.data.b2bId }));
       setPermaDisable(false);
       setIsPanVerified(true);
@@ -124,9 +126,8 @@ const PanValidaionScreen = ({
 
       dispatch(
         updateErrorDetails({
-          title: "Duplicate PAN!",
-          displayError:
-            "Please login using the mobile number assigned to B2B Id.",
+          title: 'Error',
+          displayError:response.message,
           success: false,
         })
       );
