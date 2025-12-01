@@ -27,7 +27,7 @@ const PanValidaionScreen = ({
   const { businessDetails } = useAppSelector((state) => state.onboarding);
   const [isPanVerified, setIsPanVerified] = useState(reduxPanVerified);
   const [isB2bIdVerified, setIsB2bIdVerified] = useState(false);
-  const [isCustomise, setIsCustomise] = useState(true);
+  const [isCustomise, setIsCustomise] = useState(false);
   const [formValu, setForrmValu] = useState({
     mobileNumber: panValidation.mobileNumber,
     panNumber: panValidation.panNumber,

@@ -79,12 +79,12 @@ const B2bIdSection = ({
 
   useEffect(() => {
     const getB2bId = async () => {
-      const res = await onBoardingService.generateB2bId();
-      res.data.push("customise");
-      setFetchedB2bId(res.data);
+      const res:any = await onBoardingService.generateB2bId();
+      res.data.data.push("customise");
+      setFetchedB2bId(res.data.data);
       console.log(
         "-------------------------",
-        res.data,
+        res.data.data,
         "############################"
       );
     };

@@ -842,21 +842,13 @@ const onBoardingService = {
   // FIXME:
   // generateB2bId: async (): Promise<AxiosResponse<any, any>> => {
   generateB2bId: async () => {
-    // return new Promise((resolve, reject) => {
-    //  const response= httpClient.get(
-    //     ONBOARDING_END_POINTS.generateB2bId
-    //     // {
-    //     //   headers: {
-    //     //     B2B_TOKEN: "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiI5OTg4NzY1NDMyIiwiY2xhaW1zIjp7fSwiaWF0IjoxNzQ4NDk5MzgwLCJleHAiOjE3NDg1MDI5ODB9.5oRGA2tICve-tYe-iSPlKQQvsNatCQcOFWOcjTXGA1dCpCU185TIc-dAJ2Ozq92m8dDCPoOn9uPM5jrn425EQg",
-    //     //     Authorization:
-    //     //       "Bearer eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiI5OTg4NzY1NDMyIiwiY2xhaW1zIjp7fSwiaWF0IjoxNzQ4NDk5MzgwLCJleHAiOjE3NDg1MDI5ODB9.5oRGA2tICve-tYe-iSPlKQQvsNatCQcOFWOcjTXGA1dCpCU185TIc-dAJ2Ozq92m8dDCPoOn9uPM5jrn425EQg",
-    //     //     GEO_CODE: "37.4220656,-122.0840897",
-    //     //   },
-    //     // }
-    //   );
+    return new Promise((resolve, reject) => {
+     const response= httpClient.get(
+        ONBOARDING_END_POINTS.generateB2bId
+      );
 
-    //   resolve(response)
-    // });
+      resolve(response)
+    });
 
     // return {data: ["some value 1", "some value 2", "some value 3"]};
 
@@ -1015,10 +1007,13 @@ const onBoardingService = {
           updated: "2025-09-30T22:38:01.972553",
           updatedBy: null,
           deviceId: "device988",
-          stage: Stage.COMPLETED,
+          // stage: Stage.STAGE_NEW,
+          // stage: Stage.COMPLETED,
           pan: {
+            // panNumber: "GZAPP2001M",
             panNumber: "",
             panType: "SOLE_PROP",
+            // registeredName: "Vishal Manilal Potinda",
             registeredName: "",
             panVerified: true,
             created: "2025-07-07T10:54:27.155211",
