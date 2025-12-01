@@ -171,7 +171,7 @@ const Payment = () => {
       // } else {
       let tempDataVari;
       if (activeTab == "Transaction History") {
-        const tempDataVaribl = await paymentService.getInvoiceHistory(
+        const tempDataVaribl:any = await paymentService.getInvoiceHistory(
           currInvoiceHistoryPage,
           "buyer1"
         );
@@ -190,7 +190,7 @@ const Payment = () => {
         // FIXME: comment this out
 
         // FIXME: comment this in
-        // tempDataVari = tempDataVaribl.data.responseList;
+        tempDataVari = tempDataVaribl.data.responseList;
         // FIXME: comment this in
         // initialHistoryCardRef.current = [
         //   ...initialHistoryCardRef.current,
@@ -226,7 +226,7 @@ const Payment = () => {
         // FIXME: comment this out
 
         // FIXME: comment this in
-        // tempDataVari = tempDataVaribl.data.responseList;
+        tempDataVari = tempDataVaribl.data.responseList;
         // FIXME: comment this in
         // initialDueInvoiceCardDetailsRef.current = [
         //   ...initialDueInvoiceCardDetailsRef.current,
