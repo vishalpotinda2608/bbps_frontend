@@ -807,7 +807,7 @@ const Payment = () => {
         {/* </div> */}
         {/* <div className="absolute bottom-0 left-0 right-0 bg-teal-700 py-4 flex items-center justify-center gap-2"> */}
         
-        <BBPSNPSTFooter />
+        {/* <BBPSNPSTFooter /> */}
       </PageLayout>
       {/* <div className="absolute bottom-0 left-0 right-0 bg-teal-700 py-4 flex items-center justify-center gap-2"> */}
       {/* <div className="bg-teal-700 py-4 flex items-center justify-center gap-2"> */}

@@ -25,7 +25,7 @@ import OnboardingStepper3 from "@/components/onboarding/OnboardingStepper3";
 import LoadingScreen from "@/utils/LoadingHome";
 
 const Onboarding = () => {
-  const { previousDetails, signupMobile, stage, mobileNumber } = useAppSelector(
+  const { previousDetails, signupMobile, stage, mobileNumber,steper } = useAppSelector(
     (state) => state.auth
   );
   const { panValidation, currentStep } = useAppSelector(
@@ -245,6 +245,11 @@ const Onboarding = () => {
         mobileNumber: mobileNumber,
         doesUserExist: false,
       }))
+
+
+      // if(!steper){
+      //   navigate('/started')
+      // }
     }
   }, []);
 

@@ -6,7 +6,7 @@ type ValidatedInputProps = React.ComponentProps<typeof InputWithValidation> & {
   pattern?: any;
   customValidate?: (value: string) => string | null;
   addError?: any;
-  removErr? : any;
+  removErr?: any;
   errorMessages?: {
     required?: string;
     pattern?: string;
@@ -43,15 +43,25 @@ const ValidatedInput = React.forwardRef<HTMLInputElement, ValidatedInputProps>(
     const validate = (val: string) => {
       if (required && !val) {
         setError(defaultErrorMessages.required);
-        addError(props.name)
+        addError(props.name);
         return false;
+      }
+
+      // ❌ PAN-specific rule: 4th character cannot be 'P'
+      if (props.name === "panNumber" && val && val.length >= 4) {
+        if (val[3].toUpperCase() === "P") {
+          const msg = "Personal PAN is not allowed.";
+          setError(msg);
+          addError(props.name);
+          return false;
+        }
       }
 
       if (pattern && val) {
         const regex = new RegExp(pattern);
         if (!regex.test(val)) {
           setError(defaultErrorMessages.pattern);
-          addError(props.name)
+          addError(props.name);
           return false;
         }
       }
@@ -60,20 +70,20 @@ const ValidatedInput = React.forwardRef<HTMLInputElement, ValidatedInputProps>(
         const customError = customValidate(val);
         if (customError) {
           setError(customError || defaultErrorMessages.custom);
-          addError(props.name)
+          addError(props.name);
           return false;
         }
       }
 
       setError(null);
-      removErr(props.name)
+      removErr(props.name);
       return true;
     };
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
       onChange?.(e);
       // if (touched) validate(e.target.value);
-      validate(e.target.value)
+      validate(e.target.value);
     };
 
     const handleBlur = (e: React.FocusEvent<HTMLInputElement>) => {

@@ -14,6 +14,8 @@ import {
   POWERDBY_NPST_BLACK,
   BHARAT_CONNECT_1,
 } from '@/constants/images'
+import { useAppDispatch } from '@/store/hooks'
+import { setStepper } from '@/store/slices/loginSlice'
 
 const GetStarted = () => {
   const navigate = useNavigate()
@@ -46,12 +48,16 @@ const GetStarted = () => {
     ],
     []
   )
+  const dispatch = useAppDispatch();
 
   const [index, setIndex] = useState(0)
   const total = slides.length
   const isLast = index === total - 1
 
-  const handleSkip = () => navigate('/onboarding')
+  const handleSkip = () => {
+    dispatch(setStepper({ steper: true }));
+    navigate('/onboarding')
+  }
   const handleNext = () => (isLast ? handleSkip() : setIndex((i) => Math.min(i + 1, total - 1)))
   // Add previous handler and touch swipe support
   const handlePrev = () => setIndex((i) => Math.max(i - 1, 0))

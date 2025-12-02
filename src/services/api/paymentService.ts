@@ -274,106 +274,106 @@ const paymentService = {
   getInvoiceHistory: async (pageNumbe: number, buyerId: string) => {
     try {
       // FIXME: comment this in
-      const response = await httpClient.get(
-        PAYMENT_ENDPOINTS.getInvoiceHistory +
-          "?buyerId=" +
-          buyerId +
-          "&page=" +
-          pageNumbe +
-          "&size=" +
-          10
-      );
+      // const response = await httpClient.get(
+      //   PAYMENT_ENDPOINTS.getInvoiceHistory +
+      //     "?buyerId=" +
+      //     buyerId +
+      //     "&page=" +
+      //     pageNumbe +
+      //     "&size=" +
+      //     10
+      // );
       // FIXME: comment this in
 
       // FIXME: comment this out
-      // const response = {
-      //   statusCode: 200,
-      //   status: "TS",
-      //   message: "SUCCESS",
-      //   data: {
-      //     responseList: [
-      //       {
-      //         invoiceNumber: "INV001",
-      //         totalInvoiceAmount: "15000.0",
-      //         paymentStatus: "TI",
-      //         paymentDate: "2025-06-27",
-      //         transactionId: "TNFnPElGzVWlvlnYto7NQ3FGslwottbgR8A",
-      //       },
-      //       {
-      //         invoiceNumber: "INV001",
-      //         totalInvoiceAmount: "15000.0",
-      //         paymentStatus: "TI",
-      //         paymentDate: "2025-07-16",
-      //         transactionId: "TNFnPElGzVWlvlnYto7NQ3FGslwottbgR8A",
-      //       },
-      //       {
-      //         invoiceNumber: "INV001",
-      //         totalInvoiceAmount: "15000.0",
-      //         paymentStatus: "TI",
-      //         paymentDate: "2025-06-27",
-      //         transactionId: "TNFnPElGzVWlvlnYto7NQ3FGslwottbgR8A",
-      //       },
-      //       {
-      //         invoiceNumber: "INV001",
-      //         totalInvoiceAmount: "15000.0",
-      //         paymentStatus: "TI",
-      //         paymentDate: "2025-06-27",
-      //         transactionId: "TNFnPElGzVWlvlnYto7NQ3FGslwottbgR8A",
-      //       },
-      //       {
-      //         invoiceNumber: "INV001",
-      //         totalInvoiceAmount: "15000.0",
-      //         paymentStatus: "TI",
-      //         paymentDate: "2025-06-27",
-      //         transactionId: "TNFnPElGzVWlvlnYto7NQ3FGslwottbgR8A",
-      //       },
-      //       {
-      //         invoiceNumber: "INV001",
-      //         totalInvoiceAmount: "15000.0",
-      //         paymentStatus: "TI",
-      //         paymentDate: "2025-06-27",
-      //         transactionId: "TNFnPElGzVWlvlnYto7NQ3FGslwottbgR8A",
-      //       },
-      //       {
-      //         invoiceNumber: "INV001",
-      //         totalInvoiceAmount: "15000.0",
-      //         paymentStatus: "TI",
-      //         paymentDate: "2025-06-26",
-      //         transactionId: "TNFnPElGzVWlvlnYto7NQ3FGslwottbgR8A",
-      //       },
-      //       {
-      //         invoiceNumber: "INV001",
-      //         totalInvoiceAmount: "15000.0",
-      //         paymentStatus: "TI",
-      //         paymentDate: "2025-06-25",
-      //         transactionId: "TNFnPElGzVWlvlnYto7NQ3FGslwottbgR8A",
-      //       },
-      //       {
-      //         invoiceNumber: "INV001",
-      //         totalInvoiceAmount: "15000.0",
-      //         paymentStatus: "TI",
-      //         paymentDate: "2025-06-27",
-      //         transactionId: "TNFnPElGzVWlvlnYto7NQ3FGslwottbgR8A",
-      //       },
-      //       {
-      //         invoiceNumber: "INV001",
-      //         totalInvoiceAmount: "15000.0",
-      //         paymentStatus: "TI",
-      //         paymentDate: "2025-06-27",
-      //         transactionId: "TNFnPElGzVWlvlnYto7NQ3FGslwottbgR8A",
-      //       },
-      //     ],
-      //     pageNumber: 0,
-      //     pageSize: 10,
-      //     totalElements: 16,
-      //     totalPages: 2,
-      //     last: false,
-      //     first: true,
-      //     empty: false,
-      //   },
-      //   requestId: "",
-      //   success: true,
-      // };
+      const response = {
+        statusCode: 200,
+        status: "TS",
+        message: "SUCCESS",
+        data: {
+          responseList: [
+            {
+              invoiceNumber: "INV001",
+              totalInvoiceAmount: "15000.0",
+              paymentStatus: "TI",
+              paymentDate: "2025-06-27",
+              transactionId: "TNFnPElGzVWlvlnYto7NQ3FGslwottbgR8A",
+            },
+            {
+              invoiceNumber: "INV001",
+              totalInvoiceAmount: "15000.0",
+              paymentStatus: "TI",
+              paymentDate: "2025-07-16",
+              transactionId: "TNFnPElGzVWlvlnYto7NQ3FGslwottbgR8A",
+            },
+            {
+              invoiceNumber: "INV001",
+              totalInvoiceAmount: "15000.0",
+              paymentStatus: "TI",
+              paymentDate: "2025-06-27",
+              transactionId: "TNFnPElGzVWlvlnYto7NQ3FGslwottbgR8A",
+            },
+            {
+              invoiceNumber: "INV001",
+              totalInvoiceAmount: "15000.0",
+              paymentStatus: "TI",
+              paymentDate: "2025-06-27",
+              transactionId: "TNFnPElGzVWlvlnYto7NQ3FGslwottbgR8A",
+            },
+            {
+              invoiceNumber: "INV001",
+              totalInvoiceAmount: "15000.0",
+              paymentStatus: "TI",
+              paymentDate: "2025-06-27",
+              transactionId: "TNFnPElGzVWlvlnYto7NQ3FGslwottbgR8A",
+            },
+            {
+              invoiceNumber: "INV001",
+              totalInvoiceAmount: "15000.0",
+              paymentStatus: "TI",
+              paymentDate: "2025-06-27",
+              transactionId: "TNFnPElGzVWlvlnYto7NQ3FGslwottbgR8A",
+            },
+            {
+              invoiceNumber: "INV001",
+              totalInvoiceAmount: "15000.0",
+              paymentStatus: "TI",
+              paymentDate: "2025-06-26",
+              transactionId: "TNFnPElGzVWlvlnYto7NQ3FGslwottbgR8A",
+            },
+            {
+              invoiceNumber: "INV001",
+              totalInvoiceAmount: "15000.0",
+              paymentStatus: "TI",
+              paymentDate: "2025-06-25",
+              transactionId: "TNFnPElGzVWlvlnYto7NQ3FGslwottbgR8A",
+            },
+            {
+              invoiceNumber: "INV001",
+              totalInvoiceAmount: "15000.0",
+              paymentStatus: "TI",
+              paymentDate: "2025-06-27",
+              transactionId: "TNFnPElGzVWlvlnYto7NQ3FGslwottbgR8A",
+            },
+            {
+              invoiceNumber: "INV001",
+              totalInvoiceAmount: "15000.0",
+              paymentStatus: "TI",
+              paymentDate: "2025-06-27",
+              transactionId: "TNFnPElGzVWlvlnYto7NQ3FGslwottbgR8A",
+            },
+          ],
+          pageNumber: 0,
+          pageSize: 10,
+          totalElements: 16,
+          totalPages: 2,
+          last: false,
+          first: true,
+          empty: false,
+        },
+        requestId: "",
+        success: true,
+      };
       // FIXME: comment this out
 
       console.log(

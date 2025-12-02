@@ -13,6 +13,7 @@ interface LoginState {
   stage: string;
   signupMobile: string;
   previousDetails:any;
+  steper:boolean;
 }
 
 // interface SignUpState {
@@ -26,7 +27,8 @@ const initialState: LoginState = {
   token: "",
   stage: null,
   signupMobile: "",
-  previousDetails:null
+  previousDetails:null,
+  steper:false,
 };
 
 // const signUpState: SignUpState = {
@@ -57,9 +59,12 @@ const loginSlice = createSlice({
       state.previousDetails=action.payload.previousDetails;
       state.mobileNumber=action.payload.mobileNumber;
     },
+     setStepper:(state,action:PayloadAction<Partial<LoginState>>)=>{
+      state.steper=action.payload.steper;
+    },
   },
 });
 
-export const { login, setNewUser, setSignUp ,setStage,setDetails} = loginSlice.actions;
+export const { login, setNewUser, setSignUp ,setStage,setDetails,setStepper} = loginSlice.actions;
 
 export default loginSlice.reducer;
