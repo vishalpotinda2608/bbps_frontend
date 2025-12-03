@@ -38,6 +38,7 @@ const Onboarding = () => {
 
 
   const handleGoToOnboarding = (b2bId: string) => {
+    console.log(b2bId)
     setIsStagePanVerification(false);
     dispatch(setCurrentStep(0));
     dispatch(updateBusinessDetails({ b2bId: b2bId }));
@@ -112,32 +113,32 @@ const Onboarding = () => {
             priDocumentType:
               previousDetails.data.pan.businesses[0].b2BIds.length > 0
                 ? previousDetails.data.pan.businesses[0].b2BIds[0]
-                    .primaryIdentifier.documentName
+                    .primaryIdentifier?.documentName
                 : "",
             priDocumentId:
               previousDetails.data.pan.businesses[0].b2BIds.length > 0
                 ? previousDetails.data.pan.businesses[0].b2BIds[0]
-                    .primaryIdentifier.documentId
+                    .primaryIdentifier?.documentId
                 : "",
             priRegisteredName:
               previousDetails.data.pan.businesses[0].b2BIds.length > 0
                 ? previousDetails.data.pan.businesses[0].b2BIds[0]
-                    .primaryIdentifier.documentName
+                    .primaryIdentifier?.documentName
                 : "",
             othDocumentType:
               previousDetails.data.pan.businesses[0].b2BIds.length > 0
                 ? previousDetails.data.pan.businesses[0].b2BIds[0]
-                    .primaryIdentifier.documentName
+                    .primaryIdentifier?.documentName
                 : "",
             othDocumentId:
               previousDetails.data.pan.businesses[0].b2BIds.length > 0
                 ? previousDetails.data.pan.businesses[0].b2BIds[0]
-                    .primaryIdentifier.documentId
+                    .primaryIdentifier?.documentId
                 : "",
             othRegisteredName:
               previousDetails.data.pan.businesses[0].b2BIds.length > 0
                 ? previousDetails.data.pan.businesses[0].b2BIds[0]
-                    .primaryIdentifier.documentName
+                    .primaryIdentifier?.documentName
                 : "",
           })
         );

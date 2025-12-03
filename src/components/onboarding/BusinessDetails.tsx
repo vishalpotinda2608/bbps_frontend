@@ -144,13 +144,15 @@ const BusinessDetails = ({
         //   geoCode: window.localStorage.getItem("location"),
         // });
       } else {
+        console.log(businessDetails)
+        console.log(b2bId)
         const response = await onBoardingService.addBusinessDetails({
           legalBusinessName: formValues.legalBusinessName,
           brandName: formValues.brandName,
           contactNumber: formValues.contactNumber,
           businessType: businessType,
           lineOfBusiness: lineOfBusiness,
-          b2BIds: [
+          b2BIds: [ 
             {
               b2bId: b2bId,
               b2bIdType: "PUBLIC",

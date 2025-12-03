@@ -143,6 +143,7 @@ const onboardingSlice = createSlice({
       state,
       action: PayloadAction<Partial<BusinessDetails>>
     ) => {
+      console.log(action.payload)
       state.businessDetails = { ...state.businessDetails, ...action.payload };
     },
     updateBusinessIdentifier: (

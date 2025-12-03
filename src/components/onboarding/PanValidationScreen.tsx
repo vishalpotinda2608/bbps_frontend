@@ -74,11 +74,7 @@ const PanValidaionScreen = ({
     // console.log('---------------------------------,b2bId')
     setForrmValu((preValu) => ({ ...preValu, b2bId: newValue }));
     setError((preValu) => preValu.filter((valu) => valu != "b2bId"));
-    console.log(
-      "----------------------------------------The New Value Is",
-      newValue,
-      "-----------------------------------------"
-    );
+    console.log()
   };
 
   const verifyHandler = (idIsVerified: boolean) => {

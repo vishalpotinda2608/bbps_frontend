@@ -368,13 +368,13 @@ const ReviewDetails = ({
           <p className="mb-[-10px]">
             <span className="text-[15px] font-semibold">Document Type: </span>
             <span className="text-[15px]">
-              {reviewDetails.data.pan.businesses[0].identifiers[0].documentName}
+              {reviewDetails.data.pan.businesses[0].identifiers[0]?.documentName}
             </span>
           </p>
           <p className="mb-[-10px]">
             <span className="text-[15px] font-semibold">Document Id: </span>
             <span className="text-[15px]">
-              {reviewDetails.data.pan.businesses[0].identifiers[0].documentId}
+              {reviewDetails.data.pan.businesses[0].identifiers[0]?.documentId}
             </span>
           </p>
           <p className="mb-[-10px]">
@@ -382,7 +382,7 @@ const ReviewDetails = ({
               Name as per Document:{" "}
             </span>
             <span className="text-[15px]">
-              {reviewDetails.data.pan.businesses[0].identifiers[0].documentName}
+              {reviewDetails.data.pan.businesses[0].identifiers[0]?.documentName}
             </span>
           </p>
           <hr />
@@ -393,13 +393,13 @@ const ReviewDetails = ({
           <p className="mb-[-10px]">
             <span className="text-[15px] font-semibold">Document Type: </span>
             <span className="text-[15px]">
-              {reviewDetails.data.pan.businesses[0].identifiers[0].documentName}
+              {reviewDetails.data.pan.businesses[0].identifiers[0]?.documentName}
             </span>
           </p>
           <p className="mb-[-10px]">
             <span className="text-[15px] font-semibold">Document Id: </span>
             <span className="text-[15px]">
-              {reviewDetails.data.pan.businesses[0].identifiers[0].documentId}
+              {reviewDetails.data.pan.businesses[0].identifiers[0]?.documentId}
             </span>
           </p>
           <p className="mb-[-10px]">
@@ -407,7 +407,7 @@ const ReviewDetails = ({
               Name as per Document:{" "}
             </span>
             <span className="text-[15px]">
-              {reviewDetails.data.pan.businesses[0].identifiers[0].documentName}
+              {reviewDetails.data.pan.businesses[0].identifiers[0]?.documentName}
             </span>
           </p>
           <hr />

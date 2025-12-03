@@ -145,8 +145,7 @@ const OnboardingDocumentDetails = ({
         const formData = new FormData();
         formData.append("file", event.target.files[0]);
         const tempObj = {
-          // businessId: businessDetails.businessId,
-          businessId: "BUSA5078CC9132B64F61847143AFE271DD8A",
+          businessId: businessDetails.businessId,
           // DocumentType: event.target.name,
           documentType:
             event.target.name == "panCard" ? "PAN" : event.target.name,
