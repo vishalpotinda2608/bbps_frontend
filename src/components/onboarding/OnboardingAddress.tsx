@@ -1,6 +1,5 @@
 import React, { useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import {
   Drawer,
   DrawerTrigger,
@@ -13,62 +12,67 @@ import { updateAddress, setCurrentStep } from "@/store/slices/onboardingSlice";
 import { ValidatedInput } from "../ui/validated-input";
 import { PIN_REGEX } from "@/constants/regex";
 import onBoardingService from "@/services/api/onBoardingService";
-import ErrorModal from "@/error/Error";
 import { updateErrorDetails } from "@/store/slices/errorSlice";
 import { updateLoadingDetails } from "@/store/slices/LoadingSlice";
 import BBPSNPSTFooter from "@/utils/BBPSNPSTFooter";
 
 const addressTypes = [
-  { value: "REGISTERED ADDRESS", label: "REGISTERED ADDRESS" },
-  { value: "CORPORATE OFFICE", label: "CORPORATE OFFICE" },
-  { value: "BRANCH OFFICE", label: "BRANCH OFFICE" },
-  { value: "HEAD OFFICE", label: "HEAD OFFICE" },
+  { value: "REGISTERED_ADDRESS", label: "REGISTERED ADDRESS" },
+  { value: "CORPORATE_OFFICE", label: "CORPORATE OFFICE" },
+  { value: "BRANCH_OFFICE", label: "BRANCH OFFICE" },
+  { value: "HEAD_OFFICE", label: "HEAD OFFICE" },
   { value: "OTHER", label: "OTHER" },
 ];
 
-const requiredVals = ["addressLine1", "city", "pincode", "selectedAddressType", "selectedState"];
+const requiredVals = [
+  "addressLine1",
+  "city",
+  "pincode",
+  "selectedAddressType",
+  "selectedState",
+];
 
 const stateOptions = [
   {
-    label: "Andaman And Nicobar Islands",
-    value: "Andaman And Nicobar Islands",
+    label: "ANDAMAN AND NICOBAR ISLANDS",
+    value: "ANDAMAN AND NICOBAR ISLANDS",
   },
-  { label: "Andhra Pradesh", value: "Andhra Pradesh" },
-  { label: "Arunachal Pradesh", value: "Arunachal Pradesh" },
-  { label: "Assam", value: "Assam" },
-  { label: "Bihar", value: "Bihar" },
-  { label: "Chandigarh", value: "Chandigarh" },
-  { label: "Chhattisgarh", value: "Chhattisgarh" },
-  { label: "Dadra And Nagar Haveli", value: "Dadra And Nagar Haveli" },
-  { label: "Daman And Diu", value: "Daman And Diu" },
-  { label: "Delhi", value: "Delhi" },
-  { label: "Goa", value: "Goa" },
-  { label: "Gujarat", value: "Gujarat" },
-  { label: "Haryana", value: "Haryana" },
-  { label: "Himachal Pradesh", value: "Himachal Pradesh" },
-  { label: "Jammu & Kashmir", value: "Jammu & Kashmir" },
-  { label: "Jharkhand", value: "Jharkhand" },
-  { label: "Karnataka", value: "Karnataka" },
-  { label: "Kerala", value: "Kerala" },
-  { label: "Ladakh", value: "Ladakh" },
-  { label: "Lakshadweep", value: "Lakshadweep" },
-  { label: "Madhya Pradesh", value: "Madhya Pradesh" },
-  { label: "Maharashtra", value: "Maharashtra" },
-  { label: "Manipur", value: "Manipur" },
-  { label: "Meghalaya", value: "Meghalaya" },
-  { label: "Mizoram", value: "Mizoram" },
-  { label: "Nagaland", value: "Nagaland" },
-  { label: "Odisha", value: "Odisha" },
-  { label: "Puducherry", value: "Puducherry" },
-  { label: "Punjab", value: "Punjab" },
-  { label: "Rajasthan", value: "Rajasthan" },
-  { label: "Sikkim", value: "Sikkim" },
-  { label: "Tamil Nadu", value: "Tamil Nadu" },
-  { label: "Telangana", value: "Telangana" },
-  { label: "Tripura", value: "Tripura" },
-  { label: "Uttar Pradesh", value: "Uttar Pradesh" },
-  { label: "Uttarakhand", value: "Uttarakhand" },
-  { label: "West Bengal", value: "West Bengal" },
+  { label: "ANDHRA PRADESH", value: "ANDHRA PRADESH" },
+  { label: "ARUNACHAL PRADESH", value: "ARUNACHAL PRADESH" },
+  { label: "ASSAM", value: "ASSAM" },
+  { label: "BIHAR", value: "BIHAR" },
+  { label: "CHANDIGARH", value: "CHANDIGARH" },
+  { label: "CHHATTISGARH", value: "CHHATTISGARH" },
+  { label: "DADRA AND NAGAR HAVELI", value: "DADRA AND NAGAR HAVELI" },
+  { label: "DAMAN AND DIU", value: "DAMAN AND DIU" },
+  { label: "DELHI", value: "DELHI" },
+  { label: "GOA", value: "GOA" },
+  { label: "GUJARAT", value: "GUJARAT" },
+  { label: "HARYANA", value: "HARYANA" },
+  { label: "HIMACHAL PRADESH", value: "HIMACHAL PRADESH" },
+  { label: "JAMMU & KASHMIR", value: "JAMMU & KASHMIR" },
+  { label: "JHARKHAND", value: "JHARKHAND" },
+  { label: "KARNATAKA", value: "KARNATAKA" },
+  { label: "KERALA", value: "KERALA" },
+  { label: "LADAKH", value: "LADAKH" },
+  { label: "LAKSHADWEEP", value: "LAKSHADWEEP" },
+  { label: "MADHYA PRADESH", value: "MADHYA PRADESH" },
+  { label: "MAHARASHTRA", value: "MAHARASHTRA" },
+  { label: "MANIPUR", value: "MANIPUR" },
+  { label: "MEGHALAYA", value: "MEGHALAYA" },
+  { label: "MIZORAM", value: "MIZORAM" },
+  { label: "NAGALAND", value: "NAGALAND" },
+  { label: "ODISHA", value: "ODISHA" },
+  { label: "PUDUCHERRY", value: "PUDUCHERRY" },
+  { label: "PUNJAB", value: "PUNJAB" },
+  { label: "RAJASTHAN", value: "RAJASTHAN" },
+  { label: "SIKKIM", value: "SIKKIM" },
+  { label: "TAMIL NADU", value: "TAMIL NADU" },
+  { label: "TELANGANA", value: "TELANGANA" },
+  { label: "TRIPURA", value: "TRIPURA" },
+  { label: "UTTAR PRADESH", value: "UTTAR PRADESH" },
+  { label: "UTTARAKHAND", value: "UTTARAKHAND" },
+  { label: "WEST BENGAL", value: "WEST BENGAL" },
 ];
 
 const getStateLabel = (val: string) => {
@@ -90,7 +94,7 @@ const OnboardingAddress = ({
 }) => {
   const dispatch = useAppDispatch();
   const { address } = useAppSelector((state) => state.onboarding);
-  const {businessDetails} = useAppSelector((state) => state.onboarding)
+  const { businessDetails } = useAppSelector((state) => state.onboarding);
 
   const [stateDrawer, setStateDrawer] = React.useState(false);
   const [selectedState, setSelectedState] = React.useState(address.state || "");
@@ -110,9 +114,6 @@ const OnboardingAddress = ({
   });
 
   const [error, setError] = React.useState([]);
-  const [displayError, setDisplayError] = React.useState(null);
-  const { errorDetails } = useAppSelector((state) => state.error);
-  
 
   useEffect(() => {
     if (
@@ -122,57 +123,16 @@ const OnboardingAddress = ({
       selectedAddressType == "" ||
       selectedState == ""
     ) {
-      setError(() => requiredVals.filter((valu) => formVals[valu] == "" ||
-      (valu == "selectedAddressType" && selectedAddressType == "") ||
-      (valu == "selectedState" && selectedState == "") ));
+      setError(() =>
+        requiredVals.filter(
+          (valu) =>
+            formVals[valu] == "" ||
+            (valu == "selectedAddressType" && selectedAddressType == "") ||
+            (valu == "selectedState" && selectedState == "")
+        )
+      );
     }
   }, []);
-
-  // if (errorDetails.displayError) {
-  //     setTimeout(() => {
-  //       dispatch(
-  //         updateErrorDetails({ title: null, displayError: null, success: null })
-  //       );
-  //     }, 5000);
-  //   }
-
-  // Sync local state with Redux when component mounts
-  // useEffect(() => {
-  //   setFormVals({
-  //     addressType: address.addressType || "",
-  //     addressLine1: address.addressLine1 || "",
-  //     addressLine2: address.addressLine2 || "",
-  //     city: address.city || "",
-  //     state: address.state || "",
-  //     country: address.country || "India",
-  //     pincode: address.pincode || "",
-  //   });
-  //   setSelectedState(address.state || "");
-  //   setSelectedAddressType(address.addressType || "");
-  // }, [address]);
-
-  // useEffect(() => {
-  //   async function getDetails() {
-  //     const deatils = await onBoardingService.getBusinessAddress();
-  //     if(deatils.addressLine1 !== ''){
-  //       console.log('---------------------------running')
-  //       setNotShowSubm(false)
-  //     }
-  //     // setData(data)
-  //     if (deatils) {
-  //       setFormVals({
-  //         addressType: deatils.addressType || "",
-  //         addressLine1: deatils.addressLine1 || "",
-  //         addressLine2: deatils.addressLine2 || "",
-  //         city: deatils.city || "",
-  //         state: deatils.state || "",
-  //         country: deatils.country || "India",
-  //         pincode: deatils.pincode || "",
-  //       });
-  //     }
-  //   }
-  //   getDetails();
-  // }, []);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setNotShowSubm(true);
@@ -183,8 +143,8 @@ const OnboardingAddress = ({
   };
 
   const handleClear = () => {
-    setError(requiredVals)
-    setNotShowSubm(true)
+    setError(requiredVals);
+    setNotShowSubm(true);
     setFormVals({
       addressType: "",
       addressLine1: "",
@@ -213,12 +173,7 @@ const OnboardingAddress = ({
   const handleContinue = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      // dispatch(
-      //   updateAddress({
-      //     ...formVals
-      //   })
-      // );
-      dispatch(updateLoadingDetails({isLoading: true}))
+      dispatch(updateLoadingDetails({ isLoading: true }));
       dispatch(
         updateAddress({
           ...formVals,
@@ -226,49 +181,51 @@ const OnboardingAddress = ({
           addressType: selectedAddressType,
         })
       );
-      // setDisplayError(null);
-      updateErrorDetails({ title: null, displayError: null, success: null })
+      updateErrorDetails({ title: null, displayError: null, success: null });
 
       const res = await onBoardingService.addAddressDetails({
-        // addressType: formVals.addressType,
         businessId: businessDetails.businessId,
         addressType: selectedAddressType,
         addressLine1: formVals.addressLine1,
         addressLine2: formVals.addressLine2,
         city: formVals.city,
-        // state: formVals.state,
-        state: selectedState,
-        country: formVals.country,
+        state: selectedState.toLocaleUpperCase(),
+        country: formVals.country.toLocaleUpperCase(),
         pincode: formVals.pincode,
       });
 
-      // if(response){
-      //   throw(response)
-      // }
-      // setDisplayError(null);
+      if (res.data.statusCode == 200 || res.data.statusCode == 201) {
+        dispatch(
+          updateErrorDetails({
+            title: "Success",
+            displayError: "Address details saved successfully.",
+            success: true,
+          })
+        );
+        dispatch(setCurrentStep(3));
+        setActiveStep(3);
+      } else {
+        dispatch(
+          updateErrorDetails({
+            title: "Error",
+            displayError: "Failed to save address details.",
+            success: false,
+          })
+        );
+      }
     } catch (error) {
-      console.log("---------------------%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%",error);
-      // setDisplayError(error);
-      updateErrorDetails({ title: "Error", displayError: error, success: false })
-      return;
+      dispatch(
+        updateErrorDetails({
+          title: "Error",
+          displayError: error,
+          success: false,
+        })
+      );
     } finally {
-      dispatch(updateLoadingDetails({isLoading: false}))
+      dispatch(updateLoadingDetails({ isLoading: false }));
     }
 
-    // Update Redux store
-    // dispatch(
-    //   updateBusinessDetails({
-    //     ...formValues,
-    //     businessType,
-    //     lineOfBusiness,
-    //     b2bId,
-    //   })
-    // );
-    dispatch(setCurrentStep(3));
-    setActiveStep(3);
-    // Send Http Request
-    console.log("-----------------------------------------", formVals);
-    // Update Redux store with address information
+   
   };
 
   const handleDrawerChange = (value: string) => {
@@ -277,42 +234,24 @@ const OnboardingAddress = ({
         preValu.filter((valu) => valu != "selectedAddressType")
       );
     } else {
-      setError((preValu) =>
-        preValu.filter((valu) => valu != "selectedState")
-      );
+      setError((preValu) => preValu.filter((valu) => valu != "selectedState"));
     }
   };
 
-  // const handleClearError = () => {
-  //   setDisplayError(null)
-  // } 
+ 
 
   return (
     <form
       className="flex flex-col gap-5 bg-[#fff] p-8 flex-1 mx-4 rounded-[10px]  mt-28 mb-[130px]"
       onSubmit={handleContinue}
     >
-      {/* Address Type */}
-      {/* <ErrorModal
-        title="Error"
-        errorMessage={displayError}
-        open={displayError ? true : false}
-        clearError={handleClearError}
-      ></ErrorModal> */}
+
       <div>
         <div className="flex justify-between">
           <label className="block mb-1 text-[15px] font-semibold">
             Address Type<span className="text-[#ea384c] ml-1">*</span>
           </label>
-          {/* <button
-            onClick={() => {
-              dispatch(setCurrentStep(3));
-              setActiveStep(3);
-            }}
-            className="text-[#09A0DC] underline font-medium hover:opacity-80"
-          >
-            Skip
-          </button> */}
+ 
         </div>
         <Drawer open={addressTypeDrawer} onOpenChange={setAddressTypeDrawer}>
           <DrawerTrigger asChild>

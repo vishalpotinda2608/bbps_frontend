@@ -1,6 +1,5 @@
 import React, { useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import {
   Drawer,
   DrawerTrigger,
@@ -71,9 +70,7 @@ const OnboardingBusinessIdentifier = ({
   const [identifierDrawer, setIdentifierDrawer] = React.useState(false);
   const [priIentifierDrawer, setPriIdentifierDrawer] = React.useState(false);
   const [notShowSubm, setNotShowSubm] = React.useState(true);
-  // const [data, setData] = React.useState("");
   const [error, setError] = React.useState([]);
-  const [displayError, setDisplayError] = React.useState(null);
   const [identifierValue, setIdentifierValue] = React.useState({
     priDocumentType: businessIdentifier.priDocumentType || "",
     priDocumentId: businessIdentifier.priDocumentId || "",
@@ -82,36 +79,6 @@ const OnboardingBusinessIdentifier = ({
     othDocumentId: businessIdentifier.othDocumentId || "",
     othRegisteredName: businessIdentifier.othRegisteredName || "",
   });
-  const { errorDetails } = useAppSelector((state) => state.error);
-  // useEffect(() => {
-  //   async function getDetails() {
-  //     const deatils = await onBoardingService.getBusinessIdentifier();
-  //     if (deatils.documentId !== "") {
-  //       console.log("---------------------------running");
-  //       setNotShowSubm(false);
-  //     }
-  //     // setData(data)
-  //     if (deatils) {
-  //       setIdentifierValue({
-  //         priDocumentType: deatils.pridocumentType,
-  //         priDocumentId: deatils.pridocumentId,
-  //         priRegisteredName: deatils.prinameOnDocument,
-  //         othDocumentType: deatils.documentType,
-  //         othDocumentId: deatils.documentId,
-  //         othRegisteredName: deatils.nameOnDocument,
-  //       });
-  //     }
-  //   }
-  //   getDetails();
-  // }, []);
-
-  // if (errorDetails.displayError) {
-  //   setTimeout(() => {
-  //     dispatch(
-  //       updateErrorDetails({ title: null, displayError: null, success: null })
-  //     );
-  //   }, 5000);
-  // }
 
   useEffect(() => {
     if (
@@ -135,7 +102,6 @@ const OnboardingBusinessIdentifier = ({
   const handleClear = () => {
     setError(requiredVals);
     setNotShowSubm(true);
-    // setIdentifier("");
     setIdentifierValue({
       priDocumentType: "",
       priDocumentId: "",
@@ -161,61 +127,73 @@ const OnboardingBusinessIdentifier = ({
   const handleContinue = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      dispatch(updateLoadingDetails({isLoading: true}))
+      dispatch(updateLoadingDetails({ isLoading: true }));
       dispatch(
         updateBusinessIdentifier({
           ...identifierValue,
         })
       );
-      // setDisplayError(null);
-      // dispatch(updateLoadingDetails({isLoading: true}))
-      updateErrorDetails({ title: null, displayError: null, success: null })
+
+      dispatch(
+        updateErrorDetails({ title: null, displayError: null, success: null })
+      );
 
       const res = await onBoardingService.addBusinessIdentifier([
         {
           businessId: businessDetails.businessId,
           documentId: businessIdentifier.priDocumentId,
           documentName: businessIdentifier.priDocumentType,
+          registeredName: "new user",
           primaryBusinessIdentifier: true,
         },
+      ]);
+
+      const res2 = await onBoardingService.addBusinessIdentifier([
         {
           businessId: businessDetails.businessId,
           documentId: businessIdentifier.othDocumentId,
-          documentName: businessIdentifier.othRegisteredName,
+          documentName: businessIdentifier.othDocumentType,
+          registeredName: "new user",
           primaryBusinessIdentifier: false,
         },
       ]);
 
-      // if(response){
-      //   throw(response)
-      // }
+      if (res.data.statusCode == 200 || res.data.statusCode == 201) {
+        dispatch(
+          updateErrorDetails({
+            title: "Success",
+            displayError: res.data.message,
+            success: true,
+          })
+        );
+        dispatch(setCurrentStep(2));
+        setActiveStep(2);
+      } else {
+        console.log(res);
+        dispatch(
+          updateErrorDetails({
+            title: "Error",
+            displayError: res.data.message,
+            success: false,
+          })
+        );
+      }
       // setDisplayError(null);
-      console.log(res);
     } catch (error) {
       console.log(
         "---------------------%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%",
         error
       );
       // setDisplayError(error);
-      updateErrorDetails({ title: "Error", displayError: error, success: false })
+      updateErrorDetails({
+        title: "Error",
+        displayError: error,
+        success: false,
+      });
       return;
-    } finally{
-      dispatch(updateLoadingDetails({isLoading: false}))
+    } finally {
+      dispatch(updateLoadingDetails({ isLoading: false }));
     }
-
-    // Update Redux store
-    // dispatch(
-    //   updateBusinessDetails({
-    //     ...formValues,
-    //     businessType,
-    //     lineOfBusiness,
-    //     b2bId,
-    //   })
-    // );
-    dispatch(setCurrentStep(2));
-    setActiveStep(2);
-    // Send Http Request
-    console.log("-----------------------------------------", identifierValue);
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -247,12 +225,6 @@ const OnboardingBusinessIdentifier = ({
       className="flex flex-col gap-5 bg-[#fff] p-8 flex-1 mx-4 rounded-[10px]  mt-28 mb-[130px]"
       onSubmit={handleContinue}
     >
-      {/* <ErrorModal
-        title="Error"
-        errorMessage={displayError}
-        open={displayError ? true : false}
-        clearError={handleClearError}
-      ></ErrorModal> */}
       <label className="block text-[18px] font-semibold ">
         Primary Business Identifier
         <span className="text-[#ea384c] ml-1">*</span>
@@ -268,10 +240,6 @@ const OnboardingBusinessIdentifier = ({
               className="bg-[#F3F3F3] w-full rounded-[12px] text-[#222] text-base border-none px-3 py-3 flex justify-between items-center"
               onClick={() => setPriIdentifierDrawer(true)}
             >
-              {/* <span className={identifier ? "" : "text-[#8E9196]"}>
-                  {getBusinessIdentifierLabel(identifier) ||
-                    "Select Document Type"}
-                </span> */}
               <span
                 className={
                   identifierValue.priDocumentType ? "" : "text-[#8E9196]"

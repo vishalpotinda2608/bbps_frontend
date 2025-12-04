@@ -1,33 +1,13 @@
 import React, { useEffect, useState } from "react";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Button } from "@/components/ui/button";
-import { toast } from "@/hooks/use-toast";
 import { ValidatedInput } from "../ui/validated-input";
 import { B2BID_REGEX } from "@/constants/regex";
-// import onBoardingService, { generateB2bId } from "@/services/api/onBoardingService";
-import { useSelector } from "react-redux";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
-import arrowSvg from "../../assets/arrow-down-filled-triangle-svgrepo-com.svg";
-import { optional } from "zod";
 import CustomDropDown from "../ui/customDropDown";
-import { relative } from "path";
 import CustomToolTip from "../ui/customToolTip";
-import DownCaretIcon from "../ui/down-caret";
-import { CloudCog } from "lucide-react";
 import onBoardingService from "@/services/api/onBoardingService";
 import { updateLoadingDetails } from "@/store/slices/LoadingSlice";
-
-const defaultB2bIdOptions = [
-  { value: "BBPSZAPP234", label: "BBPSZAPP234" },
-  { value: "BBPSZAPP235", label: "BBPSZAPP235" },
-  { value: "BBPSZAPP236", label: "BBPSZAPP236" },
-  { value: "customise", label: "Customise" },
-];
-
-// const fetchedB2bId = []
-
 const dummy_li = ["-", "x", "o"];
-
 const dropDownInitialState = {
   dropDown1: false,
   dropDown2: false,
@@ -60,7 +40,6 @@ const B2bIdSection = ({
   const [customB2bId, setCustomB2bId] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
   const [isVerified, setIsVerified] = useState(false);
-  const { mobileNumber } = useAppSelector((state) => state.auth);
   const [error, setError] = React.useState([]);
   const [permaDisable, setPremaDisable] = React.useState(false);
   const [dropDownDisplay, setDropDownDisplay] = useState(dropDownInitialState);
@@ -72,32 +51,17 @@ const B2bIdSection = ({
     text3: "",
   });
   const dispatch = useAppDispatch()
-  // const [dropDown1, setDropDown1]
 
 
-  console.log('----------------------------- see business details',businessDetails)
 
   useEffect(() => {
     const getB2bId = async () => {
       const res:any = await onBoardingService.generateB2bId();
       res.data.data.push("customise");
       setFetchedB2bId(res.data.data);
-      console.log(
-        "-------------------------",
-        res.data.data,
-        "############################"
-      );
     };
     getB2bId();
   }, []);
-
-  //  function getB2bId(){
-  //     generateB2bId().then((res)=>{
-  //       console.log(res)
-  //     })
-
-
-  //   }
 
   const handleCustomB2bIdChange = (
     e: React.ChangeEvent<HTMLInputElement>,
@@ -124,12 +88,11 @@ const B2bIdSection = ({
       !window.localStorage.getItem("location") ||
       window.localStorage.getItem("location") == ""
     ) {
-      console.log("------------------------------------,if Block");
       setPremaDisable(true);
       event.preventDefault();
       return;
     }
-    console.log("------------------------------------,verifyCustomB2bId");
+
     if (
       dropDownValue.text1 == "" ||
       dropDownValue.dropDown1 == "" ||
@@ -161,15 +124,9 @@ const B2bIdSection = ({
     await new Promise((resolve) => setTimeout(resolve, 5000));
 
     if (verifyResp.status == 200) {
-      console.log(
-        "------------------------------------,verifyResp.statusCode == 200"
-      );
       onVerify(true);
       onVerifyComplete(true);
       setIsVerified(true);
-
-      //   // geoCode: window.localStorage.getItem("location"),
-      // });
     } else {
       onVerify(false);
       setIsVerified(false);
@@ -217,10 +174,6 @@ const B2bIdSection = ({
   const handleClcik = (valu: string, key: string) => {
     setDropDownDisplay(dropDownInitialState);
     setDropDownValue((preValu) => ({ ...preValu, [key]: valu }));
-    console.log(
-      "----------------------------------------------",
-      dropDownValue
-    );
   };
 
   return (

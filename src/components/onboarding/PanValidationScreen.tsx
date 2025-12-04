@@ -1,5 +1,4 @@
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
-// import PanVerification from "./PanVerification";
 import onBoardingService from "@/services/api/onBoardingService";
 import { useEffect, useState } from "react";
 import { ValidatedInput } from "../ui/validated-input";
@@ -7,12 +6,10 @@ import { ALPHABET_REGEX, PAN_REGEX } from "@/constants/regex";
 import B2bIdSection from "./B2bIdSection";
 import { Button } from "../ui/button";
 import { updatePanValidation } from "@/store/slices/onboardingSlice";
-import ValidationErrorModal from "@/error/ValidationError";
-// import { title } from "process";
-import ErrorModal from "@/error/Error";
 import { updateErrorDetails } from "@/store/slices/errorSlice";
 import { updateLoadingDetails } from "@/store/slices/LoadingSlice";
 import { BHARAT_CONNECT_1, POWERDBY_NPST_BLACK } from "@/constants/images";
+import commonService from "@/services/api/commonService";
 
 const requiredVals = ["panNumber", "nameOnCard", "b2bId"];
 
@@ -35,18 +32,13 @@ const PanValidaionScreen = ({
     b2bId: businessDetails.b2bId,
   });
 
-  //   const [nameOnCard, setNameOnCard] = useState("");
   const [error, setError] = useState([]);
-  const [displayError, setDisplayError] = useState({
-    title: "",
-    errorMessage: "",
-  });
   const dispatch = useAppDispatch();
   const [permaDisable, setPermaDisable] = useState(false);
   const { errorDetails } = useAppSelector((state) => state.error);
 
   useEffect(() => {
-    console.log(panValidation)
+    console.log(formValu)
     setForrmValu({
       mobileNumber: panValidation.mobileNumber,
       panNumber: panValidation.panNumber,
@@ -87,13 +79,18 @@ const PanValidaionScreen = ({
 
   const handleCheckEligibility = async (event) => {
     event.preventDefault();
+
+    console.log(formValu)
+    console.log(panValidation)
     dispatch(updateLoadingDetails({ isLoading: true }));
     const response = await onBoardingService.panVerify({
       pan: formValu.panNumber,
       registeredName: formValu.nameOnCard,
       type: "SOLE PROP",
     });
-    console.log(response)
+    // console.log(response.requestId)
+    // const statusPan=await commonService.checkEnquiryStatus(response.requestId)
+    // console.log(statusPan)
     
     if (response.statusCode == 201) {
       setForrmValu((preValu) => ({ ...preValu, b2bId: response.data.b2bId }));

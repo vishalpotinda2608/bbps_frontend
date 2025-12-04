@@ -1,21 +1,12 @@
 import React, { useEffect } from "react";
-import PageLayout from "../PageLayout";
-import { Paperclip } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import onBoardingService from "@/services/api/onBoardingService";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { setCurrentStep, updateDocument } from "@/store/slices/onboardingSlice";
-import ErrorModal from "@/error/Error";
 import { updateErrorDetails } from "@/store/slices/errorSlice";
 import { updateLoadingDetails } from "@/store/slices/LoadingSlice";
 import BBPSNPSTFooter from "@/utils/BBPSNPSTFooter";
-import { ADD_LOGO, DOCUMENT, INVOICE_ICON } from "@/constants/images";
-
-// const docList = [
-//   { label: "PAN Card", required: true, fieldName: "panCard" },
-//   { label: "Document_ONE_Name", required: false, fieldName: "docOneName" },
-//   { label: "Document_TWO_Name", required: false, fieldName: "docTwoName" },
-// ];
+import { ADD_LOGO, DOCUMENT } from "@/constants/images";
 
 const OnboardingDocumentDetails = ({
   activeStep,
@@ -35,18 +26,8 @@ const OnboardingDocumentDetails = ({
     docTwoName: "",
   });
   const dispatch = useAppDispatch();
-  const [displayError, setDisplayError] = React.useState(null);
-  // const [base64FileData, setBase64FileData] = React.useState(null);
-  const { errorDetails } = useAppSelector((state) => state.error);
-  const { businessIdentifier } = useAppSelector((state) => state.onboarding);
-
-  const { businessDetails } = useAppSelector((state) => state.onboarding);
-
-  const { documents } = useAppSelector((state) => state.onboarding);
-
-  console.log(
-    "-------------------------------------------------- The docs value is ",
-    docs
+  const { businessIdentifier, businessDetails, documents } = useAppSelector(
+    (state) => state.onboarding
   );
 
   useEffect(() => {
@@ -77,11 +58,6 @@ const OnboardingDocumentDetails = ({
     // callThisFunct();
   }, []);
 
-  console.log(
-    "------------------------------------------------ The value in documents is ",
-    documents
-  );
-
   const docList = [
     { label: "PAN Card", required: true, fieldName: "panCard" },
     {
@@ -96,23 +72,12 @@ const OnboardingDocumentDetails = ({
     },
   ];
 
-  // if (errorDetails.displayError) {
-  //     setTimeout(() => {
-  //       dispatch(
-  //         updateErrorDetails({ title: null, displayError: null, success: null })
-  //       );
-  //     }, 5000);
-  //   }
-
-  console.log("---------------------------------running2");
-
   const handleFileChange = async (event) => {
     dispatch(updateLoadingDetails({ isLoading: true }));
     const file = event.target.files[0];
     if (file) {
       const reader = new FileReader();
       reader.onloadend = () => {
-        // setBase64FileData(reader.result);
         setDocs((preValu) => ({
           ...preValu,
           [event.target.name]: reader.result,
@@ -127,26 +92,15 @@ const OnboardingDocumentDetails = ({
       reader.readAsDataURL(file);
 
       try {
-        // setDisplayError(null);
         dispatch(updateLoadingDetails({ isLoading: true }));
-        updateErrorDetails({ title: null, displayError: null, success: null });
-        // const res = await onBoardingService.addDocuments({
-        //   documentInfoReqList: Object.keys(docs).map((key) => ({
-        //     // if(docs[key]){
-        //     documentType: fileType[key].endsWith(".png")
-        //       ? "png"
-        //       : fileType[key].endsWith(".jpg")
-        //       ? "jpg"
-        //       : "pdf",
-        //     documentFile: docs[key],
-        //     // }
-        //   })),
-        // });
+        dispatch(
+          updateErrorDetails({ title: null, displayError: null, success: null })
+        );
+
         const formData = new FormData();
         formData.append("file", event.target.files[0]);
         const tempObj = {
           businessId: businessDetails.businessId,
-          // DocumentType: event.target.name,
           documentType:
             event.target.name == "panCard" ? "PAN" : event.target.name,
           primaryIdentifier:
@@ -160,32 +114,32 @@ const OnboardingDocumentDetails = ({
 
         const resp = await onBoardingService.addDocuments(formData);
 
-        if (resp.data) {
+        if (resp.data.statusCode == 200 || resp.data.statusCode == 201) {
+          dispatch(
+            updateErrorDetails({
+              title: "Success",
+              displayError: "Document saved successfully.",
+              success: true,
+            })
+          );
           dispatch(
             updateDocument([
               {
                 documentName: resp.data.documentInfo.docType,
                 value: resp.data.documentInfo.docId,
-                // value: "some value",
               },
             ])
           );
+        } else {
+          dispatch(
+            updateErrorDetails({
+              title: "Error",
+              displayError: "Failed to save document.",
+              success: false,
+            })
+          );
         }
-
-        console.log(
-          "--------------------------------------------------- The value 1 is ",
-          resp.data.data.documentInfo.docId
-        );
-        console.log(
-          "--------------------------------------------------- The value 2 is ",
-          resp.data.data.documentInfo.docType
-        );
       } catch (error) {
-        console.log(
-          "---------------------%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%",
-          error
-        );
-        // setDisplayError(error);
         updateErrorDetails({
           title: "Error",
           displayError: error,
@@ -201,59 +155,15 @@ const OnboardingDocumentDetails = ({
   // FIXME:
   const submitHandler = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log("---------------------------------running");
-    console.log("--------------------------------the image", docs.panCard);
-    // try {
-    //   // setDisplayError(null);
-    //   dispatch(updateLoadingDetails({ isLoading: true }));
-    //   updateErrorDetails({ title: null, displayError: null, success: null });
-    //   const res = await onBoardingService.addDocuments({
-    //     documentInfoReqList: Object.keys(docs).map((key) => ({
-    //       // if(docs[key]){
-    //       documentType: fileType[key].endsWith(".png")
-    //         ? "png"
-    //         : fileType[key].endsWith(".jpg")
-    //         ? "jpg"
-    //         : "pdf",
-    //       documentFile: docs[key],
-    //       // }
-    //     })),
-    //   });
-    // } catch (error) {
-    //   console.log(
-    //     "---------------------%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%",
-    //     error
-    //   );
-    //   // setDisplayError(error);
-    //   updateErrorDetails({
-    //     title: "Error",
-    //     displayError: error,
-    //     success: false,
-    //   });
-    //   return;
-    // } finally {
-    //   dispatch(updateLoadingDetails({ isLoading: false }));
-    // }
-
     dispatch(setCurrentStep(6));
     setActiveStep(6);
   };
-
-  // const handleClearError = () => {
-  //   setDisplayError(null);
-  // };
 
   return (
     <form
       onSubmit={submitHandler}
       className="flex flex-col gap-5 bg-[#fff] p-8 flex-1 mx-4 rounded-[10px]  mt-28 mb-[130px]"
     >
-      {/* <ErrorModal
-        title="Error"
-        errorMessage={displayError}
-        open={displayError ? true : false}
-        clearError={handleClearError}
-      ></ErrorModal> */}
       <div className="flex-1 flex flex-col px-4 mt-3 self-center w-full">
         <div className="mb-3">
           <span className="block text-base font-semibold">Note</span>

@@ -1,7 +1,5 @@
 import React, { useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import PageLayout from "../PageLayout";
 import { ValidatedInput } from "../ui/validated-input";
 import {
   CIN_REGEX,
@@ -15,7 +13,6 @@ import {
   setCurrentStep,
   updateOtherDetails,
 } from "@/store/slices/onboardingSlice";
-import ErrorModal from "@/error/Error";
 import { updateErrorDetails } from "@/store/slices/errorSlice";
 import { updateLoadingDetails } from "@/store/slices/LoadingSlice";
 import BBPSNPSTFooter from "@/utils/BBPSNPSTFooter";
@@ -39,37 +36,6 @@ const OtherDetails = ({
   const [error, setError] = React.useState([]);
   const dispatch = useAppDispatch();
   const [notShowSubm, setNotShowSubm] = React.useState(true);
-  const [displayError, setDisplayError] = React.useState(null);
-  const { errorDetails } = useAppSelector((state) => state.error);
-
-  // useEffect(() => {
-  //   async function getDetails() {
-  //     const deatils = await onBoardingService.getOtherDetails();
-  //     // if(deatils.IFSC !== ''){
-  //     //   console.log('---------------------------running')
-  //     //   setNotShowSubm(false)
-  //     // }
-  //     // setData(data)
-  //     if (deatils) {
-  //       setFormVals({
-  //         contactNumber: deatils.contactNumber || "",
-  //         primaryEmail: deatils.primaryEmail || "",
-  //         cin: deatils.cin || "",
-  //         din: deatils.din || "",
-  //       });
-  //     }
-  //   }
-  //   getDetails();
-  // }, []);
-
-  // if (errorDetails.displayError) {
-  //       setTimeout(() => {
-  //         dispatch(
-  //           updateErrorDetails({ title: null, displayError: null, success: null })
-  //         );
-  //       }, 5000);
-  //     }
-
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setNotShowSubm(true);
     setFormVals((prev) => ({
@@ -128,45 +94,44 @@ const OtherDetails = ({
         cin: formVals.cin,
         din: formVals.din,
       });
-
-      // if(response){
-      //   throw(response)
-      // }
-      // setDisplayError(null);
+      if (res.data.statusCode == 200 || res.data.statusCode == 201) {
+        dispatch(
+          updateErrorDetails({
+            title: "Success",
+            displayError: "Other details saved successfully.",
+            success: true,
+          })
+        );
+        dispatch(setCurrentStep(4));
+        setActiveStep(4);
+      } else {
+        dispatch(
+          updateErrorDetails({
+            title: "Error",
+            displayError: "Failed to save others details.",
+            success: false,
+          })
+        );
+      }
     } catch (error) {
-      console.log(
-        "---------------------%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%",
-        error
+      dispatch(
+        updateErrorDetails({
+          title: "Error",
+          displayError: error,
+          success: false,
+        })
       );
-      // setDisplayError(error);
-      updateErrorDetails({
-        title: "Error",
-        displayError: error,
-        success: false,
-      });
       return;
     } finally {
       dispatch(updateLoadingDetails({ isLoading: false }));
     }
 
-    // Update Redux store
-    // dispatch(
-    //   updateBusinessDetails({
-    //     ...formValues,
-    //     businessType,
-    //     lineOfBusiness,
-    //     b2bId,
-    //   })
-    // );
+    
     dispatch(setCurrentStep(5));
     setActiveStep(5);
     // Send Http Request
-    console.log("-----------------------------------------", formVals);
   };
 
-  // const handleClearError = () => {
-  //   setDisplayError(null);
-  // };
 
   const skipHandler = () => {
     setActiveStep(5);
@@ -178,13 +143,6 @@ const OtherDetails = ({
       className="flex flex-col gap-5 bg-[#fff] p-8 flex-1 mx-4 rounded-[10px]  mt-28 mb-[130px]"
       onSubmit={handleContinue}
     >
-      {/* Alternate contact Number */}
-      {/* <ErrorModal
-        title="Error"
-        errorMessage={displayError}
-        open={displayError ? true : false}
-        clearError={handleClearError}
-      ></ErrorModal> */}
       <div>
         <div className="flex items-center justify-between">
           <label className="block text-[15px] font-semibold ">

@@ -36,11 +36,12 @@ import SplashScreen from "./utils/SplashScreen";
 import Onboarding from "./pages/Onboarding";
 import Support from "./pages/Support";
 import { Stage } from "./services/api/onBoardingService";
+import { updatePanValidation } from "./store/slices/onboardingSlice";
 Modal.setAppElement("#root");
 export const queryClient = new QueryClient();
 
 const App = () => {
-  const { isNewUser,stage } = useAppSelector((state) => state.auth);
+  const { isNewUser, stage } = useAppSelector((state) => state.auth);
   const [mobile_number, setMobile_number] = useState(null);
   const dispatch = useAppDispatch();
 
@@ -71,8 +72,14 @@ const App = () => {
       const userExistResponse = await onBoardingService.checkUser();
       const fetchUser: any = await onBoardingService.getReviewDetails();
       dispatch(setNewUser({ isNewUser: !userExistResponse.data.userExists }));
-      dispatch(setStage({stage:fetchUser.data?.stage ?? null}))
-      dispatch(setDetails({previousDetails:fetchUser ?? null,mobileNumber:mobile_number}))
+      dispatch(setStage({ stage: fetchUser.data?.stage ?? null }));
+      dispatch(
+        setDetails({
+          previousDetails: fetchUser ?? null,
+          mobileNumber: mobile_number,
+        })
+      );
+      dispatch(updatePanValidation({ mobileNumber: fetchUser?.data?.mobile }));
       console.log(userExistResponse);
       console.log(fetchUser.data);
     };
@@ -84,11 +91,13 @@ const App = () => {
 
   const defaultActivePage = () => {
     console.log(isNewUser, stage);
-    if (
-      isNewUser == true ||
-      (isNewUser == false && Stage.COMPLETED != stage)
-    ) {
+    if (isNewUser == true || (isNewUser == false && Stage.COMPLETED != stage)) {
       //Onboarding
+      if (isNewUser == false && Stage.STAGE_NEW == stage) {
+        console.log();
+        return <Route path="/" element={<GetStarted />} />;
+      }
+
       return <Route path="/" element={<Onboarding />} />;
     }
     if (isNewUser == false && Stage.COMPLETED == stage) {
@@ -111,10 +120,7 @@ const App = () => {
               <Routes>
                 {defaultActivePage()}
                 <Route path="/started" element={<GetStarted />} />
-                <Route
-                  path="/onboarding"
-                  element={<Onboarding  />}
-                />
+                <Route path="/onboarding" element={<Onboarding />} />
                 <Route path="/dashboard" element={<Dashboard />} />
                 <Route path="/search" element={<Search />} />
                 <Route path="/saved-supplier" element={<SavedSupplier />} />

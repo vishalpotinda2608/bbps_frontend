@@ -69,6 +69,8 @@ export interface BusIdentifier {
   documentId: string;
   documentName: string;
   primaryBusinessIdentifier: boolean;
+  registeredName: string;
+
 }
 
 export interface AddressDetails {
@@ -803,6 +805,7 @@ const onBoardingService = {
 
   //PAN verification
   panVerify: async (panPayload: PanPayload) => {
+    console.log(panPayload)
     const response = await httpClient.post(
       ONBOARDING_END_POINTS.verifyPan,
       panPayload

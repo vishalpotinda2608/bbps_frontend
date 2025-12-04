@@ -59,17 +59,17 @@ const Onboarding = () => {
       ) {
         setIsStagePanVerification(true);
       } else if (previousDetails.data.stage == "STAGE_BUSINESS_DETAILS") {
-        setActiveStep(0);
-      } else if (previousDetails.data.stage == "STAGE_BUSINESS_IDENTIFIER") {
         setActiveStep(1);
-      } else if (previousDetails.data.stage == "STAGE_BUSINESS_ADDRESS") {
+      } else if (previousDetails.data.stage == "STAGE_BUSINESS_IDENTIFIER") {
         setActiveStep(2);
-      } else if (previousDetails.data.stage == "STAGE_BANK_ACCOUNT") {
+      } else if (previousDetails.data.stage == "STAGE_BUSINESS_ADDRESS") {
         setActiveStep(3);
-      } else if (previousDetails.data.stage == "STAGE_OTHER_DETAILS") {
+      } else if (previousDetails.data.stage == "STAGE_BANK_ACCOUNT") {
         setActiveStep(4);
-      } else if (previousDetails.data.stage == "STAGE_DOCUMENTS") {
+      } else if (previousDetails.data.stage == "STAGE_OTHER_DETAILS") {
         setActiveStep(5);
+      } else if (previousDetails.data.stage == "STAGE_DOCUMENTS") {
+        setActiveStep(6);
       } else if (previousDetails.data.stage == "REVIEW_DOCUMENTS") {
         setActiveStep(6);
       }
@@ -248,9 +248,7 @@ const Onboarding = () => {
       }))
 
 
-      // if(!steper){
-      //   navigate('/started')
-      // }
+    
     }
   }, []);
 

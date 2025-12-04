@@ -15,26 +15,39 @@
 //   },
 // ];
 
-import { ONBOARDING_ADDRESS, ONBOARDING_BANK, ONBOARDING_BUSINESS, ONBOARDING_DOCUMENT, ONBOARDING_IDENTIFIER, ONBOARDING_OTHER, ONBOARDING_REVIEW } from "./images";
+import {
+  ONBOARDING_ADDRESS,
+  ONBOARDING_BANK,
+  ONBOARDING_BUSINESS,
+  ONBOARDING_DOCUMENT,
+  ONBOARDING_IDENTIFIER,
+  ONBOARDING_OTHER,
+  ONBOARDING_REVIEW,
+} from "./images";
 
 const BUSINESS_TYPE_OPTIONS = [
-  { value: "Sole Proprietorship", label: "Sole Proprietorship" },
-  { value: "Body of Individuals", label: "Body of Individuals" },
-  { value: "Association of Persons", label: "Association of Persons" },
-  { value: "Hindu Undivided Family", label: "Hindu Undivided Family" },
-  { value: "Pvt/Public Limited Company", label: "Pvt/Public Limited Company" },
-  {
-    value: "Limited Liability Partnership",
-    label: "Limited Liability Partnership",
-  },
-  { value: "Partnership Firm", label: "Partnership Firm" },
-  { value: "Trust", label: "Trust" },
-  { value: "Government Agency", label: "Government Agency" },
-  { value: "Local Authority", label: "Local Authority" },
-  {
-    value: "Artificial Juridical Person",
-    label: "Artificial Juridical Person",
-  },
+  // { value: "Sole Proprietorship", label: "Sole Proprietorship" },
+  // { value: "Body of Individuals", label: "Body of Individuals" },
+  // { value: "Association of Persons", label: "Association of Persons" },
+  // { value: "Hindu Undivided Family", label: "Hindu Undivided Family" },
+  // { value: "Pvt/Public Limited Company", label: "Pvt/Public Limited Company" },
+  // {
+  //   value: "Limited Liability Partnership",
+  //   label: "Limited Liability Partnership",
+  // },
+  // { value: "Partnership Firm", label: "Partnership Firm" },
+  // { value: "Trust", label: "Trust" },
+  // { value: "Government Agency", label: "Government Agency" },
+  // { value: "Local Authority", label: "Local Authority" },
+  // {
+  //   value: "Artificial Juridical Person",
+  //   label: "Artificial Juridical Person",
+  // },
+
+  { value: "MICRO", label: "MICRO" },
+  { value: "SMALL", label: "SMALL" },
+  { value: "MEDIUM", label: "MEDIUM" },
+  { value: "LARGE", label: "LARGE" },
 ];
 
 const LINE_OF_BUSINESS_OPTIONS = [
@@ -63,13 +76,37 @@ const LINE_OF_BUSINESS_OPTIONS = [
 ];
 
 const ONBOARDING_STEPS = [
-  { label: "Business Details",logo:ONBOARDING_BUSINESS, nestStep: "Next Step: Business Identifier" },
-  { label: "Business Identifier",logo:ONBOARDING_IDENTIFIER, nestStep: "Next Step: Address" },
-  { label: "Address",logo:ONBOARDING_ADDRESS, nestStep: "Next Step: Bank Account" },
-  { label: "Bank Account",logo:ONBOARDING_BANK, nestStep: "Next Step: Other Details" },
-  { label: "Other Details",logo:ONBOARDING_OTHER, nestStep: "Next Step: Documents" },
-  { label: "Documents",logo:ONBOARDING_DOCUMENT, nestStep: "Next Step: Review" },
-  { label: "Review",logo:ONBOARDING_REVIEW, nestStep: "" },
+  {
+    label: "Business Details",
+    logo: ONBOARDING_BUSINESS,
+    nestStep: "Next Step: Business Identifier",
+  },
+  {
+    label: "Business Identifier",
+    logo: ONBOARDING_IDENTIFIER,
+    nestStep: "Next Step: Address",
+  },
+  {
+    label: "Address",
+    logo: ONBOARDING_ADDRESS,
+    nestStep: "Next Step: Bank Account",
+  },
+  {
+    label: "Bank Account",
+    logo: ONBOARDING_BANK,
+    nestStep: "Next Step: Other Details",
+  },
+  {
+    label: "Other Details",
+    logo: ONBOARDING_OTHER,
+    nestStep: "Next Step: Documents",
+  },
+  {
+    label: "Documents",
+    logo: ONBOARDING_DOCUMENT,
+    nestStep: "Next Step: Review",
+  },
+  { label: "Review", logo: ONBOARDING_REVIEW, nestStep: "" },
 ];
 
 const PLACE_OF_SUPPLY = [

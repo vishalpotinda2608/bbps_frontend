@@ -1,13 +1,9 @@
 import React, { useEffect } from "react";
-import PageLayout from "../PageLayout";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import {
   Drawer,
   DrawerTrigger,
   DrawerContent,
-  DrawerHeader,
-  DrawerTitle,
   DrawerClose,
 } from "@/components/ui/drawer";
 import DownCaretIcon from "@/components/ui/down-caret";
@@ -15,8 +11,10 @@ import { ACCO_REGEX, ALPHABET_REGEX, IFSC_REGEX } from "@/constants/regex";
 import { ValidatedInput } from "../ui/validated-input";
 import onBoardingService from "@/services/api/onBoardingService";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
-import { setCurrentStep, updateBankAccountDetails } from "@/store/slices/onboardingSlice";
-import ErrorModal from "@/error/Error";
+import {
+  setCurrentStep,
+  updateBankAccountDetails,
+} from "@/store/slices/onboardingSlice";
 import { updateErrorDetails } from "@/store/slices/errorSlice";
 import { updateLoadingDetails } from "@/store/slices/LoadingSlice";
 import BBPSNPSTFooter from "@/utils/BBPSNPSTFooter";
@@ -34,7 +32,7 @@ const accountTypeOptions = [
   { label: "PPI WALLET", value: "PPI WALLET" },
 ];
 
-const requiredVals = ["accNumber", "ifsc", "beneficiary", 'typeOfAccount'];
+const requiredVals = ["accNumber", "ifsc", "beneficiary", "typeOfAccount"];
 
 const getAccountTypeLabel = (val: string) => {
   const found = accountTypeOptions.find((opt) => opt.value === val);
@@ -49,9 +47,11 @@ const OnboardingBankAccount = ({
   setActiveStep: (step: number) => void;
 }) => {
   const [accountTypeDrawer, setAccountTypeDrawer] = React.useState(false);
-  const{bankAccountDetails} = useAppSelector((state) => state.onboarding)
-  const {businessDetails} = useAppSelector((state) => state.onboarding)
-  const [accountType,   setAccountType] = React.useState(bankAccountDetails.typeOfAccount || "");
+  const { bankAccountDetails } = useAppSelector((state) => state.onboarding);
+  const { businessDetails } = useAppSelector((state) => state.onboarding);
+  const [accountType, setAccountType] = React.useState(
+    bankAccountDetails.typeOfAccount || ""
+  );
   const dispatch = useAppDispatch();
   const [formVals, setFormVals] = React.useState({
     busVpa: bankAccountDetails.businessVpa || "",
@@ -61,36 +61,6 @@ const OnboardingBankAccount = ({
   });
   const [error, setError] = React.useState([]);
   const [notShowSubm, setNotShowSubm] = React.useState(true);
-  const [displayError, setDisplayError] = React.useState(null);
-  const {errorDetails} = useAppSelector((state) => state.error)
-
-  // useEffect(() => {
-  //   async function getDetails() {
-  //     const deatils = await onBoardingService.getAccoDetails();
-  //     if(deatils.ifsc !== ''){
-  //       console.log('---------------------------running')
-  //       setNotShowSubm(false)
-  //     }
-  //     // setData(data)
-  //     if (deatils) {
-  //       setFormVals({
-  //         busVpa: deatils.busVpa || "",
-  //         ifsc: deatils.ifsc || "",
-  //         accNumber: deatils.accNumber || "",
-  //         beneficiary: deatils.beneficiary || "",
-  //       });
-  //     }
-  //   }
-  //   getDetails();
-  // }, []);
-
-  // if (errorDetails.displayError) {
-  //       setTimeout(() => {
-  //         dispatch(
-  //           updateErrorDetails({ title: null, displayError: null, success: null })
-  //         );
-  //       }, 5000);
-  //     }
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setNotShowSubm(true);
@@ -113,8 +83,8 @@ const OnboardingBankAccount = ({
   };
 
   const handleClear = () => {
-    setError(requiredVals)
-    setNotShowSubm(true)
+    setError(requiredVals);
+    setNotShowSubm(true);
     setFormVals({
       busVpa: "",
       ifsc: "",
@@ -131,103 +101,96 @@ const OnboardingBankAccount = ({
       formVals.beneficiary == "" ||
       accountType == ""
     ) {
-      setError(() => requiredVals.filter((valu) => formVals[valu] == "" || (valu=='typeOfAccount' && accountType == '')));
+      setError(() =>
+        requiredVals.filter(
+          (valu) =>
+            formVals[valu] == "" ||
+            (valu == "typeOfAccount" && accountType == "")
+        )
+      );
     }
   }, []);
 
   const handleContinue = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      // dispatch(
-      //   updateAddress({
-      //     ...formVals
-      //   })
-      // );
-      dispatch(updateLoadingDetails({isLoading: true}))
+      dispatch(updateLoadingDetails({ isLoading: true }));
       dispatch(
         updateBankAccountDetails({
           businessVpa: formVals.busVpa,
           typeOfAccount: accountType,
           ifsc: formVals.ifsc,
           accountNumber: formVals.accNumber,
-          beneficiaryName: formVals.beneficiary
+          beneficiaryName: formVals.beneficiary,
         })
       );
-      // setDisplayError(null);
-      updateErrorDetails({ title: null, displayError: null, success: null })
+      updateErrorDetails({ title: null, displayError: null, success: null });
 
-      const res = await onBoardingService.addBankDetails([{
-        businessId: businessDetails.businessId,
-        businessVpa: formVals.busVpa,
-        accountType: accountType,
-        ifsc: formVals.ifsc,
-        accountNumber: formVals.accNumber,
-        beneficiaryName: formVals.beneficiary,
-        defaultAccount: true
-      }]);
+      const res = await onBoardingService.addBankDetails([
+        {
+          businessId: businessDetails.businessId,
+          businessVpa: formVals.busVpa,
+          accountType: accountType,
+          ifsc: formVals.ifsc,
+          accountNumber: formVals.accNumber,
+          beneficiaryName: formVals.beneficiary,
+          defaultAccount: true,
+        },
+      ]);
 
-      // if(response){
-      //   throw(response)
-      // }
-      // setDisplayError(null);
+      if (res.data.statusCode == 200 || res.data.statusCode == 201) {
+        dispatch(
+          updateErrorDetails({
+            title: "Success",
+            displayError: "Bank details saved successfully.",
+            success: true,
+          })
+        );
+        dispatch(setCurrentStep(4));
+        setActiveStep(4);
+      } else {
+        dispatch(
+          updateErrorDetails({
+            title: "Error",
+            displayError: "Failed to save bank details.",
+            success: false,
+          })
+        );
+      }
     } catch (error) {
-      console.log("---------------------%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%",error);
+      console.log(
+        "---------------------%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%",
+        error
+      );
       // setDisplayError(error);
-      updateErrorDetails({ title: 'Error', displayError: error, success: false })
+      dispatch(
+        updateErrorDetails({
+          title: "Error",
+          displayError: error,
+          success: false,
+        })
+      );
       return;
-    } finally{
-      dispatch(updateLoadingDetails({isLoading: false}))
+    } finally {
+      dispatch(updateLoadingDetails({ isLoading: false }));
     }
-
-    // Update Redux store
-    // dispatch(
-    //   updateBusinessDetails({
-    //     ...formValues,
-    //     businessType,
-    //     lineOfBusiness,
-    //     b2bId,
-    //   })
-    // );
-    dispatch(setCurrentStep(4));
-    setActiveStep(4);
-    // Send Http Request
-    console.log("-----------------------------------------", formVals);
-    // Update Redux store with address information
   };
 
   const handleDrawerChange = () => {
-    // console.log('---------------------------------changing')
-    // console.log(event.target)
-    // if(event.target.value != '' && event.target.value != null){
-      // if(!error.find((val) => val == 'typeOfAccount')){
-      //   setError((preValu) => [...preValu, 'typeOfAccount'])
-      // }
-    // }else{
-      setError((preValu) => preValu.filter((valu) => valu != 'typeOfAccount'))
-    // }
-  }
+    setError((preValu) => preValu.filter((valu) => valu != "typeOfAccount"));
+  };
 
-  // const handleClearError = () => {
-  //   setDisplayError(null)
-  // }
-  
+
   const skipHandler = () => {
-      setActiveStep(4)
-      dispatch(setCurrentStep(4))
-    }
+    setActiveStep(4);
+    dispatch(setCurrentStep(4));
+  };
 
   return (
     <form
       className="flex flex-col gap-5 bg-[#fff] p-8 flex-1 mx-4 rounded-[10px] mt-28 mb-[130px]"
       onSubmit={handleContinue}
     >
-      {/* <ErrorModal
-        title="Error"
-        errorMessage={displayError}
-        open={displayError ? true : false}
-        clearError={handleClearError}
-      ></ErrorModal> */}
-      {/* Bank Nick Name and Skip */}
       <div className="flex items-center justify-between">
         <label className="block text-[15px] font-semibold ">Business VPA</label>
         <button
@@ -277,7 +240,7 @@ const OnboardingBankAccount = ({
                     onClick={() => {
                       setAccountType(option.value);
                       setAccountTypeDrawer(false);
-                      handleDrawerChange()
+                      handleDrawerChange();
                     }}
                     // onChange={handleDrawerChange}
                   >
