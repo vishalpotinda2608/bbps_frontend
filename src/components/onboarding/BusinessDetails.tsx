@@ -91,13 +91,6 @@ const BusinessDetails = ({
     try {
       dispatch(updateLoadingDetails({ isLoading: true }));
       dispatch(
-        updateBusinessDetails({
-          ...formValues,
-          businessType: businessType,
-          lineOfBusiness: lineOfBusiness,
-        })
-      );
-      dispatch(
         updateErrorDetails({ title: null, displayError: null, success: null })
       );
 
@@ -119,6 +112,21 @@ const BusinessDetails = ({
       });
 
       if (response.data.statusCode == 201 || response.data.statusCode == 200) {
+        dispatch(
+          updateErrorDetails({
+            title: "Success",
+            displayError: "Business details saved successfully.",
+            success: true,
+          })
+        );
+         dispatch(
+        updateBusinessDetails({
+          ...formValues,
+          businessType: businessType,
+          lineOfBusiness: lineOfBusiness,
+          businessId:response.data.businessId
+        })
+      );
         dispatch(setCurrentStep(1));
         setActiveStep(1);
       } else {
@@ -127,7 +135,7 @@ const BusinessDetails = ({
         dispatch(
           updateErrorDetails({
             title: "Error",
-            displayError: error,
+            displayError: "Failed to save business details.",
             success: false,
           })
         );

@@ -138,12 +138,15 @@ const OnboardingBusinessIdentifier = ({
         updateErrorDetails({ title: null, displayError: null, success: null })
       );
 
+      console.log(identifierValue)
+      console.log(businessDetails)
+
       const res = await onBoardingService.addBusinessIdentifier([
         {
           businessId: businessDetails.businessId,
           documentId: businessIdentifier.priDocumentId,
           documentName: businessIdentifier.priDocumentType,
-          registeredName: "new user",
+          registeredName: businessIdentifier.priRegisteredName,
           primaryBusinessIdentifier: true,
         },
       ]);
@@ -153,7 +156,7 @@ const OnboardingBusinessIdentifier = ({
           businessId: businessDetails.businessId,
           documentId: businessIdentifier.othDocumentId,
           documentName: businessIdentifier.othDocumentType,
-          registeredName: "new user",
+          registeredName: businessIdentifier.othRegisteredName,
           primaryBusinessIdentifier: false,
         },
       ]);

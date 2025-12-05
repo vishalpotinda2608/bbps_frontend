@@ -56,9 +56,13 @@ const B2bIdSection = ({
 
   useEffect(() => {
     const getB2bId = async () => {
+      let b2bIds=[]
       const res:any = await onBoardingService.generateB2bId();
-      res.data.data.push("customise");
-      setFetchedB2bId(res.data.data);
+      if(res.data.statusCode==200 || res.data.statusCode==201){
+        b2bIds=[...res.data.data,"customise"]
+        setFetchedB2bId(b2bIds);
+        // res.data.data.push("customise");
+      }
     };
     getB2bId();
   }, []);
