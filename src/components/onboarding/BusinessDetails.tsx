@@ -124,7 +124,7 @@ const BusinessDetails = ({
           ...formValues,
           businessType: businessType,
           lineOfBusiness: lineOfBusiness,
-          businessId:response.data.businessId
+          businessId:response.data.data.businessId
         })
       );
         dispatch(setCurrentStep(1));

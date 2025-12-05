@@ -788,19 +788,11 @@ const onBoardingService = {
   },
 
   equiryStatus: async (requestId: string) => {
-    console.log("-----------------------------------------reqID", requestId);
-    //FIXME:
-    // const response = await httpClient.get(
-    //   `${ONBOARDING_END_POINTS.enquiryStatus}/${requestId}`
-    // );
-    // FIXME: Made changes here uncommit it FIXME:
-    // const response = await httpClient.get(
-    //   `${ONBOARDING_END_POINTS.enquiryStatus}/ASYNC20250708140645752AR5956`
-    // );
-    // return response.data;
-    return {
-      message: "SUCCESS",
-    };
+    const response = await httpClient.get(
+      `${ONBOARDING_END_POINTS.enquiryStatus}/${requestId}`
+    );
+    return response.data;
+  
   },
 
   //PAN verification

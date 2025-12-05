@@ -67,6 +67,7 @@ const OnboardingBusinessIdentifier = ({
   const dispatch = useAppDispatch();
   const { businessIdentifier } = useAppSelector((state) => state.onboarding);
   const { businessDetails } = useAppSelector((state) => state.onboarding);
+  
   const [identifierDrawer, setIdentifierDrawer] = React.useState(false);
   const [priIentifierDrawer, setPriIdentifierDrawer] = React.useState(false);
   const [notShowSubm, setNotShowSubm] = React.useState(true);
@@ -144,9 +145,9 @@ const OnboardingBusinessIdentifier = ({
       const res = await onBoardingService.addBusinessIdentifier([
         {
           businessId: businessDetails.businessId,
-          documentId: businessIdentifier.priDocumentId,
-          documentName: businessIdentifier.priDocumentType,
-          registeredName: businessIdentifier.priRegisteredName,
+          documentId: identifierValue.priDocumentId,
+          documentName: identifierValue.priDocumentType,
+          registeredName: identifierValue.priRegisteredName,
           primaryBusinessIdentifier: true,
         },
       ]);
@@ -154,9 +155,9 @@ const OnboardingBusinessIdentifier = ({
       const res2 = await onBoardingService.addBusinessIdentifier([
         {
           businessId: businessDetails.businessId,
-          documentId: businessIdentifier.othDocumentId,
-          documentName: businessIdentifier.othDocumentType,
-          registeredName: businessIdentifier.othRegisteredName,
+          documentId: identifierValue.othDocumentId,
+          documentName: identifierValue.othDocumentType,
+          registeredName: identifierValue.othRegisteredName,
           primaryBusinessIdentifier: false,
         },
       ]);
@@ -205,6 +206,7 @@ const OnboardingBusinessIdentifier = ({
       ...prev,
       [e.target.name]: e.target.value,
     }));
+    console.log(identifierValue)
   };
 
   const handleDrawerChange = (value: string) => {
