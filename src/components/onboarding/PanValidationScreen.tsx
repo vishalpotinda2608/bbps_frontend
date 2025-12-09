@@ -38,7 +38,7 @@ const PanValidaionScreen = ({
   const { errorDetails } = useAppSelector((state) => state.error);
 
   useEffect(() => {
-    console.log(formValu)
+    console.log(formValu);
     setForrmValu({
       mobileNumber: panValidation.mobileNumber,
       panNumber: panValidation.panNumber,
@@ -48,7 +48,7 @@ const PanValidaionScreen = ({
   }, [panValidation]);
 
   useEffect(() => {
-    console.log("Called")
+    console.log("Called");
     setError(requiredVals.filter((valu) => panValidation[valu] == ""));
   }, []);
 
@@ -66,7 +66,7 @@ const PanValidaionScreen = ({
     // console.log('---------------------------------,b2bId')
     setForrmValu((preValu) => ({ ...preValu, b2bId: newValue }));
     setError((preValu) => preValu.filter((valu) => valu != "b2bId"));
-    console.log()
+    console.log();
   };
 
   const verifyHandler = (idIsVerified: boolean) => {
@@ -80,22 +80,61 @@ const PanValidaionScreen = ({
   const handleCheckEligibility = async (event) => {
     event.preventDefault();
 
-    console.log(formValu)
-    console.log(panValidation)
     dispatch(updateLoadingDetails({ isLoading: true }));
+
     const response = await onBoardingService.panVerify({
       pan: formValu.panNumber,
       registeredName: formValu.nameOnCard,
       type: "SOLE PROP",
     });
-    // console.log(response.requestId)
-    // const statusPan=await commonService.checkEnquiryStatus(response.requestId)
-    // console.log(statusPan)
-    
-    if (response.statusCode == 201) {
+
+    if (!response?.requestId) {
+      dispatch(
+        updateErrorDetails({
+          title: "Error",
+          displayError: "Request ID missing from response",
+          success: false,
+        })
+      );
+      dispatch(updateLoadingDetails({ isLoading: false }));
+      return;
+    }
+
+    // -------- Polling Function --------
+    const pollStatus = async (requestId) => {
+      let attempts = 0;
+      const maxAttempts = 5;
+
+      return new Promise((resolve, reject) => {
+        const interval = setInterval(async () => {
+          attempts++;
+
+          const statusRes = await commonService.checkEnquiryStatus(requestId);
+
+          console.log("Checking status...", attempts, statusRes);
+
+          if (statusRes?.message === "SUCCESS") {
+            clearInterval(interval);
+            resolve(statusRes);
+          }
+
+          if (attempts >= maxAttempts) {
+            clearInterval(interval);
+            reject("PAN verification failed. Please try again.");
+          }
+        }, 1000);
+      });
+    };
+
+    // ------------- Start Polling ---------------
+    try {
+      const status = await pollStatus(response.requestId);
+
+      // SUCCESS — Continue your existing flow
       setForrmValu((preValu) => ({ ...preValu, b2bId: response.data.b2bId }));
       setPermaDisable(false);
       setIsPanVerified(true);
+
       dispatch(
         updateErrorDetails({
           title: "PAN Validation Successful!",
@@ -104,27 +143,27 @@ const PanValidaionScreen = ({
           success: true,
         })
       );
+
       dispatch(
         updatePanValidation({
           panNumber: formValu.panNumber,
           nameOnCard: formValu.nameOnCard,
         })
       );
-      setError(requiredVals.filter((valu) => businessDetails[valu] == ""));
-    } else {
-      if (panValidation.panNumber != "") {
-        setPermaDisable(true);
-      }
+    } catch (err) {
+      // FAILED after 10 retries
       setIsPanVerified(false);
+      setPermaDisable(false);
 
       dispatch(
         updateErrorDetails({
-          title: 'Error',
-          displayError:response.message,
+          title: "Error",
+          displayError: err,
           success: false,
         })
       );
     }
+
     dispatch(updateLoadingDetails({ isLoading: false }));
   };
 
@@ -169,9 +208,9 @@ const PanValidaionScreen = ({
       style={{
         background: "#fff",
         borderRadius: "10px",
-        margin:'15px',
-        paddingTop:'1px',
-        paddingBottom:'10px'
+        margin: "15px",
+        paddingTop: "1px",
+        paddingBottom: "10px",
       }}
     >
       <form
@@ -279,10 +318,14 @@ const PanValidaionScreen = ({
             </Button>
           )}
         </div>
-          <div className="flex  w-full fixed bottom-2 items-center justify-center mt-4 space-x-6 opacity-90">
-            <img src={BHARAT_CONNECT_1} alt="Bharat Connect" className="h-7 w-auto" />
-            <img src={POWERDBY_NPST_BLACK} alt="NPST" className="h-7 w-auto" />
-          </div>
+        <div className="flex  w-full fixed bottom-2 items-center justify-center mt-4 space-x-6 opacity-90">
+          <img
+            src={BHARAT_CONNECT_1}
+            alt="Bharat Connect"
+            className="h-7 w-auto"
+          />
+          <img src={POWERDBY_NPST_BLACK} alt="NPST" className="h-7 w-auto" />
+        </div>
       </form>
     </div>
   );
