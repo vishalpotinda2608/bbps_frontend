@@ -22,6 +22,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { updateErrorDetails } from "@/store/slices/errorSlice";
 import { updateLoadingDetails } from "@/store/slices/LoadingSlice";
+import { onBoardingService } from "@/services";
 
 const Search = () => {
   const dispatch = useAppDispatch();
@@ -29,7 +30,7 @@ const Search = () => {
   const { suppliers } = useAppSelector((state) => state.supplier);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [isInviteSheetOpen, setIsInviteSheetOpen] = useState(false);
-  const [requestId, setRequestId] = useState('')
+  const [requestId, setRequestId] = useState("");
   const [searchValue, setsearchValue] = useState({
     searchType: "",
     value: "",
@@ -52,39 +53,76 @@ const Search = () => {
   }, []);
 
   // Search Supplier
+
+  // Search Supplier
   const handleSearch = async (identifier: string, supplierId: string) => {
     dispatch(updateLoadingDetails({ isLoading: true }));
-    const searchSupplier = {
-      searchType: identifier,
-      value: supplierId,
-    };
 
-    setsearchValue(searchSupplier);
-    await searchService
-      .searchSupplier(searchSupplier)
-      .then((res: any) => {
-        if (res.statusCode == 200) {
+    try {
+      const searchSupplier = {
+        searchType: identifier,
+        value: supplierId,
+      };
+
+      setsearchValue(searchSupplier);
+
+      const res: any = await searchService.searchSupplier(searchSupplier);
+
+      // ---- CASE 1: Supplier Found & Async Process Started ----
+      if (res.statusCode === 201) {
+        console.log("Search Response:", res);
+
+        const requestId = res.requestId;
+        let attempts = 0;
+        let enquiryResponse: any = null;
+
+        // Poll enquiryStatus up to 10 times
+        while (attempts < 10) {
+          await new Promise((resolve) => setTimeout(resolve, 1000)); // wait 5 sec
+
+          enquiryResponse = await onBoardingService.equiryStatus(requestId);
+          console.log("Polling Response:", enquiryResponse);
+
+          // SUCCESS
+          if (enquiryResponse?.status === "TS") {
+            break;
+          }
+
+          attempts++;
+        }
+
+        // ---- STOP Polling & Handle Result ----
+        if (enquiryResponse?.status === "TS") {
+          // SUCCESS — show result
+          console.log(enquiryResponse);
           dispatch(updateLoadingDetails({ isLoading: false }));
           dispatch(setIsSkeleton(true));
           dispatch(setIsSearch(true));
-          dispatch(setSearchResults([res.data]));
-          setTimeout(() => {
-            dispatch(setIsSkeleton(false));
-          }, 2000);
-        }
+          dispatch(setSearchResults(enquiryResponse.data.entityInfo));
 
-        if (res.statusCode == 404 || res.statusCode == 201) {
-          setRequestId(res.requestId)
+          setTimeout(() => dispatch(setIsSkeleton(false)), 2000);
+        } else {
+          // FAILED after 10 attempts
           dispatch(updateLoadingDetails({ isLoading: false }));
+          setRequestId(requestId);
           setIsSheetOpen(true);
         }
-      })
-      .catch((error) => {
-        console.log(error);
-      })
-      .finally(() => {
+
+        return;
+      }
+
+      // ---- CASE 2: Supplier Not Found ----
+      if (res.statusCode === 404) {
+        setRequestId(res.requestId);
         dispatch(updateLoadingDetails({ isLoading: false }));
-      });
+        setIsSheetOpen(true);
+        return;
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      dispatch(updateLoadingDetails({ isLoading: false }));
+    }
   };
 
   // Save Supplier
@@ -106,7 +144,7 @@ const Search = () => {
           dispatch(updateLoadingDetails({ isLoading: false }));
           navigate("/saved-supplier");
         }
-         if (res.statusCode == 404) {
+        if (res.statusCode == 404) {
           dispatch(
             updateErrorDetails({
               title: "Failed",
@@ -116,9 +154,9 @@ const Search = () => {
           );
           dispatch(updateLoadingDetails({ isLoading: false }));
         }
-        
       })
       .catch((error) => {
+        dispatch(updateLoadingDetails({ isLoading: false }));
         console.log(error);
       });
   };
@@ -150,15 +188,18 @@ const Search = () => {
 
     dispatch(updateLoadingDetails({ isLoading: true }));
     await searchService
-      .sendInvireSupplier({...inviteForm,reqId:requestId})
+      .sendInvireSupplier({ ...inviteForm, reqId: requestId })
       .then((res) => {
-        console.log(res)
+        console.log(res);
         setTimeout(() => {
           dispatch(
             updateErrorDetails({
-              title: (res.statusCode==200 || res.statusCode==201) ? "Success" : "Failed",
-              displayError:res.message,
-              success: (res.statusCode==200 || res.statusCode==201),
+              title:
+                res.statusCode == 200 || res.statusCode == 201
+                  ? "Success"
+                  : "Failed",
+              displayError: res.message,
+              success: res.statusCode == 200 || res.statusCode == 201,
             })
           );
           dispatch(updateLoadingDetails({ isLoading: false }));
@@ -226,7 +267,10 @@ const Search = () => {
         {/* Supplier Not Found Sheet */}
         <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
           <SheetTrigger asChild></SheetTrigger>
-          <SheetContent side="bottom" className="h-auto rounded-t-[16px] bg-[#fff]">
+          <SheetContent
+            side="bottom"
+            className="h-auto rounded-t-[16px] bg-[#fff]"
+          >
             <SheetHeader className="text-center pb-2">
               <SheetTitle className="text-left font-medium text-gray-700">
                 Search Supplier Not Found!
@@ -254,7 +298,7 @@ const Search = () => {
         {/* Invite Supplier Form Sheet */}
         <Sheet open={isInviteSheetOpen} onOpenChange={setIsInviteSheetOpen}>
           <SheetTrigger asChild></SheetTrigger>
-          <SheetContent side="bottom" className="h-auto rounded-t-[16px]" >
+          <SheetContent side="bottom" className="h-auto rounded-t-[16px]">
             <SheetHeader className="text-center pb-2">
               <SheetTitle className="text-left font-medium text-gray-700">
                 Invite Supplier
@@ -262,8 +306,9 @@ const Search = () => {
             </SheetHeader>
             <div className="flex flex-col gap-4">
               <div>
-                <Label htmlFor="countryCode" >
-                  <p style={{color:'#fff'}} >Supplier Identifer</p> <span className="text-red-500">*</span>
+                <Label htmlFor="countryCode">
+                  <p style={{ color: "#fff" }}>Supplier Identifer</p>{" "}
+                  <span className="text-red-500">*</span>
                 </Label>
                 <Input
                   id="supplierIdentifer"

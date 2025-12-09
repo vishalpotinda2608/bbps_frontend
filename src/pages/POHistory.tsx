@@ -284,7 +284,7 @@ const POHistory = () => {
                               <p className="text-md text-[#042A2F]">
                                 PO Number
                               </p>
-                              <p className="font-weight-600">00124356</p>
+                              <p className="font-weight-600">{po.buyerPONumber}</p>
                             </div>
                             <div className="text-right">
                               <p className="text-md text-[#042A2F]">Status</p>
@@ -391,7 +391,7 @@ const POHistory = () => {
                               <p className="text-md text-[#042A2F]">
                                 PO Number
                               </p>
-                              <p className="font-weight-600">00124356</p>
+                              <p className="font-weight-600">{po.buyerPONumber}</p>
                             </div>
                             <div className="text-right">
                               <p className="text-md text-[#042A2F]">Status</p>

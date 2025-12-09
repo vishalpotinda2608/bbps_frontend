@@ -232,7 +232,7 @@ const SearchForm: React.FC<SearchFormProps> = ({
         </>
       )}
 
-      <div className="flex z-4 fixed bottom-[45px] gap-4 px-5 py-2 self-center bg-[#79D0B7] justify-center w-full">
+      {!isSearch && <div className="flex z-4 fixed bottom-[45px] gap-4 px-5 py-2 self-center bg-[#79D0B7] justify-center w-full">
         <Button
           type="button"
           variant="outline"
@@ -249,7 +249,7 @@ const SearchForm: React.FC<SearchFormProps> = ({
         >
           {!isSearch ? "Search" : "Save & Continue"}
         </Button>
-      </div>
+      </div>}
       <BBPSNPSTFooter />
     </form>
   );

@@ -26,6 +26,7 @@ const searchSlice = createSlice({
       state.searchTerm = action.payload;
     },
     setSearchResults: (state, action: PayloadAction<any[]>) => {
+      console.log(action)
       state.searchResults = action.payload;
     },
     addToSearchHistory: (state, action: PayloadAction<string>) => {

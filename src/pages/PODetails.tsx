@@ -34,12 +34,11 @@ const PODetails = () => {
   const [buyerDetails, setBuyerDetails] = useState(null);
   const [purchaseInfo, setPurchaseInfo] = useState(null);
   const [openIndex, setOpenIndex] = useState(null);
+  const [status, setStatus] = useState("");
 
   const handleCancel = () => {
     setIsSheetOpen(false);
   };
-
-
 
   useEffect(() => {
     getPurchaseDetails();
@@ -50,6 +49,7 @@ const PODetails = () => {
       purchaseOrderId
     );
     setPurchaseInfo(response.data.purchaseOrder);
+    setStatus(response.data.status);
   };
 
   // Function to calculate Sum of Other Amount for an item
@@ -103,6 +103,7 @@ const PODetails = () => {
   };
 
   const getStatusIcon = (status): any => {
+    console.log(status);
     switch (status) {
       case "ACTIVE":
       case "UPDATED":
@@ -138,7 +139,7 @@ const PODetails = () => {
       onBack={() => navigate(-1)}
     >
       {purchaseInfo != null && (
-        <div className="flex relative flex-col p-4 space-y-4 bg-[#fff] m-4 pb-6 rounded-[12px]">
+        <div className="flex relative flex-col p-4 space-y-4 bg-[#fff] m-4 pb-6 mb-[100px] rounded-[12px]">
           <div className="flex items-center gap-3 p-3 rounded-xl shadow-sm bg-white">
             {/* Left column — icon */}
             <div className="flex-shrink-0">
@@ -163,22 +164,23 @@ const PODetails = () => {
                 <div className="flex  items-center gap-1">
                   <img
                     className="h-4 w-4"
-                    src={getStatusIcon("ACTIVE").Icon}
+                    src={getStatusIcon(status).Icon}
                     alt="status"
                   />
                   <span
                     className=""
                     style={{
-                      color: getStatusIcon("ACTIVE").color,
+                      color: getStatusIcon(status).color,
+                      fontSize:'15px'
                     }}
                   >
-                    ACTIVE
+                    {status}
                   </span>
                 </div>
               </div>
             </div>
           </div>
-          
+
           {/* Purchase Information */}
           <div>
             <div className="flex justify-between items-center mb-4">

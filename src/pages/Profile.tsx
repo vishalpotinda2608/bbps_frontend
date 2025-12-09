@@ -39,7 +39,8 @@ const Profile = () => {
   } = useAppSelector((state) => state.onboarding);
 
   const [isEdit, setIsEdit] = useState(false);
-  const [profileStatusChangeClicked, setProfileStatusChangeClicked] = useState(false);
+  const [profileStatusChangeClicked, setProfileStatusChangeClicked] =
+    useState(false);
   const [profileStatus, setProfileStatus] = useState<string | null>(null);
 
   // Extract primary b2bId and status
@@ -74,7 +75,9 @@ const Profile = () => {
         dispatch(
           updateErrorDetails({
             title: "Success",
-            displayError: `Your profile has been ${newStatus === "ACTIVE" ? "activated" : "deactivated"} successfully.`,
+            displayError: `Your profile has been ${
+              newStatus === "ACTIVE" ? "activated" : "deactivated"
+            } successfully.`,
             success: true,
           })
         );
@@ -82,7 +85,9 @@ const Profile = () => {
         dispatch(
           updateErrorDetails({
             title: "Error",
-            displayError: `Failed to ${currentStatus === "ACTIVE" ? "deactivate" : "activate"} profile. Please try again.`,
+            displayError: `Failed to ${
+              currentStatus === "ACTIVE" ? "deactivate" : "activate"
+            } profile. Please try again.`,
             success: false,
           })
         );
@@ -93,6 +98,8 @@ const Profile = () => {
   // Fetch profile data on mount
   useEffect(() => {
     const getDetails = async () => {
+      dispatch(updateLoadingDetails({ isLoading: true }));
+
       try {
         const previousDetails = await onBoardingService.getReviewDetails();
 
@@ -100,9 +107,9 @@ const Profile = () => {
         const b2b = biz.b2BIds[0];
         const bank = biz.bankAccounts[0];
         const addr = biz.address;
-        const others=biz.otherDetails[0]
+        const others = biz.otherDetails[0];
 
-        console.log(others)
+        console.log(others);
 
         // Business Details
         dispatch(
@@ -123,7 +130,8 @@ const Profile = () => {
           updateBusinessIdentifier({
             priDocumentType: primaryId.documentName,
             priDocumentId: primaryId.documentId,
-            priRegisteredName: primaryId.registeredName || biz.legalBusinessName,
+            priRegisteredName:
+              primaryId.registeredName || biz.legalBusinessName,
             othDocumentType: b2b.otherIdentifier?.documentName || "-",
             othDocumentId: b2b.otherIdentifier?.documentId || "-",
             othRegisteredName: b2b.otherIdentifier?.registeredName || "-",
@@ -179,6 +187,8 @@ const Profile = () => {
         dispatch(updateDocument(biz.documents));
       } catch (err) {
         console.error("Failed to load profile details", err);
+      } finally {
+        dispatch(updateLoadingDetails({ isLoading: false }));
       }
     };
 
@@ -221,7 +231,9 @@ const Profile = () => {
             </Avatar>
 
             <div className="flex-1">
-              <h2 className="text-xl font-semibold text-[#042A2F]">{userName}</h2>
+              <h2 className="text-xl font-semibold text-[#042A2F]">
+                {userName}
+              </h2>
 
               <div className="flex gap-6 mt-3">
                 <button
@@ -234,10 +246,14 @@ const Profile = () => {
                 <button
                   onClick={() => setProfileStatusChangeClicked(true)}
                   className={`flex items-center text-sm font-medium ${
-                    currentStatus === "ACTIVE" ? "text-red-600" : "text-green-600"
+                    currentStatus === "ACTIVE"
+                      ? "text-red-600"
+                      : "text-green-600"
                   }`}
                 >
-                  <span>{currentStatus === "ACTIVE" ? "Deactivate" : "Activate"}</span>
+                  <span>
+                    {currentStatus === "ACTIVE" ? "Deactivate" : "Activate"}
+                  </span>
                 </button>
               </div>
             </div>
@@ -254,26 +270,36 @@ const Profile = () => {
           <Separator className="my-4" />
 
           {/* Business Details */}
-          <h3 className="text-lg font-bold text-[#042A2F] mb-3">Business Details</h3>
+          <h3 className="text-lg font-bold text-[#042A2F] mb-3">
+            Business Details
+          </h3>
           <div className="space-y-3 text-sm">
             <div className="flex justify-between">
               <div>
                 <p className="text-[#515151]">Legal Business Name</p>
-                <p className="font-semibold">{businessDetails?.legalBusinessName || "-"}</p>
+                <p className="font-semibold">
+                  {businessDetails?.legalBusinessName || "-"}
+                </p>
               </div>
               <div className="text-right">
                 <p className="text-[#515151]">Brand Name</p>
-                <p className="font-semibold">{businessDetails?.brandName || "-"}</p>
+                <p className="font-semibold">
+                  {businessDetails?.brandName || "-"}
+                </p>
               </div>
             </div>
             <div className="flex justify-between">
               <div>
                 <p className="text-[#515151]">Contact Number</p>
-                <p className="font-semibold">+91 {businessDetails?.contactNumber || "-"}</p>
+                <p className="font-semibold">
+                  +91 {businessDetails?.contactNumber || "-"}
+                </p>
               </div>
               <div className="text-right">
                 <p className="text-[#515151]">Business Type</p>
-                <p className="font-semibold">{businessDetails?.businessType || "-"}</p>
+                <p className="font-semibold">
+                  {businessDetails?.businessType || "-"}
+                </p>
               </div>
             </div>
             <div>
@@ -293,54 +319,73 @@ const Profile = () => {
             </div>
             <div className="text-right">
               <p className="text-[#515151]">Name on PAN</p>
-              <p className="font-semibold">{panValidation?.nameOnCard || "-"}</p>
+              <p className="font-semibold">
+                {panValidation?.nameOnCard || "-"}
+              </p>
             </div>
           </div>
 
           <Separator className="my-4" />
 
           {/* Primary Business Identifier */}
-          <h3 className="text-lg font-bold text-[#042A2F] mb-3">Primary Business Identifier</h3>
+          <h3 className="text-lg font-bold text-[#042A2F] mb-3">
+            Primary Business Identifier
+          </h3>
           <div className="space-y-3 text-sm">
             <div className="flex justify-between">
               <div>
                 <p className="text-[#515151]">Document Type</p>
-                <p className="font-semibold">{businessIdentifier?.priDocumentType || "-"}</p>
+                <p className="font-semibold">
+                  {businessIdentifier?.priDocumentType || "-"}
+                </p>
               </div>
               <div className="text-right">
                 <p className="text-[#515151]">Document ID</p>
-                <p className="font-semibold">{businessIdentifier?.priDocumentId || "-"}</p>
+                <p className="font-semibold">
+                  {businessIdentifier?.priDocumentId || "-"}
+                </p>
               </div>
             </div>
             <div>
               <p className="text-[#515151]">Name as per Document</p>
-              <p className="font-semibold">{businessIdentifier?.priRegisteredName || "-"}</p>
+              <p className="font-semibold">
+                {businessIdentifier?.priRegisteredName || "-"}
+              </p>
             </div>
           </div>
 
           {/* Other Identifier (if exists) */}
-          {businessIdentifier?.othDocumentType && businessIdentifier.othDocumentType !== "-" && (
-            <>
-              <Separator className="my-4" />
-              <h3 className="text-lg font-bold text-[#042A2F] mb-3">Other Business Identifier</h3>
-              <div className="space-y-3 text-sm">
-                <div className="flex justify-between">
+          {businessIdentifier?.othDocumentType &&
+            businessIdentifier.othDocumentType !== "-" && (
+              <>
+                <Separator className="my-4" />
+                <h3 className="text-lg font-bold text-[#042A2F] mb-3">
+                  Other Business Identifier
+                </h3>
+                <div className="space-y-3 text-sm">
+                  <div className="flex justify-between">
+                    <div>
+                      <p className="text-[#515151]">Document Type</p>
+                      <p className="font-semibold">
+                        {businessIdentifier.othDocumentType}
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-[#515151]">Document ID</p>
+                      <p className="font-semibold">
+                        {businessIdentifier.othDocumentId}
+                      </p>
+                    </div>
+                  </div>
                   <div>
-                    <p className="text-[#515151]">Document Type</p>
-                    <p className="font-semibold">{businessIdentifier.othDocumentType}</p>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-[#515151]">Document ID</p>
-                    <p className="font-semibold">{businessIdentifier.othDocumentId}</p>
+                    <p className="text-[#515151]">Name as per Document</p>
+                    <p className="font-semibold">
+                      {businessIdentifier.othRegisteredName}
+                    </p>
                   </div>
                 </div>
-                <div>
-                  <p className="text-[#515151]">Name as per Document</p>
-                  <p className="font-semibold">{businessIdentifier.othRegisteredName}</p>
-                </div>
-              </div>
-            </>
-          )}
+              </>
+            )}
 
           <Separator className="my-4" />
 
@@ -384,41 +429,57 @@ const Profile = () => {
           <Separator className="my-4" />
 
           {/* Bank Account */}
-          <h3 className="text-lg font-bold text-[#042A2F] mb-3">Bank Account</h3>
+          <h3 className="text-lg font-bold text-[#042A2F] mb-3">
+            Bank Account
+          </h3>
           <div className="space-y-3 text-sm">
             <div className="flex justify-between">
               <div>
                 <p className="text-[#515151]">Account Type</p>
-                <p className="font-semibold">{bankAccountDetails?.typeOfAccount || "-"}</p>
+                <p className="font-semibold">
+                  {bankAccountDetails?.typeOfAccount || "-"}
+                </p>
               </div>
               <div className="text-right">
                 <p className="text-[#515151]">IFSC Code</p>
-                <p className="font-semibold">{bankAccountDetails?.ifsc || "-"}</p>
+                <p className="font-semibold">
+                  {bankAccountDetails?.ifsc || "-"}
+                </p>
               </div>
             </div>
             <div>
               <p className="text-[#515151]">Account Number</p>
-              <p className="font-semibold">{bankAccountDetails?.accountNumber || "-"}</p>
+              <p className="font-semibold">
+                {bankAccountDetails?.accountNumber || "-"}
+              </p>
             </div>
             <div>
               <p className="text-[#515151]">Beneficiary Name</p>
-              <p className="font-semibold">{bankAccountDetails?.beneficiaryName || "-"}</p>
+              <p className="font-semibold">
+                {bankAccountDetails?.beneficiaryName || "-"}
+              </p>
             </div>
           </div>
 
           <Separator className="my-4" />
 
           {/* Other Details */}
-          <h3 className="text-lg font-bold text-[#042A2F] mb-3">Other Details</h3>
+          <h3 className="text-lg font-bold text-[#042A2F] mb-3">
+            Other Details
+          </h3>
           <div className="space-y-3 text-sm">
             <div className="flex justify-between">
               <div>
                 <p className="text-[#515151]">Alternate Contact</p>
-                <p className="font-semibold">{otherDetails?.alternateContNum || "-"}</p>
+                <p className="font-semibold">
+                  {otherDetails?.alternateContNum || "-"}
+                </p>
               </div>
               <div className="text-right">
                 <p className="text-[#515151]">Primary Email</p>
-                <p className="font-semibold">{otherDetails?.secondaryEmail || "-"}</p>
+                <p className="font-semibold">
+                  {otherDetails?.secondaryEmail || "-"}
+                </p>
               </div>
             </div>
             <div className="flex justify-between">
