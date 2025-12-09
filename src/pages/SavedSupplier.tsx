@@ -59,6 +59,7 @@ const SavedSupplier = () => {
   const [touchEnd, setTouchEnd] = useState<number | null>(null);
 
   const { suppliers } = useAppSelector((state) => state.supplier);
+  const { buyerDeails } = useAppSelector((state) => state.dashboard);
   const { searchResults, isSkeleton } = useAppSelector((state) => state.search);
 
   // Fetch suppliers for the given tab and page
@@ -71,28 +72,58 @@ const SavedSupplier = () => {
       ) {
         return;
       }
+
       setIsFetching(true);
       dispatch(setIsSkeleton(true));
-      try {
-        const response = await searchService.getMappedSuppliers(
-          "B2B-TECH-AJO-SO-250613-363",
-          page,
-          PAGE_SIZE,
-          tab
-        );
-        console.log("API Response:", response);
-        const supplierList = response.data.responseList;
 
-        if (tab === "saved") {
-          setSavedSuppliers((prev) =>page === 0 ? supplierList : [...prev, ...supplierList]);
-          setHasMoreSaved(supplierList.length === PAGE_SIZE);
-          setSavedPage(page);
-        } else {
-          setInvitedSuppliers((prev) =>[]
-            // page === 0 ? supplierList : [...prev, ...supplierList]
+      try {
+        if (buyerDeails?.pan?.businesses[0]?.b2BIds.length > 0) {
+          const response = await searchService.getMappedSuppliers(
+            buyerDeails?.pan?.businesses[0]?.b2BIds[0]?.b2bId,
+            page,
+            PAGE_SIZE,
+            tab
           );
-          setHasMoreInvited(supplierList.length === PAGE_SIZE);
-          setInvitedPage(page);
+
+          // ---------------------------
+          // 🔥 STOP API IF RETURN 404
+          // ---------------------------
+          if (response.statusCode === 404) {
+            console.log("No suppliers found.");
+
+            if (tab === "saved") {
+              setHasMoreSaved(false);
+              setSavedSuppliers([]);
+            } else {
+              setHasMoreInvited(false);
+              setInvitedSuppliers([]);
+            }
+
+            dispatch(setIsSkeleton(false));
+            setIsFetching(false);
+            return; // <--- IMPORTANT
+          }
+
+          // ---------------------------
+          // Handle success (200)
+          // ---------------------------
+          if (response.statusCode === 200) {
+            const supplierList = response.data.responseList;
+
+            if (tab === "saved") {
+              setSavedSuppliers((prev) =>
+                page === 0 ? supplierList : [...prev, ...supplierList]
+              );
+              setHasMoreSaved(supplierList.length === PAGE_SIZE);
+              setSavedPage(page);
+            } else {
+              setInvitedSuppliers((prev) =>
+                page === 0 ? supplierList : [...prev, ...supplierList]
+              );
+              setHasMoreInvited(supplierList.length === PAGE_SIZE);
+              setInvitedPage(page);
+            }
+          }
         }
       } catch (error) {
         console.error("Error fetching suppliers:", error);
@@ -395,9 +426,9 @@ const SavedSupplier = () => {
               )}
               {isFetching && <ListSupplierSkeleton />}
               {!isFetching && !hasMoreSaved && savedSuppliers.length > 0 && (
-               <p className="text-center text-gray-500 text-sm py-4">
-                    No more saved suppliers to load.
-                  </p>
+                <p className="text-center text-gray-500 text-sm py-4">
+                  No more saved suppliers to load.
+                </p>
               )}
             </TabsContent>
 

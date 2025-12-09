@@ -376,7 +376,7 @@ const POHistory = () => {
               </div> */}
 
               {!isSkeleton ? (
-                <div className="space-y-4">
+                <div className="space-y-4 mb-10">
                   {purchaseAllOrders.length > 0 ? (
                     purchaseAllOrders.map((po) => {
                       const { color, Icon } = getStatusIcon(po.status || "");

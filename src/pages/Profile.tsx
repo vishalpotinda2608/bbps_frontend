@@ -2,325 +2,203 @@ import React, { useEffect, useState } from "react";
 import PageLayout from "../components/PageLayout";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
-import { Edit, Camera } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { Card } from "@/components/ui/card";
-import { Link, useNavigate } from "react-router-dom";
-import {
-  DEACTIVATE,
-  EDIT,
-  PO_ICON,
-  POWERDBY_NPST,
-  ACTIVATE,
-} from "@/constants/images";
-import { MobileCarousel } from "@/components/Profile/CarouselCustomArrows";
-import { useSwipeable } from "react-swipeable";
-import BusinessDetails from "@/components/onboarding/BusinessDetails";
-import BusinessDetails2 from "@/components/Profile/BusinessDetails2";
+import { useNavigate } from "react-router-dom";
+import { DEACTIVATE, ACTIVATE } from "@/constants/images";
 import onBoardingService from "@/services/api/onBoardingService";
 import {
   updateAddress,
   updateBankAccountDetails,
   updateBusinessDetails,
   updateBusinessIdentifier,
-  updateDocument,
   updateOtherDetails,
   updatePanValidation,
+  updateDocument,
 } from "@/store/slices/onboardingSlice";
-import SwipeableSlider from "@/components/Profile/swipe-slider";
-import { Button } from "antd";
-import EditProfile from "@/components/Profile/EditProfile";
-import { PROFILE_ENDPOINTS } from "@/services/endpoint";
-import profileService from "@/services/api/profileService";
-import profileHandleApiRequest from "@/services/api/profileHandleApiRequest";
-import EditProfileV2 from "@/components/Profile/EditProfileV2";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { updateErrorDetails } from "@/store/slices/errorSlice";
-import ProfileStatusChange from "@/components/Profile/ProfileStatusChange";
+import profileService from "@/services/api/profileService";
 import { updateLoadingDetails } from "@/store/slices/LoadingSlice";
+import EditProfileV2 from "@/components/Profile/EditProfileV2";
+import ProfileStatusChange from "@/components/Profile/ProfileStatusChange";
 import BBPSNPSTFooter from "@/utils/BBPSNPSTFooter";
 
-const NUMBER_OF_STAGES = 5;
-
-const STAGE_NAME_ARRAY = [
-  "businessDetails",
-  "businessIdentifier",
-  "address",
-  "bankAccountDetails",
-  "otherDetails",
-];
-
-const EditApi = profileHandleApiRequest;
-
 const Profile = () => {
-  const { businessDetails } = useAppSelector((state) => state.onboarding);
-
-  const [profileStatus, setProfileStatus] = useState(null);
-  const navigate = useNavigate();
-  // const { businessDetails } = useAppSelector((state) => state.onboarding);
-  // const [currStage, setCurrStage] = useState(0);
-  // const displayDetails = useAppSelector(
-  //   (state) => state.onboarding[STAGE_NAME_ARRAY[currStage]]
-  // );
   const dispatch = useAppDispatch();
+  const navigate = useNavigate();
+
+  const {
+    businessDetails,
+    businessIdentifier,
+    address,
+    bankAccountDetails,
+    otherDetails,
+    panValidation,
+    documents,
+  } = useAppSelector((state) => state.onboarding);
+
   const [isEdit, setIsEdit] = useState(false);
-  const [currentStage, setCurrentStage] = useState("Business Details");
-  const [profileStatusChangeClicked, setProfileStatusChangeClicked] =
-    useState(false);
+  const [profileStatusChangeClicked, setProfileStatusChangeClicked] = useState(false);
+  const [profileStatus, setProfileStatus] = useState<string | null>(null);
 
-  console.log(
-    "--------------------***************** currentstage: ",
-    currentStage
-  );
+  // Extract primary b2bId and status
+  const primaryB2BId = businessDetails?.b2bId?.[0];
+  const currentStatus = primaryB2BId?.status || profileStatus;
 
+  // Mutation for activate/deactivate profile
   const { mutate, isPending } = useMutation({
-    mutationFn: async (b2bId: string) => {
-      if (profileStatus == "ACTIVE") {
-        const data = await profileService.deactivateProfile(
-          businessDetails.b2bId[0].b2bId
-        );
-        return data;
+    mutationFn: async () => {
+      if (currentStatus === "ACTIVE") {
+        return await profileService.deactivateProfile(primaryB2BId?.b2bId);
       } else {
-        const data = await profileService.reactivateProfile(
-          businessDetails.b2bId[0].b2bId
-        );
-        return data;
+        return await profileService.reactivateProfile(primaryB2BId?.b2bId);
       }
     },
     onSettled: (data) => {
       dispatch(updateLoadingDetails({ isLoading: false }));
-      if (data.success) {
-        setProfileStatus((preValu) =>
-          preValu == "ACTIVE" ? "INACTIVE" : "ACTIVE"
+
+      if (data?.success) {
+        const newStatus = currentStatus === "ACTIVE" ? "INACTIVE" : "ACTIVE";
+        setProfileStatus(newStatus);
+
+        dispatch(
+          updateBusinessDetails({
+            ...businessDetails,
+            b2bId: businessDetails.b2bId.map((item, idx) =>
+              idx === 0 ? { ...item, status: newStatus } : item
+            ),
+          })
         );
+
         dispatch(
           updateErrorDetails({
             title: "Success",
-            displayError:
-              "Your Profile is " +
-              (data.status == "ACTIVE" ? "activated" : "deactivated") +
-              " successfully",
+            displayError: `Your profile has been ${newStatus === "ACTIVE" ? "activated" : "deactivated"} successfully.`,
             success: true,
-          })
-        );
-        dispatch(
-          updateBusinessDetails({
-            b2bId: businessDetails.b2bId.map((preValu, index) =>
-              index == 0
-                ? {
-                    ...preValu,
-                    status: preValu.status == "ACTIVE" ? "INACTIVE" : "ACTIVE",
-                  }
-                : { ...preValu }
-            ),
           })
         );
       } else {
         dispatch(
           updateErrorDetails({
             title: "Error",
-            displayError:
-              "There was an issue in " +
-              (profileStatus == "ACTIVE" ? "deactivating" : "reactivating") +
-              " your profile please try again later",
+            displayError: `Failed to ${currentStatus === "ACTIVE" ? "deactivate" : "activate"} profile. Please try again.`,
             success: false,
           })
         );
       }
-      console.log(
-        "----------------------------------- b2bId are ",
-        businessDetails
-      );
     },
   });
 
+  // Fetch profile data on mount
   useEffect(() => {
-    // async function checkUser() {
-    //   const doesUserExist = await onBoardingService.checkUser()
-    //   setIsUserExist(doesUserExist.data.isUser)
-    // }
+    const getDetails = async () => {
+      try {
+        const previousDetails = await onBoardingService.getReviewDetails();
 
-    async function getDetails() {
-      const previousDetails = await onBoardingService.getCuurentProgress({
-        mobileNumber: "9876453212",
-        deviceId: "device456",
-        appName: "App",
-        respoType: "regiteredUser",
-        contactDetails: [
-          {
-            contactType: "MOBILE",
-            countryCode: "+91",
-            phoneNumber: "9876453212",
-            email: "anmol@example.com",
-            primaryContact: true,
-          },
-        ],
-      });
-      dispatch(
-        updateBusinessDetails({
-          legalBusinessName:
-            previousDetails.data.pan.businesses[0].legalBusinessName,
-          brandName: previousDetails.data.pan.businesses[0].brandName,
-          contactNumber: previousDetails.data.pan.businesses[0].contactNumber,
-          businessType: previousDetails.data.pan.businesses[0].businessType,
-          lineOfBusiness: previousDetails.data.pan.businesses[0].lineOfBusiness,
-          b2bId: previousDetails.data.pan.businesses[0].b2BIds,
-          businessId: previousDetails.data.pan.businesses[0].businessId,
-        })
-      );
-      dispatch(
-        updateBusinessIdentifier({
-          priDocumentType:
-            previousDetails.data.pan.businesses[0].b2BIds[0].primaryIdentifier
-              .documentName,
-          priDocumentId:
-            previousDetails.data.pan.businesses[0].b2BIds[0].primaryIdentifier
-              .documentId,
-          priRegisteredName:
-            previousDetails.data.pan.businesses[0].b2BIds[0].primaryIdentifier
-              .documentName,
-          othDocumentType:
-            previousDetails.data.pan.businesses[0].b2BIds[0].primaryIdentifier
-              .documentName,
-          othDocumentId:
-            previousDetails.data.pan.businesses[0].b2BIds[0].primaryIdentifier
-              .documentId,
-          othRegisteredName:
-            previousDetails.data.pan.businesses[0].b2BIds[0].primaryIdentifier
-              .documentName,
-        })
-      );
-      dispatch(
-        updateAddress({
-          addressType:
-            previousDetails.data.pan.businesses[0].address.addressType,
-          addressLine1:
-            previousDetails.data.pan.businesses[0].address.addressLine1,
-          addressLine2:
-            previousDetails.data.pan.businesses[0].address.addressLine2,
-          city: previousDetails.data.pan.businesses[0].address.city,
-          state: previousDetails.data.pan.businesses[0].address.state,
-          country: previousDetails.data.pan.businesses[0].address.country,
-          pincode: previousDetails.data.pan.businesses[0].address.pincode,
-        })
-      );
-      dispatch(
-        updateBankAccountDetails({
-          businessVpa:
-            previousDetails.data.pan.businesses[0].bankAccounts[0].businessVpa,
-          typeOfAccount:
-            previousDetails.data.pan.businesses[0].bankAccounts[0].accountType,
-          ifsc: previousDetails.data.pan.businesses[0].bankAccounts[0].ifsc,
-          accountNumber:
-            previousDetails.data.pan.businesses[0].bankAccounts[0]
-              .accountNumber,
-          beneficiaryName:
-            previousDetails.data.pan.businesses[0].bankAccounts[0]
-              .beneficiaryName,
-        })
-      );
-      dispatch(
-        updateOtherDetails({
-          alternateContNum: previousDetails.data.alternateMobile,
-          secondaryEmail: previousDetails.data.primaryEmail,
-          cin: previousDetails.data.pan.businesses[0].cin,
-          din: previousDetails.data.pan.businesses[0].din,
-        })
-      );
-      // FIXME:
-      // dispatch(setPanVerified(previousDetails.data.pan.panVerified));
-      // dispatch(setPanVerified(false));
-      dispatch(
-        updatePanValidation({
-          buyerMobileNum: previousDetails.data.mobile,
-          panNumber: previousDetails.data.pan.panNumber,
-          nameOnCard: previousDetails.data.pan.registeredName,
-          mobileNumber: previousDetails.data.mobile,
-          doesUserExist: false,
-        })
-      );
+        const biz = previousDetails.data.pan.businesses[0];
+        const b2b = biz.b2BIds[0];
+        const bank = biz.bankAccounts[0];
+        const addr = biz.address;
+        const others=biz.otherDetails[0]
 
-      dispatch(
-        updateDocument(previousDetails.data.pan.businesses[0].documents)
-      );
-    }
+        console.log(others)
+
+        // Business Details
+        dispatch(
+          updateBusinessDetails({
+            legalBusinessName: biz.legalBusinessName,
+            brandName: biz.brandName,
+            contactNumber: biz.contactNumber,
+            businessType: biz.businessType,
+            lineOfBusiness: biz.lineOfBusiness,
+            b2bId: biz.b2BIds,
+            businessId: biz.businessId,
+          })
+        );
+
+        // Business Identifier (PAN + Primary + Other)
+        const primaryId = b2b.primaryIdentifier;
+        dispatch(
+          updateBusinessIdentifier({
+            priDocumentType: primaryId.documentName,
+            priDocumentId: primaryId.documentId,
+            priRegisteredName: primaryId.registeredName || biz.legalBusinessName,
+            othDocumentType: b2b.otherIdentifier?.documentName || "-",
+            othDocumentId: b2b.otherIdentifier?.documentId || "-",
+            othRegisteredName: b2b.otherIdentifier?.registeredName || "-",
+          })
+        );
+
+        // Address
+        dispatch(
+          updateAddress({
+            addressType: addr.addressType,
+            addressLine1: addr.addressLine1,
+            addressLine2: addr.addressLine2 || "-",
+            city: addr.city,
+            state: addr.state,
+            country: addr.country,
+            pincode: addr.pincode,
+          })
+        );
+
+        // Bank Details
+        dispatch(
+          updateBankAccountDetails({
+            businessVpa: bank.businessVpa || "-",
+            typeOfAccount: bank.accountType,
+            ifsc: bank.ifsc,
+            accountNumber: bank.accountNumber,
+            beneficiaryName: bank.beneficiaryName,
+          })
+        );
+
+        // Other Details
+        dispatch(
+          updateOtherDetails({
+            alternateContNum: others.alternateContact || "-",
+            secondaryEmail: others.alternateEmail || "-",
+            cin: others.cin || "-",
+            din: others.din || "-",
+          })
+        );
+
+        // PAN Validation
+        dispatch(
+          updatePanValidation({
+            buyerMobileNum: previousDetails.data.mobile,
+            panNumber: previousDetails.data.pan.panNumber,
+            nameOnCard: previousDetails.data.pan.registeredName,
+            mobileNumber: previousDetails.data.mobile,
+            doesUserExist: false,
+          })
+        );
+
+        // Documents
+        dispatch(updateDocument(biz.documents));
+      } catch (err) {
+        console.error("Failed to load profile details", err);
+      }
+    };
+
     getDetails();
-  }, []);
+  }, [dispatch]);
 
+  // Sync profile status
   useEffect(() => {
-    console.log(
-      "----------------------------------- b2bId are ",
-      businessDetails
-    );
-    if (
-      profileStatus == null &&
-      businessDetails &&
-      businessDetails.b2bId &&
-      businessDetails.b2bId != ""
-    ) {
-      setProfileStatus(businessDetails.b2bId[0].status);
+    if (primaryB2BId?.status && profileStatus === null) {
+      setProfileStatus(primaryB2BId.status);
     }
-  }, [businessDetails]);
+  }, [primaryB2BId, profileStatus]);
 
-  const handleProfileButtonClick = () => {
-    setProfileStatusChangeClicked(true);
-  };
-
-  // let vriableName = STAGE_NAME_ARRAY[currStage];
-
-  // const displayDetails = useAppSelector(
-  //   (state) => state.onboarding[vriableName]
-  // );
-
-  // const { businessDetails } = useAppSelector((state) => state.onboarding);
-
-  // console.log(
-  //   "------------------------------------- busin Deta Valu",
-  //   businessDetails
-  // );
-
-  // console.log(
-  //   "----------------------------------------- some value",
-  //   STAGE_NAME_ARRAY[currStage]
-  // );
-
-  // console.log(
-  //   "----------------------------------------- curr value",
-  //   currStage
-  // );
-
-  // const handlers = useSwipeable({
-  //   onSwipedLeft: () =>
-  //     setCurrStage((prevValu) =>
-  //       prevValu == NUMBER_OF_STAGES ? 0 : prevValu + 1
-  //     ),
-  //   onSwipedRight: () =>
-  //     setCurrStage((prevValu) =>
-  //       prevValu == 0 ? NUMBER_OF_STAGES : prevValu - 1
-  //     ),
-  //   onSwipedUp: () => console.log("Swiped up!"),
-  //   onSwipedDown: () => console.log("Swiped down!"),
-  // });
-
-  // Mock user data (would normally come from auth state)
-  const userData = {
-    name: "Diwakar Patel",
-    profileImage: "/lovable-uploads/511c30f4-03a9-4a9a-b603-954ab05a8845.png",
-  };
-
-  const handleEditClick = () => {
-    setIsEdit((preValu) => !preValu);
-  };
-
-  // if(STAGE_NAME_ARRAY[currStage] == "businessIdentifier"){
-  //   d
-  // }
-
-  const changeStatusHandle = () => {
-    mutate(businessDetails.b2bId[0].b2bId);
-    setProfileStatusChangeClicked(false);
+  const handleStatusChange = () => {
     dispatch(updateLoadingDetails({ isLoading: true }));
+    mutate();
+    setProfileStatusChangeClicked(false);
   };
+
+  const userName = businessDetails?.legalBusinessName || "User";
 
   return (
     <PageLayout
@@ -329,271 +207,229 @@ const Profile = () => {
       onBack={() => navigate("/dashboard")}
     >
       <div className="flex flex-col items-center pl-4 pr-4 pb-20">
-        <Card className="w-full rounded-xl  overflow-hidden mt-4 shadow mb-0 p-4">
-          {/* Profile Avatar */}
-          <div className="border-4-red flex items-center justify-start">
-            <Avatar className="h-[60px] w-[60px] bg-[white] border-8  shadow-md">
-              {userData.profileImage ? (
-                <AvatarImage
-                  src={
-                    "https://cdn3.iconfinder.com/data/icons/hexagon-office-business-set-2/153/81-512.png"
-                  }
-                  alt={userData.name}
-                />
-              ) : (
-                <AvatarFallback className="bg-[#09A0DC] text-white text-xl">
-                  {userData.name?.charAt(0)}
-                </AvatarFallback>
-              )}
+        <Card className="w-full rounded-xl overflow-hidden mt-4 shadow mb-0 p-4">
+          {/* Profile Header */}
+          <div className="flex items-center justify-start gap-4">
+            <Avatar className="h-16 w-16 border-4 border-white shadow-lg">
+              <AvatarImage
+                src="https://cdn3.iconfinder.com/data/icons/hexagon-office-business-set-2/153/81-512.png"
+                alt={userName}
+              />
+              <AvatarFallback className="bg-[#09A0DC] text-white text-2xl font-bold">
+                {userName.charAt(0)}
+              </AvatarFallback>
             </Avatar>
 
-            <div className="ml-4">
-              {/* User Name */}
-              <h2 className="text-xl font-semibold mb-4">{userData.name}</h2>
-              {/* Action Buttons */}
-              <div className="flex items-center justify-center w-full">
+            <div className="flex-1">
+              <h2 className="text-xl font-semibold text-[#042A2F]">{userName}</h2>
+
+              <div className="flex gap-6 mt-3">
                 <button
-                  className="flex items-center mr-4 text-[#175A60] text-sm"
-                  onClick={handleEditClick}
+                  onClick={() => setIsEdit(true)}
+                  className="flex items-center text-[#175A60] text-sm font-medium"
                 >
-                  {/* <img src={EDIT} style={{ height: "16px" }} /> */}
-                  <span className="ml-1 font-semibold text-[#175A60]">
-                    Edit Profile
-                  </span>
+                  <span>Edit Profile</span>
                 </button>
-                <EditProfileV2
-                  drawerState={isEdit}
-                  setDrawerState={setIsEdit}
-                />
+
                 <button
-                  // className="flex items-center ml-4 text-[#09A0DC] text-sm"
-                  className="flex items-center mr-4 text-[#09A0DC] text-sm"
-                  onClick={handleProfileButtonClick}
+                  onClick={() => setProfileStatusChangeClicked(true)}
+                  className={`flex items-center text-sm font-medium ${
+                    currentStatus === "ACTIVE" ? "text-red-600" : "text-green-600"
+                  }`}
                 >
-                  {/* <img
-                  src={profileStatus == "ACTIVE" ? DEACTIVATE : ACTIVATE}
-                  style={{ height: "16px" }}
-                /> */}
-                  <span className="ml-1 text-[#FF0000]">
-                    {profileStatus == "ACTIVE" ? "Deactivate" : "Activate"}
-                  </span>
+                  <span>{currentStatus === "ACTIVE" ? "Deactivate" : "Activate"}</span>
                 </button>
-                <ProfileStatusChange
-                  actionName={
-                    profileStatus == "ACTIVE" ? "activate" : "deactivate"
-                  }
-                  drawerState={profileStatusChangeClicked}
-                  onOpenChange={changeStatusHandle}
-                  cancleHandle={setProfileStatusChangeClicked}
-                />
               </div>
             </div>
           </div>
 
-          {/*-----------Business Details----------------*/}
+          <EditProfileV2 drawerState={isEdit} setDrawerState={setIsEdit} />
+          <ProfileStatusChange
+            actionName={currentStatus === "ACTIVE" ? "deactivate" : "activate"}
+            drawerState={profileStatusChangeClicked}
+            onOpenChange={handleStatusChange}
+            cancleHandle={() => setProfileStatusChangeClicked(false)}
+          />
 
-          <hr className="mt-4 mb-4"></hr>
-          <h3 className="text-[18px] font-bold mb-0 text-[#042A2F]">
-            Business Details
-          </h3>
-          <div className="flex justify-between mb-2">
-            <div className="flex-1">
-              <p className="text-md text-[#515151]">Legal Business name</p>
-              <p className="font-weight-600">Handloom Gifts Business</p>
+          <Separator className="my-4" />
+
+          {/* Business Details */}
+          <h3 className="text-lg font-bold text-[#042A2F] mb-3">Business Details</h3>
+          <div className="space-y-3 text-sm">
+            <div className="flex justify-between">
+              <div>
+                <p className="text-[#515151]">Legal Business Name</p>
+                <p className="font-semibold">{businessDetails?.legalBusinessName || "-"}</p>
+              </div>
+              <div className="text-right">
+                <p className="text-[#515151]">Brand Name</p>
+                <p className="font-semibold">{businessDetails?.brandName || "-"}</p>
+              </div>
             </div>
-            <div className="text-left flex-1">
-              <p className="text-md text-[#515151]">Brand Name</p>
-              <p className="font-weight-600">Le Craft Impression</p>
+            <div className="flex justify-between">
+              <div>
+                <p className="text-[#515151]">Contact Number</p>
+                <p className="font-semibold">+91 {businessDetails?.contactNumber || "-"}</p>
+              </div>
+              <div className="text-right">
+                <p className="text-[#515151]">Business Type</p>
+                <p className="font-semibold">{businessDetails?.businessType || "-"}</p>
+              </div>
+            </div>
+            <div>
+              <p className="text-[#515151]">B2B ID</p>
+              <p className="font-semibold">{primaryB2BId?.b2bId || "-"}</p>
             </div>
           </div>
 
-          <div className="flex justify-between mb-2">
-            <div className="flex-1">
-              <p className="text-md text-[#515151]">Contanct Number</p>
-              <p className="font-weight-600">+91 7987989833</p>
+          <Separator className="my-4" />
+
+          {/* PAN */}
+          <h3 className="text-lg font-bold text-[#042A2F] mb-3">PAN Details</h3>
+          <div className="flex justify-between text-sm">
+            <div>
+              <p className="text-[#515151]">PAN Number</p>
+              <p className="font-semibold">{panValidation?.panNumber || "-"}</p>
             </div>
-            <div className="text-left flex-1">
-              <p className="text-md text-[#515151]">Business Type</p>
-              <p className="font-weight-600">Sole Proprietorship</p>
+            <div className="text-right">
+              <p className="text-[#515151]">Name on PAN</p>
+              <p className="font-semibold">{panValidation?.nameOnCard || "-"}</p>
             </div>
           </div>
 
-          <div className="flex justify-between mb-2">
-            <div className="flex-1">
-              <p className="text-md text-[#515151]">B2B ID</p>
-              <p className="font-weight-600">B2B-39487-JDDFH-34978</p>
+          <Separator className="my-4" />
+
+          {/* Primary Business Identifier */}
+          <h3 className="text-lg font-bold text-[#042A2F] mb-3">Primary Business Identifier</h3>
+          <div className="space-y-3 text-sm">
+            <div className="flex justify-between">
+              <div>
+                <p className="text-[#515151]">Document Type</p>
+                <p className="font-semibold">{businessIdentifier?.priDocumentType || "-"}</p>
+              </div>
+              <div className="text-right">
+                <p className="text-[#515151]">Document ID</p>
+                <p className="font-semibold">{businessIdentifier?.priDocumentId || "-"}</p>
+              </div>
+            </div>
+            <div>
+              <p className="text-[#515151]">Name as per Document</p>
+              <p className="font-semibold">{businessIdentifier?.priRegisteredName || "-"}</p>
             </div>
           </div>
 
-          {/*-----------Business Identifier----------------*/}
-          <hr className="mt-4 mb-4"></hr>
-          <h3 className="text-[18px] font-bold mb-0 text-[#042A2F]">
-            Business Identifier
-          </h3>
+          {/* Other Identifier (if exists) */}
+          {businessIdentifier?.othDocumentType && businessIdentifier.othDocumentType !== "-" && (
+            <>
+              <Separator className="my-4" />
+              <h3 className="text-lg font-bold text-[#042A2F] mb-3">Other Business Identifier</h3>
+              <div className="space-y-3 text-sm">
+                <div className="flex justify-between">
+                  <div>
+                    <p className="text-[#515151]">Document Type</p>
+                    <p className="font-semibold">{businessIdentifier.othDocumentType}</p>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-[#515151]">Document ID</p>
+                    <p className="font-semibold">{businessIdentifier.othDocumentId}</p>
+                  </div>
+                </div>
+                <div>
+                  <p className="text-[#515151]">Name as per Document</p>
+                  <p className="font-semibold">{businessIdentifier.othRegisteredName}</p>
+                </div>
+              </div>
+            </>
+          )}
 
-          <div className="flex justify-between mb-2">
-            <div className="flex-1">
-              <p className="text-md text-[#515151]">PAN</p>
-              <p className="font-weight-600">GTVPP6774B</p>
+          <Separator className="my-4" />
+
+          {/* Address */}
+          <h3 className="text-lg font-bold text-[#042A2F] mb-3">Address</h3>
+          <div className="space-y-3 text-sm">
+            <div className="flex justify-between">
+              <div>
+                <p className="text-[#515151]">Address Type</p>
+                <p className="font-semibold">{address?.addressType || "-"}</p>
+              </div>
+              <div className="text-right">
+                <p className="text-[#515151]">Address Line 1</p>
+                <p className="font-semibold">{address?.addressLine1 || "-"}</p>
+              </div>
             </div>
-            <div className="text-left flex-1">
-              <p className="text-md text-[#515151]">Registered Name</p>
-              <p className="font-weight-600">Vishal Potinda</p>
+            <div className="flex justify-between">
+              <div>
+                <p className="text-[#515151]">Address Line 2</p>
+                <p className="font-semibold">{address?.addressLine2 || "-"}</p>
+              </div>
+              <div className="text-right">
+                <p className="text-[#515151]">City</p>
+                <p className="font-semibold">{address?.city || "-"}</p>
+              </div>
+            </div>
+            <div className="flex justify-between">
+              <div>
+                <p className="text-[#515151]">State</p>
+                <p className="font-semibold">{address?.state || "-"}</p>
+              </div>
+              <div className="text-right">
+                <p className="text-[#515151]">Country / PIN</p>
+                <p className="font-semibold">
+                  {address?.country || "-"} / {address?.pincode || "-"}
+                </p>
+              </div>
             </div>
           </div>
 
-          {/*-----------Primary Business Identifier ----------------*/}
-          <hr className="mt-4 mb-4"></hr>
-          <h3 className="text-[18px] font-bold mb-0 text-[#042A2F]">
-            Primary Business Identifier
-          </h3>
+          <Separator className="my-4" />
 
-          <div className="flex justify-between mb-2">
-            <div className="flex-1">
-              <p className="text-md text-[#515151]">Document Type</p>
-              <p className="font-weight-600">GSTIN</p>
+          {/* Bank Account */}
+          <h3 className="text-lg font-bold text-[#042A2F] mb-3">Bank Account</h3>
+          <div className="space-y-3 text-sm">
+            <div className="flex justify-between">
+              <div>
+                <p className="text-[#515151]">Account Type</p>
+                <p className="font-semibold">{bankAccountDetails?.typeOfAccount || "-"}</p>
+              </div>
+              <div className="text-right">
+                <p className="text-[#515151]">IFSC Code</p>
+                <p className="font-semibold">{bankAccountDetails?.ifsc || "-"}</p>
+              </div>
             </div>
-            <div className="text-left flex-1">
-              <p className="text-md text-[#515151]">Document ID</p>
-              <p className="font-weight-600">ABCDE1234F8BZ</p>
+            <div>
+              <p className="text-[#515151]">Account Number</p>
+              <p className="font-semibold">{bankAccountDetails?.accountNumber || "-"}</p>
+            </div>
+            <div>
+              <p className="text-[#515151]">Beneficiary Name</p>
+              <p className="font-semibold">{bankAccountDetails?.beneficiaryName || "-"}</p>
             </div>
           </div>
 
-          <div className="flex justify-between mb-2">
-            <div className="flex-1">
-              <p className="text-md text-[#515151]">Name As per Document</p>
-              <p className="font-weight-600">Vishal Potinda</p>
-            </div>
-          </div>
+          <Separator className="my-4" />
 
-          {/*-----------Other Business Identifier ----------------*/}
-          <hr className="mt-4 mb-4"></hr>
-          <h3 className="text-[18px] font-bold mb-0 text-[#042A2F]">
-            Other Business Identifier
-          </h3>
-
-          <div className="flex justify-between mb-2">
-            <div className="flex-1">
-              <p className="text-md text-[#515151]">Document Type</p>
-              <p className="font-weight-600">GSTIN</p>
+          {/* Other Details */}
+          <h3 className="text-lg font-bold text-[#042A2F] mb-3">Other Details</h3>
+          <div className="space-y-3 text-sm">
+            <div className="flex justify-between">
+              <div>
+                <p className="text-[#515151]">Alternate Contact</p>
+                <p className="font-semibold">{otherDetails?.alternateContNum || "-"}</p>
+              </div>
+              <div className="text-right">
+                <p className="text-[#515151]">Primary Email</p>
+                <p className="font-semibold">{otherDetails?.secondaryEmail || "-"}</p>
+              </div>
             </div>
-            <div className="text-left flex-1">
-              <p className="text-md text-[#515151]">Document ID</p>
-              <p className="font-weight-600">ABCDE1234F8BZ</p>
-            </div>
-          </div>
-
-          <div className="flex justify-between mb-2">
-            <div className="flex-1">
-              <p className="text-md text-[#515151]">Name As per Document</p>
-              <p className="font-weight-600">Vishal Potinda</p>
-            </div>
-          </div>
-
-          {/*-----------Address ----------------*/}
-          <hr className="mt-4 mb-4"></hr>
-          <h3 className="text-[18px] font-bold mb-0 text-[#042A2F]">Address</h3>
-
-          <div className="flex justify-between mb-2">
-            <div className="flex-1">
-              <p className="text-md text-[#515151]">Address Type</p>
-              <p className="font-weight-600">REGISTERED ADDRESS</p>
-            </div>
-            <div className="text-left flex-1">
-              <p className="text-md text-[#515151]">Address Line 1</p>
-              <p className="font-weight-600">C -34, Block C</p>
-            </div>
-          </div>
-
-          <div className="flex justify-between mb-2">
-            <div className="flex-1">
-              <p className="text-md text-[#515151]">Address Line 2</p>
-              <p className="font-weight-600">Sector 82, Noida</p>
-            </div>
-            <div className="text-left flex-1">
-              <p className="text-md text-[#515151]">City</p>
-              <p className="font-weight-600">Noida</p>
-            </div>
-          </div>
-
-          <div className="flex justify-between mb-2">
-            <div className="flex-1">
-              <p className="text-md text-[#515151]">State</p>
-              <p className="font-weight-600">Uttar Pradesh</p>
-            </div>
-            <div className="text-left flex-1">
-              <p className="text-md text-[#515151]">Country</p>
-              <p className="font-weight-600">India</p>
-            </div>
-          </div>
-
-          <div className="flex justify-between mb-2">
-            <div className="flex-1">
-              <p className="text-md text-[#515151]">PIN Code</p>
-              <p className="font-weight-600">201308</p>
-            </div>
-          </div>
-
-          {/*-----------Bank Account ----------------*/}
-          <hr className="mt-4 mb-4"></hr>
-          <h3 className="text-[18px] font-bold mb-0 text-[#042A2F]">
-            Bank Account
-          </h3>
-
-          <div className="flex justify-between mb-2">
-            <div className="flex-1">
-              <p className="text-md text-[#515151]">Bank Name</p>
-              <p className="font-weight-600">CO12332ABCD</p>
-            </div>
-            <div className="text-left flex-1">
-              <p className="text-md text-[#515151]">Account Type</p>
-              <p className="font-weight-600">SAVING</p>
-            </div>
-          </div>
-
-          <div className="flex justify-between mb-2">
-            <div className="flex-1">
-              <p className="text-md text-[#515151]">IFSC</p>
-              <p className="font-weight-600">ICICI0000054</p>
-            </div>
-            <div className="text-left flex-1">
-              <p className="text-md text-[#515151]">Account Number</p>
-              <p className="font-weight-600">437734793878</p>
-            </div>
-          </div>
-
-          <div className="flex justify-between mb-2">
-            <div className="flex-1">
-              <p className="text-md text-[#515151]">Beneficiary Name</p>
-              <p className="font-weight-600">Diwakar Patel</p>
-            </div>
-          </div>
-
-          {/*-----------Other Details ----------------*/}
-          <hr className="mt-4 mb-4"></hr>
-          <h3 className="text-[18px] font-bold mb-0 text-[#042A2F]">
-            Other Details
-          </h3>
-
-          <div className="flex justify-between mb-2">
-            <div className="flex-1">
-              <p className="text-md text-[#515151]">Alternate Contact Number</p>
-              <p className="font-weight-600">0984080883</p>
-            </div>
-            <div className="text-left flex-1">
-              <p className="text-md text-[#515151]">Primary Email ID</p>
-              <p className="font-weight-600">vishal.potinda@npstx.com</p>
-            </div>
-          </div>
-
-          <div className="flex justify-between mb-2">
-            <div className="flex-1">
-              <p className="text-md text-[#515151]">CIN</p>
-              <p className="font-weight-600">L1235623GD6483G</p>
-            </div>
-            <div className="text-left flex-1">
-              <p className="text-md text-[#515151]">DIN</p>
-              <p className="font-weight-600">CBIC-YYYY MM ZCDR</p>
+            <div className="flex justify-between">
+              <div>
+                <p className="text-[#515151]">CIN</p>
+                <p className="font-semibold">{otherDetails?.cin || "-"}</p>
+              </div>
+              <div className="text-right">
+                <p className="text-[#515151]">DIN</p>
+                <p className="font-semibold">{otherDetails?.din || "-"}</p>
+              </div>
             </div>
           </div>
         </Card>

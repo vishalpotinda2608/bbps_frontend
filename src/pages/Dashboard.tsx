@@ -125,48 +125,12 @@ const Dashboard = () => {
       setIsPaymentSkeleton(true);
       const response: any = await dashboardService.getPaymentDetails("buyer1");
       const latestTransactions = response.data.latestTransactions || [];
-      const dueInvoices = response.data.duePayment
+      const dueInvoices = response.data.duePayment || []
         ? [response.data.duePayment]
         : [];
       const paymentCount = response.data.totalPaymentsCount || 0;
       setPaymentCount(paymentCount);
-      setTransactions([
-        {
-          supplierName: "ABC Traders",
-          amountPaid: "1,200",
-          invoiceNumber: "INV-2001",
-          paymentDate: "2025-09-10",
-          transactionId: "TXN-789001",
-        },
-        {
-          supplierName: "XYZ Supplies",
-          amountPaid: "3,450",
-          invoiceNumber: "INV-2002",
-          paymentDate: "2025-09-12",
-          transactionId: "TXN-789002",
-        },
-        {
-          supplierName: "FreshMart Pvt Ltd",
-          amountPaid: "2,800",
-          invoiceNumber: "INV-2003",
-          paymentDate: "2025-09-15",
-          transactionId: "TXN-789003",
-        },
-        {
-          supplierName: "Global Exports",
-          amountPaid: "5,000",
-          invoiceNumber: "INV-2004",
-          paymentDate: "2025-09-18",
-          transactionId: "TXN-789004",
-        },
-        {
-          supplierName: "QuickSupply Co.",
-          amountPaid: "4,250",
-          invoiceNumber: "INV-2005",
-          paymentDate: "2025-09-20",
-          transactionId: "TXN-789005",
-        },
-      ]);
+      setTransactions([]);
       setDuePayment([
         {
           dueDate: "2025-10-05",
@@ -197,70 +161,8 @@ const Dashboard = () => {
     } catch (error) {
       console.error("Error fetching payment details:", error);
       setPaymentCount(0);
-      setTransactions([
-        {
-          supplierName: "ABC Traders",
-          amountPaid: "1,200",
-          invoiceNumber: "INV-2001",
-          paymentDate: "2025-09-10",
-          transactionId: "TXN-789001",
-        },
-        {
-          supplierName: "XYZ Supplies",
-          amountPaid: "3,450",
-          invoiceNumber: "INV-2002",
-          paymentDate: "2025-09-12",
-          transactionId: "TXN-789002",
-        },
-        {
-          supplierName: "FreshMart Pvt Ltd",
-          amountPaid: "2,800",
-          invoiceNumber: "INV-2003",
-          paymentDate: "2025-09-15",
-          transactionId: "TXN-789003",
-        },
-        {
-          supplierName: "Global Exports",
-          amountPaid: "5,000",
-          invoiceNumber: "INV-2004",
-          paymentDate: "2025-09-18",
-          transactionId: "TXN-789004",
-        },
-        {
-          supplierName: "QuickSupply Co.",
-          amountPaid: "4,250",
-          invoiceNumber: "INV-2005",
-          paymentDate: "2025-09-20",
-          transactionId: "TXN-789005",
-        },
-      ]);
-      setDuePayment([
-        {
-          dueDate: "2025-10-05",
-          amountDue: "1,500",
-          invoiceNumber: "INV-1001",
-        },
-        {
-          dueDate: "2025-10-10",
-          amountDue: "2,200",
-          invoiceNumber: "INV-1002",
-        },
-        {
-          dueDate: "2025-10-15",
-          amountDue: "3,750",
-          invoiceNumber: "INV-1003",
-        },
-        {
-          dueDate: "2025-10-20",
-          amountDue: "4,100",
-          invoiceNumber: "INV-1004",
-        },
-        {
-          dueDate: "2025-10-25",
-          amountDue: "5,500",
-          invoiceNumber: "INV-1005",
-        },
-      ]);
+      setTransactions([]);
+      setDuePayment([]);
     } finally {
       setIsPaymentSkeleton(false);
     }
@@ -602,16 +504,19 @@ const Dashboard = () => {
                   ))
                 ) : (
                   <div
-                    className="w-full flex overflow-x-auto space-x-4 pb-4 snap-x snap-mandatory scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100"
+                    className="w-full flex overflow-x-auto  space-x-4 pb-4 snap-x snap-mandatory scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100"
                     role="region"
                     aria-label="Due payments carousel"
                   >
                     <div
-                      className="flex-none w-80 sm:w-96 max-w-full snap-start"
+                      className="flex-none max-w-full snap-start"
                       role="group"
+                      style={{
+                        width:'100%'
+                      }}
                       aria-label="No due payments"
                     >
-                      <div className="p-6 rounded-2xl shadow-md bg-white text-center border border-gray-200">
+                      <div className="p-6 rounded-2xl shadow-md bg-[#fff] text-center border border-gray-200">
                         <div className="flex flex-col items-center space-y-4">
                           <div className="w-14 h-14 flex items-center justify-center bg-green-100 rounded-full">
                             <CheckCircle className="w-8 h-8 text-green-600" />
@@ -723,9 +628,12 @@ const Dashboard = () => {
                     <div
                       className="flex-none w-80 sm:w-96 max-w-full snap-start"
                       role="group"
+                       style={{
+                        width:'100%'
+                      }}
                       aria-label="No transactions"
                     >
-                      <div className="p-6 rounded-2xl shadow-md bg-white text-center border border-gray-200">
+                      <div className="p-6 rounded-2xl shadow-md bg-[#fff] text-center border border-gray-200">
                         <div className="flex flex-col items-center space-y-4">
                           <div className="w-14 h-14 flex items-center justify-center bg-green-100 rounded-full">
                             <CheckCircle className="w-8 h-8 text-green-600" />

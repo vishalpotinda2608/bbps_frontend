@@ -230,7 +230,7 @@ const PurchaseInformation = ({
   };
 
   const handleNext = () => {
-    if (!validateForm()) {
+    if (validateForm()) {
       dispatch(updatePurchaseInfo(formData));
       dispatch(
         updateErrorDetails({

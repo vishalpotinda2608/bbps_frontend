@@ -110,29 +110,8 @@ const initialState: DashboardState = {
   invoiceCount: 12,
   paymentsCount: 10,
   purchaseOrderCount: 10,
-  duePayments: [
-    {
-      date: "Wed, 5 Jul 2024, 11:00pm",
-      amount: "₹ 5,00,000/-",
-      invoiceNumber: "123",
-    }
-  ],
-  transactions: [
-    {
-      supplierName: "Diwakar Patel",
-      date: "Wed, 5 Jul 2024, 11:00pm",
-      invoiceNumber: "123",
-      amount: "₹ 1,50,000/-",
-      transactionId: "f1e4d49a-563x-5678",
-    },
-    {
-      supplierName: "Diwakar Patel",
-      date: "Wed, 5 Jul 2024, 11:00pm",
-      invoiceNumber: "001232",
-      amount: "₹ 1,50,000/-",
-      transactionId: "f1e4d49a-563x-5678",
-    },
-  ],
+  duePayments: [],
+  transactions: [],
 };
 
 const dashboardSlice = createSlice({
