@@ -124,8 +124,7 @@ const ReviewPO = ({
     }, []);
 
     const getSupplierList = async () => {
-      // const buyerId=buyerDeails.pan.businesses[0].b2bId;
-      const buyerId = "B2B-TECH-AJO-SO-250613-363";
+      const buyerId=buyerDeails?.pan?.businesses[0]?.b2BIds[0].b2bId;
       const response = await searchService.getMappedSuppliers(buyerId, 0, 10);
       console.log(response.data.responseList);
       response.statusCode == 200 &&
