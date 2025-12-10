@@ -91,8 +91,8 @@ const PanValidaionScreen = ({
     if (!response?.requestId) {
       dispatch(
         updateErrorDetails({
-          title: "Error",
-          displayError: "Request ID missing from response",
+          title: "Not Found",
+          displayError:response.message,
           success: false,
         })
       );

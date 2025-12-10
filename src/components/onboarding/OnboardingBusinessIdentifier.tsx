@@ -323,7 +323,6 @@ const OnboardingBusinessIdentifier = ({
           // onChange={(e) => setIdentifierValue(e.target.value)}
           onChange={handleChange}
           required
-          pattern={GSTIN_REGEX}
           errorMessages={{
             required: "Document Id is required",
             pattern: "Please enter a valid document Id",
@@ -452,7 +451,6 @@ const OnboardingBusinessIdentifier = ({
           onChange={handleChange}
           name="othDocumentId"
           required
-          pattern={GSTIN_REGEX}
           errorMessages={{
             required: "Document Id is required",
             pattern: "Please enter a valid document Id",

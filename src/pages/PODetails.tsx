@@ -20,7 +20,7 @@ import {
   updateIsEdit,
 } from "@/store/slices/purchaseOrderSlice";
 import { useLocation } from "react-router-dom";
-import { CIRCLE_CHECK, PO_DETAILS_BAG } from "@/constants/images";
+import { CIRCLE_CHECK, PO_DETAILS_BAG, WARNING_ICON } from "@/constants/images";
 import BBPSNPSTFooter from "@/utils/BBPSNPSTFooter";
 
 const PODetails = () => {
@@ -115,7 +115,7 @@ const PODetails = () => {
       case "UPDATION_IN_PROGRESS":
       case "Under Review":
       case "CANCELLATION_IN_PROGRESS":
-        return { color: "#ee9025", Icon: CircleAlert }; // orange alert
+        return { color: "#ee9025", Icon: WARNING_ICON }; // orange alert
 
       case "CREATION_FAILED":
       case "UPDATION_FAILED":
@@ -171,12 +171,18 @@ const PODetails = () => {
                     className=""
                     style={{
                       color: getStatusIcon(status).color,
-                      fontSize:'15px'
+                      fontSize: "15px",
                     }}
                   >
                     {status}
                   </span>
                 </div>
+              </div>
+
+              {/* Edit and cancel */}
+              <div className="flex justify-around items-center mt-4 mb-2 w-[50%]">
+                <div className="font-medium text-[#175A60]">Edit</div>
+                <div className="font-medium text-[#175A60]">Cancel</div>
               </div>
             </div>
           </div>
