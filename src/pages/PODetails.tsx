@@ -22,6 +22,15 @@ import {
 import { useLocation } from "react-router-dom";
 import { CIRCLE_CHECK, PO_DETAILS_BAG, WARNING_ICON } from "@/constants/images";
 import BBPSNPSTFooter from "@/utils/BBPSNPSTFooter";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "../components/ui/sheet";
+import { Button } from "../components/ui/button";
+import { Input } from "@/components/ui/input";
 
 const PODetails = () => {
   const navigate = useNavigate();
@@ -37,6 +46,20 @@ const PODetails = () => {
   const [status, setStatus] = useState("");
 
   const handleCancel = () => {
+    setIsSheetOpen(false);
+  };
+
+   const handleReviseCost = async () => {
+    const location = JSON.parse(localStorage.getItem("location"));
+    const payload = {
+      geoCode: `${location.latitude},${location.longitude}`,
+      buyerPONumber: purchaseInfo.buyerPONumber,
+      buyerAction: "CANCEL",
+      buyerRemarks: remark,
+    };
+
+    const response = await purchaseOrderService.cancelPurchaseOrder(payload);
+    console.log(response);
     setIsSheetOpen(false);
   };
 
@@ -181,8 +204,45 @@ const PODetails = () => {
 
               {/* Edit and cancel */}
               <div className="flex justify-around items-center mt-4 mb-2 w-[50%]">
-                <div className="font-medium text-[#175A60]">Edit</div>
-                <div className="font-medium text-[#175A60]">Cancel</div>
+                 <button onClick={editPo} className="font-medium text-[#175A60]">
+                  Edit
+                </button>
+                <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
+                  <SheetTrigger asChild>
+                    <div className="font-medium text-[#175A60]">Cancel</div>
+                  </SheetTrigger>
+                  <SheetContent
+                    side="bottom"
+                    className="h-auto rounded-t-[16px]"
+                  >
+                    <SheetHeader className="text-center pb-4">
+                      <SheetTitle className="text-left font-medium text-gray-700">
+                        Are you sure want to cancel the PO?
+                      </SheetTitle>
+                    </SheetHeader>
+                    <Input
+                      className="bg-[#F3F3F3] h-[100px] rounded-[12px] mb-4 text-[#222]"
+                      value={remark}
+                      onChange={(e) => setRemark(e.target.value)}
+                    />
+                    <div className="flex flex-row gap-3 pb-6">
+                      <Button
+                        onClick={handleCancel}
+                        variant="outline"
+                        className="bg-gray-200 text-[#979797] border-[#979797] hover:bg-gray-300  rounded-[12px] h-12 w-full"
+                      >
+                        Cancel
+                      </Button>
+                      <Button
+                        onClick={handleReviseCost}
+                        className="bg-[#09A0DC] text-white hover:bg-[#09A0DC]/90 rounded-[12px] h-12 w-full"
+                      >
+                        Save Changes
+                      </Button>
+                    </div>
+                  </SheetContent>
+                </Sheet>
+                
               </div>
             </div>
           </div>
