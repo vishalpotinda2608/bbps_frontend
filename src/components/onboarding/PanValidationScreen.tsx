@@ -92,7 +92,7 @@ const PanValidaionScreen = ({
       dispatch(
         updateErrorDetails({
           title: "Not Found",
-          displayError:response.message,
+          displayError: response.message,
           success: false,
         })
       );
@@ -211,6 +211,7 @@ const PanValidaionScreen = ({
         margin: "15px",
         paddingTop: "1px",
         paddingBottom: "10px",
+        marginBottom: "120px",
       }}
     >
       <form
