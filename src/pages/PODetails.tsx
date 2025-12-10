@@ -229,13 +229,13 @@ const PODetails = () => {
                       <Button
                         onClick={handleCancel}
                         variant="outline"
-                        className="bg-gray-200 text-[#979797] border-[#979797] hover:bg-gray-300  rounded-[12px] h-12 w-full"
+                        className="bg-gray-200 text-[#175A60] border-[#175A60] hover:bg-gray-300  rounded-[12px] h-12 w-full"
                       >
                         Cancel
                       </Button>
                       <Button
                         onClick={handleReviseCost}
-                        className="bg-[#09A0DC] text-white hover:bg-[#09A0DC]/90 rounded-[12px] h-12 w-full"
+                        className="bg-[#175A60] text-white hover:bg-[#175A60]/90 rounded-[12px] h-12 w-full"
                       >
                         Save Changes
                       </Button>
