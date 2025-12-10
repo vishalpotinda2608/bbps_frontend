@@ -323,14 +323,14 @@ const POHistory = () => {
                               </div>
                             </div>
                           </div>
-                          <div className="flex justify-around items-center mt-4 mb-2 w-[50%]">
+                          {/* <div className="flex justify-around items-center mt-4 mb-2 w-[50%]">
                             <div className="font-medium text-[#175A60]">
                               Edit
                             </div>
                             <div className="font-medium text-[#175A60]">
                               Cancel
                             </div>
-                          </div>
+                          </div> */}
                         </div>
                       );
                     })
@@ -431,14 +431,14 @@ const POHistory = () => {
                             </div>
                           </div>
 
-                          <div className="flex justify-around items-center mt-4 mb-2 w-[50%]">
+                          {/* <div className="flex justify-around items-center mt-4 mb-2 w-[50%]">
                             <div className="font-medium text-[#175A60]">
                               Edit
                             </div>
                             <div className="font-medium text-[#175A60]">
                               Cancel
                             </div>
-                          </div>
+                          </div> */}
                         </div>
                       );
                     })

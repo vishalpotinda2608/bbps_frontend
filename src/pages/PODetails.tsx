@@ -217,7 +217,7 @@ const PODetails = () => {
                   >
                     <SheetHeader className="text-center pb-4">
                       <SheetTitle className="text-left font-medium text-gray-700">
-                        Are you sure want to cancel the PO?
+                        Are you sure want to cancel the PO? if yes please enter the reason for cancellation.
                       </SheetTitle>
                     </SheetHeader>
                     <Input
