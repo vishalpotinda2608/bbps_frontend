@@ -19,7 +19,7 @@ import {
   SENT_ICON,
   WARNING_ICON,
 } from "@/constants/images";
-import { useAppDispatch } from "@/store/hooks";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { setInvoiceParams } from "@/store/slices/invoiceSlice";
 import proformaInvoiceService from "@/services/api/proformaService";
 import CalendarModal from "@/components/ui/CalenderModel";
@@ -126,7 +126,7 @@ const InvoiceCard: React.FC<InvoiceCardProps> = ({
 const InvoiceSkeleton = () => (
   <div className="mb-4">
     <Card className="p-4 rounded-[12px] shadow-md w-full animate-pulse">
-       <div className="flex justify-between mb-2">
+      <div className="flex justify-between mb-2">
         <div>
           <div className="h-4 bg-gray-200 rounded w-24 mb-1"></div>
           <div className="h-5 bg-gray-200 rounded w-32"></div>
@@ -157,7 +157,6 @@ const InvoiceSkeleton = () => (
           <div className="h-5 bg-gray-200 rounded w-32"></div>
         </div>
       </div>
-     
     </Card>
   </div>
 );
@@ -182,6 +181,8 @@ const ProfomaInvoice = () => {
   const loaderRef = useRef<HTMLDivElement>(null);
   const searchAbortController = useRef<AbortController | null>(null);
   const [isShowCalander, setIsShowCalander] = useState(false);
+  const { buyerDeails } = useAppSelector((state) => state.dashboard);
+
   const [selectedDateRange, setSelectedDateRange] = useState<
     [Date, Date] | null
   >(null);
@@ -198,8 +199,10 @@ const ProfomaInvoice = () => {
   const fetchDueInvoice = async (pageNum: number) => {
     try {
       console.log(`Fetching due invoices page ${pageNum}`);
+      const buyerId = buyerDeails?.pan.businesses[0]?.b2BIds[0]?.b2bId;
+
       const response = await proformaInvoiceService.getPendingInvoices(
-        "buyer2",
+        buyerId,
         pageNum - 1,
         10
       );
@@ -250,9 +253,9 @@ const ProfomaInvoice = () => {
       //   },
       // ];
 
-      console.log(response)
+      console.log(response);
 
-      return { invoices:response.data.responseList, isLastPage: true };
+      return { invoices: response.data.responseList, isLastPage: true };
     } catch (error) {
       console.error("Error fetching due invoices:", error);
       return { invoices: [], isLastPage: true };
@@ -262,8 +265,9 @@ const ProfomaInvoice = () => {
   const fetchAllInvoice = async (pageNum: number) => {
     try {
       console.log(`Fetching all invoices page ${pageNum}`);
+      const buyerId = buyerDeails?.pan.businesses[0]?.b2BIds[0]?.b2bId;
       const response: any = await proformaInvoiceService.getAllProformaInvoices(
-        "buyer2",
+        buyerId,
         pageNum - 1,
         10
       );
@@ -478,7 +482,7 @@ const ProfomaInvoice = () => {
     }
   };
 
-const handleDateSelectionDone = (valu) => {
+  const handleDateSelectionDone = (valu) => {
     const startDate = new Date(valu.start);
 
     const startYear = startDate.getFullYear();
@@ -495,10 +499,9 @@ const handleDateSelectionDone = (valu) => {
 
     const endFormatedDate = `${endYear}-${endMonth}-${endDay}`;
     setIsShowCalander((preValu) => !preValu);
-    
   };
 
- const handleCalanderClick = () => {
+  const handleCalanderClick = () => {
     setIsShowCalander((preValu) => !preValu);
   };
 
@@ -699,11 +702,13 @@ const handleDateSelectionDone = (valu) => {
         // onDateSelect={handleDateRangeSearch}
       /> */}
 
-     {isShowCalander && <DateRangePicker
-        handleDateSelectionDone={handleDateSelectionDone}
-        handleCalanderClose={handleCalanderClick}
-        isModalOpen={isShowCalander}
-      />}
+      {isShowCalander && (
+        <DateRangePicker
+          handleDateSelectionDone={handleDateSelectionDone}
+          handleCalanderClose={handleCalanderClick}
+          isModalOpen={isShowCalander}
+        />
+      )}
     </PageLayout>
   );
 };
