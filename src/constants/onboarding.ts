@@ -25,25 +25,27 @@ import {
   ONBOARDING_REVIEW,
 } from "./images";
 
-const BUSINESS_TYPE_OPTIONS = [
-  // { value: "Sole Proprietorship", label: "Sole Proprietorship" },
-  // { value: "Body of Individuals", label: "Body of Individuals" },
-  // { value: "Association of Persons", label: "Association of Persons" },
-  // { value: "Hindu Undivided Family", label: "Hindu Undivided Family" },
-  // { value: "Pvt/Public Limited Company", label: "Pvt/Public Limited Company" },
-  // {
-  //   value: "Limited Liability Partnership",
-  //   label: "Limited Liability Partnership",
-  // },
-  // { value: "Partnership Firm", label: "Partnership Firm" },
-  // { value: "Trust", label: "Trust" },
-  // { value: "Government Agency", label: "Government Agency" },
-  // { value: "Local Authority", label: "Local Authority" },
-  // {
-  //   value: "Artificial Juridical Person",
-  //   label: "Artificial Juridical Person",
-  // },
 
+const PAN_TYPES=[
+  { value: "Sole Proprietorship", label: "Sole Proprietorship" },
+  { value: "Body of Individuals", label: "Body of Individuals" },
+  { value: "Association of Persons", label: "Association of Persons" },
+  { value: "Hindu Undivided Family", label: "Hindu Undivided Family" },
+  { value: "Pvt/Public Limited Company", label: "Pvt/Public Limited Company" },
+  {
+    value: "Limited Liability Partnership",
+    label: "Limited Liability Partnership",
+  },
+  { value: "Partnership Firm", label: "Partnership Firm" },
+  { value: "Trust", label: "Trust" },
+  { value: "Government Agency", label: "Government Agency" },
+  { value: "Local Authority", label: "Local Authority" },
+  {
+    value: "Artificial Juridical Person",
+    label: "Artificial Juridical Person",
+  },
+]
+const BUSINESS_TYPE_OPTIONS = [
   { value: "MICRO", label: "MICRO" },
   { value: "SMALL", label: "SMALL" },
   { value: "MEDIUM", label: "MEDIUM" },
@@ -171,4 +173,5 @@ export {
   PLACE_OF_SUPPLY,
   ADDRESS_TYPE,
   STATE_OPTIONS,
+  PAN_TYPES
 };

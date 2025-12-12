@@ -7,6 +7,7 @@ import CustomDropDown from "../ui/customDropDown";
 import CustomToolTip from "../ui/customToolTip";
 import onBoardingService from "@/services/api/onBoardingService";
 import { updateLoadingDetails } from "@/store/slices/LoadingSlice";
+import commonService from "@/services/api/commonService";
 const dummy_li = ["-", "x", "o"];
 const dropDownInitialState = {
   dropDown1: false,
@@ -87,60 +88,100 @@ const B2bIdSection = ({
     }
   };
 
-  const verifyCustomB2bId = async (event) => {
-    if (
-      !window.localStorage.getItem("location") ||
-      window.localStorage.getItem("location") == ""
-    ) {
-      setPremaDisable(true);
-      event.preventDefault();
-      return;
-    }
+const verifyCustomB2bId = async (event) => {
+  if (
+    !window.localStorage.getItem("location") ||
+    window.localStorage.getItem("location") == ""
+  ) {
+    setPremaDisable(true);
+    event.preventDefault();
+    return;
+  }
 
-    if (
-      dropDownValue.text1 == "" ||
-      dropDownValue.dropDown1 == "" ||
-      dropDownValue.dropDown2 == "" ||
-      dropDownValue.text2 == ""
-    ) {
-    
-      errorInfo({
-        title: "Error!",
-        errorMessage: "Please enter a valid B2B ID to verify.",
-        success: false,
-      });
-      return;
-    }
-
-    const finalCustB2BId =
-      dropDownValue.text1 +
-      dropDownValue.dropDown1 +
-      dropDownValue.text2 +
-      dropDownValue.dropDown2 +
-      dropDownValue.text3;
-    console.log(finalCustB2BId);
-
-    setIsVerifying(true);
-    dispatch(updateLoadingDetails({isLoading: true}))
-    const verifyResp = await onBoardingService.verifyCustomId({
-      b2bId: finalCustB2BId,
+  if (
+    dropDownValue.text1 == "" ||
+    dropDownValue.dropDown1 == "" ||
+    dropDownValue.dropDown2 == "" ||
+    dropDownValue.text2 == ""
+  ) {
+    errorInfo({
+      title: "Error!",
+      errorMessage: "Please enter a valid B2B ID to verify.",
+      success: false,
     });
-    await new Promise((resolve) => setTimeout(resolve, 5000));
+    return;
+  }
 
-    if (verifyResp.status == 200) {
-      onVerify(true);
-      onVerifyComplete(true);
-      setIsVerified(true);
-    } else {
-      onVerify(false);
-      setIsVerified(false);
-    }
-    setIsVerifying(false);
-    dispatch(updateLoadingDetails({isLoading: false}))
+  // ---------- Prepare Custom B2B ID ----------
+  const finalCustB2BId =
+    dropDownValue.text1 +
+    dropDownValue.dropDown1 +
+    dropDownValue.text2 +
+    dropDownValue.dropDown2 +
+    dropDownValue.text3;
+
+  console.log(finalCustB2BId);
+
+  setIsVerifying(true);
+  dispatch(updateLoadingDetails({ isLoading: true }));
+
+  // ---------- STEP 1: Send Verify Request ----------
+  const verifyResp:any = await onBoardingService.verifyCustomId({
+    b2bId: finalCustB2BId,
+  });
+
+  console.log(verifyResp)
+  // If API did not return requestId → stop
+  if (!verifyResp?.requestId) {
+    dispatch(updateLoadingDetails({ isLoading: false }));
+    errorInfo({
+      title: "Error!",
+      errorMessage: verifyResp?.message || "Verification failed.",
+      success: false,
+    });
+    return;
+  }
+
+  // ---------- STEP 2: POLLING FUNCTION ----------
+  const pollCustomB2bStatus = (requestId) => {
+    let attempts = 0;
+    const maxAttempts = 10;
+
+    return new Promise((resolve, reject) => {
+      const interval = setInterval(async () => {
+        attempts++;
+
+        const statusRes = await commonService.checkEnquiryStatus(requestId);
+
+        console.log("Checking B2B status...", attempts, statusRes);
+
+        // SUCCESS
+        if (statusRes?.message === "SUCCESS") {
+          clearInterval(interval);
+          resolve(statusRes);
+        }
+
+        // MAX ATTEMPTS REACHED = FAIL
+        if (attempts >= maxAttempts) {
+          clearInterval(interval);
+          reject("Verification still in progress. Please try again.");
+        }
+      }, 1000);
+    });
+  };
+
+  // ---------- STEP 3: Start Polling ----------
+  try {
+    const status = await pollCustomB2bStatus(verifyResp.requestId);
+
+    // SUCCESS FLOW
+    onVerify(true);
+    onVerifyComplete(true);
+    setIsVerified(true);
+
     const isUnique = !finalCustB2BId.includes("USED");
 
     if (isUnique) {
-
       errorInfo({
         title: "Success!",
         errorMessage: "B2B ID is available.",
@@ -148,15 +189,32 @@ const B2bIdSection = ({
       });
       onChange(finalCustB2BId);
     } else {
- 
       errorInfo({
         title: "Error!",
-        errorMessage:
-          "The B2B ID already exists. Please retry new combination.",
+        errorMessage: "The B2B ID already exists. Please retry a new combination.",
         success: false,
       });
     }
-  };
+
+  } catch (err) {
+    // FAILED / TIMEOUT
+    console.log("Error:", err);
+    
+    onVerify(false);
+    setIsVerified(false);
+
+    errorInfo({
+      title: "Error!",
+      errorMessage: err,
+      success: false,
+    });
+  }
+
+  // ---------- STEP 4: Remove Loader ----------
+  setIsVerifying(false);
+  dispatch(updateLoadingDetails({ isLoading: false }));
+};
+
 
   const handleRadioChange = (newValue: string) => {
     if (newValue === "customise") {
@@ -287,7 +345,6 @@ const B2bIdSection = ({
           </div>
         </div>
       )}
-      <script src="../path/to/flowbite/dist/flowbite.min.js"></script>
     </div>
   );
 };

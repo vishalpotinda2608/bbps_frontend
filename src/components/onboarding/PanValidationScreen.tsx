@@ -48,7 +48,6 @@ const PanValidaionScreen = ({
   }, [panValidation]);
 
   useEffect(() => {
-    console.log("Called");
     setError(requiredVals.filter((valu) => panValidation[valu] == ""));
   }, []);
 
@@ -103,7 +102,7 @@ const PanValidaionScreen = ({
     // -------- Polling Function --------
     const pollStatus = async (requestId) => {
       let attempts = 0;
-      const maxAttempts = 5;
+      const maxAttempts = 10;
 
       return new Promise((resolve, reject) => {
         const interval = setInterval(async () => {
@@ -118,9 +117,14 @@ const PanValidaionScreen = ({
             resolve(statusRes);
           }
 
+          // if(statusRes?.message==="FAILED"){
+          //   clearInterval(interval)
+          //    reject("PAN verification failed. Please try again.");
+          // }
+
           if (attempts >= maxAttempts) {
             clearInterval(interval);
-            reject("PAN verification failed. Please try again.");
+            reject("PAN verification in progress.");
           }
         }, 1000);
       });

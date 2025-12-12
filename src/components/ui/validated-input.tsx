@@ -48,14 +48,14 @@ const ValidatedInput = React.forwardRef<HTMLInputElement, ValidatedInputProps>(
       }
 
       // ❌ PAN-specific rule: 4th character cannot be 'P'
-      if (props.name === "panNumber" && val && val.length >= 4) {
-        if (val[3].toUpperCase() === "P") {
-          const msg = "Personal PAN is not allowed.";
-          setError(msg);
-          addError(props.name);
-          return false;
-        }
-      }
+      // if (props.name === "panNumber" && val && val.length >= 4) {
+      //   if (val[3].toUpperCase() === "P") {
+      //     const msg = "Personal PAN is not allowed.";
+      //     setError(msg);
+      //     addError(props.name);
+      //     return false;
+      //   }
+      // }
 
       if (pattern && val) {
         const regex = new RegExp(pattern);

@@ -3030,7 +3030,7 @@ const onBoardingService = {
     //   requestId: "ASYNC20250503124936281AR5574",
     // };
 
-    return response;
+    return response.data;
   },
 
   addBusinessDetails: async (busiDetapayload: BusiDetapayload) => {
