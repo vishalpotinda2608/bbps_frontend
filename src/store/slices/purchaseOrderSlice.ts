@@ -684,24 +684,24 @@ const purchaseOrderSlice = createSlice({
       const gstIn =
         action.payload?.pan.businesses[0].identifiers.filter(
           (identity) => identity.documentType === "GSTIN"
-        )["GSTIN"] || "";
+        )["GSTIN"] || null;
       const buyerDetails = {
-        b2bId: action.payload?.pan.businesses[0].b2bId,
+        b2bId: action.payload?.pan.businesses[0].b2BIds[0].b2bId,
         gstin: gstIn,
         legalName: action.payload?.pan.businesses[0].legalBusinessName,
         tradeName: action.payload?.pan.businesses[0].brandName,
         stateCode: "",
-        placeOfSupply: "India",
+        placeOfSupply: "03",
         address: {
-          type: action.payload?.pan.businesses[0].addresses?.addressType,
+          type: action.payload?.pan.businesses[0].address?.addressType,
           addressLine1:
-            action.payload?.pan.businesses[0].addresses?.addressLine1,
+            action.payload?.pan.businesses[0].address?.addressLine1,
           addressLine2:
-            action.payload?.pan.businesses[0].addresses?.addressLine2,
-          city: action.payload?.pan.businesses[0].addresses?.city,
-          state: action.payload?.pan.businesses[0].addresses?.state,
-          country: action.payload?.pan.businesses[0].addresses?.country,
-          pincode: action.payload?.pan.businesses[0].addresses?.pincode,
+            action.payload?.pan.businesses[0].address?.addressLine2,
+          city: action.payload?.pan.businesses[0].address?.city,
+          state: action.payload?.pan.businesses[0].address?.state,
+          country: action.payload?.pan.businesses[0].address?.country,
+          pincode: action.payload?.pan.businesses[0].address?.pincode,
         },
         ContactNumber: {
           type: "MOBILE",
