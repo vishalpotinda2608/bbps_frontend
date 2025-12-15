@@ -654,7 +654,7 @@ const purchaseOrderSlice = createSlice({
     updateSupplierDetails: (state, action) => {
       console.log(action.payload);
       const supplierDetails = {
-        b2bId: action.payload.buyerId,
+        b2bId: action.payload.b2bIds[0].value,
         gstin:action.payload.gstIn || '',
         legalName: action.payload.name || '',
         tradeName: action.payload.alias,
