@@ -327,7 +327,7 @@ const PODetails = () => {
           <h3 className="text-lg  mb-2 text-[var(--color-bharat-connect)]">
             Item Details
           </h3>
-          {purchaseInfo.itemLists.length > 0 &&
+          {purchaseInfo?.itemLists?.length > 0 &&
             purchaseInfo.itemLists.map((item, index) => {
               const isOpen = openIndex === index;
               const sumOfOtherAmount = calculateSumOfOtherAmount(item);
@@ -476,7 +476,7 @@ const PODetails = () => {
                           Additional Charges
                         </h3>
                         <div className="grid grid-cols-2 gap-4">
-                          {item.itemValueDetails.length > 0 &&
+                          {item?.itemValueDetails?.length > 0 &&
                             item.itemValueDetails.map((additional, index) => {
                               return (
                                 <div key={index}>
@@ -572,7 +572,7 @@ const PODetails = () => {
                           Other Taxes
                         </h3>
                         <div className="grid grid-cols-2 gap-4">
-                          {item.otherTaxes.length > 0 &&
+                          {item?.otherTaxes?.length > 0 &&
                             item.otherTaxes.map((tax, idx) => (
                               <React.Fragment
                                 key={`${tax.name ?? "tax"}-${idx}`}
