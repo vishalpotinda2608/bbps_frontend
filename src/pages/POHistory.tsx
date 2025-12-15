@@ -15,7 +15,7 @@ import {
 import { useNavigate } from "react-router-dom";
 import CalendarModal from "@/components/ui/CalenderModel";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { CIRCLE_CHECK, PLUS_ICON } from "@/constants/images";
+import { CALENDER, CIRCLE_CHECK, PLUS_ICON, RELOAD_ICON, SEARCH_ICON } from "@/constants/images";
 import { purchaseOrderService } from "@/services";
 import ListSupplierSkeleton from "@/components/ui/skeleton/ListSupplierSkeleton";
 import Empty from "@/components/ui/empty";
@@ -40,7 +40,7 @@ const POHistory = () => {
   const [purchaseAllOrders, setPurchaseAllOrders] = useState([]);
   const [isSkeleton, setIsSkeleton] = useState(false);
   const [page, setPage] = useState(0);
-  const [size, setSize] = useState(10);
+  const [size, setSize] = useState(100);
 
   const openCalender = () => setIsCalender(true);
   const closeCalender = () => setIsCalender(false);
@@ -164,6 +164,7 @@ const POHistory = () => {
       case "ACTIVE":
       case "UPDATED":
       case "PO Accepted":
+      case "SENT_TO_SUPPLIER":
       case "SUPPLIER_ACCEPTED":
         return { color: "#02AE47", Icon: CircleCheck }; // green check
 
@@ -284,7 +285,9 @@ const POHistory = () => {
                               <p className="text-md text-[#042A2F]">
                                 PO Number
                               </p>
-                              <p className="font-weight-600">{po.buyerPONumber}</p>
+                              <p className="font-weight-600">
+                                {po.buyerPONumber}
+                              </p>
                             </div>
                             <div className="text-right">
                               <p className="text-md text-[#042A2F]">Status</p>
@@ -347,7 +350,7 @@ const POHistory = () => {
               value="completed"
               className="mt-0 animate-slide-in-right"
             >
-              {/* <div className="relative flex justify-between mb-4 gap- 2">
+              <div className="relative flex justify-between mb-4 gap- 2">
                 <div
                   className="relative flex-1 "
                   style={{
@@ -373,7 +376,7 @@ const POHistory = () => {
                     <img src={RELOAD_ICON} className="h-5 w-5 text-[#09A0DC]" />
                   </Button>
                 </div>
-              </div> */}
+              </div>
 
               {!isSkeleton ? (
                 <div className="space-y-4 mb-10">
@@ -391,7 +394,9 @@ const POHistory = () => {
                               <p className="text-md text-[#042A2F]">
                                 PO Number
                               </p>
-                              <p className="font-weight-600">{po.buyerPONumber}</p>
+                              <p className="font-weight-600">
+                                {po.buyerPONumber}
+                              </p>
                             </div>
                             <div className="text-right">
                               <p className="text-md text-[#042A2F]">Status</p>

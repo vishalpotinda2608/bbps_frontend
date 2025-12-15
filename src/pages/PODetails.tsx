@@ -49,7 +49,7 @@ const PODetails = () => {
     setIsSheetOpen(false);
   };
 
-   const handleReviseCost = async () => {
+  const handleReviseCost = async () => {
     const location = JSON.parse(localStorage.getItem("location"));
     const payload = {
       geoCode: `${location.latitude},${location.longitude}`,
@@ -204,7 +204,7 @@ const PODetails = () => {
 
               {/* Edit and cancel */}
               <div className="flex justify-around items-center mt-4 mb-2 w-[50%]">
-                 <button onClick={editPo} className="font-medium text-[#175A60]">
+                <button onClick={editPo} className="font-medium text-[#175A60]">
                   Edit
                 </button>
                 <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
@@ -217,7 +217,8 @@ const PODetails = () => {
                   >
                     <SheetHeader className="text-center pb-4">
                       <SheetTitle className="text-left font-medium text-gray-700">
-                        Are you sure want to cancel the PO? if yes please enter the reason for cancellation.
+                        Are you sure want to cancel the PO? if yes please enter
+                        the reason for cancellation.
                       </SheetTitle>
                     </SheetHeader>
                     <Input
@@ -242,7 +243,6 @@ const PODetails = () => {
                     </div>
                   </SheetContent>
                 </Sheet>
-                
               </div>
             </div>
           </div>
@@ -476,92 +476,93 @@ const PODetails = () => {
                           Additional Charges
                         </h3>
                         <div className="grid grid-cols-2 gap-4">
-                          {item.itemValueDetails.map((additional, index) => {
-                            return (
-                              <div key={index}>
-                                {additional.type === "DISCOUNT" && (
-                                  <div>
-                                    <p className="text-sm text-gray-600">
-                                      Discount
-                                    </p>
-                                    <p className="">{additional.value} %</p>
-                                  </div>
-                                )}
-                                {additional.type === "PRETAXVAL" && (
-                                  <div>
-                                    <p className="text-sm text-gray-600">
-                                      Pre-Tax
-                                    </p>
-                                    <p className="">₹ {additional.value}</p>
-                                  </div>
-                                )}
-                                {additional.type === "CGSTAMT" && (
-                                  <div>
-                                    <p className="text-sm text-gray-600">
-                                      CGST Amount
-                                    </p>
-                                    <p className="">₹ {additional.value}</p>
-                                  </div>
-                                )}
-                                {additional.type === "SGSTAMT" && (
-                                  <div>
-                                    <p className="text-sm text-gray-600">
-                                      SGST Amount
-                                    </p>
-                                    <p className="">₹ {additional.value}</p>
-                                  </div>
-                                )}
-                                {additional.type === "UGSTAMT" && (
-                                  <div>
-                                    <p className="text-sm text-gray-600">
-                                      UGST Amount
-                                    </p>
-                                    <p className="">₹ {additional.value}</p>
-                                  </div>
-                                )}
-                                {additional.type === "IGSTAMT" && (
-                                  <div>
-                                    <p className="text-sm text-gray-600">
-                                      IGST Amount
-                                    </p>
-                                    <p className="">₹ {additional.value}</p>
-                                  </div>
-                                )}
-                                {additional.type === "CESAMT" && (
-                                  <div>
-                                    <p className="text-sm text-gray-600">
-                                      CESS Amount
-                                    </p>
-                                    <p className="">₹ {additional.value}</p>
-                                  </div>
-                                )}
-                                {additional.type === "CESNONADVLAMT" && (
-                                  <div>
-                                    <p className="text-sm text-gray-600">
-                                      CESS Non-Advol Amount
-                                    </p>
-                                    <p className="">₹ {additional.value}</p>
-                                  </div>
-                                )}
-                                {additional.type === "STATECESAMT" && (
-                                  <div>
-                                    <p className="text-sm text-gray-600">
-                                      STATE CESS Amount
-                                    </p>
-                                    <p className="">₹ {additional.value}</p>
-                                  </div>
-                                )}
-                                {additional.type === "STATECESNONADVLAMT" && (
-                                  <div>
-                                    <p className="text-sm text-gray-600">
-                                      STATE CESS Non-Advol Amount
-                                    </p>
-                                    <p className="">₹ {additional.value}</p>
-                                  </div>
-                                )}
-                              </div>
-                            );
-                          })}
+                          {item.itemValueDetails.length > 0 &&
+                            item.itemValueDetails.map((additional, index) => {
+                              return (
+                                <div key={index}>
+                                  {additional.type === "DISCOUNT" && (
+                                    <div>
+                                      <p className="text-sm text-gray-600">
+                                        Discount
+                                      </p>
+                                      <p className="">{additional.value} %</p>
+                                    </div>
+                                  )}
+                                  {additional.type === "PRETAXVAL" && (
+                                    <div>
+                                      <p className="text-sm text-gray-600">
+                                        Pre-Tax
+                                      </p>
+                                      <p className="">₹ {additional.value}</p>
+                                    </div>
+                                  )}
+                                  {additional.type === "CGSTAMT" && (
+                                    <div>
+                                      <p className="text-sm text-gray-600">
+                                        CGST Amount
+                                      </p>
+                                      <p className="">₹ {additional.value}</p>
+                                    </div>
+                                  )}
+                                  {additional.type === "SGSTAMT" && (
+                                    <div>
+                                      <p className="text-sm text-gray-600">
+                                        SGST Amount
+                                      </p>
+                                      <p className="">₹ {additional.value}</p>
+                                    </div>
+                                  )}
+                                  {additional.type === "UGSTAMT" && (
+                                    <div>
+                                      <p className="text-sm text-gray-600">
+                                        UGST Amount
+                                      </p>
+                                      <p className="">₹ {additional.value}</p>
+                                    </div>
+                                  )}
+                                  {additional.type === "IGSTAMT" && (
+                                    <div>
+                                      <p className="text-sm text-gray-600">
+                                        IGST Amount
+                                      </p>
+                                      <p className="">₹ {additional.value}</p>
+                                    </div>
+                                  )}
+                                  {additional.type === "CESAMT" && (
+                                    <div>
+                                      <p className="text-sm text-gray-600">
+                                        CESS Amount
+                                      </p>
+                                      <p className="">₹ {additional.value}</p>
+                                    </div>
+                                  )}
+                                  {additional.type === "CESNONADVLAMT" && (
+                                    <div>
+                                      <p className="text-sm text-gray-600">
+                                        CESS Non-Advol Amount
+                                      </p>
+                                      <p className="">₹ {additional.value}</p>
+                                    </div>
+                                  )}
+                                  {additional.type === "STATECESAMT" && (
+                                    <div>
+                                      <p className="text-sm text-gray-600">
+                                        STATE CESS Amount
+                                      </p>
+                                      <p className="">₹ {additional.value}</p>
+                                    </div>
+                                  )}
+                                  {additional.type === "STATECESNONADVLAMT" && (
+                                    <div>
+                                      <p className="text-sm text-gray-600">
+                                        STATE CESS Non-Advol Amount
+                                      </p>
+                                      <p className="">₹ {additional.value}</p>
+                                    </div>
+                                  )}
+                                </div>
+                              );
+                            })}
                         </div>
                       </div>
 
@@ -571,32 +572,37 @@ const PODetails = () => {
                           Other Taxes
                         </h3>
                         <div className="grid grid-cols-2 gap-4">
-                          {item.otherTaxes.map((tax, idx) => (
-                            <React.Fragment key={`${tax.name ?? "tax"}-${idx}`}>
-                              <div>
-                                <p className="text-sm text-gray-600">
-                                  Tax Name
-                                </p>
-                                <p className="">{tax.name || " - "}</p>
-                              </div>
-                              <div>
-                                <p className="text-sm text-gray-600">Rate</p>
-                                <p className="">{tax.rate || "- "}</p>
-                              </div>
-                              <div>
-                                <p className="text-sm text-gray-600">Amount</p>
-                                <p className="">₹ {tax.amount || 0}</p>
-                              </div>
-                              <div>
-                                <p className="text-sm text-gray-600">
-                                  Sum of Other Amount
-                                </p>
-                                <p className=" text-lg pt-2 rounded-[5px] p-1 bg-[var(--color-bg-bharat-connect)]">
-                                  ₹ {sumOfOtherAmount}
-                                </p>
-                              </div>
-                            </React.Fragment>
-                          ))}
+                          {item.otherTaxes.length > 0 &&
+                            item.otherTaxes.map((tax, idx) => (
+                              <React.Fragment
+                                key={`${tax.name ?? "tax"}-${idx}`}
+                              >
+                                <div>
+                                  <p className="text-sm text-gray-600">
+                                    Tax Name
+                                  </p>
+                                  <p className="">{tax.name || " - "}</p>
+                                </div>
+                                <div>
+                                  <p className="text-sm text-gray-600">Rate</p>
+                                  <p className="">{tax.rate || "- "}</p>
+                                </div>
+                                <div>
+                                  <p className="text-sm text-gray-600">
+                                    Amount
+                                  </p>
+                                  <p className="">₹ {tax.amount || 0}</p>
+                                </div>
+                                <div>
+                                  <p className="text-sm text-gray-600">
+                                    Sum of Other Amount
+                                  </p>
+                                  <p className=" text-lg pt-2 rounded-[5px] p-1 bg-[var(--color-bg-bharat-connect)]">
+                                    ₹ {sumOfOtherAmount}
+                                  </p>
+                                </div>
+                              </React.Fragment>
+                            ))}
                         </div>
                       </div>
                     </div>
