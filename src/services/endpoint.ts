@@ -58,6 +58,7 @@ const PURCHASE_ORDER_ENDPOINTS = {
   getActivePurchaseOrder: BASE_URL + "purchaseOrder",
   getAllPurchaseOrder: BASE_URL + "purchaseOrder",
   getPurchaseOrderDetails: BASE_URL + "purchaseOrder",
+  search:BASE_URL+"purchaseOrder/search/",
 };
 
 const PROFILE_ENDPOINTS = {

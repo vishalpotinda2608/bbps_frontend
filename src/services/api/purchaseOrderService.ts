@@ -27,14 +27,10 @@ const purchaseOrderService = {
       purchaseOrder
     );
     return response.data;
-    // return {
-    //   statusCode: 201,
-    // };
   },
 
   // Update purchase order
   updatePurchaseOrder: async (
-    id: string,
     purchaseOrder: Partial<PurchaseOrder>
   ) => {
     const response = await httpClient.post(
@@ -42,9 +38,7 @@ const purchaseOrderService = {
       purchaseOrder
     );
     return response.data;
-    // return {
-    //   statusCode: 201,
-    // };
+
   },
 
   // cancel purchase order
@@ -425,6 +419,12 @@ const purchaseOrderService = {
     //   success: true,
     // };
   },
+
+  //Search PO by PONumber
+  search:async (PONumber, options?: { signal?: AbortSignal })=>{
+    const response=await httpClient.get(PURCHASE_ORDER_ENDPOINTS.search+PONumber)
+    return response.data;
+  }
 };
 
 export default purchaseOrderService;

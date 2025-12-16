@@ -77,32 +77,120 @@ const CreatePO = () => {
   };
 
   const sendUpdatePOHandler = async () => {
-    console.log(purchaseInfo);
-    const response = await purchaseOrderService.updatePurchaseOrder(
-      purchaseInfo.buyerPONumber,
-      purchaseInfo
-    );
+    console.log(purchaseInfo)
+    const po = buildPurchaseOrderPayload(purchaseInfo);
+    console.log(po)
 
-    console.log(response);
-    if (response.statusCode == 201) {
-      dispatch(
-        updateErrorDetails({
-          title: "Success",
-          displayError: "Purchase order created sucessfully",
-          success: true,
-        })
-      );
-      navigate("/po-history");
-    } else if (response.statusCode == 400) {
-      console.log(response.statusCode);
-      dispatch(
-        updateErrorDetails({
-          title: "Already Sent",
-          displayError: "Purchase order already sent",
-          success: false,
-        })
-      );
-    } else {
+    try {
+      dispatch(updateLoadingDetails({ isLoading: true }));
+
+      const response = await purchaseOrderService.updatePurchaseOrder(po);
+      console.log("Create PO Response:", response);
+
+      // ❌ Purchase Order already exists
+      if (response?.statusCode === 400) {
+        dispatch(
+          updateErrorDetails({
+            title: "Already Exists",
+            displayError: "Purchase order already exists",
+            success: false,
+          })
+        );
+        return;
+      }
+
+      // ❌ No requestId → normal failure
+      if (!response?.requestId) {
+        dispatch(
+          updateErrorDetails({
+            title: "Failed",
+            displayError: "Failed to create purchase order",
+            success: false,
+          })
+        );
+        return;
+      }
+
+      console.log(response)
+      // ---------- Polling Function ----------
+      const pollPOStatus = async (requestId) => {
+        let attempts = 0;
+        const maxAttempts = 10;
+
+        return new Promise((resolve, reject) => {
+          const interval = setInterval(async () => {
+            attempts++;
+
+            const statusRes = await commonService.checkEnquiryStatus(requestId);
+
+            console.log("Polling PO Status:", attempts, statusRes);
+
+            const poStatus = statusRes?.message;
+
+            // ✅ SUCCESS
+            if (poStatus === "SUCCESS") {
+              clearInterval(interval);
+              resolve(statusRes);
+            }
+
+            // ❌ FAILED
+            if (poStatus === "FAILED") {
+              clearInterval(interval);
+              reject("Purchase order updating failed");
+            } 
+
+            // ⏰ TIMEOUT
+            if (attempts >= maxAttempts) {
+              clearInterval(interval);
+              reject(
+                "Purchase order updating is taking longer than expected. Please check PO history later."
+              );
+            }
+          }, 2000); // poll every 2 seconds
+        });
+      };
+
+      // ---------- Handle Async Creation ----------
+      if (
+        response.statusCode === 201 &&
+        response?.data?.status === "UPDATION IN PROGRESS"
+      ) {
+        dispatch(
+          updateErrorDetails({
+            title: "In Progress",
+            displayError: "Purchase order creation is in progress...",
+            success: true,
+          })
+        );
+
+        await pollPOStatus(response.requestId);
+
+        // FINAL SUCCESS
+        dispatch(
+          updateErrorDetails({
+            title: "Success",
+            displayError: "Purchase order updated successfully",
+            success: true,
+          })
+        );
+
+        navigate("/po-history");
+        return;
+      }
+
+      // ---------- Already Sent ----------
+      if (response.statusCode === 400) {
+        dispatch(
+          updateErrorDetails({
+            title: "Already Sent",
+            displayError: "Purchase order already sent",
+            success: false,
+          })
+        );
+        return;
+      }
+
+      // ---------- Fallback ----------
       dispatch(
         updateErrorDetails({
           title: "Failed",
@@ -110,9 +198,18 @@ const CreatePO = () => {
           success: false,
         })
       );
+    } catch (err) {
+      dispatch(
+        updateErrorDetails({
+          title: "Error",
+          displayError: err,
+          success: false,
+        })
+      );
+    } finally {
+      dispatch(updateLoadingDetails({ isLoading: false }));
     }
   };
-
   const sendSavePOHandler = async () => {
     const po = buildPurchaseOrderPayload(purchaseInfo);
 

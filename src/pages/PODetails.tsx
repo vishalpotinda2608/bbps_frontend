@@ -38,6 +38,8 @@ import {
 import { Button } from "../components/ui/button";
 import { Input } from "@/components/ui/input";
 import { updateLoadingDetails } from "@/store/slices/LoadingSlice";
+import { updateErrorDetails } from "@/store/slices/errorSlice";
+import commonService from "@/services/api/commonService";
 
 const PODetails = () => {
   const navigate = useNavigate();
@@ -55,9 +57,9 @@ const PODetails = () => {
   const handleCancel = () => {
     setIsSheetOpen(false);
   };
-
   const handleReviseCost = async () => {
-    console.log(purchaseInfo)
+    console.log(purchaseInfo);
+
     const payload = {
       buyerPONumber: purchaseInfo.buyerPONumber,
       buyerAction: "CANCEL",
@@ -66,9 +68,121 @@ const PODetails = () => {
       supplierB2BId: purchaseInfo.supplierDetails.b2bId,
     };
 
-    const response = await purchaseOrderService.cancelPurchaseOrder(payload);
-    console.log(response);
-    setIsSheetOpen(false);
+    try {
+      dispatch(updateLoadingDetails({ isLoading: true }));
+
+      const response = await purchaseOrderService.cancelPurchaseOrder(payload);
+      console.log("Cancel PO Response:", response);
+
+      // ❌ Immediate failure
+      if (!response?.requestId) {
+        dispatch(
+          updateErrorDetails({
+            title: "Failed",
+            displayError:
+              response?.message || "Failed to cancel purchase order",
+            success: false,
+          })
+        );
+        return;
+      }
+
+      // ---------- Polling Function ----------
+      const pollCancelStatus = (requestId) => {
+        let attempts = 0;
+        const maxAttempts = 10;
+
+        return new Promise((resolve, reject) => {
+          const interval = setInterval(async () => {
+            try {
+              attempts++;
+
+              const statusRes = await commonService.checkEnquiryStatus(
+                requestId
+              );
+
+              console.log("Polling Cancel Status:", attempts, statusRes);
+
+              const status = statusRes?.message;
+
+              // ✅ SUCCESS
+              if (status === "SUCCESS") {
+                clearInterval(interval);
+                resolve(statusRes);
+              }
+
+              // ❌ FAILED
+              else if (status === "FAILED") {
+                clearInterval(interval);
+                reject("Purchase order cancellation failed");
+              }
+
+              // ⏰ TIMEOUT
+              else if (attempts >= maxAttempts) {
+                clearInterval(interval);
+                reject(
+                  "Cancellation is taking longer than expected. Please check PO history later."
+                );
+              }
+            } catch (err) {
+              clearInterval(interval);
+              reject("Error while checking cancellation status");
+            }
+          }, 2000);
+        });
+      };
+
+      // ---------- Async Cancel In Progress ----------
+      if (
+        response.statusCode === 202 || // accepted / async
+        response?.data?.status === "CANCELLATION_IN_PROGRESS"
+      ) {
+        dispatch(
+          updateErrorDetails({
+            title: "In Progress",
+            displayError: "Purchase order cancellation is in progress...",
+            success: true,
+          })
+        );
+
+        await pollCancelStatus(response.requestId);
+
+        // ✅ FINAL SUCCESS
+        dispatch(
+          updateErrorDetails({
+            title: "Cancelled",
+            displayError: "Purchase order cancelled successfully",
+            success: true,
+          })
+        );
+
+        setIsSheetOpen(false);
+        navigate("/po-history");
+        return;
+      }
+
+      // ---------- Fallback ----------
+      dispatch(
+        updateErrorDetails({
+          title: "Failed",
+          displayError: "Unexpected response while cancelling purchase order",
+          success: false,
+        })
+      );
+    } catch (err: any) {
+      dispatch(
+        updateErrorDetails({
+          title: "Error",
+          displayError:
+            typeof err === "string"
+              ? err
+              : err?.message || "Something went wrong",
+          success: false,
+        })
+      );
+    } finally {
+      dispatch(updateLoadingDetails({ isLoading: false }));
+    }
   };
 
   useEffect(() => {
@@ -217,47 +331,52 @@ const PODetails = () => {
               </div>
 
               {/* Edit and cancel */}
-              {status=='SENT_TO_SUPPLIER' && <div className="flex justify-around items-center mt-4 mb-2 w-[100%]">
-                <button onClick={editPo} className="font-medium text-[#175A60]">
-                  Edit
-                </button>
-                <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
-                  <SheetTrigger asChild>
-                    <div className="font-medium text-[#175A60]">Cancel</div>
-                  </SheetTrigger>
-                  <SheetContent
-                    side="bottom"
-                    className="h-auto rounded-t-[16px]"
+              {status == "SENT_TO_SUPPLIER" && (
+                <div className="flex justify-around items-center mt-4 mb-2 w-[100%]">
+                  <button
+                    onClick={editPo}
+                    className="font-medium text-[#175A60]"
                   >
-                    <SheetHeader className="text-center pb-4">
-                      <SheetTitle className="text-left font-medium text-gray-700">
-                        Are you sure want to cancel the PO? if yes please enter
-                        the reason for cancellation.
-                      </SheetTitle>
-                    </SheetHeader>
-                    <Input
-                      className="bg-[#F3F3F3] h-[100px] rounded-[12px] mb-4 text-[#222]"
-                      value={remark}
-                      onChange={(e) => setRemark(e.target.value)}
-                    />
-                    <div className="flex flex-row gap-3 pb-6">
-                      <Button
-                        onClick={handleCancel}
-                        variant="outline"
-                        className="bg-gray-200 text-[#175A60] border-[#175A60] hover:bg-gray-300  rounded-[12px] h-12 w-full"
-                      >
-                        Cancel
-                      </Button>
-                      <Button
-                        onClick={handleReviseCost}
-                        className="bg-[#175A60] text-white hover:bg-[#175A60]/90 rounded-[12px] h-12 w-full"
-                      >
-                        Save Changes
-                      </Button>
-                    </div>
-                  </SheetContent>
-                </Sheet>
-              </div>}
+                    Edit
+                  </button>
+                  <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
+                    <SheetTrigger asChild>
+                      <div className="font-medium text-[#175A60]">Cancel</div>
+                    </SheetTrigger>
+                    <SheetContent
+                      side="bottom"
+                      className="h-auto rounded-t-[16px]"
+                    >
+                      <SheetHeader className="text-center pb-4">
+                        <SheetTitle className="text-left font-medium text-gray-700">
+                          Are you sure want to cancel the PO? if yes please
+                          enter the reason for cancellation.
+                        </SheetTitle>
+                      </SheetHeader>
+                      <Input
+                        className="bg-[#F3F3F3] h-[100px] rounded-[12px] mb-4 text-[#222]"
+                        value={remark}
+                        onChange={(e) => setRemark(e.target.value)}
+                      />
+                      <div className="flex flex-row gap-3 pb-6">
+                        <Button
+                          onClick={handleCancel}
+                          variant="outline"
+                          className="bg-gray-200 text-[#175A60] border-[#175A60] hover:bg-gray-300  rounded-[12px] h-12 w-full"
+                        >
+                          Cancel
+                        </Button>
+                        <Button
+                          onClick={handleReviseCost}
+                          className="bg-[#175A60] text-white hover:bg-[#175A60]/90 rounded-[12px] h-12 w-full"
+                        >
+                          Save Changes
+                        </Button>
+                      </div>
+                    </SheetContent>
+                  </Sheet>
+                </div>
+              )}
             </div>
           </div>
 
