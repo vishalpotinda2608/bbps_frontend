@@ -50,7 +50,7 @@ const POHistory = () => {
   const [purchaseAllOrders, setPurchaseAllOrders] = useState([]);
   const [isSkeleton, setIsSkeleton] = useState(false);
   const [page, setPage] = useState(0);
-  const [size, setSize] = useState(100);
+  const [size, setSize] = useState(10);
   const [isShowCalander, setIsShowCalander] = useState(false);
 
   const openCalender = () => setIsShowCalander(true);
@@ -205,7 +205,7 @@ const POHistory = () => {
         return { color: "#02AE47", Icon: CIRCLE_CHECK }; // green check
       
       case "SENT_TO_SUPPLIER":
-              return { color:'#42a9af',Icon:SENT_ICON}
+              return { color:'#568EFF',Icon:SENT_ICON}
 
       case "CREATION_IN_PROGRESS":
       case "UPDATION_IN_PROGRESS":

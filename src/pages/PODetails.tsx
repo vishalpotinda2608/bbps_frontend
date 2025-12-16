@@ -146,7 +146,7 @@ const PODetails = () => {
         return { color: "#02AE47", Icon: CIRCLE_CHECK }; // green check
 
       case "SENT_TO_SUPPLIER":
-        return { color: "#42a9af", Icon: SENT_ICON };
+        return { color: "#568EFF", Icon: SENT_ICON };
 
       case "CREATION_IN_PROGRESS":
       case "UPDATION_IN_PROGRESS":
