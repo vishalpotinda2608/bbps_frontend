@@ -104,7 +104,7 @@ const CreatePO = () => {
         dispatch(
           updateErrorDetails({
             title: "Failed",
-            displayError: "Failed to create purchase order",
+            displayError: "Failed to update purchase order",
             success: false,
           })
         );
@@ -194,7 +194,7 @@ const CreatePO = () => {
       dispatch(
         updateErrorDetails({
           title: "Failed",
-          displayError: "Failed to create purchase order",
+          displayError: "Failed to update purchase order",
           success: false,
         })
       );
