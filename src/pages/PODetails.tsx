@@ -20,7 +20,13 @@ import {
   updateIsEdit,
 } from "@/store/slices/purchaseOrderSlice";
 import { useLocation } from "react-router-dom";
-import { CIRCLE_CHECK, PO_DETAILS_BAG, WARNING_ICON } from "@/constants/images";
+import {
+  CANCELLED_ICON,
+  CIRCLE_CHECK,
+  PO_DETAILS_BAG,
+  SENT_ICON,
+  WARNING_ICON,
+} from "@/constants/images";
 import BBPSNPSTFooter from "@/utils/BBPSNPSTFooter";
 import {
   Sheet,
@@ -31,6 +37,7 @@ import {
 } from "../components/ui/sheet";
 import { Button } from "../components/ui/button";
 import { Input } from "@/components/ui/input";
+import { updateLoadingDetails } from "@/store/slices/LoadingSlice";
 
 const PODetails = () => {
   const navigate = useNavigate();
@@ -50,12 +57,13 @@ const PODetails = () => {
   };
 
   const handleReviseCost = async () => {
-    const location = JSON.parse(localStorage.getItem("location"));
+    console.log(purchaseInfo)
     const payload = {
-      geoCode: `${location.latitude},${location.longitude}`,
       buyerPONumber: purchaseInfo.buyerPONumber,
       buyerAction: "CANCEL",
       buyerRemarks: remark,
+      buyerB2BId: purchaseInfo.buyerDetails.b2bId,
+      supplierB2BId: purchaseInfo.supplierDetails.b2bId,
     };
 
     const response = await purchaseOrderService.cancelPurchaseOrder(payload);
@@ -68,11 +76,14 @@ const PODetails = () => {
   }, []);
 
   const getPurchaseDetails = async () => {
+    dispatch(updateLoadingDetails({ isLoading: true }));
     const response = await purchaseOrderService.getPurchaseOrderByPONumber(
       purchaseOrderId
     );
+    console.log(response);
     setPurchaseInfo(response.data.purchaseOrder);
     setStatus(response.data.status);
+    dispatch(updateLoadingDetails({ isLoading: false }));
   };
 
   // Function to calculate Sum of Other Amount for an item
@@ -130,9 +141,12 @@ const PODetails = () => {
     switch (status) {
       case "ACTIVE":
       case "UPDATED":
-      case "PO Accepted":
+      case "ACCEPTED":
       case "SUPPLIER_ACCEPTED":
         return { color: "#02AE47", Icon: CIRCLE_CHECK }; // green check
+
+      case "SENT_TO_SUPPLIER":
+        return { color: "#42a9af", Icon: SENT_ICON };
 
       case "CREATION_IN_PROGRESS":
       case "UPDATION_IN_PROGRESS":
@@ -143,10 +157,10 @@ const PODetails = () => {
       case "CREATION_FAILED":
       case "UPDATION_FAILED":
       case "CANCEL_FAILED":
-      case "SUPPLIER_REJECTED":
-        return { color: "#e02424", Icon: CircleX }; // red cross
-
       case "CANCELLED":
+      case "SUPPLIER_REJECTED":
+        return { color: "#e02424", Icon: CANCELLED_ICON }; // red cross
+
       case "SUPPLIER_RETURNED":
         return { color: "#6b7280", Icon: CircleAlert }; // grey
 
@@ -203,7 +217,7 @@ const PODetails = () => {
               </div>
 
               {/* Edit and cancel */}
-              <div className="flex justify-around items-center mt-4 mb-2 w-[50%]">
+              {status=='SENT_TO_SUPPLIER' && <div className="flex justify-around items-center mt-4 mb-2 w-[100%]">
                 <button onClick={editPo} className="font-medium text-[#175A60]">
                   Edit
                 </button>
@@ -243,7 +257,7 @@ const PODetails = () => {
                     </div>
                   </SheetContent>
                 </Sheet>
-              </div>
+              </div>}
             </div>
           </div>
 

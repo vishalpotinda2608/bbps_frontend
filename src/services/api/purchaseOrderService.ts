@@ -12,10 +12,11 @@ export interface PurchaseOrder {
 }
 
 export interface PurchaseOrderCancel {
-  geoCode: string;
   buyerPONumber: string;
   buyerAction: string;
   buyerRemarks: string;
+  buyerB2BId:string;
+  supplierB2BId:string;
 }
 
 const purchaseOrderService = {
@@ -65,7 +66,7 @@ const purchaseOrderService = {
   },
 
   // Get Active Purchase Order
-  getActivePurchaseOrder: async (supplierId, page = 0, size = 10) => {
+  getActivePurchaseOrder: async (page = 0, size = 10) => {
     const response = await httpClient.get(
       PURCHASE_ORDER_ENDPOINTS.getActivePurchaseOrder +
         `?status=ACTIVE&page=${page}&size=${size}`
