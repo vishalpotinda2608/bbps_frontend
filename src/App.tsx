@@ -2,7 +2,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Routes, HashRouter, Route } from "react-router-dom";
+import { Routes, BrowserRouter, Route } from "react-router-dom";
 import React, { useEffect, useState } from "react";
 import Dashboard from "./pages/Dashboard";
 import NotFound from "./pages/NotFound";
@@ -114,7 +114,7 @@ const App = () => {
       <Provider store={store}>
         <QueryClientProvider client={queryClient}>
           <TooltipProvider>
-            <HashRouter>
+            <BrowserRouter>
               <Toaster />
               <Sonner />
               <Routes>
@@ -155,7 +155,7 @@ const App = () => {
                 <Route path="/stepper" element={<AnimatedSteppers />} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
-            </HashRouter>
+            </BrowserRouter>
           </TooltipProvider>
         </QueryClientProvider>
       </Provider>
