@@ -52,7 +52,12 @@ const App = () => {
     const name = params.get("mobile_number");
     const longitude = params.get("longitude");
     const latitude = params.get("latitude");
-    setMobile_number(name);
+
+    const mobileNumber = name
+      ? name.replace(/^(\+91|91)/, "").replace(/\D/g, "")
+      : "";
+
+    setMobile_number(mobileNumber);
     let location = {
       accuracy: null,
       altitude: null,
