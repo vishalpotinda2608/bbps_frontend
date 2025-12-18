@@ -47,6 +47,8 @@ const Profile = () => {
   const primaryB2BId = businessDetails?.b2bId?.[0];
   const currentStatus = primaryB2BId?.status || profileStatus;
 
+  console.log(primaryB2BId)
+
   // Mutation for activate/deactivate profile
   const { mutate, isPending } = useMutation({
     mutationFn: async () => {
@@ -59,6 +61,7 @@ const Profile = () => {
     onSettled: (data) => {
       dispatch(updateLoadingDetails({ isLoading: false }));
 
+      console.log(data)
       if (data?.success) {
         const newStatus = currentStatus === "ACTIVE" ? "INACTIVE" : "ACTIVE";
         setProfileStatus(newStatus);

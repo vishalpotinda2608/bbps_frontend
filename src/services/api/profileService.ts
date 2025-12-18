@@ -180,13 +180,12 @@ const profileService = {
 
   editProfile: async (editProfile: EditProfile) => {
     try {
-      // const response = await httpClient.put(
-      //   PROFILE_ENDPOINTS.editProfile,
-      //   editProfile
-      // );
-      console.log("------------------ editProfilePayload", editProfile);
-      // return null;
-      //   return response.data;
+      const response = await httpClient.put(
+        PROFILE_ENDPOINTS.editProfile,
+        editProfile
+      );
+ 
+        return response.data;
     } catch (error) {
       if (error.message) {
         console.log(
@@ -202,64 +201,27 @@ const profileService = {
 
   deactivateProfile: async (b2bId: string) => {
     try {
-      // const response = await httpClient.post(PROFILE_ENDPOINTS.deactivateUser, {
-      //   b2bId: b2bId,
-      // });
+      const response = await httpClient.post(PROFILE_ENDPOINTS.deactivateUser, {
+        b2bId: b2bId,
+      });
 
-      await someDelay()
+      return response.data
 
-      console.log("");
-
-      return {
-        statusCode: 201,
-        status: "TF",
-        message:
-          "This B2B ID (B2B-ANIL-ENO-SO-250702-128) does not belong to the provided mobile number (7018551505).",
-        data: null,
-        requestId: "2c270878-f329-4e6c-b5bd-5ca837ee8890",
-        success: true,
-      };
     } catch (error) {
-      if (error.message) {
-        console.log(
-          "-----------------------------------############################  "
-        );
-        throw error.message;
-        // return null
-      } else {
-        throw "Unable to Save data in backend";
-      }
+     console.log(error)
     }
   },
 
   reactivateProfile: async (b2bId: string) => {
     try {
-      // const response = await httpClient.post(PROFILE_ENDPOINTS.reactivateUser, {
-      //   b2bId: b2bId,
-      // });
+      const response = await httpClient.post(PROFILE_ENDPOINTS.reactivateUser, {
+        b2bId: b2bId,
+      });
 
-      await someDelay()
+      return response.data;
 
-      console.log("");
-
-      return {
-        statusCode: 201,
-        status: "TF",
-        message: "This B2B ID does not belong to the provided mobile number.",
-        data: null,
-        requestId: "fcfd8daa-380d-47a9-8362-843d8a805489",
-        success: true,
-      };
     } catch (error) {
-      if (error.message) {
-        console.log(
-          "-----------------------------------############################  "
-        );
-        throw error.message;
-        // return null
-      } else {
-        throw "Unable to Save data in backend";
-      }
+     console.log(error)
     }
   },
 };
