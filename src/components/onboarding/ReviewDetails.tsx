@@ -392,27 +392,26 @@ const ReviewDetails = ({
           <p className="mb-[-10px]">
             <span className="text-[15px] font-semibold">Business VPA: </span>
             <span className="text-[15px]">
-              {reviewDetails.data.pan.businesses[0].bankAccounts[0].businessVpa}
+              {reviewDetails.data.pan.businesses[0]?.bankAccounts[0]?.businessVpa}
             </span>
           </p>
           <p className="mb-[-10px]">
             <span className="text-[15px] font-semibold">Account Type: </span>
             <span className="text-[15px]">
-              {reviewDetails.data.pan.businesses[0].bankAccounts[0].accountType}
+              {reviewDetails.data.pan.businesses[0]?.bankAccounts[0]?.accountType}
             </span>
           </p>
           <p className="mb-[-10px]">
             <span className="text-[15px] font-semibold">IFSC: </span>
             <span className="text-[15px]">
-              {reviewDetails.data.pan.businesses[0].bankAccounts[0].ifsc}
+              {reviewDetails.data.pan.businesses[0]?.bankAccounts[0]?.ifsc}
             </span>
           </p>
           <p className="mb-[-10px]">
             <span className="text-[15px] font-semibold">Account Number: </span>
             <span className="text-[15px]">
               {
-                reviewDetails.data.pan.businesses[0].bankAccounts[0]
-                  .accountNumber
+                reviewDetails.data.pan.businesses[0]?.bankAccounts[0]?.accountNumber
               }
             </span>
           </p>
@@ -422,8 +421,7 @@ const ReviewDetails = ({
             </span>
             <span className="text-[15px]">
               {
-                reviewDetails.data.pan.businesses[0].bankAccounts[0]
-                  .beneficiaryName
+                reviewDetails.data.pan.businesses[0]?.bankAccounts[0]?.beneficiaryName
               }
             </span>
           </p>
@@ -438,8 +436,7 @@ const ReviewDetails = ({
             </span>
             <span className="text-[15px]">
               {
-                reviewDetails?.data?.pan?.businesses[0]?.otherDetails[0]
-                  ?.alternateContact
+                reviewDetails?.data?.pan?.businesses[0]?.otherDetails[0]?.alternateContact
               }
             </span>
           </p>
