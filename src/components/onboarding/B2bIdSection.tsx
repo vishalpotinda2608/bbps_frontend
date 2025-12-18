@@ -8,7 +8,7 @@ import CustomToolTip from "../ui/customToolTip";
 import onBoardingService from "@/services/api/onBoardingService";
 import { updateLoadingDetails } from "@/store/slices/LoadingSlice";
 import commonService from "@/services/api/commonService";
-const dummy_li = ["-", "x", "o"];
+const dummy_li = ["-"];
 const dropDownInitialState = {
   dropDown1: false,
   dropDown2: false,

@@ -113,8 +113,9 @@ const OnboardingDocumentDetails = ({
         formData.append("metadata", stringifiedTempObj);
 
         const resp = await onBoardingService.addDocuments(formData);
+        console.log(resp)
 
-        if (resp.data.statusCode == 200 || resp.data.statusCode == 201) {
+        if (resp.statusCode == 200 || resp.statusCode == 201) {
           dispatch(
             updateErrorDetails({
               title: "Success",

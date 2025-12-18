@@ -37,13 +37,14 @@ const BusinessDetails = ({
   const { businessDetails, isPanVerified: reduxPanVerified } = useAppSelector(
     (state) => state.onboarding
   );
+  const {mobileNumber}=useAppSelector((state)=>state.auth)
 
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [lobDrawerOpen, setLobDrawerOpen] = useState(false);
   const [formValues, setFormValues] = useState({
     legalBusinessName: businessDetails.legalBusinessName,
     brandName: businessDetails.brandName,
-    contactNumber: businessDetails.contactNumber,
+    contactNumber: mobileNumber,
   });
   const [businessType, setBusinessType] = useState(
     businessDetails.businessType || ""
@@ -230,6 +231,7 @@ const BusinessDetails = ({
           pattern={MOBILE_REGEX}
           name="contactNumber"
           onChange={handleInputChange}
+          disabled
           maxLength={10}
           errorMessages={{
             required: "Please Contact Number",

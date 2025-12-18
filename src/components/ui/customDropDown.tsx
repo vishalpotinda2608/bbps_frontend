@@ -55,7 +55,7 @@ const CustomDropDown = ({
                 dummy_li[dummy_li.length - 1] == valu &&
                 "rounded-br-[9px] rounded-bl-[9px]"
               } text-center`}
-              key={valu}
+              key={'-'}
               onClick={() => handleClcik(valu, dropDownName)}
             >
               {valu}

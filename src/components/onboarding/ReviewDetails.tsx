@@ -76,18 +76,39 @@ const ReviewDetails = ({
   }, []);
 
   const handleSaveChanges = async () => {
-    setIsSheetOpen(false);
     try {
       dispatch(updateLoadingDetails({ isLoading: true }));
-      dispatch(
-        updateErrorDetails({ title: null, displayError: null, success: null })
-      );
       const res = await onBoardingService.SubmitReviewDetails();
-      const requestId = res.requestId;
+      const requestId = res?.requestId;
+
+      if (!requestId) {
+        dispatch(
+          updateErrorDetails({
+            title: "Failed",
+            displayError: "Request ID not received",
+            success: false,
+          })
+        );
+        return;
+      }
+
+      let attempts = 0;
+      const maxAttempts = 10;
+
       intervelRef.current = setInterval(async () => {
+        attempts++;
+
         try {
           const response = await onBoardingService.equiryStatus(requestId);
-          if (response.message == "SUCCESS") {
+          const status = response?.message;
+
+          console.log("Polling onboarding status:", attempts, status);
+
+          // ✅ SUCCESS
+          if (status === "SUCCESS") {
+            clearInterval(intervelRef.current);
+            setCount(0);
+
             dispatch(
               updateErrorDetails({
                 title: "Success",
@@ -95,12 +116,38 @@ const ReviewDetails = ({
                 success: true,
               })
             );
-            clearInterval(intervelRef.current);
-            setCount(0);
+
             navigate("/dashboard");
           }
+
+          // ❌ FAILED
+          if (status === "FAILED") {
+            clearInterval(intervelRef.current);
+
+            dispatch(
+              updateErrorDetails({
+                title: "Failed",
+                displayError: "Onboarding process failed",
+                success: false,
+              })
+            );
+          }
+
+          // ⏰ TIMEOUT
+          if (attempts >= maxAttempts) {
+            clearInterval(intervelRef.current);
+
+            dispatch(
+              updateErrorDetails({
+                title: "In Progress",
+                displayError:
+                  "Onboarding is taking longer than expected. Please check later.",
+                success: false,
+              })
+            );
+          }
         } catch (error) {
-          console.log(error);
+          console.error("Polling error:", error);
         } finally {
           dispatch(updateLoadingDetails({ isLoading: false }));
         }
@@ -109,13 +156,14 @@ const ReviewDetails = ({
       dispatch(
         updateErrorDetails({
           title: "Error",
-          displayError: error.message,
+          displayError: error?.message || "Something went wrong",
           success: false,
         })
       );
-      return;
     } finally {
       dispatch(updateLoadingDetails({ isLoading: false }));
+      setIsSheetOpen(false);
+
     }
   };
 
@@ -148,16 +196,16 @@ const ReviewDetails = ({
               <div className="flex flex-row gap-3 pb-6">
                 <Button
                   onClick={handleCancel}
-                  className="bg-[#0E7077] text-white hover:bg-[#0E7077]/90 rounded-[12px] h-12 w-full"
+                  variant="outline"
+                  className="bg-gray-200 text-[#0E7077] border-[#0E7077] hover:bg-gray-300  rounded-[12px] h-12 w-full"
                 >
                   Cancel
                 </Button>
                 <Button
                   onClick={handleSaveChanges}
-                  variant="outline"
-                  className="bg-gray-200 text-[#0E7077] border-[#0E7077] hover:bg-gray-300  rounded-[12px] h-12 w-full"
+                  className="bg-[#0E7077] text-white hover:bg-[#0E7077]/90 rounded-[12px] h-12 w-full"
                 >
-                  Save Changes
+                  Submit
                 </Button>
               </div>
             </SheetContent>
@@ -389,7 +437,10 @@ const ReviewDetails = ({
               Alternate Contact:{" "}
             </span>
             <span className="text-[15px]">
-              {reviewDetails.data.alternateMobile}
+              {
+                reviewDetails?.data?.pan?.businesses[0]?.otherDetails[0]
+                  ?.alternateContact
+              }
             </span>
           </p>
           <p className="mb-[-10px]">
@@ -397,19 +448,22 @@ const ReviewDetails = ({
               Primary Email Id:{" "}
             </span>
             <span className="text-[15px]">
-              {reviewDetails.data.primaryEmail}
+              {
+                reviewDetails?.data?.pan?.businesses[0]?.otherDetails[0]
+                  ?.alternateEmail
+              }
             </span>
           </p>
           <p className="mb-[-10px]">
             <span className="text-[15px] font-semibold">CIN: </span>
             <span className="text-[15px]">
-              {reviewDetails.data.pan.businesses[0].cin}
+              {reviewDetails?.data?.pan?.businesses[0]?.otherDetails[0]?.cin}
             </span>
           </p>
           <p className="mb-[-10px]">
             <span className="text-[15px] font-semibold">DIN: </span>
             <span className="text-[15px]">
-              {reviewDetails.data.pan.businesses[0].din}
+              {reviewDetails?.data?.pan?.businesses[0]?.otherDetails[0]?.din}
             </span>
           </p>
           <hr />
