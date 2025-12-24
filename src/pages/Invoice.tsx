@@ -748,7 +748,7 @@ const Invoice = () => {
                             status={invoice.status}
                             onClick={() =>
                               handleInvoiceClick(
-                                invoice.invoiceId,
+                                invoice.supplierInvoiceNumber,
                                 invoice.status
                               )
                             }

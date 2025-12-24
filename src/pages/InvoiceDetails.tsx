@@ -52,6 +52,7 @@ const InvoiceDetails = () => {
   const [invoice, setInvoice] = useState(null);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [actionStatus, setActionStatus] = useState("");
+  const [fromStatus, setFromStatus] = useState("");
   const [buyerRemarks, setBuyerRemarks] = useState("");
   const [openIndex, setOpenIndex] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -86,27 +87,36 @@ const InvoiceDetails = () => {
     return { icon: colorIcons[status][0], color: colorIcons[status][1] };
   };
 
-  const handleConfirmInvoice = (status) => {
+  const handleConfirmInvoice = (status, fromStatus) => {
     console.log(status);
     setActionStatus(status);
+    setFromStatus(fromStatus);
   };
 
   const saveConfirmInvoice = async () => {
     console.log(invoice);
+    // const payload = {
+    //   invoiceConfirmation: {
+    //     objectId: invoice?.objectId,
+    //     buyerResponse: actionStatus,
+    //     buyerRemarks: buyerRemarks,
+    //     statusTransition: {
+    //       fromStatus: fromStatus,
+    //       toStatus: actionStatus,
+    //     },
+    //   },
+    //   b2bIds: {
+    //     buyerB2BId: invoice?.buyerDetails?.b2bId,
+    //     supplierB2BId: invoice?.supplierDetails?.b2bId,
+    //   },
+    // };
+
     const payload = {
-      invoiceConfirmation: {
-        objectId: invoice?.objectId,
-        buyerResponse: actionStatus,
-        buyerRemarks: buyerRemarks,
-        statusTransition: {
-          fromStatus: invoice?.currentStatus,
-          toStatus: invoice?.newStatus,
-        },
-      },
-      b2bIds: {
-        buyerB2BId: invoice?.buyerDetails?.b2bId,
-        supplierB2BId: invoice?.supplierDetails?.b2bId,
-      },
+      supplierInvoiceNumber: invoice.supplierInvoiceNumber,
+      buyerResponse: actionStatus,
+      buyerRemarks: buyerRemarks,
+      supplierB2bId: invoice.supplierDetails.b2bId,
+      buyerB2bId: invoice.buyerDetails.b2bId,
     };
     const response = await invoiceService.confirmInvoice(payload);
 
@@ -1375,13 +1385,17 @@ const InvoiceDetails = () => {
                       <Button
                         variant="outline"
                         className="h-12 border-[var(--color-rejected)] text-[var(--color-rejected)]"
-                        onClick={() => handleConfirmInvoice("REJECTED")}
+                        onClick={() =>
+                          handleConfirmInvoice("REJECT", "Unpaid")
+                        }
                       >
                         <img src={REJECT_ICON} style={{ height: "12px" }} />
                         <p className="underline">Reject</p>
                       </Button>
                       <Button
-                        onClick={() => handleConfirmInvoice("RETURNED")}
+                        onClick={() =>
+                          handleConfirmInvoice("RETURN", "Unpaid")
+                        }
                         variant="outline"
                         className="h-12 border-[var(--color-return)] text-[var(--color-return)] rounded-[8px]"
                       >
@@ -1389,7 +1403,9 @@ const InvoiceDetails = () => {
                         <p className="underline">Return</p>
                       </Button>
                       <Button
-                        onClick={() => handleConfirmInvoice("ACCEPTED")}
+                        onClick={() =>
+                          handleConfirmInvoice("ACCEPT", "Unpaid")
+                        }
                         variant="outline"
                         className="h-12 border-[var(--color-accepted)] text-[var(--color-accepted)]"
                       >
