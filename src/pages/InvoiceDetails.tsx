@@ -1368,10 +1368,7 @@ const InvoiceDetails = () => {
           {/* Action Buttons */}
           <div className="flex justify-center gap-4 p-4 mt-auto">
             {invoice?.statusTransition?.newStatus == "ACCEPTED" && (
-              <Button
-                variant="outline"
-                className="flex-1 h-12 border-[var(--color-primary)] text-[var(--color-primary)] rounded-[8px]"
-              >
+              <Button className="flex-1 bg-[#0E7077] hover:bg-[#0E7077] text-white font-semibold">
                 <img src={SECURE_PAYMENT} style={{ height: "12px" }} />
                 Payment
               </Button>
@@ -1384,17 +1381,13 @@ const InvoiceDetails = () => {
                       <Button
                         variant="outline"
                         className="h-12 border-[var(--color-rejected)] text-[var(--color-rejected)]"
-                        onClick={() =>
-                          handleConfirmInvoice("REJECT", "Unpaid")
-                        }
+                        onClick={() => handleConfirmInvoice("REJECT", "Unpaid")}
                       >
                         <img src={REJECT_ICON} style={{ height: "12px" }} />
                         <p className="underline">Reject</p>
                       </Button>
                       <Button
-                        onClick={() =>
-                          handleConfirmInvoice("RETURN", "Unpaid")
-                        }
+                        onClick={() => handleConfirmInvoice("RETURN", "Unpaid")}
                         variant="outline"
                         className="h-12 border-[var(--color-return)] text-[var(--color-return)] rounded-[8px]"
                       >
@@ -1402,9 +1395,7 @@ const InvoiceDetails = () => {
                         <p className="underline">Return</p>
                       </Button>
                       <Button
-                        onClick={() =>
-                          handleConfirmInvoice("ACCEPT", "Unpaid")
-                        }
+                        onClick={() => handleConfirmInvoice("ACCEPT", "Unpaid")}
                         variant="outline"
                         className="h-12 border-[var(--color-accepted)] text-[var(--color-accepted)]"
                       >
