@@ -1367,8 +1367,7 @@ const InvoiceDetails = () => {
 
           {/* Action Buttons */}
           <div className="flex justify-center gap-4 p-4 mt-auto">
-            {(invoice?.statusTransition?.currentStatus == "Partially Paid" ||
-              invoice?.statusTransition?.currentStatus == "Due Invoice") && (
+            {invoice?.statusTransition?.newStatus == "ACCEPTED" && (
               <Button
                 variant="outline"
                 className="flex-1 h-12 border-[var(--color-primary)] text-[var(--color-primary)] rounded-[8px]"
