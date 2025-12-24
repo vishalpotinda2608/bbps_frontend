@@ -79,7 +79,7 @@ const InvoiceCard: React.FC<InvoiceCardProps> = ({
             <p className="text-md text-[#042A2F] mb-2">
               Proforma Invoice Number
             </p>
-            <p className="font-weight-600">00124356</p>
+            <p className="font-weight-600">{id}</p>
           </div>
           <div className="text-right">
             <p className="text-md text-[#042A2F] mb-2">Status</p>
@@ -204,7 +204,7 @@ const Invoice = () => {
     try {
       console.log(`Fetching due invoices page ${pageNum}`);
       const buyerId = buyerDeails?.pan.businesses[0]?.b2BIds[0]?.b2bId;
-      console.log(buyerId)
+      console.log(buyerId);
       const response = await invoiceService.getDueInvoices(
         buyerId,
         pageNum - 1,
@@ -249,7 +249,7 @@ const Invoice = () => {
   const fetchAllInvoice = async (pageNum: number) => {
     try {
       console.log(`Fetching all invoices page ${pageNum}`);
-     const buyerId = buyerDeails?.pan.businesses[0]?.b2BIds[0]?.b2bId;
+      const buyerId = buyerDeails?.pan.businesses[0]?.b2BIds[0]?.b2bId;
       const response = await invoiceService.getAllInvoices(
         buyerId,
         pageNum - 1,
@@ -725,11 +725,8 @@ const Invoice = () => {
                   </TabsContent>
                 )}
                 {activeTab === "history" && (
-                  <TabsContent value="history" className="m-0">
-                    <div
-                      className="overflow-y-auto"
-                      style={{ maxHeight: "calc(100vh - 200px)" }}
-                    >
+                  <TabsContent value="history" className="mt-0 h-full mb-8">
+                    <div className="h-[calc(100vh-200px)] overflow-y-auto">
                       {isLoading ? (
                         Array(10)
                           .fill(0)
@@ -740,7 +737,7 @@ const Invoice = () => {
                         filteredInvoices.map((invoice) => (
                           <InvoiceCard
                             key={invoice.invoiceId}
-                            id={invoice.invoiceId}
+                            id={invoice.supplierInvoiceNumber}
                             invoiceType="HISTORY"
                             invoiceDate={invoice.invoiceDate}
                             paymentDueDate={invoice.paymentDueDate}
@@ -759,10 +756,12 @@ const Invoice = () => {
                           <img src={EMPTY_DATA} className="w-20 h-20" />
                         </div>
                       )}
+
                       {hasMoreHistory && !isLoading && !isLoadingMore && (
-                        <div ref={loaderRef} className="h-10"></div>
+                        <div ref={loaderRef} className="h-10" />
                       )}
-                     <BBPSNPSTFooter />
+
+                      <BBPSNPSTFooter />
                     </div>
                   </TabsContent>
                 )}
