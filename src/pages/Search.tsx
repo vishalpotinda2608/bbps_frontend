@@ -281,13 +281,13 @@ const Search = () => {
               <Button
                 onClick={inviteSupplierCancel}
                 variant="outline"
-                className="bg-gray-200 text-[#979797] border-[#979797] hover:bg-gray-300 rounded-[12px] h-12 w-full"
+                className="flex-1 text-[#0E7077] border-[#0E7077] bg-transparent"
               >
                 Cancel
               </Button>
               <Button
                 onClick={() => setIsInviteSheetOpen(true)}
-                className="bg-[#09A0DC] text-white hover:bg-[#09A0DC]/90 rounded-[12px] h-12 w-full"
+                className="flex-1 bg-[#0E7077] hover:bg-[#0E7077] text-white font-semibold"
               >
                 Invite Supplier
               </Button>
@@ -407,14 +407,14 @@ const Search = () => {
               <Button
                 onClick={inviteFormCancel}
                 variant="outline"
-                className="bg-gray-200 text-[#979797] border-[#979797] hover:bg-gray-300 rounded-[12px] h-12 w-full"
+                className="flex-1 text-[#0E7077] border-[#0E7077] bg-transparent"
               >
                 Cancel
               </Button>
               <Button
                 onClick={inviteSupplier}
                 disabled={!isFormValid()}
-                className={`bg-[#09A0DC] text-white hover:bg-[#09A0DC]/90 rounded-[12px] h-12 w-full ${
+                className={`flex-1 bg-[#0E7077] hover:bg-[#0E7077] text-white font-semibold ${
                   !isFormValid() ? "opacity-50 cursor-not-allowed" : ""
                 }`}
               >

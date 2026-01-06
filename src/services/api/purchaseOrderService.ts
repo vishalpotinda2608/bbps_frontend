@@ -1,3 +1,4 @@
+import { url } from "inspector";
 import { PURCHASE_ORDER_ENDPOINTS } from "../endpoint";
 import httpClient from "./httpClient";
 
@@ -15,8 +16,8 @@ export interface PurchaseOrderCancel {
   buyerPONumber: string;
   buyerAction: string;
   buyerRemarks: string;
-  buyerB2BId:string;
-  supplierB2BId:string;
+  buyerB2BId: string;
+  supplierB2BId: string;
 }
 
 const purchaseOrderService = {
@@ -30,15 +31,12 @@ const purchaseOrderService = {
   },
 
   // Update purchase order
-  updatePurchaseOrder: async (
-    purchaseOrder: Partial<PurchaseOrder>
-  ) => {
+  updatePurchaseOrder: async (purchaseOrder: Partial<PurchaseOrder>) => {
     const response = await httpClient.post(
       PURCHASE_ORDER_ENDPOINTS.updatePurchaseOrder,
       purchaseOrder
     );
     return response.data;
-
   },
 
   // cancel purchase order
@@ -60,11 +58,21 @@ const purchaseOrderService = {
   },
 
   // Get Active Purchase Order
-  getActivePurchaseOrder: async (page = 0, size = 10) => {
-    const response = await httpClient.get(
-      PURCHASE_ORDER_ENDPOINTS.getActivePurchaseOrder +
-        `?status=ACTIVE&page=${page}&size=${size}`
-    );
+  getActivePurchaseOrder: async (
+    page = 0,
+    size = 10,
+    poBy = "buyer",
+    supplierId
+  ) => {
+    const urls = {
+      buyer:
+        PURCHASE_ORDER_ENDPOINTS.getActivePurchaseOrder +
+        `?status=ACTIVE&page=${page}&size=${size}`,
+      supplier:
+        PURCHASE_ORDER_ENDPOINTS.getActivePurchaseOrder +
+        `?status=ACTIVE&supplierId=${supplierId}&page=${page}&size=${size}`,
+    };
+    const response = await httpClient.get(urls[poBy]);
     return response.data;
     // return {
     //   statusCode: 200,
@@ -105,10 +113,20 @@ const purchaseOrderService = {
   },
 
   // Get Active Purchase Order
-  getAllPurchaseOrder: async (supplierId, page = 0, size = 10) => {
+  getAllPurchaseOrder: async (supplierId, page = 0, size = 10,poBy="buyer") => {
+
+     const urls = {
+      buyer:
+        PURCHASE_ORDER_ENDPOINTS.getActivePurchaseOrder +
+        `?page=${page}&size=${size}`,
+      supplier:
+        PURCHASE_ORDER_ENDPOINTS.getActivePurchaseOrder +
+        `?supplierId=${supplierId}&page=${page}&size=${size}`,
+    };
+
+
     const response = await httpClient.get(
-      PURCHASE_ORDER_ENDPOINTS.getActivePurchaseOrder +
-        `?page=${page}&size=${size}`
+      urls[poBy]
     );
     return response.data;
 
@@ -421,10 +439,12 @@ const purchaseOrderService = {
   },
 
   //Search PO by PONumber
-  search:async (PONumber, options?: { signal?: AbortSignal })=>{
-    const response=await httpClient.get(PURCHASE_ORDER_ENDPOINTS.search+PONumber)
+  search: async (PONumber, options?: { signal?: AbortSignal }) => {
+    const response = await httpClient.get(
+      PURCHASE_ORDER_ENDPOINTS.search + PONumber
+    );
     return response.data;
-  }
+  },
 };
 
 export default purchaseOrderService;

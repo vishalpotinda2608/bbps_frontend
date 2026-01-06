@@ -162,6 +162,8 @@ const Invoice = () => {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const { buyerDeails } = useAppSelector((state) => state.dashboard);
+  const { isSupplier } = useAppSelector((state) => state.supplier);
+  const { supplierId } = useAppSelector((state) => state.supplier);
   const [searchTerm, setSearchTerm] = useState("");
   const [activeTab, setActiveTab] = useState("due-invoice");
   const tabsRef = useRef(null);
@@ -204,11 +206,13 @@ const Invoice = () => {
     try {
       console.log(`Fetching due invoices page ${pageNum}`);
       const buyerId = buyerDeails?.pan.businesses[0]?.b2BIds[0]?.b2bId;
-      console.log(buyerId);
+      const invoiceBy = isSupplier ? "supplier" : "buyer";
       const response = await invoiceService.getDueInvoices(
         buyerId,
         pageNum - 1,
-        10
+        10,
+        invoiceBy,
+        supplierId
       );
       if (response.status !== "TS" || !response.success) {
         throw new Error(response.message || "Failed to fetch due invoices");
@@ -226,10 +230,13 @@ const Invoice = () => {
     try {
       console.log(`Fetching pending invoices page ${pageNum}`);
       const buyerId = buyerDeails?.pan.businesses[0]?.b2BIds[0]?.b2bId;
+      const invoiceBy = isSupplier ? "supplier" : "buyer";
       const response = await invoiceService.getPendingInvoices(
         buyerId,
         pageNum - 1,
-        10
+        10,
+        invoiceBy,
+        supplierId
       );
       if (response.status !== "TS" || !response.success) {
         throw new Error(response.message || "Failed to fetch pending invoices");
@@ -250,10 +257,13 @@ const Invoice = () => {
     try {
       console.log(`Fetching all invoices page ${pageNum}`);
       const buyerId = buyerDeails?.pan.businesses[0]?.b2BIds[0]?.b2bId;
+      const invoiceBy = isSupplier ? "supplier" : "buyer";
       const response = await invoiceService.getAllInvoices(
         buyerId,
         pageNum - 1,
-        10
+        10,
+        invoiceBy,
+        supplierId
       );
       if (response.status !== "TS" || !response.success) {
         throw new Error(response.message || "Failed to fetch all invoices");
@@ -521,7 +531,7 @@ const Invoice = () => {
 
   return (
     <PageLayout
-      onBack={() => navigate(-1)}
+      onBack={() => navigate('/dashboard')}
       isBottom={false}
       title="Invoices"
       isLogo={false}

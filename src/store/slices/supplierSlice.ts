@@ -16,11 +16,15 @@ interface Supplier {
 interface SupplierState {
   suppliers: Supplier[];
   selectedSupplier: Supplier | null;
+  isSupplier:boolean;
+  supplierId:string;
 }
 
 const initialState: SupplierState = {
   suppliers: [],
   selectedSupplier: null,
+  isSupplier:false,
+  supplierId:null
 };
 
 const supplierSlice = createSlice({
@@ -36,9 +40,17 @@ const supplierSlice = createSlice({
     selectSupplier: (state, action: PayloadAction<Supplier | null>) => {
       state.selectedSupplier = action.payload;
     },
+
+    setIsSupplier:(state,action:PayloadAction<boolean | null>)=>{
+      state.isSupplier=action.payload;
+    },
+    setSupplierId:(state,action:PayloadAction<string | null>)=>{
+      state.supplierId=action.payload;
+    }
+
   },
 });
 
-export const { setSuppliers, addSupplier, selectSupplier } = supplierSlice.actions;
+export const { setSuppliers, addSupplier, selectSupplier ,setIsSupplier,setSupplierId} = supplierSlice.actions;
 
 export default supplierSlice.reducer;

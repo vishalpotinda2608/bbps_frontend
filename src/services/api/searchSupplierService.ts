@@ -72,7 +72,7 @@ const searchService = {
     const params =
       tab === "saved"
         ? `${buyerId}&page=${page}&size=${size}`
-        : `${buyerId}&entityStatus=INACTIVE&page=${page}&size=${size}`;
+        : `${buyerId}&statuses=INACTIVE&page=${page}&size=${size}`;
     const response = await httpClient.get(SERACH_ENDPOINTS.mappedList + params);
     return response.data;
 

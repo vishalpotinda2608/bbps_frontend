@@ -507,7 +507,7 @@ const ProfomaInvoice = () => {
 
   return (
     <PageLayout
-      onBack={() => navigate(-1)}
+      onBack={() => navigate("/dashboard")}
       isBottom={false}
       isLogo={false}
       title="Profoma Invoice"

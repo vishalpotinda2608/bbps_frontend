@@ -3,7 +3,7 @@ import PageLayout from "../components/PageLayout";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { CircleAlert, RefreshCw } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import DateRangePicker from "@/components/ui/DateRangePicker";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import {
@@ -28,7 +28,9 @@ import BBPSNPSTFooter from "@/utils/BBPSNPSTFooter";
 const POHistory = () => {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
-  const { buyerDeails } = useAppSelector((state) => state.dashboard);
+
+  const { isSupplier } = useAppSelector((state) => state.supplier);
+  const { supplierId } = useAppSelector((state) => state.supplier);
 
   const [activeTab, setActiveTab] = useState("active");
   const tabsRef = useRef<HTMLDivElement>(null);
@@ -179,9 +181,12 @@ const POHistory = () => {
     if (reset) setIsSkeleton(true);
 
     try {
+      const poBy = isSupplier ? "supplier" : "buyer";
       const response = await purchaseOrderService.getActivePurchaseOrder(
         pageNum,
-        size
+        size,
+        poBy,
+        supplierId
       );
       const newData = response.data.responseList || [];
 
@@ -211,12 +216,13 @@ const POHistory = () => {
     setIsLoading(true);
     if (reset) setIsSkeleton(true);
 
-    const buyerId = buyerDeails.pan.businesses[0].b2bId;
     try {
+      const poBy = isSupplier ? "supplier" : "buyer";
       const response = await purchaseOrderService.getAllPurchaseOrder(
-        buyerId,
+        supplierId,
         pageNum,
-        size
+        size,
+        poBy
       );
       const newData = response?.data?.responseList || [];
 
@@ -248,48 +254,46 @@ const POHistory = () => {
     setIsShowCalander((prev) => !prev);
   };
 
- const searchInvoiceHandler = async (searchTerm: string) => {
-  setSearchTerm(searchTerm);
+  const searchInvoiceHandler = async (searchTerm: string) => {
+    setSearchTerm(searchTerm);
 
-  // Abort previous request
-  if (searchAbortController.current) {
-    searchAbortController.current.abort();
-  }
-
-  const controller = new AbortController();
-  searchAbortController.current = controller;
-
-  try {
-    if (!searchTerm.trim()) {
-      setPurchaseAllOrders([]);
-      return;
+    // Abort previous request
+    if (searchAbortController.current) {
+      searchAbortController.current.abort();
     }
 
-    const response = await purchaseOrderService.search(
-      searchTerm,
-      { signal: controller.signal }
-    );
+    const controller = new AbortController();
+    searchAbortController.current = controller;
 
-    if (response.status !== "TS" || !response.success) {
-      throw new Error(response.message || "Failed to search invoices");
+    try {
+      if (!searchTerm.trim()) {
+        setPurchaseAllOrders([]);
+        return;
+      }
+
+      const response = await purchaseOrderService.search(searchTerm, {
+        signal: controller.signal,
+      });
+
+      if (response.status !== "TS" || !response.success) {
+        throw new Error(response.message || "Failed to search invoices");
+      }
+
+      // ✅ Update UI
+      setPurchaseAllOrders(response.data || []);
+    } catch (error: any) {
+      if (error.name === "AbortError") return;
+      console.error("Search failed:", error.message);
     }
-
-    // ✅ Update UI
-    setPurchaseAllOrders(response.data || []);
-  } catch (error: any) {
-    if (error.name === "AbortError") return;
-    console.error("Search failed:", error.message);
-  }
-};
-
+  };
 
   useEffect(() => {
-  const delay = setTimeout(() => {
-    searchInvoiceHandler(searchTerm);
-  }, 400);
+    const delay = setTimeout(() => {
+      searchInvoiceHandler(searchTerm);
+    }, 400);
 
-  return () => clearTimeout(delay);
-}, [searchTerm]);
+    return () => clearTimeout(delay);
+  }, [searchTerm]);
 
   const getStatusIcon = (status: string): any => {
     switch (status) {
@@ -324,7 +328,7 @@ const POHistory = () => {
   };
 
   const backHandler = () => {
-    navigate(-1);
+    navigate("/dashboard");
   };
 
   return (

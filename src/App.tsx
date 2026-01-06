@@ -37,6 +37,7 @@ import Onboarding from "./pages/Onboarding";
 import Support from "./pages/Support";
 import { Stage } from "./services/api/onBoardingService";
 import { updatePanValidation } from "./store/slices/onboardingSlice";
+import SupplierDetails from "./pages/SupplierDetails";
 Modal.setAppElement("#root");
 export const queryClient = new QueryClient();
 
@@ -129,6 +130,8 @@ const App = () => {
                 <Route path="/dashboard" element={<Dashboard />} />
                 <Route path="/search" element={<Search />} />
                 <Route path="/saved-supplier" element={<SavedSupplier />} />
+                <Route path="/supplier-details" element={<SupplierDetails />} />
+
                 <Route path="/transactions" element={<Transactions />} />
                 <Route path="/profoma-invoice" element={<ProfomaInvoice />} />
                 <Route

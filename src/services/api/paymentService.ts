@@ -27,215 +27,28 @@ const someDelay = async () => {
 };
 
 const paymentService = {
-  getAllDueInvoice: async (pageNumbe: number, buyerId: string) => {
+  getAllDueInvoice: async (
+    pageNumber: number,
+    buyerId: string,
+    paymentBy = "buyer",
+    supplierId
+  ) => {
     try {
-      // FIXME: comment this in
-      const response = await httpClient.get(
-        PAYMENT_ENDPOINTS.getDueInvoice +
-          "?buyerId=" +
-          buyerId +
-          "&page=" +
-          pageNumbe +
-          "&size=" +
-          10
-      );
-      // FIXME: comment this in
+      const urls = {
+        buyer:
+          PAYMENT_ENDPOINTS.getDueInvoice +
+          `?buyerId=${buyerId}&page=${pageNumber}&size=${10}`,
+        supplier:
+          PAYMENT_ENDPOINTS.getDueInvoice +
+          `?buyerId=${buyerId}&supplierId=${supplierId}&page=${pageNumber}&size=${10}`,
+      };
 
-      // FIXME: comment this out
-      // const response = {
-      //   statusCode: 200,
-      //   status: "TS",
-      //   message: "SUCCESS",
-      //   data: {
-      //     responseList: [
-      //       {
-      //         invoiceNumber: "INV001",
-      //         creationDate: "2025-06-01",
-      //         paymentAmount: "15000.0",
-      //         dueDate: "2025-06-25",
-      //         supplierName: "Supplier Pvt Ltd",
-      //       },
-      //     ],
-      //     pageNumber: 0,
-      //     pageSize: 10,
-      //     totalElements: 1,
-      //     totalPages: 1,
-      //     last: true,
-      //     first: true,
-      //     empty: false,
-      //   },
-      //   requestId: "",
-      //   success: true,
-      // };
-      // FIXME: comment this out
-
-      // response.data.supplierName = "Some Name";
-
-      // FIXME: comment this in
-      // return response.data;
-      // FIXME: comment this in
-
+      const response = await httpClient.get(urls[paymentBy]);
       return response.data;
-      console.log("------------------------ getAllInvoice", pageNumbe);
-      const num = Math.ceil(Math.random() * 100);
-      await someDelay();
-      if (num % 2 == 0) {
-        return [
-          {
-            supplierName: "Gopal Industries Ltd",
-            invoiceNumber: "001232",
-            creationDate: "26-01-2025",
-            dueDate: "05-08-2025",
-            paymentAmount: "10000",
-          },
-          {
-            supplierName: "Text Pvt. Ltd",
-            invoiceNumber: "001265",
-            creationDate: "26-01-2025",
-            dueDate: "05-08-2025",
-            paymentAmount: "80000",
-          },
-          {
-            supplierName: "General Industries Ltd",
-            invoiceNumber: "001298",
-            creationDate: "26-01-2025",
-            dueDate: "05-08-2025",
-            paymentAmount: "10000",
-          },
-          {
-            supplierName: "Gopal Industries Ltd",
-            invoiceNumber: "001232",
-            creationDate: "26-01-2025",
-            dueDate: "05-08-2025",
-            paymentAmount: "10000",
-          },
-          {
-            supplierName: "Text Pvt. Ltd",
-            invoiceNumber: "001265",
-            creationDate: "26-01-2025",
-            dueDate: "05-08-2025",
-            paymentAmount: "80000",
-          },
-          {
-            supplierName: "General Industries Ltd",
-            invoiceNumber: "001298",
-            creationDate: "26-01-2025",
-            dueDate: "05-08-2025",
-            paymentAmount: "10000",
-          },
-          {
-            supplierName: "Gopal Industries Ltd",
-            invoiceNumber: "001232",
-            creationDate: "26-01-2025",
-            dueDate: "05-08-2025",
-            paymentAmount: "10000",
-          },
-          {
-            supplierName: "Text Pvt. Ltd",
-            invoiceNumber: "001265",
-            creationDate: "26-01-2025",
-            dueDate: "05-08-2025",
-            paymentAmount: "80000",
-          },
-          {
-            supplierName: "General Industries Ltd",
-            invoiceNumber: "001298",
-            creationDate: "26-01-2025",
-            dueDate: "05-08-2025",
-            paymentAmount: "10000",
-          },
-          {
-            supplierName: "Gopal Industries Ltd",
-            invoiceNumber: "" + Math.random(),
-            creationDate: "26-01-2025",
-            dueDate: "05-08-2025",
-            paymentAmount: "10000",
-          },
-        ];
-      } else {
-        return [
-          {
-            supplierName: "some Industries Ltd",
-            invoiceNumber: "001239",
-            creationDate: "26-01-2025",
-            dueDate: "05-08-2025",
-            paymentAmount: "10000",
-          },
-          {
-            supplierName: "some other Industries Ltd",
-            invoiceNumber: "001250",
-            creationDate: "26-01-2025",
-            dueDate: "05-08-2025",
-            paymentAmount: "10000",
-          },
-          {
-            supplierName: "some another Industries Ltd",
-            invoiceNumber: "001260",
-            creationDate: "26-01-2025",
-            dueDate: "05-08-2025",
-            paymentAmount: "10000",
-          },
-          {
-            supplierName: "some Industries Ltd",
-            invoiceNumber: "001239",
-            creationDate: "26-01-2025",
-            dueDate: "05-08-2025",
-            paymentAmount: "10000",
-          },
-          {
-            supplierName: "some other Industries Ltd",
-            invoiceNumber: "001250",
-            creationDate: "26-01-2025",
-            dueDate: "05-08-2025",
-            paymentAmount: "10000",
-          },
-          {
-            supplierName: "some another Industries Ltd",
-            invoiceNumber: "001260",
-            creationDate: "26-01-2025",
-            dueDate: "05-08-2025",
-            paymentAmount: "10000",
-          },
-          {
-            supplierName: "some Industries Ltd",
-            invoiceNumber: "001239",
-            creationDate: "26-01-2025",
-            dueDate: "05-08-2025",
-            paymentAmount: "10000",
-          },
-          {
-            supplierName: "some other Industries Ltd",
-            invoiceNumber: "001250",
-            creationDate: "26-01-2025",
-            dueDate: "05-08-2025",
-            paymentAmount: "10000",
-          },
-          {
-            supplierName: "some another Industries Ltd",
-            invoiceNumber: "001260",
-            creationDate: "26-01-2025",
-            dueDate: "05-08-2025",
-            paymentAmount: "10000",
-          },
-          {
-            supplierName: "some Industries Ltd",
-            invoiceNumber: "" + Math.random(),
-            creationDate: "26-01-2025",
-            dueDate: "05-08-2025",
-            paymentAmount: "10000",
-          },
-        ];
-      }
     } catch (error) {
       if (error.message) {
-        console.log(
-          "-----------------------------------############################  profile Error"
-        );
-        // throw new Error(error.message);
         throw error.message;
-        // return null
       } else {
-        // throw new Error("Unable to Save data in backend");
         throw "Unable fetch user details";
       }
     }
@@ -271,253 +84,23 @@ const paymentService = {
     }
   },
 
-  getInvoiceHistory: async (pageNumbe: number, buyerId: string) => {
+  getInvoiceHistory: async (
+    pageNumber: number,
+    buyerId: string,
+    paymentBy,
+    supplierId
+  ) => {
     try {
-      // FIXME: comment this in
-      // const response = await httpClient.get(
-      //   PAYMENT_ENDPOINTS.getInvoiceHistory +
-      //     "?buyerId=" +
-      //     buyerId +
-      //     "&page=" +
-      //     pageNumbe +
-      //     "&size=" +
-      //     10
-      // );
-      // FIXME: comment this in
-
-      // FIXME: comment this out
-      const response = {
-        statusCode: 200,
-        status: "TS",
-        message: "SUCCESS",
-        data: {
-          responseList: [
-            {
-              invoiceNumber: "INV001",
-              totalInvoiceAmount: "15000.0",
-              paymentStatus: "TI",
-              paymentDate: "2025-06-27",
-              transactionId: "TNFnPElGzVWlvlnYto7NQ3FGslwottbgR8A",
-            },
-            {
-              invoiceNumber: "INV001",
-              totalInvoiceAmount: "15000.0",
-              paymentStatus: "TI",
-              paymentDate: "2025-07-16",
-              transactionId: "TNFnPElGzVWlvlnYto7NQ3FGslwottbgR8A",
-            },
-            {
-              invoiceNumber: "INV001",
-              totalInvoiceAmount: "15000.0",
-              paymentStatus: "TI",
-              paymentDate: "2025-06-27",
-              transactionId: "TNFnPElGzVWlvlnYto7NQ3FGslwottbgR8A",
-            },
-            {
-              invoiceNumber: "INV001",
-              totalInvoiceAmount: "15000.0",
-              paymentStatus: "TI",
-              paymentDate: "2025-06-27",
-              transactionId: "TNFnPElGzVWlvlnYto7NQ3FGslwottbgR8A",
-            },
-            {
-              invoiceNumber: "INV001",
-              totalInvoiceAmount: "15000.0",
-              paymentStatus: "TI",
-              paymentDate: "2025-06-27",
-              transactionId: "TNFnPElGzVWlvlnYto7NQ3FGslwottbgR8A",
-            },
-            {
-              invoiceNumber: "INV001",
-              totalInvoiceAmount: "15000.0",
-              paymentStatus: "TI",
-              paymentDate: "2025-06-27",
-              transactionId: "TNFnPElGzVWlvlnYto7NQ3FGslwottbgR8A",
-            },
-            {
-              invoiceNumber: "INV001",
-              totalInvoiceAmount: "15000.0",
-              paymentStatus: "TI",
-              paymentDate: "2025-06-26",
-              transactionId: "TNFnPElGzVWlvlnYto7NQ3FGslwottbgR8A",
-            },
-            {
-              invoiceNumber: "INV001",
-              totalInvoiceAmount: "15000.0",
-              paymentStatus: "TI",
-              paymentDate: "2025-06-25",
-              transactionId: "TNFnPElGzVWlvlnYto7NQ3FGslwottbgR8A",
-            },
-            {
-              invoiceNumber: "INV001",
-              totalInvoiceAmount: "15000.0",
-              paymentStatus: "TI",
-              paymentDate: "2025-06-27",
-              transactionId: "TNFnPElGzVWlvlnYto7NQ3FGslwottbgR8A",
-            },
-            {
-              invoiceNumber: "INV001",
-              totalInvoiceAmount: "15000.0",
-              paymentStatus: "TI",
-              paymentDate: "2025-06-27",
-              transactionId: "TNFnPElGzVWlvlnYto7NQ3FGslwottbgR8A",
-            },
-          ],
-          pageNumber: 0,
-          pageSize: 10,
-          totalElements: 16,
-          totalPages: 2,
-          last: false,
-          first: true,
-          empty: false,
-        },
-        requestId: "",
-        success: true,
+      const urls = {
+        buyer:
+          PAYMENT_ENDPOINTS.getInvoiceHistory +
+          `?buyerId=${buyerId}&page=${pageNumber}&size=${10}`,
+        supplier:
+          PAYMENT_ENDPOINTS.getInvoiceHistory +
+          `?buyerId=${buyerId}&supplierId=${supplierId}&page=${pageNumber}&size=${10}`,
       };
-      // FIXME: comment this out
-
-      console.log(
-        "------------------------------------ The pageNumber Inside Service Is ",
-        pageNumbe
-      );
-      console.log(
-        "----------------------------------------- The value Of Returned Response Is ",
-        response.data
-      );
+      const response = await httpClient.get(urls[paymentBy]);
       return response.data;
-      console.log(
-        "--------------------------------- getInvoiceHistory",
-        pageNumbe
-      );
-      const num = Math.ceil(Math.random() * 100);
-      await someDelay();
-      if (num % 2 == 0) {
-        return [
-          {
-            invoiceNumber: "001232",
-            totalInvoiceValue: "1000",
-            status: "Successful",
-            paymentDueDate: "26-01-2025",
-          },
-          {
-            invoiceNumber: "001235",
-            totalInvoiceValue: "1000",
-            status: "Pending",
-            paymentDueDate: "26-01-2025",
-          },
-          {
-            invoiceNumber: "001236",
-            totalInvoiceValue: "1000",
-            status: "Cancelled",
-            paymentDueDate: "26-01-2025",
-          },
-          {
-            invoiceNumber: "001232",
-            totalInvoiceValue: "1000",
-            status: "Successful",
-            paymentDueDate: "26-01-2025",
-          },
-          {
-            invoiceNumber: "001235",
-            totalInvoiceValue: "1000",
-            status: "Pending",
-            paymentDueDate: "26-01-2025",
-          },
-          {
-            invoiceNumber: "001236",
-            totalInvoiceValue: "1000",
-            status: "Cancelled",
-            paymentDueDate: "26-01-2025",
-          },
-          {
-            invoiceNumber: "001232",
-            totalInvoiceValue: "1000",
-            status: "Successful",
-            paymentDueDate: "26-01-2025",
-          },
-          {
-            invoiceNumber: "001235",
-            totalInvoiceValue: "1000",
-            status: "Pending",
-            paymentDueDate: "26-01-2025",
-          },
-          {
-            invoiceNumber: "001236",
-            totalInvoiceValue: "1000",
-            status: "Cancelled",
-            paymentDueDate: "26-01-2025",
-          },
-          {
-            invoiceNumber: "" + Math.random(),
-            totalInvoiceValue: "1000",
-            status: "Successful",
-            paymentDueDate: "26-01-2025",
-          },
-        ];
-      } else {
-        return [
-          {
-            invoiceNumber: "001239",
-            totalInvoiceValue: "1000",
-            status: "Successful",
-            paymentDueDate: "26-01-2025",
-          },
-          {
-            invoiceNumber: "001235",
-            totalInvoiceValue: "1000",
-            status: "Pending",
-            paymentDueDate: "26-01-2025",
-          },
-          {
-            invoiceNumber: "001236",
-            totalInvoiceValue: "1000",
-            status: "Cancelled",
-            paymentDueDate: "26-01-2025",
-          },
-          {
-            invoiceNumber: "001232",
-            totalInvoiceValue: "1000",
-            status: "Successful",
-            paymentDueDate: "26-01-2025",
-          },
-          {
-            invoiceNumber: "001235",
-            totalInvoiceValue: "1000",
-            status: "Pending",
-            paymentDueDate: "26-01-2025",
-          },
-          {
-            invoiceNumber: "001236",
-            totalInvoiceValue: "1000",
-            status: "Cancelled",
-            paymentDueDate: "26-01-2025",
-          },
-          {
-            invoiceNumber: "001232",
-            totalInvoiceValue: "1000",
-            status: "Successful",
-            paymentDueDate: "26-01-2025",
-          },
-          {
-            invoiceNumber: "001235",
-            totalInvoiceValue: "1000",
-            status: "Pending",
-            paymentDueDate: "26-01-2025",
-          },
-          {
-            invoiceNumber: "001236",
-            totalInvoiceValue: "1000",
-            status: "Cancelled",
-            paymentDueDate: "26-01-2025",
-          },
-          {
-            invoiceNumber: "" + Math.random(),
-            totalInvoiceValue: "1000",
-            status: "Successful",
-            paymentDueDate: "26-01-2025",
-          },
-        ];
-      }
     } catch (error) {
       if (error.message) {
         console.log(

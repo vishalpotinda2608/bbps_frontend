@@ -26,6 +26,7 @@ import { setBuyerDetails } from "@/store/slices/dashboardSlice";
 import { debounce } from "lodash";
 import { Link } from "react-router-dom";
 import { format } from "date-fns";
+import { setIsSupplier } from "@/store/slices/supplierSlice";
 const cardData = [
   {
     title: "Proforma Invoice",
@@ -206,6 +207,7 @@ const Dashboard = () => {
   };
 
   useEffect(() => {
+    dispatch(setIsSupplier(false));
     getPurchaseOrderCount();
     getPaymentDetails();
     getInvoiceCounts();

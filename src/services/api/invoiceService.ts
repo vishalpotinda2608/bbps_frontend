@@ -22,11 +22,14 @@ export interface B2BID {
 
 const invoiceService = {
   // Get Due Invoices
-  getDueInvoices: async (buyerId: string, page = 0, size = 10) => {
-    const response = await httpClient.get(
-      INVOICE_ENDPOINTS.getAllDueInvoces +
-        `${buyerId}?page=${page}&size=${size}`
-    );
+  getDueInvoices: async (buyerId: string, page = 0, size = 10,invoiceBy='buyer',supplierId) => {
+
+    const urls={
+      buyer:INVOICE_ENDPOINTS.getAllDueInvoces +`${buyerId}?page=${page}&size=${size}`,
+      supplier:INVOICE_ENDPOINTS.getAllDueInvoces +`${buyerId}?supplierId=${supplierId}&page=${page}&size=${size}`,
+
+    }
+    const response = await httpClient.get(urls[invoiceBy]);
     return response.data;
 
     // return {
@@ -310,11 +313,12 @@ const invoiceService = {
   },
 
   // Pending Invoices
-  getPendingInvoices: async (buyerId: string, page = 0, size = 10) => {
-    const response = await httpClient.get(
-      INVOICE_ENDPOINTS.getAllPendingInvoices +
-        `${buyerId}/supplier1/Unpaid?page=${page}&size=${size}`
-    );
+  getPendingInvoices: async (buyerId: string, page = 0, size = 10,invoiceBy='buyer',supplierId) => {
+     const urls={
+      buyer:INVOICE_ENDPOINTS.getAllPendingInvoices +`${buyerId}/${supplierId}/Unpaid?page=${page}&size=${size}`,
+      supplier:INVOICE_ENDPOINTS.getAllPendingInvoices +`${buyerId}/${supplierId}/Unpaid?page=${page}&size=${size}`,
+    }
+    const response = await httpClient.get(urls[invoiceBy]);
     return response.data;
 
     // return {
@@ -601,12 +605,17 @@ const invoiceService = {
   getAllInvoices: async (
     buyerId: string,
     page: number = 0,
-    size: number = 10
+    size: number = 10,
+    invoiceBy='buyer',
+    supplierId
   ) => {
-    // FIXME: comment this in
-    const response = await httpClient.get(
-      INVOICE_ENDPOINTS.getAllInvoices + `${buyerId}?page=${page}&size=${size}`
-    );
+
+      const urls={
+      buyer:INVOICE_ENDPOINTS.getAllInvoices + `${buyerId}?page=${page}&size=${size}`,
+      supplier:INVOICE_ENDPOINTS.getAllInvoices + `${buyerId}?supplierId=${supplierId}&page=${page}&size=${size}`,
+    }
+
+    const response = await httpClient.get(urls[invoiceBy]);
     return response.data;
     // FIXME: comment this in
 
