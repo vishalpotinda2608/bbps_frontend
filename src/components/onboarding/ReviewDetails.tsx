@@ -19,6 +19,7 @@ import BBPSNPSTFooter from "@/utils/BBPSNPSTFooter";
 import BusinessForm from "./reviewForms/BusinessForm";
 import { Edit, Pencil, Search } from "lucide-react";
 import { BusinessDetails } from "@/models/Onboarding.model";
+import BusinessIdentifierForm from "./reviewForms/BusinessIdentifierForm";
 
 const ReviewDetails = ({
   activeStep,
@@ -36,20 +37,30 @@ const ReviewDetails = ({
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [error, setError] = useState([]);
   const [isEdit, setIsEdit] = useState(true);
-  const [updatedBusinessForm, setUpdatedBusinessForm] = useState<BusinessDetails>({
-    businessId: "",
-    legalBusinessName: "",
-    brandName: "",
-    contactNumber: "",
-    businessType: "",
-    lineOfBusiness: "",
-    b2BIds: [
-      {
-        b2bId: "",
-        b2bIdType: "PUBLIC",
-        defaultB2bId: true,
-      },
-    ],
+  const [updatedBusinessForm, setUpdatedBusinessForm] =
+    useState<BusinessDetails>({
+      businessId: "",
+      legalBusinessName: "",
+      brandName: "",
+      contactNumber: "",
+      businessType: "",
+      lineOfBusiness: "",
+      b2BIds: [
+        {
+          b2bId: "",
+          b2bIdType: "PUBLIC",
+          defaultB2bId: true,
+        },
+      ],
+    });
+
+  const [businessIdentifier, setBusinessIdentifier] = useState<any>({
+    priDocumentType: "",
+    priDocumentId: "",
+    priRegisteredName: "",
+    othDocumentType: "",
+    othDocumentId: "",
+    othRegisteredName: "",
   });
 
   if (count >= 10) {
@@ -105,7 +116,7 @@ const ReviewDetails = ({
   const patchBusinessDetails = (details) => {
     console.log(details[0]);
     const business = details[0];
-    const businessObj:BusinessDetails= {
+    const businessObj: BusinessDetails = {
       businessId: business.businessId,
       legalBusinessName: business.legalBusinessName,
       brandName: business.brandName,
@@ -120,8 +131,32 @@ const ReviewDetails = ({
         },
       ],
     };
-    console.log(businessObj)
+    console.log(businessObj);
     setUpdatedBusinessForm(businessObj);
+
+    const identifiers = details[0].identifiers;
+    console.log(identifiers)
+
+
+
+    setBusinessIdentifier({
+      priDocumentType:
+        identifiers.find((i) => i.primaryBusinessIdentifier)?.documentName ||
+        "",
+      priDocumentId:
+        identifiers.find((i) => i.primaryBusinessIdentifier)?.documentId || "",
+      priRegisteredName:
+        identifiers.find((i) => i.primaryBusinessIdentifier)?.documentName ||
+        "",
+      othDocumentType:
+        identifiers.find((i) => !i.primaryBusinessIdentifier)?.documentName ||
+        "",
+      othDocumentId:
+        identifiers.find((i) => !i.primaryBusinessIdentifier)?.documentId || "",
+      othRegisteredName:
+        identifiers.find((i) => !i.primaryBusinessIdentifier)?.documentName ||
+        "",
+    });
   };
 
   const handleSaveChanges = async () => {
@@ -234,8 +269,30 @@ const ReviewDetails = ({
     setUpdatedBusinessForm((prev) => ({ ...prev, ...data }));
   };
 
-  const onUpdateHandler = () => {
-    onBoardingService.updateBusinessDetails(updatedBusinessForm)
+  const onUpdateHandler = async () => {
+    await onBoardingService.updateBusinessDetails(updatedBusinessForm);
+
+    console.log(businessIdentifier);
+
+    await onBoardingService.updateBusinessIdentifer([
+      {
+        businessId: updatedBusinessForm.businessId,
+        documentId: businessIdentifier.priDocumentId,
+        documentName: businessIdentifier.priDocumentType,
+        registeredName: businessIdentifier.priRegisteredName,
+        primaryBusinessIdentifier: true,
+      }
+    ]);
+
+    await onBoardingService.updateBusinessIdentifer([
+      {
+        businessId: updatedBusinessForm.businessId,
+        documentId: businessIdentifier.othDocumentId,
+        documentName: businessIdentifier.othDocumentType,
+        registeredName: businessIdentifier.othRegisteredName,
+        primaryBusinessIdentifier: false,
+      },
+    ]);
   };
 
   if (reviewDetails !== null) {
@@ -295,67 +352,11 @@ const ReviewDetails = ({
               </div>
             </div>
           </div>
-          <h3 className="text-[18px] font-bold mb-0 text-[#0E7077]">
-            Primary Entity Identifier
-          </h3>
-          <hr />
-          <p className="mb-[-10px]">
-            <span className="text-[15px] font-semibold">Document Type: </span>
-            <span className="text-[15px]">
-              {
-                reviewDetails.data.pan.businesses[0].identifiers[0]
-                  ?.documentName
-              }
-            </span>
-          </p>
-          <p className="mb-[-10px]">
-            <span className="text-[15px] font-semibold">Document Id: </span>
-            <span className="text-[15px]">
-              {reviewDetails.data.pan.businesses[0].identifiers[0]?.documentId}
-            </span>
-          </p>
-          <p className="mb-[-10px]">
-            <span className="text-[15px] font-semibold">
-              Name as per Document:{" "}
-            </span>
-            <span className="text-[15px]">
-              {
-                reviewDetails.data.pan.businesses[0].identifiers[0]
-                  ?.documentName
-              }
-            </span>
-          </p>
-          <hr />
-          <h3 className="text-[18px] font-bold mb-0 text-[#0E7077]">
-            Other Entity Identifier
-          </h3>
-          <hr className="mb-2"></hr>
-          <p className="mb-[-10px]">
-            <span className="text-[15px] font-semibold">Document Type: </span>
-            <span className="text-[15px]">
-              {
-                reviewDetails.data.pan.businesses[0].identifiers[0]
-                  ?.documentName
-              }
-            </span>
-          </p>
-          <p className="mb-[-10px]">
-            <span className="text-[15px] font-semibold">Document Id: </span>
-            <span className="text-[15px]">
-              {reviewDetails.data.pan.businesses[0].identifiers[0]?.documentId}
-            </span>
-          </p>
-          <p className="mb-[-10px]">
-            <span className="text-[15px] font-semibold">
-              Name as per Document:{" "}
-            </span>
-            <span className="text-[15px]">
-              {
-                reviewDetails.data.pan.businesses[0].identifiers[0]
-                  ?.documentName
-              }
-            </span>
-          </p>
+          <BusinessIdentifierForm
+            value={businessIdentifier}
+            isEdit={isEdit}
+            onChange={setBusinessIdentifier}
+          />
           <hr />
           <div className="flex justify-between items-center">
             <h2 className="text-[18px] font-bold mb-0 ">Address</h2>

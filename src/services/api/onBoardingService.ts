@@ -1182,6 +1182,23 @@ const onBoardingService = {
       }
     }
   },
+
+  updateBusinessIdentifer: async (business) => {
+    try {
+      const resp = await httpClient.put(
+        ONBOARDING_END_POINTS.editBusinessIdentifier,
+        business
+      );
+      return resp.data;
+    } catch (error) {
+      if (error.message) {
+        throw error.message;
+      } else {
+        throw "Unable to update Business Identifier";
+      }
+    }
+  },
+
 };
 
 export default onBoardingService;
