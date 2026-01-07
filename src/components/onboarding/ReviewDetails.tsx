@@ -16,6 +16,9 @@ import {
 } from "../ui/sheet";
 import DownloadFile from "@/utils/DownloadFile";
 import BBPSNPSTFooter from "@/utils/BBPSNPSTFooter";
+import BusinessForm from "./reviewForms/BusinessForm";
+import { Edit, Pencil, Search } from "lucide-react";
+import { BusinessDetails } from "@/models/Onboarding.model";
 
 const ReviewDetails = ({
   activeStep,
@@ -31,6 +34,23 @@ const ReviewDetails = ({
   const dispatch = useAppDispatch();
   const { errorDetails } = useAppSelector((state) => state.error);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
+  const [error, setError] = useState([]);
+  const [isEdit, setIsEdit] = useState(true);
+  const [updatedBusinessForm, setUpdatedBusinessForm] = useState<BusinessDetails>({
+    businessId: "",
+    legalBusinessName: "",
+    brandName: "",
+    contactNumber: "",
+    businessType: "",
+    lineOfBusiness: "",
+    b2BIds: [
+      {
+        b2bId: "",
+        b2bIdType: "PUBLIC",
+        defaultB2bId: true,
+      },
+    ],
+  });
 
   if (count >= 10) {
     setCount(0);
@@ -58,7 +78,10 @@ const ReviewDetails = ({
             deatils.data.pan.businesses[0].documents[docu].value
           );
         }
+
+        console.log(deatils);
         setReviewDetails(deatils);
+        patchReviewwDetails(deatils);
       } catch (error) {
         dispatch(
           updateErrorDetails({
@@ -74,6 +97,32 @@ const ReviewDetails = ({
     }
     getDetails();
   }, []);
+
+  const patchReviewwDetails = (details) => {
+    patchBusinessDetails(details.data.pan.businesses);
+  };
+
+  const patchBusinessDetails = (details) => {
+    console.log(details[0]);
+    const business = details[0];
+    const businessObj:BusinessDetails= {
+      businessId: business.businessId,
+      legalBusinessName: business.legalBusinessName,
+      brandName: business.brandName,
+      contactNumber: business.contactNumber,
+      businessType: business.businessType,
+      lineOfBusiness: business.lineOfBusiness,
+      b2BIds: [
+        {
+          b2bId: business.b2BIds[0].b2bId,
+          b2bIdType: "PUBLIC",
+          defaultB2bId: true,
+        },
+      ],
+    };
+    console.log(businessObj)
+    setUpdatedBusinessForm(businessObj);
+  };
 
   const handleSaveChanges = async () => {
     try {
@@ -163,7 +212,6 @@ const ReviewDetails = ({
     } finally {
       dispatch(updateLoadingDetails({ isLoading: false }));
       setIsSheetOpen(false);
-
     }
   };
 
@@ -179,6 +227,15 @@ const ReviewDetails = ({
 
   const handleCancel = () => {
     setIsSheetOpen(false);
+  };
+
+  /*Business Details*/
+  const handleBusinessFormChange = (data) => {
+    setUpdatedBusinessForm((prev) => ({ ...prev, ...data }));
+  };
+
+  const onUpdateHandler = () => {
+    onBoardingService.updateBusinessDetails(updatedBusinessForm)
   };
 
   if (reviewDetails !== null) {
@@ -210,77 +267,37 @@ const ReviewDetails = ({
               </div>
             </SheetContent>
           </Sheet>
-          <h2 className="text-[18px] font-bold mb-0 text-[#0E7077]">
-            Business Details
-          </h2>
-          <hr className="mb-0"></hr>
-          <p className="mb-[-10px]">
-            <span className="text-[15px] font-semibold">
-              Legal Business Name:{" "}
-            </span>
-            <span className="text-[15px]">
-              {reviewDetails.data.pan.businesses[0].legalBusinessName}
-            </span>
-          </p>
-          <p className="mb-[-10px]">
-            <span className="text-[15px] font-semibold inline">
-              Brand Name:{" "}
-            </span>
-            <span className="text-[15px] inline">
-              {reviewDetails.data.pan.businesses[0].brandName}
-            </span>
-          </p>
-          <p className="mb-[-10px]">
-            <span className="text-[15px] font-semibold inline">
-              Contact Number:{" "}
-            </span>
-            <span className="text-[15px] inline">
-              {reviewDetails.data.pan.businesses[0].contactNumber}
-            </span>
-          </p>
-          <p className="mb-[-10px]">
-            <span className="text-[15px] font-semibold inline">
-              Business Type:{" "}
-            </span>
-            <span className="text-[15px] inline">
-              {reviewDetails.data.pan.businesses[0].businessType}
-            </span>
-          </p>
-          <p className="mb-[-10px]">
-            <span className="text-[15px] font-semibold inline">
-              Line of Business:{" "}
-            </span>
-            <span className="text-[15px] inline">
-              {reviewDetails.data.pan.businesses[0].lineOfBusiness}
-            </span>
-          </p>
-          <p className="mb-[-10px]">
-            <span className="text-[15px] font-semibold inline">B2B Id: </span>
-            <span className="text-[15px] inline">
-              {reviewDetails.data.pan.businesses[0].b2BIds[0].b2bId}
-            </span>
-          </p>
+          <div className="flex justify-between items-center">
+            <h2 className="text-[18px] font-bold mb-0 ">Business Details</h2>
+            <div className="flex-grow mx-4 h-[1px] bg-gray-300" />
+            <div className="text-[18px] flex font-bold mb-0 text-[#0E7077]">
+              <p>Step</p>{" "}
+              <div className="bg-[#0E7077] w-6 h-6 ml-2  flex items-center justify-center text-[#fff] rounded-full">
+                <span>1</span>
+              </div>
+            </div>
+          </div>
+          <BusinessForm
+            business={updatedBusinessForm}
+            isEdit={isEdit}
+            onChange={handleBusinessFormChange}
+          />
+
           <hr />
-          <h2 className="text-[18px] font-bold mb-0 text-[#0E7077]">
-            Legal Entity Identifier
-          </h2>
-          <hr className="mb-2"></hr>
-          <p className="mb-[-10px]">
-            <span className="text-[15px] font-semibold">PAN: </span>
-            <span className="text-[15px]">
-              {reviewDetails.data.pan.panNumber}
-            </span>
-          </p>
-          <p className="mb-[-10px]">
-            <span className="text-[15px] font-semibold">Name as per PAN: </span>
-            <span className="text-[15px]">
-              {reviewDetails.data.pan.registeredName}
-            </span>
-          </p>
-          <hr />
-          <h2 className="text-[18px] font-bold mb-0 text-[#0E7077]">
+
+          <div className="flex justify-between items-center">
+            <h2 className="text-[18px] font-bold mb-0 ">Business Identifier</h2>
+            <div className="flex-grow mx-4 h-[1px] bg-gray-300" />
+            <div className="text-[18px] flex font-bold mb-0 text-[#0E7077]">
+              <p>Step</p>{" "}
+              <div className="bg-[#0E7077] w-6 h-6 ml-2  flex items-center justify-center text-[#fff] rounded-full">
+                <span>2</span>
+              </div>
+            </div>
+          </div>
+          <h3 className="text-[18px] font-bold mb-0 text-[#0E7077]">
             Primary Entity Identifier
-          </h2>
+          </h3>
           <hr />
           <p className="mb-[-10px]">
             <span className="text-[15px] font-semibold">Document Type: </span>
@@ -309,9 +326,9 @@ const ReviewDetails = ({
             </span>
           </p>
           <hr />
-          <h2 className="text-[18px] font-bold mb-0 text-[#0E7077]">
+          <h3 className="text-[18px] font-bold mb-0 text-[#0E7077]">
             Other Entity Identifier
-          </h2>
+          </h3>
           <hr className="mb-2"></hr>
           <p className="mb-[-10px]">
             <span className="text-[15px] font-semibold">Document Type: </span>
@@ -340,7 +357,16 @@ const ReviewDetails = ({
             </span>
           </p>
           <hr />
-          <h2 className="text-[18px] font-bold mb-0 text-[#0E7077]">Address</h2>
+          <div className="flex justify-between items-center">
+            <h2 className="text-[18px] font-bold mb-0 ">Address</h2>
+            <div className="flex-grow mx-4 h-[1px] bg-gray-300" />
+            <div className="text-[18px] flex font-bold mb-0 text-[#0E7077]">
+              <p>Step</p>{" "}
+              <div className="bg-[#0E7077] w-6 h-6 ml-2  flex items-center justify-center text-[#fff] rounded-full">
+                <span>3</span>
+              </div>
+            </div>
+          </div>
           <hr className="mb-2"></hr>
           <p className="mb-[-10px]">
             <span className="text-[15px] font-semibold">Address Type: </span>
@@ -385,20 +411,36 @@ const ReviewDetails = ({
             </span>
           </p>
           <hr />
-          <h2 className="text-[18px] font-bold mb-0 text-[#0E7077]">
-            Bank Account Details
-          </h2>
+
+          <div className="flex justify-between items-center">
+            <h2 className="text-[18px] font-bold mb-0 ">
+              Bank Account Details
+            </h2>
+            <div className="flex-grow mx-4 h-[1px] bg-gray-300" />
+            <div className="text-[18px] flex font-bold mb-0 text-[#0E7077]">
+              <p>Step</p>{" "}
+              <div className="bg-[#0E7077] w-6 h-6 ml-2  flex items-center justify-center text-[#fff] rounded-full">
+                <span>4</span>
+              </div>
+            </div>
+          </div>
           <hr className="mb-2"></hr>
           <p className="mb-[-10px]">
             <span className="text-[15px] font-semibold">Business VPA: </span>
             <span className="text-[15px]">
-              {reviewDetails.data.pan.businesses[0]?.bankAccounts[0]?.businessVpa}
+              {
+                reviewDetails.data.pan.businesses[0]?.bankAccounts[0]
+                  ?.businessVpa
+              }
             </span>
           </p>
           <p className="mb-[-10px]">
             <span className="text-[15px] font-semibold">Account Type: </span>
             <span className="text-[15px]">
-              {reviewDetails.data.pan.businesses[0]?.bankAccounts[0]?.accountType}
+              {
+                reviewDetails.data.pan.businesses[0]?.bankAccounts[0]
+                  ?.accountType
+              }
             </span>
           </p>
           <p className="mb-[-10px]">
@@ -411,7 +453,8 @@ const ReviewDetails = ({
             <span className="text-[15px] font-semibold">Account Number: </span>
             <span className="text-[15px]">
               {
-                reviewDetails.data.pan.businesses[0]?.bankAccounts[0]?.accountNumber
+                reviewDetails.data.pan.businesses[0]?.bankAccounts[0]
+                  ?.accountNumber
               }
             </span>
           </p>
@@ -421,14 +464,24 @@ const ReviewDetails = ({
             </span>
             <span className="text-[15px]">
               {
-                reviewDetails.data.pan.businesses[0]?.bankAccounts[0]?.beneficiaryName
+                reviewDetails.data.pan.businesses[0]?.bankAccounts[0]
+                  ?.beneficiaryName
               }
             </span>
           </p>
           <hr />
-          <h2 className="text-[18px] font-bold mb-0 text-[#0E7077]">
-            Other Details
-          </h2>
+
+          <div className="flex justify-between items-center">
+            <h2 className="text-[18px] font-bold mb-0 ">Other Details</h2>
+            <div className="flex-grow mx-4 h-[1px] bg-gray-300" />
+            <div className="text-[18px] flex font-bold mb-0 text-[#0E7077]">
+              <p>Step</p>{" "}
+              <div className="bg-[#0E7077] w-6 h-6 ml-2  flex items-center justify-center text-[#fff] rounded-full">
+                <span>5</span>
+              </div>
+            </div>
+          </div>
+
           <hr className="mb-2"></hr>
           <p className="mb-[-10px]">
             <span className="text-[15px] font-semibold">
@@ -436,7 +489,8 @@ const ReviewDetails = ({
             </span>
             <span className="text-[15px]">
               {
-                reviewDetails?.data?.pan?.businesses[0]?.otherDetails[0]?.alternateContact
+                reviewDetails?.data?.pan?.businesses[0]?.otherDetails[0]
+                  ?.alternateContact
               }
             </span>
           </p>
@@ -464,9 +518,16 @@ const ReviewDetails = ({
             </span>
           </p>
           <hr />
-          <h2 className="text-[18px] font-bold mb-0 text-[#0E7077]">
-            Documents
-          </h2>
+          <div className="flex justify-between items-center">
+            <h2 className="text-[18px] font-bold mb-0 ">Documents</h2>
+            <div className="flex-grow mx-4 h-[1px] bg-gray-300" />
+            <div className="text-[18px] flex font-bold mb-0 text-[#0E7077]">
+              <p>Step</p>{" "}
+              <div className="bg-[#0E7077] w-6 h-6 ml-2  flex items-center justify-center text-[#fff] rounded-full">
+                <span>6</span>
+              </div>
+            </div>
+          </div>
           <hr className="mb-2"></hr>
 
           <p className="flex justify-between mb-2">
@@ -531,16 +592,50 @@ const ReviewDetails = ({
                 undefined && <p>No file uploaded</p>}
             </p>
           )}
-          <div className="flex z-4 pb-2 fixed bottom-[45px] self-center bg-[#79D0B7] justify-center w-full">
-            <Button
-              type="submit"
-              className="bg-[#0E7077] hover:bg-[#0E7077] text-white w-[90%] mt-4 py-6 rounded-[8px]"
-              onClick={submitHandler}
-            >
-              Submit
-            </Button>
-          </div>
+          {isEdit && (
+            <div className="flex z-4 pb-2 fixed bottom-[45px] self-center bg-[#79D0B7] justify-center w-full">
+              <Button
+                type="submit"
+                className="bg-[#0E7077] hover:bg-[#0E7077] text-white w-[90%] mt-4 py-6 rounded-[8px]"
+                onClick={submitHandler}
+              >
+                Submit
+              </Button>
+            </div>
+          )}
+
+          {!isEdit && (
+            <div className="flex z-4 fixed bottom-[45px] gap-4 px-5 py-2 self-center bg-[#79D0B7] justify-center w-full">
+              <Button
+                type="button"
+                variant="outline"
+                size="lg"
+                className="flex-1 text-[#0E7077] border-[#0E7077] bg-transparent hover:bg-transparent"
+                onClick={() => setIsEdit(!isEdit)}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="button"
+                size="lg"
+                className="flex-1 bg-[#0E7077] hover:bg-[#0E7077] text-white font-semibold"
+                onClick={onUpdateHandler}
+              >
+                Update
+              </Button>
+            </div>
+          )}
+
           <BBPSNPSTFooter />
+
+          {isEdit && (
+            <Button
+              className="fixed bottom-[120px] right-6 rounded-full h-12 w-12 bg-[#0E7077]"
+              onClick={() => setIsEdit(!isEdit)}
+            >
+              <Pencil />
+            </Button>
+          )}
         </div>
       </>
     );

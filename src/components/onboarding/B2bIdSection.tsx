@@ -46,21 +46,19 @@ const B2bIdSection = ({
   const [dropDownDisplay, setDropDownDisplay] = useState(dropDownInitialState);
   const [dropDownValue, setDropDownValue] = useState({
     text1: "",
-    dropDown1: "",
-    dropDown2: "",
+    dropDown1: "-",
+    dropDown2: "-",
     text2: "",
     text3: "",
   });
-  const dispatch = useAppDispatch()
-
-
+  const dispatch = useAppDispatch();
 
   useEffect(() => {
     const getB2bId = async () => {
-      let b2bIds=[]
-      const res:any = await onBoardingService.generateB2bId();
-      if(res.data.statusCode==200 || res.data.statusCode==201){
-        b2bIds=[...res.data.data,"customise"]
+      let b2bIds = [];
+      const res: any = await onBoardingService.generateB2bId();
+      if (res.data.statusCode == 200 || res.data.statusCode == 201) {
+        b2bIds = [...res.data.data, "customise"];
         setFetchedB2bId(b2bIds);
         // res.data.data.push("customise");
       }
@@ -88,133 +86,132 @@ const B2bIdSection = ({
     }
   };
 
-const verifyCustomB2bId = async (event) => {
-  if (
-    !window.localStorage.getItem("location") ||
-    window.localStorage.getItem("location") == ""
-  ) {
-    setPremaDisable(true);
-    event.preventDefault();
-    return;
-  }
+  const verifyCustomB2bId = async (event) => {
+    if (
+      !window.localStorage.getItem("location") ||
+      window.localStorage.getItem("location") == ""
+    ) {
+      setPremaDisable(true);
+      event.preventDefault();
+      return;
+    }
 
-  if (
-    dropDownValue.text1 == "" ||
-    dropDownValue.dropDown1 == "" ||
-    dropDownValue.dropDown2 == "" ||
-    dropDownValue.text2 == ""
-  ) {
-    errorInfo({
-      title: "Error!",
-      errorMessage: "Please enter a valid B2B ID to verify.",
-      success: false,
-    });
-    return;
-  }
-
-  // ---------- Prepare Custom B2B ID ----------
-  const finalCustB2BId =
-    dropDownValue.text1 +
-    dropDownValue.dropDown1 +
-    dropDownValue.text2 +
-    dropDownValue.dropDown2 +
-    dropDownValue.text3;
-
-  console.log(finalCustB2BId);
-
-  setIsVerifying(true);
-  dispatch(updateLoadingDetails({ isLoading: true }));
-
-  // ---------- STEP 1: Send Verify Request ----------
-  const verifyResp:any = await onBoardingService.verifyCustomId({
-    b2bId: finalCustB2BId,
-  });
-
-  console.log(verifyResp)
-  // If API did not return requestId → stop
-  if (!verifyResp?.requestId) {
-    dispatch(updateLoadingDetails({ isLoading: false }));
-    errorInfo({
-      title: "Error!",
-      errorMessage: verifyResp?.message || "Verification failed.",
-      success: false,
-    });
-    return;
-  }
-
-  // ---------- STEP 2: POLLING FUNCTION ----------
-  const pollCustomB2bStatus = (requestId) => {
-    let attempts = 0;
-    const maxAttempts = 10;
-
-    return new Promise((resolve, reject) => {
-      const interval = setInterval(async () => {
-        attempts++;
-
-        const statusRes = await commonService.checkEnquiryStatus(requestId);
-
-        console.log("Checking B2B status...", attempts, statusRes);
-
-        // SUCCESS
-        if (statusRes?.message === "SUCCESS") {
-          clearInterval(interval);
-          resolve(statusRes);
-        }
-
-        // MAX ATTEMPTS REACHED = FAIL
-        if (attempts >= maxAttempts) {
-          clearInterval(interval);
-          reject("Verification still in progress. Please try again.");
-        }
-      }, 1000);
-    });
-  };
-
-  // ---------- STEP 3: Start Polling ----------
-  try {
-    const status = await pollCustomB2bStatus(verifyResp.requestId);
-
-    // SUCCESS FLOW
-    onVerify(true);
-    onVerifyComplete(true);
-    setIsVerified(true);
-
-    const isUnique = !finalCustB2BId.includes("USED");
-
-    if (isUnique) {
-      errorInfo({
-        title: "Success!",
-        errorMessage: "B2B ID is available.",
-        success: true,
-      });
-      onChange(finalCustB2BId);
-    } else {
+    if (
+      dropDownValue.text1 == "" ||
+      dropDownValue.dropDown1 == "" ||
+      dropDownValue.dropDown2 == "" ||
+      dropDownValue.text2 == ""
+    ) {
       errorInfo({
         title: "Error!",
-        errorMessage: "The B2B ID already exists. Please retry a new combination.",
+        errorMessage: "Please enter a valid B2B ID to verify.",
+        success: false,
+      });
+      return;
+    }
+
+    // ---------- Prepare Custom B2B ID ----------
+    const finalCustB2BId =
+      dropDownValue.text1 +
+      dropDownValue.dropDown1 +
+      dropDownValue.text2 +
+      dropDownValue.dropDown2 +
+      dropDownValue.text3;
+
+    console.log(finalCustB2BId);
+
+    setIsVerifying(true);
+    dispatch(updateLoadingDetails({ isLoading: true }));
+
+    // ---------- STEP 1: Send Verify Request ----------
+    const verifyResp: any = await onBoardingService.verifyCustomId({
+      b2bId: finalCustB2BId,
+    });
+
+    console.log(verifyResp);
+    // If API did not return requestId → stop
+    if (!verifyResp?.requestId) {
+      dispatch(updateLoadingDetails({ isLoading: false }));
+      errorInfo({
+        title: "Error!",
+        errorMessage: verifyResp?.message || "Verification failed.",
+        success: false,
+      });
+      return;
+    }
+
+    // ---------- STEP 2: POLLING FUNCTION ----------
+    const pollCustomB2bStatus = (requestId) => {
+      let attempts = 0;
+      const maxAttempts = 10;
+
+      return new Promise((resolve, reject) => {
+        const interval = setInterval(async () => {
+          attempts++;
+
+          const statusRes = await commonService.checkEnquiryStatus(requestId);
+
+          console.log("Checking B2B status...", attempts, statusRes);
+
+          // SUCCESS
+          if (statusRes?.message === "SUCCESS") {
+            clearInterval(interval);
+            resolve(statusRes);
+          }
+
+          // MAX ATTEMPTS REACHED = FAIL
+          if (attempts >= maxAttempts) {
+            clearInterval(interval);
+            reject("Verification still in progress. Please try again.");
+          }
+        }, 1000);
+      });
+    };
+
+    // ---------- STEP 3: Start Polling ----------
+    try {
+      const status = await pollCustomB2bStatus(verifyResp.requestId);
+
+      // SUCCESS FLOW
+      onVerify(true);
+      onVerifyComplete(true);
+      setIsVerified(true);
+
+      const isUnique = !finalCustB2BId.includes("USED");
+
+      if (isUnique) {
+        errorInfo({
+          title: "Success!",
+          errorMessage: "B2B ID is available.",
+          success: true,
+        });
+        onChange(finalCustB2BId);
+      } else {
+        errorInfo({
+          title: "Error!",
+          errorMessage:
+            "The B2B ID already exists. Please retry a new combination.",
+          success: false,
+        });
+      }
+    } catch (err) {
+      // FAILED / TIMEOUT
+      console.log("Error:", err);
+
+      onVerify(false);
+      setIsVerified(false);
+
+      errorInfo({
+        title: "Error!",
+        errorMessage: err,
         success: false,
       });
     }
 
-  } catch (err) {
-    // FAILED / TIMEOUT
-    console.log("Error:", err);
-    
-    onVerify(false);
-    setIsVerified(false);
-
-    errorInfo({
-      title: "Error!",
-      errorMessage: err,
-      success: false,
-    });
-  }
-
-  // ---------- STEP 4: Remove Loader ----------
-  setIsVerifying(false);
-  dispatch(updateLoadingDetails({ isLoading: false }));
-};
-
+    // ---------- STEP 4: Remove Loader ----------
+    setIsVerifying(false);
+    dispatch(updateLoadingDetails({ isLoading: false }));
+  };
 
   const handleRadioChange = (newValue: string) => {
     if (newValue === "customise") {
@@ -227,7 +224,6 @@ const verifyCustomB2bId = async (event) => {
       setCustomB2bId(false);
     }
   };
-
 
   const handleDropDown = (label: string) => {
     setDropDownDisplay((preValu) => ({ ...preValu, [label]: !preValu[label] }));
@@ -267,11 +263,17 @@ const verifyCustomB2bId = async (event) => {
 
       {(value === "customise" || isCustomise) && (
         <div>
-          <div className="flex mt-4 items-start justify-evenly">
-            <div className="w-[74px]">
+          <div className="flex items-center mb-2 mt-2">
+            <span className="font-bold mr-2"> B2BID</span>
+            <div className="mt-1">
+              <CustomToolTip />
+            </div>
+          </div>
+          <div className="">
+            <div className="w-full mb-2">
               <ValidatedInput
-                className="bg-[var(--color-neutral-100)] text-[var(--color-text)] text-base border-none placeholder:text-[var(--color-neutral-500)] w-[74px] h-[48px] rounded-[9px] inline-block"
-                placeholder="Enter custom B2B ID"
+                className="bg-[var(--color-neutral-100)] text-[var(--color-text)] text-base border-none placeholder:text-[var(--color-neutral-500)]  h-[48px] rounded-[9px] inline-block"
+                placeholder="Enter Prefix"
                 value={dropDownValue.text1}
                 onChange={(event) => handleCustomB2bIdChange(event, "text1")}
                 pattern={B2BID_REGEX}
@@ -280,21 +282,21 @@ const verifyCustomB2bId = async (event) => {
                 addError={isError}
                 removErr={removError}
               />
-              <p className="text-center">Prefix</p>
+              <p className="text-left mt-2">Prefix</p>
             </div>
-            <CustomDropDown
+            {/* <CustomDropDown
               dropDownDisplay={dropDownDisplay.dropDown1}
               handleDropDown={handleDropDown}
               dropDownValue={dropDownValue.dropDown1}
               dummy_li={dummy_li}
               handleClcik={handleClcik}
               dropDownName="dropDown1"
-            />
-           
-            <div className="w-[74px]">
+            /> */}
+
+            <div className="w-full mb-2">
               <ValidatedInput
-                className="bg-[var(--color-neutral-100)] text-[var(--color-text)] text-base border-none placeholder:text-[var(--color-neutral-500)] w-[74px] h-[48px] rounded-[9px] inline-block"
-                placeholder="Enter custom B2B ID"
+                className="bg-[var(--color-neutral-100)] text-[var(--color-text)] text-base border-none placeholder:text-[var(--color-neutral-500)] w-full h-[48px] rounded-[9px] inline-block"
+                placeholder="Enter Identifier"
                 value={dropDownValue.text2}
                 onChange={(event) => handleCustomB2bIdChange(event, "text2")}
                 pattern={B2BID_REGEX}
@@ -303,21 +305,21 @@ const verifyCustomB2bId = async (event) => {
                 addError={isError}
                 removErr={removError}
               />
-              <p className="text-center">Main Identifier</p>
+              <p className="text-left mt-2">Main Identifier</p>
             </div>
 
-            <CustomDropDown
+            {/* <CustomDropDown
               dropDownDisplay={dropDownDisplay.dropDown2}
               handleDropDown={handleDropDown}
               dropDownValue={dropDownValue.dropDown2}
               dummy_li={dummy_li}
               handleClcik={handleClcik}
               dropDownName="dropDown2"
-            />
-            <div className="w-[74px]">
+            /> */}
+            <div className="w-full mb-2">
               <ValidatedInput
-                className="bg-[var(--color-neutral-100)] text-[var(--color-text)] text-base border-none placeholder:text-[var(--color-neutral-500)] w-[74px] h-[48px] rounded-[9px] inline-block"
-                placeholder="Enter custom B2B ID"
+                className="bg-[var(--color-neutral-100)] text-[var(--color-text)] text-base border-none placeholder:text-[var(--color-neutral-500)] w-full h-[48px] rounded-[9px] inline-block"
+                placeholder="Enter Suffix"
                 value={dropDownValue.text3}
                 onChange={(event) => handleCustomB2bIdChange(event, "text3")}
                 pattern={B2BID_REGEX}
@@ -326,21 +328,18 @@ const verifyCustomB2bId = async (event) => {
                 addError={isError}
                 removErr={removError}
               />
-              <p className="text-center">Suffix</p>
-            </div>
-            <div className="flex flex-col justify-center h-[48px]">
-              <CustomToolTip />
+              <p className="text-left mt-2">Suffix</p>
             </div>
           </div>
-          <div className="ml-auto w-[121px]">
+          <div className="ml-auto w-[160px]">
             <button
               type="button"
               onClick={verifyCustomB2bId}
               disabled={isVerifying || permaDisable}
-              className="bg-transparent border-none p-0 m-0 text-blue-600 underline underline-offset-4 hover:text-blue-800 min-w-[120px] mt-[20px]"
+              className="bg-transparent border-none p-0 m-0 text-[#175A60]  hover:text-[#175A60] min-w-[200px] mt-[20px] mb-4"
             >
-              {(isVerified && "Verified") ||
-                (isVerifying ? "Verifying..." : "Verify B2B ID")}
+              {(isVerified && "Available") ||
+                (isVerifying ? "Verifying..." : "Check Availability")}
             </button>
           </div>
         </div>

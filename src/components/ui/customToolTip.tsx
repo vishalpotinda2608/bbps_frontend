@@ -4,12 +4,11 @@ import type { TooltipProps } from "antd";
 
 const text = (
   <span className="text-black">
-    <h2 className="font-montserrat font-bold text-[10px]">Business ID Format</h2>
-    <p className="font-montserrat text-[10px]">Enter your business identifier using the following format:</p>
+    <h2 className="font-montserrat font-bold text-[15px]">B2B ID Format</h2>
     <ul className="list-disc pl-4">
-        <li className="font-montserrat text-[10px]">Prefix : Business name or abbreviation</li>
-        <li className="font-montserrat text-[10px]">Main identifier : Unique registration number</li>
-        <li className="font-montserrat text-[10px]">Suffix : Optional additional information</li>
+        <li className="font-montserrat text-[15px]">Prefix - Business Name</li>
+        <li className="font-montserrat text-[15px]">Main Identifier - Unique Registered Number</li>
+        <li className="font-montserrat text-[15px]">Suffix - Additional information i.e. Category, department</li>
     </ul>
   </span>
 );
