@@ -7,6 +7,8 @@ interface SearchState {
   isSearching: boolean;
   isSearch: boolean;
   isSkeleton: boolean;
+  reqId:string;
+
 }
 
 const initialState: SearchState = {
@@ -16,6 +18,7 @@ const initialState: SearchState = {
   isSearching: false,
   isSearch: false,
   isSkeleton: false,
+  reqId:"",
 };
 
 const searchSlice = createSlice({
@@ -28,6 +31,10 @@ const searchSlice = createSlice({
     setSearchResults: (state, action: PayloadAction<any[]>) => {
       console.log(action)
       state.searchResults = action.payload;
+    },
+
+    setReqId:(state, action: PayloadAction<string>)=>{
+      state.reqId=action.payload;
     },
     addToSearchHistory: (state, action: PayloadAction<string>) => {
       if (!state.searchHistory.includes(action.payload)) {
@@ -54,6 +61,7 @@ const searchSlice = createSlice({
 export const {
   setSearchTerm,
   setSearchResults,
+  setReqId,
   addToSearchHistory,
   setIsSearching,
   clearSearch,

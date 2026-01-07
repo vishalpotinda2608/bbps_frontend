@@ -56,6 +56,8 @@ const AddressForm = ({
   isEdit: boolean;
   onChange: (data: AddressFormData) => void;
 }) => {
+
+  console.log(value)
   const [form, setForm] = useState<AddressFormData>(value);
   const [typeDrawer, setTypeDrawer] = useState(false);
   const [stateDrawer, setStateDrawer] = useState(false);

@@ -17,9 +17,16 @@ import {
 import DownloadFile from "@/utils/DownloadFile";
 import BBPSNPSTFooter from "@/utils/BBPSNPSTFooter";
 import BusinessForm from "./reviewForms/BusinessForm";
-import { Edit, Pencil, Search } from "lucide-react";
+import { CloudLightning, Edit, Pencil, Search } from "lucide-react";
 import { BusinessDetails } from "@/models/Onboarding.model";
 import BusinessIdentifierForm from "./reviewForms/BusinessIdentifierForm";
+import AddressForm, { AddressFormData } from "./reviewForms/AddressForm";
+import BankAccountForm, {
+  BankAccountFormData,
+} from "./reviewForms/BankAccountForm";
+import OtherDetailsForm, {
+  OtherDetailsFormData,
+} from "./reviewForms/OtherDetailsForm";
 
 const ReviewDetails = ({
   activeStep,
@@ -63,6 +70,32 @@ const ReviewDetails = ({
     othRegisteredName: "",
   });
 
+  const [addressForm, setAddressForm] = useState<AddressFormData>({
+    addressType: "",
+    addressLine1: "",
+    addressLine2: "",
+    city: "",
+    state: "",
+    country: "INDIA",
+    pincode: "",
+  });
+
+  const [bankAccountForm, setBankAccountForm] = useState<BankAccountFormData>({
+    businessVpa: "",
+    typeOfAccount: "",
+    ifsc: "",
+    accountNumber: "",
+    beneficiaryName: "",
+  });
+
+  const [otherDetailsForm, setOtherDetailsForm] =
+    useState<OtherDetailsFormData>({
+      contactNumber: "",
+      secondaryEmail: "",
+      cin: "",
+      din: "",
+    });
+
   if (count >= 10) {
     setCount(0);
     clearInterval(intervelRef.current);
@@ -81,19 +114,12 @@ const ReviewDetails = ({
       try {
         dispatch(updateLoadingDetails({ isLoading: true }));
         let deatils = await onBoardingService.getReviewDetails();
-
         deatils = structuredClone(deatils);
-
-        for (const docu in deatils.data.pan.businesses[0].documents) {
-          const tempResp = await onBoardingService.downloadDocuments(
-            deatils.data.pan.businesses[0].documents[docu].value
-          );
-        }
-
-        console.log(deatils);
         setReviewDetails(deatils);
         patchReviewwDetails(deatils);
+        dispatch(updateLoadingDetails({ isLoading: false }));
       } catch (error) {
+        console.log(error);
         dispatch(
           updateErrorDetails({
             title: "Error",
@@ -135,9 +161,7 @@ const ReviewDetails = ({
     setUpdatedBusinessForm(businessObj);
 
     const identifiers = details[0].identifiers;
-    console.log(identifiers)
-
-
+    console.log(identifiers);
 
     setBusinessIdentifier({
       priDocumentType:
@@ -156,6 +180,37 @@ const ReviewDetails = ({
       othRegisteredName:
         identifiers.find((i) => !i.primaryBusinessIdentifier)?.documentName ||
         "",
+    });
+
+    const addr = details[0].address;
+    console.log(addr);
+
+    setAddressForm({
+      addressType: addr.addressType,
+      addressLine1: addr.addressLine1,
+      addressLine2: addr.addressLine2,
+      city: addr.city,
+      state: addr.state,
+      country: addr.country,
+      pincode: addr.pincode,
+    });
+
+    const bank = details[0].bankAccounts[0];
+
+    setBankAccountForm({
+      businessVpa: bank.businessVpa,
+      typeOfAccount: bank.accountType,
+      ifsc: bank.ifsc,
+      accountNumber: bank.accountNumber,
+      beneficiaryName: bank.beneficiaryName,
+    });
+
+    const other = details[0].otherDetails[0];
+    setOtherDetailsForm({
+      contactNumber: other.alternateContact,
+      secondaryEmail: other.alternateEmail,
+      cin: other.cin,
+      din: other.din,
     });
   };
 
@@ -270,29 +325,56 @@ const ReviewDetails = ({
   };
 
   const onUpdateHandler = async () => {
-    await onBoardingService.updateBusinessDetails(updatedBusinessForm);
-
+    console.log(updatedBusinessForm);
+    // await onBoardingService.updateBusinessDetails(updatedBusinessForm);
     console.log(businessIdentifier);
+    // await onBoardingService.updateBusinessIdentifer([
+    //   {
+    //     businessId: updatedBusinessForm.businessId,
+    //     documentId: businessIdentifier.priDocumentId,
+    //     documentName: businessIdentifier.priDocumentType,
+    //     registeredName: businessIdentifier.priRegisteredName,
+    //     primaryBusinessIdentifier: true,
+    //   },
+    // ]);
+    // await onBoardingService.updateBusinessIdentifer([
+    //   {
+    //     businessId: updatedBusinessForm.businessId,
+    //     documentId: businessIdentifier.othDocumentId,
+    //     documentName: businessIdentifier.othDocumentType,
+    //     registeredName: businessIdentifier.othRegisteredName,
+    //     primaryBusinessIdentifier: false,
+    //   },
+    // ]);
+    console.log(addressForm);
+    // await onBoardingService.updateAddress({
+    //   businessId: updatedBusinessForm.businessId,
+    //   ...addressForm,
+    // });
 
-    await onBoardingService.updateBusinessIdentifer([
-      {
-        businessId: updatedBusinessForm.businessId,
-        documentId: businessIdentifier.priDocumentId,
-        documentName: businessIdentifier.priDocumentType,
-        registeredName: businessIdentifier.priRegisteredName,
-        primaryBusinessIdentifier: true,
-      }
-    ]);
+    console.log(bankAccountForm);
+    // await onBoardingService.updateBankAccount([
+    //   {
+    //     businessId: updatedBusinessForm.businessId,
+    //     businessVpa: bankAccountForm.businessVpa,
+    //     accountType: bankAccountForm.typeOfAccount,
+    //     ifsc: bankAccountForm.ifsc,
+    //     accountNumber: bankAccountForm.accountNumber,
+    //     beneficiaryName: bankAccountForm.beneficiaryName,
+    //     defaultAccount: true,
+    //   },
+    // ]);
 
-    await onBoardingService.updateBusinessIdentifer([
-      {
-        businessId: updatedBusinessForm.businessId,
-        documentId: businessIdentifier.othDocumentId,
-        documentName: businessIdentifier.othDocumentType,
-        registeredName: businessIdentifier.othRegisteredName,
-        primaryBusinessIdentifier: false,
-      },
-    ]);
+    console.log(otherDetailsForm);
+
+    // await onBoardingService.addOtherDetails({
+    //   businessId: updatedBusinessForm.businessId,
+    //   countryCode: "+91",
+    //   alternateContact: otherDetailsForm.contactNumber,
+    //   alternateEmail: otherDetailsForm.secondaryEmail,
+    //   cin: otherDetailsForm.cin,
+    //   din: otherDetailsForm.din,
+    // });
   };
 
   if (reviewDetails !== null) {
@@ -340,9 +422,7 @@ const ReviewDetails = ({
             onChange={handleBusinessFormChange}
           />
 
-          <hr />
-
-          <div className="flex justify-between items-center">
+          <div className="flex justify-between items-center mt-2">
             <h2 className="text-[18px] font-bold mb-0 ">Business Identifier</h2>
             <div className="flex-grow mx-4 h-[1px] bg-gray-300" />
             <div className="text-[18px] flex font-bold mb-0 text-[#0E7077]">
@@ -357,8 +437,8 @@ const ReviewDetails = ({
             isEdit={isEdit}
             onChange={setBusinessIdentifier}
           />
-          <hr />
-          <div className="flex justify-between items-center">
+
+          <div className="flex justify-between items-center mt-2">
             <h2 className="text-[18px] font-bold mb-0 ">Address</h2>
             <div className="flex-grow mx-4 h-[1px] bg-gray-300" />
             <div className="text-[18px] flex font-bold mb-0 text-[#0E7077]">
@@ -368,52 +448,14 @@ const ReviewDetails = ({
               </div>
             </div>
           </div>
-          <hr className="mb-2"></hr>
-          <p className="mb-[-10px]">
-            <span className="text-[15px] font-semibold">Address Type: </span>
-            <span className="text-[15px]">
-              {reviewDetails.data.pan.businesses[0].address.addressType}
-            </span>
-          </p>
-          <p className="mb-[-10px]">
-            <span className="text-[15px] font-semibold">Address Line 1: </span>
-            <span className="text-[15px]">
-              {reviewDetails.data.pan.businesses[0].address.addressLine1}
-            </span>
-          </p>
-          <p className="mb-[-10px]">
-            <span className="text-[15px] font-semibold">Address Line 2: </span>
-            <span className="text-[15px]">
-              {reviewDetails.data.pan.businesses[0].address.addressLine2}
-            </span>
-          </p>
-          <p className="mb-[-10px]">
-            <span className="text-[15px] font-semibold">City: </span>
-            <span className="text-[15px]">
-              {reviewDetails.data.pan.businesses[0].address.city}
-            </span>
-          </p>
-          <p className="mb-[-10px]">
-            <span className="text-[15px] font-semibold">State: </span>
-            <span className="text-[15px]">
-              {reviewDetails.data.pan.businesses[0].address.state}
-            </span>
-          </p>
-          <p className="mb-[-10px]">
-            <span className="text-[15px] font-semibold">Country: </span>
-            <span className="text-[15px]">
-              {reviewDetails.data.pan.businesses[0].address.country}
-            </span>
-          </p>
-          <p className="mb-[-10px]">
-            <span className="text-[15px] font-semibold">Pin Code: </span>
-            <span className="text-[15px]">
-              {reviewDetails.data.pan.businesses[0].address.pincode}
-            </span>
-          </p>
-          <hr />
 
-          <div className="flex justify-between items-center">
+          <AddressForm
+            value={addressForm}
+            isEdit={isEdit}
+            onChange={setAddressForm}
+          />
+
+          <div className="flex justify-between items-center mt-2">
             <h2 className="text-[18px] font-bold mb-0 ">
               Bank Account Details
             </h2>
@@ -425,54 +467,14 @@ const ReviewDetails = ({
               </div>
             </div>
           </div>
-          <hr className="mb-2"></hr>
-          <p className="mb-[-10px]">
-            <span className="text-[15px] font-semibold">Business VPA: </span>
-            <span className="text-[15px]">
-              {
-                reviewDetails.data.pan.businesses[0]?.bankAccounts[0]
-                  ?.businessVpa
-              }
-            </span>
-          </p>
-          <p className="mb-[-10px]">
-            <span className="text-[15px] font-semibold">Account Type: </span>
-            <span className="text-[15px]">
-              {
-                reviewDetails.data.pan.businesses[0]?.bankAccounts[0]
-                  ?.accountType
-              }
-            </span>
-          </p>
-          <p className="mb-[-10px]">
-            <span className="text-[15px] font-semibold">IFSC: </span>
-            <span className="text-[15px]">
-              {reviewDetails.data.pan.businesses[0]?.bankAccounts[0]?.ifsc}
-            </span>
-          </p>
-          <p className="mb-[-10px]">
-            <span className="text-[15px] font-semibold">Account Number: </span>
-            <span className="text-[15px]">
-              {
-                reviewDetails.data.pan.businesses[0]?.bankAccounts[0]
-                  ?.accountNumber
-              }
-            </span>
-          </p>
-          <p className="mb-[-10px]">
-            <span className="text-[15px] font-semibold">
-              Beneficiary Name:{" "}
-            </span>
-            <span className="text-[15px]">
-              {
-                reviewDetails.data.pan.businesses[0]?.bankAccounts[0]
-                  ?.beneficiaryName
-              }
-            </span>
-          </p>
-          <hr />
 
-          <div className="flex justify-between items-center">
+          <BankAccountForm
+            value={bankAccountForm}
+            isEdit={isEdit}
+            onChange={setBankAccountForm}
+          />
+
+          <div className="flex justify-between items-center mt-2">
             <h2 className="text-[18px] font-bold mb-0 ">Other Details</h2>
             <div className="flex-grow mx-4 h-[1px] bg-gray-300" />
             <div className="text-[18px] flex font-bold mb-0 text-[#0E7077]">
@@ -483,43 +485,13 @@ const ReviewDetails = ({
             </div>
           </div>
 
-          <hr className="mb-2"></hr>
-          <p className="mb-[-10px]">
-            <span className="text-[15px] font-semibold">
-              Alternate Contact:{" "}
-            </span>
-            <span className="text-[15px]">
-              {
-                reviewDetails?.data?.pan?.businesses[0]?.otherDetails[0]
-                  ?.alternateContact
-              }
-            </span>
-          </p>
-          <p className="mb-[-10px]">
-            <span className="text-[15px] font-semibold">
-              Primary Email Id:{" "}
-            </span>
-            <span className="text-[15px]">
-              {
-                reviewDetails?.data?.pan?.businesses[0]?.otherDetails[0]
-                  ?.alternateEmail
-              }
-            </span>
-          </p>
-          <p className="mb-[-10px]">
-            <span className="text-[15px] font-semibold">CIN: </span>
-            <span className="text-[15px]">
-              {reviewDetails?.data?.pan?.businesses[0]?.otherDetails[0]?.cin}
-            </span>
-          </p>
-          <p className="mb-[-10px]">
-            <span className="text-[15px] font-semibold">DIN: </span>
-            <span className="text-[15px]">
-              {reviewDetails?.data?.pan?.businesses[0]?.otherDetails[0]?.din}
-            </span>
-          </p>
-          <hr />
-          <div className="flex justify-between items-center">
+          <OtherDetailsForm
+            value={otherDetailsForm}
+            isEdit={isEdit}
+            onChange={setOtherDetailsForm}
+          />
+
+          <div className="flex justify-between items-center mt-2">
             <h2 className="text-[18px] font-bold mb-0 ">Documents</h2>
             <div className="flex-grow mx-4 h-[1px] bg-gray-300" />
             <div className="text-[18px] flex font-bold mb-0 text-[#0E7077]">
@@ -529,9 +501,8 @@ const ReviewDetails = ({
               </div>
             </div>
           </div>
-          <hr className="mb-2"></hr>
 
-          <p className="flex justify-between mb-2">
+          {/* <p className="flex justify-between mb-2">
             <span className="block text-[15px] font-semibold">PAN Card</span>
 
             {
@@ -544,55 +515,21 @@ const ReviewDetails = ({
                 }
               />
             }
-          </p>
-          {reviewDetails.data.pan.businesses[0].documents.length >= 2 && (
-            <p className="flex justify-between">
-              {reviewDetails.data.pan.businesses[0].documents.length >= 2 && (
-                <span className="block text-[15px] font-semibold">
-                  {
-                    reviewDetails.data.pan.businesses[0].documents[1]
-                      .documentName
-                  }
-                </span>
-              )}
-              {reviewDetails.data.pan.businesses[0].documents[1] && (
-                <DownloadFile
-                  base64Data={
-                    reviewDetails.data.pan.businesses[0].documents[1].content
-                  }
-                  fileName={
-                    reviewDetails.data.pan.businesses[0].documents[1].fileName
-                  }
-                />
-              )}
-              {reviewDetails.data.pan.businesses[0].documents[1] ==
-                undefined && <p>No file uploaded</p>}
-            </p>
-          )}
-          {reviewDetails.data.pan.businesses[0].documents.length >= 3 && (
-            <p className="flex justify-between">
-              {reviewDetails.data.pan.businesses[0].documents.length >= 3 && (
-                <span className="block text-[15px] font-semibold">
-                  {
-                    reviewDetails.data.pan.businesses[0].documents[2]
-                      .documentName
-                  }
-                </span>
-              )}
-              {reviewDetails.data.pan.businesses[0].documents[2] && (
-                <DownloadFile
-                  base64Data={
-                    reviewDetails.data.pan.businesses[0].documents[2].content
-                  }
-                  fileName={
-                    reviewDetails.data.pan.businesses[0].documents[2].fileName
-                  }
-                />
-              )}
-              {reviewDetails.data.pan.businesses[0].documents[2] ==
-                undefined && <p>No file uploaded</p>}
-            </p>
-          )}
+          </p> */}
+
+          {reviewDetails.data.pan.businesses[0].documents.length > 0 &&
+            reviewDetails.data.pan.businesses[0].documents.map((document) => {
+              console.log(document);
+              return (
+                <div className="flex justify-between">
+                  <h3 className="flex-1">{document.documentName}</h3>
+                  <Button className="bg-[#0E7077] hover:bg-[#0E7077] text-white font-semibold">
+                    Download
+                  </Button>
+                </div>
+              );
+            })}
+
           {isEdit && (
             <div className="flex z-4 pb-2 fixed bottom-[45px] self-center bg-[#79D0B7] justify-center w-full">
               <Button

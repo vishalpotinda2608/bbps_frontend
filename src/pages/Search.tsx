@@ -6,6 +6,7 @@ import { setSuppliers } from "@/store/slices/supplierSlice";
 import {
   setIsSearch,
   setIsSkeleton,
+  setReqId,
   setSearchResults,
 } from "@/store/slices/searchSlice";
 import { useNavigate } from "react-router-dom";
@@ -61,7 +62,7 @@ const Search = () => {
     try {
       const searchSupplier = {
         searchType: identifier,
-        value: supplierId,
+        value: supplierId.trim(),
       };
 
       setsearchValue(searchSupplier);
@@ -99,6 +100,7 @@ const Search = () => {
           dispatch(setIsSkeleton(true));
           dispatch(setIsSearch(true));
           dispatch(setSearchResults(enquiryResponse.data.entityInfo));
+          dispatch(setReqId(enquiryResponse.reqId));
 
           setTimeout(() => dispatch(setIsSkeleton(false)), 2000);
         } else {
@@ -126,11 +128,17 @@ const Search = () => {
   };
 
   // Save Supplier
-  const mapSupplierDetails = async (supplierDetails) => {
+  const mapSupplierDetails = async (supplierDetails, reqId) => {
+    console.log(reqId)
+    const payload:any = {
+      reqId: reqId,
+      supplierB2bIds: [supplierDetails.b2bIds[0].value],
+    };
+    console.log(supplierDetails);
     dispatch(setIsSkeleton(false));
     dispatch(updateLoadingDetails({ isLoading: true }));
     await searchService
-      .mapSupplier(supplierDetails)
+      .mapSupplier(payload)
       .then((res) => {
         if (res.statusCode == 200) {
           dispatch(
@@ -148,7 +156,7 @@ const Search = () => {
           dispatch(
             updateErrorDetails({
               title: "Failed",
-              displayError: res.message,
+              displayError: "Failed to save the supplier.",
               success: false,
             })
           );
@@ -259,8 +267,8 @@ const Search = () => {
           onSearch={(identifier, supplierId) =>
             handleSearch(identifier, supplierId)
           }
-          onSearchResult={(supplierDetails) =>
-            mapSupplierDetails(supplierDetails)
+          onSearchResult={(supplierDetails, reqId) =>
+            mapSupplierDetails(supplierDetails, reqId)
           }
         />
 

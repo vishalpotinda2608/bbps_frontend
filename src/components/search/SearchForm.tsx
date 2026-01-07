@@ -62,7 +62,7 @@ const IDENTIFIER_OPTIONS = [
 
 interface SearchFormProps {
   onSearch: (identifier: string, supplierId: string) => void;
-  onSearchResult: (supplierDetails) => void;
+  onSearchResult: (supplierDetails,reqId) => void;
 }
 
 const SearchForm: React.FC<SearchFormProps> = ({
@@ -76,7 +76,7 @@ const SearchForm: React.FC<SearchFormProps> = ({
 
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
-  const { searchResults, isSkeleton, isSearch } = useAppSelector(
+  const { searchResults, isSkeleton, isSearch,reqId } = useAppSelector(
     (state) => state.search
   );
 
@@ -98,7 +98,7 @@ const SearchForm: React.FC<SearchFormProps> = ({
     const buttonType = !isSearch ? "Search" : "Save & Continue";
     console.log(buttonType == "Save & Continue");
     if (buttonType == "Save & Continue") {
-      onSearchResult(searchResults[0]);
+      onSearchResult(searchResults[0],reqId);
     } else {
       onSearch(identifier, supplierId);
     }

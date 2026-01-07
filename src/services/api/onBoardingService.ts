@@ -1199,6 +1199,40 @@ const onBoardingService = {
     }
   },
 
+   updateAddress: async (address) => {
+    try {
+      console.log(address)
+      const resp = await httpClient.put(
+        ONBOARDING_END_POINTS.editBusinessAddress,
+        address
+      );
+      return resp.data;
+    } catch (error) {
+      if (error.message) {
+        throw error.message;
+      } else {
+        throw "Unable to update Business Identifier";
+      }
+    }
+  },
+
+    updateBankAccount: async (address) => {
+    try {
+      console.log(address)
+      const resp = await httpClient.put(
+        ONBOARDING_END_POINTS.editAccountInfo,
+        address
+      );
+      return resp.data;
+    } catch (error) {
+      if (error.message) {
+        throw error.message;
+      } else {
+        throw "Unable to update Business Identifier";
+      }
+    }
+  },
+
 };
 
 export default onBoardingService;

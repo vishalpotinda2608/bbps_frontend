@@ -49,7 +49,7 @@ const searchService = {
   },
 
   // Map Supplier
-  mapSupplier: async (mapSupplier: MapSuplier) => {
+  mapSupplier: async (mapSupplier) => {
     const response = await httpClient.post(
       SERACH_ENDPOINTS.mapBusiness,
       mapSupplier
