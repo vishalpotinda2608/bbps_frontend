@@ -331,52 +331,48 @@ const PODetails = () => {
               </div>
 
               {/* Edit and cancel */}
-              {status == "SENT_TO_SUPPLIER" && (
-                <div className="flex justify-around items-center mt-4 mb-2 w-[100%]">
-                  <button
-                    onClick={editPo}
-                    className="font-medium text-[#175A60]"
+
+              <div className="flex justify-around items-center mt-4 mb-2 w-[100%]">
+                <button onClick={editPo} className="font-medium text-[#175A60]">
+                  Edit
+                </button>
+                <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
+                  <SheetTrigger asChild>
+                    <div className="font-medium text-[#175A60]">Cancel</div>
+                  </SheetTrigger>
+                  <SheetContent
+                    side="bottom"
+                    className="h-auto rounded-t-[16px]"
                   >
-                    Edit
-                  </button>
-                  <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
-                    <SheetTrigger asChild>
-                      <div className="font-medium text-[#175A60]">Cancel</div>
-                    </SheetTrigger>
-                    <SheetContent
-                      side="bottom"
-                      className="h-auto rounded-t-[16px]"
-                    >
-                      <SheetHeader className="text-center pb-4">
-                        <SheetTitle className="text-left font-medium text-gray-700">
-                          Are you sure want to cancel the PO? if yes please
-                          enter the reason for cancellation.
-                        </SheetTitle>
-                      </SheetHeader>
-                      <Input
-                        className="bg-[#F3F3F3] h-[100px] rounded-[12px] mb-4 text-[#222]"
-                        value={remark}
-                        onChange={(e) => setRemark(e.target.value)}
-                      />
-                      <div className="flex flex-row gap-3 pb-6">
-                        <Button
-                          onClick={handleCancel}
-                          variant="outline"
-                          className="bg-gray-200 text-[#175A60] border-[#175A60] hover:bg-gray-300  rounded-[12px] h-12 w-full"
-                        >
-                          Cancel
-                        </Button>
-                        <Button
-                          onClick={handleReviseCost}
-                          className="bg-[#175A60] text-white hover:bg-[#175A60]/90 rounded-[12px] h-12 w-full"
-                        >
-                          Save Changes
-                        </Button>
-                      </div>
-                    </SheetContent>
-                  </Sheet>
-                </div>
-              )}
+                    <SheetHeader className="text-center pb-4">
+                      <SheetTitle className="text-left font-medium text-gray-700">
+                        Are you sure want to cancel the PO? if yes please enter
+                        the reason for cancellation.
+                      </SheetTitle>
+                    </SheetHeader>
+                    <Input
+                      className="bg-[#F3F3F3] h-[100px] rounded-[12px] mb-4 text-[#222]"
+                      value={remark}
+                      onChange={(e) => setRemark(e.target.value)}
+                    />
+                    <div className="flex flex-row gap-3 pb-6">
+                      <Button
+                        onClick={handleCancel}
+                        variant="outline"
+                        className="bg-gray-200 text-[#175A60] border-[#175A60] hover:bg-gray-300  rounded-[12px] h-12 w-full"
+                      >
+                        Cancel
+                      </Button>
+                      <Button
+                        onClick={handleReviseCost}
+                        className="bg-[#175A60] text-white hover:bg-[#175A60]/90 rounded-[12px] h-12 w-full"
+                      >
+                        Save Changes
+                      </Button>
+                    </div>
+                  </SheetContent>
+                </Sheet>
+              </div>
             </div>
           </div>
 

@@ -25,6 +25,7 @@ const ONBOARDING_END_POINTS = {
   enquiryStatus:AUTH_ENQUIRY_URL,
   downloadDocument: BASE_URL + "onboard/download-document",
   saveOtherDeatils: BASE_URL + "onboard/user/other-details",
+  editOtherDetails:BASE_URL+"onboard/user/other-details/edit",
 };
 
 const SERACH_ENDPOINTS = {

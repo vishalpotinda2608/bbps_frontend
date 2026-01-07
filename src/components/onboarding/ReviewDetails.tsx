@@ -325,56 +325,62 @@ const ReviewDetails = ({
   };
 
   const onUpdateHandler = async () => {
+    //Business Detaiils
     console.log(updatedBusinessForm);
-    // await onBoardingService.updateBusinessDetails(updatedBusinessForm);
+    await onBoardingService.updateBusinessDetails(updatedBusinessForm);
+
+    //Business Identifier
     console.log(businessIdentifier);
-    // await onBoardingService.updateBusinessIdentifer([
-    //   {
-    //     businessId: updatedBusinessForm.businessId,
-    //     documentId: businessIdentifier.priDocumentId,
-    //     documentName: businessIdentifier.priDocumentType,
-    //     registeredName: businessIdentifier.priRegisteredName,
-    //     primaryBusinessIdentifier: true,
-    //   },
-    // ]);
-    // await onBoardingService.updateBusinessIdentifer([
-    //   {
-    //     businessId: updatedBusinessForm.businessId,
-    //     documentId: businessIdentifier.othDocumentId,
-    //     documentName: businessIdentifier.othDocumentType,
-    //     registeredName: businessIdentifier.othRegisteredName,
-    //     primaryBusinessIdentifier: false,
-    //   },
-    // ]);
+    await onBoardingService.updateBusinessIdentifer([
+      {
+        businessId: updatedBusinessForm.businessId,
+        documentId: businessIdentifier.priDocumentId,
+        documentName: businessIdentifier.priDocumentType,
+        registeredName: businessIdentifier.priRegisteredName,
+        primaryBusinessIdentifier: true,
+      },
+    ]);
+    await onBoardingService.updateBusinessIdentifer([
+      {
+        businessId: updatedBusinessForm.businessId,
+        documentId: businessIdentifier.othDocumentId,
+        documentName: businessIdentifier.othDocumentType,
+        registeredName: businessIdentifier.othRegisteredName,
+        primaryBusinessIdentifier: false,
+      },
+    ]);
+
+    // Address Details
     console.log(addressForm);
-    // await onBoardingService.updateAddress({
-    //   businessId: updatedBusinessForm.businessId,
-    //   ...addressForm,
-    // });
+    await onBoardingService.updateAddress({
+      businessId: updatedBusinessForm.businessId,
+      ...addressForm,
+    });
 
+    //Bank Details
     console.log(bankAccountForm);
-    // await onBoardingService.updateBankAccount([
-    //   {
-    //     businessId: updatedBusinessForm.businessId,
-    //     businessVpa: bankAccountForm.businessVpa,
-    //     accountType: bankAccountForm.typeOfAccount,
-    //     ifsc: bankAccountForm.ifsc,
-    //     accountNumber: bankAccountForm.accountNumber,
-    //     beneficiaryName: bankAccountForm.beneficiaryName,
-    //     defaultAccount: true,
-    //   },
-    // ]);
+    await onBoardingService.updateBankAccount([
+      {
+        businessId: updatedBusinessForm.businessId,
+        businessVpa: bankAccountForm.businessVpa,
+        accountType: bankAccountForm.typeOfAccount,
+        ifsc: bankAccountForm.ifsc,
+        accountNumber: bankAccountForm.accountNumber,
+        beneficiaryName: bankAccountForm.beneficiaryName,
+        defaultAccount: true,
+      },
+    ]);
 
+    //Other Details
     console.log(otherDetailsForm);
-
-    // await onBoardingService.addOtherDetails({
-    //   businessId: updatedBusinessForm.businessId,
-    //   countryCode: "+91",
-    //   alternateContact: otherDetailsForm.contactNumber,
-    //   alternateEmail: otherDetailsForm.secondaryEmail,
-    //   cin: otherDetailsForm.cin,
-    //   din: otherDetailsForm.din,
-    // });
+    await onBoardingService.updateOtherDetails({
+      businessId: updatedBusinessForm.businessId,
+      countryCode: "+91",
+      alternateContact: otherDetailsForm.contactNumber,
+      alternateEmail: otherDetailsForm.secondaryEmail,
+      cin: otherDetailsForm.cin,
+      din: otherDetailsForm.din,
+    });
   };
 
   if (reviewDetails !== null) {
