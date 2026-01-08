@@ -181,9 +181,7 @@ const Onboarding = () => {
             din: previousDetails.data.pan.businesses[0].din,
           })
         );
-        // FIXME:
-        // dispatch(setPanVerified(previousDetails.data.pan.panVerified));
-        // dispatch(setPanVerified(false));
+
         dispatch(
           updatePanValidation({
             buyerMobileNum: previousDetails.data.mobile,
@@ -341,7 +339,7 @@ const Onboarding = () => {
         title="Onboarding"
         isBottom={false}
         isLogo={false}
-        onBack={handleBack}
+        // onBack={handleBack}
       >
         {activeStep != null && (
           <OnboardingStepper3 activeStep={activeStep + 1} totalSteps={7} />

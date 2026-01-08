@@ -325,62 +325,85 @@ const ReviewDetails = ({
   };
 
   const onUpdateHandler = async () => {
-    //Business Detaiils
-    console.log(updatedBusinessForm);
-    await onBoardingService.updateBusinessDetails(updatedBusinessForm);
+    try {
+      dispatch(updateLoadingDetails({ isLoading: true }));
+      //Business Detaiils
+      console.log(updatedBusinessForm);
+      await onBoardingService.updateBusinessDetails(updatedBusinessForm);
 
-    //Business Identifier
-    console.log(businessIdentifier);
-    await onBoardingService.updateBusinessIdentifer([
-      {
+      //Business Identifier
+      console.log(businessIdentifier);
+      await onBoardingService.updateBusinessIdentifer([
+        {
+          businessId: updatedBusinessForm.businessId,
+          documentId: businessIdentifier.priDocumentId,
+          documentName: businessIdentifier.priDocumentType,
+          registeredName: businessIdentifier.priRegisteredName,
+          primaryBusinessIdentifier: true,
+        },
+      ]);
+      await onBoardingService.updateBusinessIdentifer([
+        {
+          businessId: updatedBusinessForm.businessId,
+          documentId: businessIdentifier.othDocumentId,
+          documentName: businessIdentifier.othDocumentType,
+          registeredName: businessIdentifier.othRegisteredName,
+          primaryBusinessIdentifier: false,
+        },
+      ]);
+
+      // Address Details
+      console.log(addressForm);
+      await onBoardingService.updateAddress({
         businessId: updatedBusinessForm.businessId,
-        documentId: businessIdentifier.priDocumentId,
-        documentName: businessIdentifier.priDocumentType,
-        registeredName: businessIdentifier.priRegisteredName,
-        primaryBusinessIdentifier: true,
-      },
-    ]);
-    await onBoardingService.updateBusinessIdentifer([
-      {
+        ...addressForm,
+      });
+
+      // Bank Details
+      console.log(bankAccountForm);
+      await onBoardingService.updateBankAccount([
+        {
+          businessId: updatedBusinessForm.businessId,
+          businessVpa: bankAccountForm.businessVpa,
+          accountType: bankAccountForm.typeOfAccount,
+          ifsc: bankAccountForm.ifsc,
+          accountNumber: bankAccountForm.accountNumber,
+          beneficiaryName: bankAccountForm.beneficiaryName,
+          defaultAccount: true,
+        },
+      ]);
+
+      // Other Details
+      console.log(otherDetailsForm);
+      await onBoardingService.updateOtherDetails({
         businessId: updatedBusinessForm.businessId,
-        documentId: businessIdentifier.othDocumentId,
-        documentName: businessIdentifier.othDocumentType,
-        registeredName: businessIdentifier.othRegisteredName,
-        primaryBusinessIdentifier: false,
-      },
-    ]);
+        countryCode: "+91",
+        alternateContact: otherDetailsForm.contactNumber,
+        alternateEmail: otherDetailsForm.secondaryEmail,
+        cin: otherDetailsForm.cin,
+        din: otherDetailsForm.din,
+      });
 
-    // Address Details
-    console.log(addressForm);
-    await onBoardingService.updateAddress({
-      businessId: updatedBusinessForm.businessId,
-      ...addressForm,
-    });
-
-    // Bank Details
-    console.log(bankAccountForm);
-    await onBoardingService.updateBankAccount([
-      {
-        businessId: updatedBusinessForm.businessId,
-        businessVpa: bankAccountForm.businessVpa,
-        accountType: bankAccountForm.typeOfAccount,
-        ifsc: bankAccountForm.ifsc,
-        accountNumber: bankAccountForm.accountNumber,
-        beneficiaryName: bankAccountForm.beneficiaryName,
-        defaultAccount: true,
-      },
-    ]);
-
-    // Other Details
-    console.log(otherDetailsForm);
-    await onBoardingService.updateOtherDetails({
-      businessId: updatedBusinessForm.businessId,
-      countryCode: "+91",
-      alternateContact: otherDetailsForm.contactNumber,
-      alternateEmail: otherDetailsForm.secondaryEmail,
-      cin: otherDetailsForm.cin,
-      din: otherDetailsForm.din,
-    });
+      dispatch(
+        updateErrorDetails({
+          title: "Success",
+          displayError: "Updated successfully.",
+          success: true,
+        })
+      );
+      dispatch(updateLoadingDetails({ isLoading: false }));
+     setIsEdit(!isEdit)
+    } catch (error) {
+      updateErrorDetails({
+        title: "Failed",
+        displayError: "Failed to update",
+        success: false,
+      });
+      dispatch(updateLoadingDetails({ isLoading: false }));
+      
+    } finally {
+      dispatch(updateLoadingDetails({ isLoading: false }));
+    }
   };
 
   if (reviewDetails !== null) {

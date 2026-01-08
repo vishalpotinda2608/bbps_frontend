@@ -56,8 +56,7 @@ const AddressForm = ({
   isEdit: boolean;
   onChange: (data: AddressFormData) => void;
 }) => {
-
-  console.log(value)
+  console.log(value);
   const [form, setForm] = useState<AddressFormData>(value);
   const [typeDrawer, setTypeDrawer] = useState(false);
   const [stateDrawer, setStateDrawer] = useState(false);
@@ -80,6 +79,9 @@ const AddressForm = ({
   return (
     <div className="flex flex-col gap-4">
       {/* Address Type */}
+      <label className="block mb-1 text-[15px] font-semibold">
+        Address Type<span className="text-[#ea384c] ml-1">*</span>
+      </label>
       <Drawer open={typeDrawer} onOpenChange={setTypeDrawer}>
         <DrawerTrigger asChild>
           <button
@@ -109,7 +111,11 @@ const AddressForm = ({
       </Drawer>
 
       {/* Address Line 1 */}
+      <label className="block mb-1 text-[15px] font-semibold">
+        Address Line 1<span className="text-[#ea384c] ml-1">*</span>
+      </label>
       <ValidatedInput
+        className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
         name="addressLine1"
         value={form.addressLine1}
         onChange={handleInput}
@@ -121,7 +127,11 @@ const AddressForm = ({
       />
 
       {/* Address Line 2 */}
+      <label className="block mb-1 text-[15px] font-semibold">
+        Address Line 2
+      </label>
       <ValidatedInput
+        className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
         name="addressLine2"
         value={form.addressLine2}
         onChange={handleInput}
@@ -132,7 +142,11 @@ const AddressForm = ({
       />
 
       {/* City */}
+      <label className="block mb-1 text-[15px] font-semibold ">
+        City<span className="text-[#ea384c] ml-1">*</span>
+      </label>
       <ValidatedInput
+        className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
         name="city"
         value={form.city}
         onChange={handleInput}
@@ -144,6 +158,9 @@ const AddressForm = ({
       />
 
       {/* State */}
+      <label className="block mb-1 text-[15px] font-semibold ">
+        State<span className="text-[#ea384c] ml-1">*</span>
+      </label>
       <Drawer open={stateDrawer} onOpenChange={setStateDrawer}>
         <DrawerTrigger asChild>
           <button
@@ -161,9 +178,7 @@ const AddressForm = ({
               <button
                 type="button"
                 className="p-3 text-left"
-                onClick={() =>
-                  setForm((p) => ({ ...p, state: opt.value }))
-                }
+                onClick={() => setForm((p) => ({ ...p, state: opt.value }))}
               >
                 {opt.label}
               </button>
@@ -173,7 +188,10 @@ const AddressForm = ({
       </Drawer>
 
       {/* Country */}
+      <label className="block mb-1 text-[15px] font-semibold ">Country</label>
+
       <ValidatedInput
+        className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
         name="country"
         value={form.country}
         onChange={handleInput}
@@ -184,7 +202,11 @@ const AddressForm = ({
       />
 
       {/* Pincode */}
+      <label className="block mb-1 text-[15px] font-semibold ">
+        Pincode<span className="text-[#ea384c] ml-1">*</span>
+      </label>
       <ValidatedInput
+        className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
         name="pincode"
         value={form.pincode}
         onChange={handleInput}

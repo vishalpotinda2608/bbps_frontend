@@ -23,19 +23,36 @@ export interface BusinessIdentifierFormData {
 const businessIdentifierOptions = [
   { label: "GSTIN", value: "GSTIN" },
   { label: "UDYAM", value: "UDYAM" },
+  {
+    label: "SHOP ESTABLISHMENT CERTIFICATE",
+    value: "SHOP ESTABLISHMENT CERTIFICATE",
+  },
   { label: "TAN", value: "TAN" },
   { label: "IEC", value: "IEC" },
+  { label: "FACTORY LICENSE NUMBER", value: "FACTORY LICENSE NUMBER" },
+  { label: "DRUG LICENSE NUMBER", value: "DRUG LICENSE NUMBER" },
+  { label: "TOURISM LICENSE NUMBER", value: "TOURISM LICENSE NUMBER" },
+  { label: "FDA", value: "FDA" },
   { label: "FSSAI", value: "FSSAI" },
+  {
+    label: "HEALTH AND TRADE LICENSE NUMBER",
+    value: "HEALTH AND TRADE LICENSE NUMBER",
+  },
+  { label: "LABOR LICENSE NUMBER", value: "LABOR LICENSE NUMBER" },
+  {
+    label: "BROADCASTING AND TELECOM LICENSE NUMBER",
+    value: "BROADCASTING AND TELECOM LICENSE NUMBER",
+  },
 ];
-
 /* ---------- VALIDATION ---------- */
-const businessIdentifierValidation: Record<
-  string,
-  { regex: RegExp; example: string }
-> = {
+export const businessIdentifierValidation = {
   GSTIN: {
     regex: /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/,
     example: "27ABCDE1234F1Z5",
+  },
+  UDYAM: {
+    regex: /^UDYAM-[A-Z]{2}-\d{2}-\d{7}$/,
+    example: "UDYAM-MH-12-1234567",
   },
   TAN: {
     regex: /^[A-Z]{4}[0-9]{5}[A-Z]$/,
@@ -48,6 +65,38 @@ const businessIdentifierValidation: Record<
   FSSAI: {
     regex: /^\d{14}$/,
     example: "12345678901234",
+  },
+  "SHOP ESTABLISHMENT CERTIFICATE": {
+    regex: /^[A-Z0-9/-]{6,30}$/,
+    example: "MH-SHOP-2024-001",
+  },
+  "FACTORY LICENSE NUMBER": {
+    regex: /^[A-Z0-9/-]{6,25}$/,
+    example: "FACT/LIC/2023/0098",
+  },
+  "DRUG LICENSE NUMBER": {
+    regex: /^[A-Z0-9/-]{6,30}$/,
+    example: "DL/20B/123456",
+  },
+  "TOURISM LICENSE NUMBER": {
+    regex: /^[A-Z0-9/-]{6,30}$/,
+    example: "MH-TOUR-2022-45",
+  },
+  FDA: {
+    regex: /^[A-Z0-9/-]{6,25}$/,
+    example: "MH-FDA-7788",
+  },
+  "HEALTH AND TRADE LICENSE NUMBER": {
+    regex: /^[A-Z0-9/-]{6,30}$/,
+    example: "HTL/2024/123456",
+  },
+  "LABOR LICENSE NUMBER": {
+    regex: /^[A-Z0-9/-]{6,30}$/,
+    example: "MH-LAB-2023-88",
+  },
+  "BROADCASTING AND TELECOM LICENSE NUMBER": {
+    regex: /^[A-Z0-9/-]{6,30}$/,
+    example: "DOT-TEL-2021-456",
   },
 };
 
@@ -109,6 +158,9 @@ const BusinessIdentifierForm = ({
         Primary Business Identifier
       </h3>
 
+      <label className="block mb-1 text-[15px] font-semibold">
+        Document Type<span className="text-[#ea384c] ml-1">*</span>
+      </label>
       <Drawer open={priDrawer} onOpenChange={setPriDrawer}>
         <DrawerTrigger asChild>
           <button
@@ -136,7 +188,12 @@ const BusinessIdentifierForm = ({
         </DrawerContent>
       </Drawer>
 
+      <label className="block mb-1 text-[15px] font-semibold">
+        {getLabel(form.priDocumentType) || "Document"} ID
+        <span className="text-[#ea384c] ml-1">*</span>
+      </label>
       <ValidatedInput
+        className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
         name="priDocumentId"
         value={form.priDocumentId}
         onChange={handleInput}
@@ -147,7 +204,11 @@ const BusinessIdentifierForm = ({
         removErr={noop}
       />
 
+      <label className="block mb-1 text-[15px] font-semibold">
+        Registered Name
+      </label>
       <ValidatedInput
+        className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
         name="priRegisteredName"
         value={form.priRegisteredName}
         onChange={handleInput}
@@ -165,6 +226,9 @@ const BusinessIdentifierForm = ({
         Other Business Identifier
       </h3>
 
+      <label className="block mb-1 text-[15px] font-semibold">
+        Document Type<span className="text-[#ea384c] ml-1">*</span>
+      </label>
       <Drawer open={othDrawer} onOpenChange={setOthDrawer}>
         <DrawerTrigger asChild>
           <button
@@ -192,8 +256,13 @@ const BusinessIdentifierForm = ({
         </DrawerContent>
       </Drawer>
 
+      <label className="block mb-1 text-[15px] font-semibold">
+        {getLabel(form.othDocumentType) || "Document"} ID
+        <span className="text-[#ea384c] ml-1">*</span>
+      </label>
       <ValidatedInput
         name="othDocumentId"
+        className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
         value={form.othDocumentId}
         onChange={handleInput}
         disabled={isEdit}
@@ -203,8 +272,12 @@ const BusinessIdentifierForm = ({
         removErr={noop}
       />
 
+      <label className="block mb-1 text-[15px] font-semibold">
+        Registered Name
+      </label>
       <ValidatedInput
         name="othRegisteredName"
+        className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
         value={form.othRegisteredName}
         onChange={handleInput}
         disabled={isEdit}

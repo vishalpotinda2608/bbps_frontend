@@ -48,7 +48,11 @@ const OtherDetailsForm = ({
   return (
     <div className="flex flex-col gap-4">
       {/* Alternate Contact Number */}
+      <label className="block text-[15px] font-semibold ">
+        Alternate Contact Number
+      </label>
       <ValidatedInput
+        className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
         name="contactNumber"
         value={form.contactNumber}
         onChange={handleInput}
@@ -60,7 +64,11 @@ const OtherDetailsForm = ({
       />
 
       {/* Secondary Email */}
+      <label className="block mb-1 text-[15px] font-semibold">
+        Secondary Email ID
+      </label>
       <ValidatedInput
+        className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
         name="secondaryEmail"
         value={form.secondaryEmail}
         onChange={handleInput}
@@ -72,7 +80,10 @@ const OtherDetailsForm = ({
       />
 
       {/* CIN */}
+      <label className="block mb-1 text-[15px] font-semibold ">CIN</label>
+
       <ValidatedInput
+        className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
         name="cin"
         value={form.cin}
         onChange={handleInput}
@@ -84,7 +95,10 @@ const OtherDetailsForm = ({
       />
 
       {/* DIN */}
+      <label className="block mb-1 text-[15px] font-semibold ">DIN</label>
+
       <ValidatedInput
+        className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
         name="din"
         value={form.din}
         onChange={handleInput}

@@ -41,6 +41,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { useAppDispatch } from "@/store/hooks";
 import { updateErrorDetails } from "@/store/slices/errorSlice";
+import BBPSNPSTFooter from "@/utils/BBPSNPSTFooter";
 
 // Mock invoice data with complete information
 
@@ -201,7 +202,7 @@ const InvoiceDetails = () => {
   return (
     <PageLayout onBack={() => navigate(-1)} isBottom={false} title="Invoice">
       {invoice ? (
-        <div className="flex flex-col min-h-[calc(100vh-120px)] pt-2 m-4 rounded-[10px] bg-[#fff]">
+        <div className="flex flex-col min-h-[calc(100vh-120px)] pt-2 m-4 mb-[56px] rounded-[10px] bg-[#fff]">
           <div className="flex items-center gap-3 p-3 rounded-xl shadow-sm bg-white">
             {/* Left column — icon */}
             <div className="flex-shrink-0">
@@ -219,7 +220,7 @@ const InvoiceDetails = () => {
                 <p className="text-sm text-[#042A2F]">
                   Proforma Invoice Number
                 </p>
-                <p className="font-semibold text-base">00124356</p>
+                <p className="font-semibold text-base">{invoiceParam?.invoiceId}</p>
               </div>
 
               {/* Status */}
@@ -1369,8 +1370,7 @@ const InvoiceDetails = () => {
           <div className="flex justify-center gap-4 p-4 mt-auto">
             {invoice?.statusTransition?.newStatus == "ACCEPTED" && (
               <Button className="flex-1 bg-[#0E7077] hover:bg-[#0E7077] text-white font-semibold">
-                <img src={SECURE_PAYMENT} style={{ height: "12px" }} />
-                Payment
+                Go for Payment
               </Button>
             )}
             {invoiceParam?.type == "SENT TO BUYER" && (
@@ -1442,10 +1442,11 @@ const InvoiceDetails = () => {
           </div>
         </div>
       ) : (
-        <div className="flex justify-center items-center h-[40vh]">
+        <div className="flex justify-center items-center mb-[50px] h-[40vh]">
           <img src={EMPTY_DATA} className="w-20 h-20" />
         </div>
       )}
+      <BBPSNPSTFooter />
     </PageLayout>
   );
 };
