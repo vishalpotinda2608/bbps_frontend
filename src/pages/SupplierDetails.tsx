@@ -84,6 +84,7 @@ const SupplierDetails = () => {
           </div>
         </div>
 
+        <hr />
         <div className="flex justify-between mb-4 mt-4">
           <div className="flex-1 text-left">
             <p className="text-md text-[#515151]">Status</p>
@@ -105,7 +106,7 @@ const SupplierDetails = () => {
             </div>
           </div>
         </div>
-
+        <hr />
         {activeTab === "saved" && (
           <div className="flex justify-around mb-2 mt-6">
             <div className="text-left ">

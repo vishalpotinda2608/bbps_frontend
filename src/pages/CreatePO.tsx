@@ -21,7 +21,7 @@ const CreatePO = () => {
 
   const handleBack = () => {
     if (activeStep == 0) {
-      navigate(-1);
+      navigate('/po-history');
     }
     console.log(activeStep);
     if (activeStep > 0) setActiveStep(activeStep - 1);
