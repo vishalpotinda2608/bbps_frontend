@@ -357,7 +357,7 @@ const ReviewDetails = ({
       ...addressForm,
     });
 
-    //Bank Details
+    // Bank Details
     console.log(bankAccountForm);
     await onBoardingService.updateBankAccount([
       {
@@ -371,7 +371,7 @@ const ReviewDetails = ({
       },
     ]);
 
-    //Other Details
+    // Other Details
     console.log(otherDetailsForm);
     await onBoardingService.updateOtherDetails({
       businessId: updatedBusinessForm.businessId,

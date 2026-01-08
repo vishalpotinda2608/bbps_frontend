@@ -1235,7 +1235,7 @@ const onBoardingService = {
    updateOtherDetails: async (address) => {
     try {
       console.log(address)
-      const resp = await httpClient.put(
+      const resp = await httpClient.post(
         ONBOARDING_END_POINTS.editOtherDetails,
         address
       );
