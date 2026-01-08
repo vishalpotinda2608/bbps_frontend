@@ -180,7 +180,7 @@ const profileService = {
 
   editProfile: async (editProfile: EditProfile) => {
     try {
-      const response = await httpClient.put(
+      const response = await httpClient.post(
         PROFILE_ENDPOINTS.editProfile,
         editProfile
       );
