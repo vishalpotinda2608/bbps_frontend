@@ -112,7 +112,7 @@ const ONBOARDING_STEPS = [
 ];
 
 const PLACE_OF_SUPPLY = [
-  { label: "India", value: "India" },
+  { label: "India", value: "03" },
   { label: "Out of India", value: "Out of India" },
 ];
 

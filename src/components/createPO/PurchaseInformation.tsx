@@ -24,6 +24,29 @@ import { updateErrorDetails } from "@/store/slices/errorSlice";
 import { cn } from "@/lib/utils";
 import BBPSNPSTFooter from "@/utils/BBPSNPSTFooter";
 
+const formatDateToISO = (dateStr) => {
+  if (!dateStr) return null;
+
+  if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+    return dateStr;
+  }
+
+  if (/^\d{2}\/\d{2}\/\d{4}$/.test(dateStr)) {
+    const [day, month, year] = dateStr.split("/");
+    return `${year}-${month}-${day}`;
+  }
+
+  return null;
+};
+
+const formatLocationName = (text) => {
+  if (!text) return "";
+
+  return text
+    .replace(/_/g, " ")
+    .toLowerCase()
+    .replace(/\b\w/g, (char) => char.toUpperCase());
+};
 const PurchaseInformation = ({
   activeStep,
   setActiveStep,
@@ -42,6 +65,11 @@ const PurchaseInformation = ({
 
   const purchaseInfo: any = useAppSelector((state) => state.purchaseOrder);
 
+  console.log(purchaseInfo);
+
+  console.log(formatLocationName(
+        purchaseInfo.purchaseOrder.buyerDetails.address.state
+      ))
   // Initialize dropdown states with Redux store values if available
   const [selectedPlaceOfSupply, setSelectedPlaceOfSupply] = useState(
     formValues.placeOfSupply ||
@@ -64,9 +92,13 @@ const PurchaseInformation = ({
     poNumber:
       formValues.poNumber || purchaseInfo.purchaseOrder.buyerPONumber || "",
     orderDate:
-      formValues.orderDate || purchaseInfo.purchaseOrder.orderDate || "",
+      formValues.orderDate ||
+      formatDateToISO(purchaseInfo.purchaseOrder.orderDate) ||
+      "",
     deliveryDate:
-      formValues.deliveryDate || purchaseInfo.purchaseOrder.deliveryDate || "",
+      formValues.deliveryDate ||
+      formatDateToISO(purchaseInfo.purchaseOrder.deliveryDate) ||
+      "",
     placeOfSupply:
       formValues.placeOfSupply ||
       purchaseInfo.purchaseOrder.buyerDetails.placeOfSupply ||
@@ -75,32 +107,41 @@ const PurchaseInformation = ({
     addressType:
       formValues.addressType ||
       purchaseInfo.purchaseOrder.addressDetails[0]?.addressType ||
+      purchaseInfo.purchaseOrder.buyerDetails.address.type ||
       selectedAddressType ||
       "",
     addressType1:
       formValues.addressType1 ||
       purchaseInfo.purchaseOrder.addressDetails[0]?.address.addressLine1 ||
+      purchaseInfo.purchaseOrder.buyerDetails.address.addressLine1 ||
       "",
     addressType2:
       formValues.addressType2 ||
       purchaseInfo.purchaseOrder.addressDetails[0]?.address.addressLine2 ||
+      purchaseInfo.purchaseOrder.buyerDetails.address.addressLine2 ||
       "",
     city:
       formValues.city ||
       purchaseInfo.purchaseOrder.addressDetails[0]?.address.city ||
+      purchaseInfo.purchaseOrder.buyerDetails.address.city ||
       "",
     state:
       formValues.state ||
       purchaseInfo.purchaseOrder.addressDetails[0]?.address.state ||
+      formatLocationName(
+        purchaseInfo.purchaseOrder.buyerDetails.address.state
+      ) ||
       selectedState ||
       "",
     country:
       formValues.country ||
       purchaseInfo.purchaseOrder.addressDetails[0]?.address.country ||
+      purchaseInfo.purchaseOrder.buyerDetails.address.country ||
       "India",
     pinCode:
       formValues.pinCode ||
       purchaseInfo.purchaseOrder.addressDetails[0]?.address.pincode ||
+      purchaseInfo.purchaseOrder.buyerDetails.address.pincode ||
       "",
   });
 
@@ -181,10 +222,10 @@ const PurchaseInformation = ({
   const validateForm = () => {
     let isValid = true;
 
-    if (!formData.poNumber.trim()) {
-      setFieldError("poNumber", "PO Number is required");
-      isValid = false;
-    }
+    // if (!formData.poNumber.trim()) {
+    //   setFieldError("poNumber", "PO Number is required");
+    //   isValid = false;
+    // }
 
     if (!formData.orderDate) {
       setFieldError("orderDate", "Order date is required");
@@ -281,7 +322,7 @@ const PurchaseInformation = ({
       {/* Purchase Information Form */}
       <div className="space-y-2 py-4 ">
         {/* PO Number */}
-        <div>
+        {/* <div>
           <label className="block mb-1 text-sm font-medium">
             PO Number<span className="text-[#ea384c]">*</span>
           </label>
@@ -300,7 +341,7 @@ const PurchaseInformation = ({
             inputMode="numeric"
             pattern="\d*"
           />
-        </div>
+        </div> */}
         {/* Order Date */}
         <div>
           <label className="block mb-2 text-base font-medium text-[#222]">

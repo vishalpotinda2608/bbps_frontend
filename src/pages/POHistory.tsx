@@ -505,7 +505,7 @@ const POHistory = () => {
                               <p className="text-md text-[#042A2F]">
                                 PO Number
                               </p>
-                              <p className="font-semibold">
+                              <p className="font-semibold" style={{fontSize:'15px'}}>
                                 {po.buyerPONumber}
                               </p>
                             </div>
@@ -517,7 +517,7 @@ const POHistory = () => {
                                   src={Icon}
                                   alt="status"
                                 />
-                                <span style={{ color }}>{po.status}</span>
+                                <span  style={{ color,fontSize:'15px' }}>{po.status}</span>
                               </div>
                             </div>
                           </div>
