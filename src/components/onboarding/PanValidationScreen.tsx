@@ -84,7 +84,7 @@ const PanValidaionScreen = ({
     const response = await onBoardingService.panVerify({
       pan: formValu.panNumber,
       registeredName: formValu.nameOnCard,
-      type: "SOLE PROP",
+      type: "SOLE_PROP",
     });
 
     if (!response?.requestId) {
