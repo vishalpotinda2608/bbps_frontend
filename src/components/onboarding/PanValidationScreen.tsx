@@ -12,7 +12,18 @@ import { BHARAT_CONNECT_1, POWERDBY_NPST_BLACK } from "@/constants/images";
 import commonService from "@/services/api/commonService";
 
 const requiredVals = ["panNumber", "nameOnCard", "b2bId"];
-
+const fourthCharToPanPropTypes = {
+  C: ["COMPANY"],
+  P: ["SOLE_PROP"],
+  F: ["PARTNERSHIP_FIRM", "LLP"],
+  T: ["TRUST"],
+  A: ["AOP"],
+  H: ["HUF"],
+  B: ["BOI"],
+  L: ["LOCAL_AUTHORITY"],
+  J: ["AJP"],
+  G: ["GOVERNMENT_AGENCY"],
+};
 const PanValidaionScreen = ({
   goToOnboarding,
 }: {
@@ -84,7 +95,7 @@ const PanValidaionScreen = ({
     const response = await onBoardingService.panVerify({
       pan: formValu.panNumber,
       registeredName: formValu.nameOnCard,
-      type: "SOLE_PROP",
+      type: fourthCharToPanPropTypes[formValu.panNumber.charAt(3)][0],
     });
 
     if (!response?.requestId) {
