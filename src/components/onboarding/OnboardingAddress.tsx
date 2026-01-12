@@ -344,26 +344,7 @@ const OnboardingAddress = ({
           removErr={removError}
         />
       </div>
-      {/* City */}
-      <div>
-        <label className="block mb-1 text-[15px] font-semibold ">
-          City<span className="text-[#ea384c] ml-1">*</span>
-        </label>
-        <ValidatedInput
-          className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
-          placeholder="Enter City"
-          value={formVals.city}
-          name="city"
-          onChange={handleInputChange}
-          required
-          errorMessages={{
-            required: "City is required",
-          }}
-          errorClassName="border-red-500"
-          addError={isError}
-          removErr={removError}
-        />
-      </div>
+      
       {/* State */}
       <div>
         <label className="block mb-1 text-[15px] font-semibold ">
@@ -424,6 +405,26 @@ const OnboardingAddress = ({
             </div>
           </DrawerContent>
         </Drawer>
+      </div>
+      {/* City */}
+      <div>
+        <label className="block mb-1 text-[15px] font-semibold ">
+          City<span className="text-[#ea384c] ml-1">*</span>
+        </label>
+        <ValidatedInput
+          className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
+          placeholder="Enter City"
+          value={formVals.city}
+          name="city"
+          onChange={handleInputChange}
+          required
+          errorMessages={{
+            required: "City is required",
+          }}
+          errorClassName="border-red-500"
+          addError={isError}
+          removErr={removError}
+        />
       </div>
       {/* Country */}
       <div>
