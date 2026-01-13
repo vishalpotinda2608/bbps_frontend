@@ -369,11 +369,11 @@ const SavedSupplier = () => {
               transition={{ duration: 0.3, ease: "easeInOut" }}
               className="mt-4"
             >
-              <TabsContent value={activeTab} className="m-0">
+              <TabsContent value={activeTab} className="m-0 mb-10">
                 {isSkeleton ? (
                   <ListSupplierSkeleton />
                 ) : (activeTab === "saved" ? savedSuppliers : invitedSuppliers)
-                    .length > 0 ? (
+                    ?.length > 0 ? (
                   (activeTab === "saved"
                     ? savedSuppliers
                     : invitedSuppliers

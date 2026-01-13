@@ -23,13 +23,8 @@ httpClient.interceptors.request.use(
     if (token && config.headers) {
       config.headers.Authorization = `Bearer ${token}`;
     }
-
-    if (config.url.includes("/payments/simple-detail?invoiceId")) {
-      config.headers.GEO_CODE = `19.1981882,72.9477347`;
-    } else {
-      config.headers.GEOCODE = `19.1981882,72.9477347`;
-    }
-
+    config.headers.GEOCODE = `19.1981882,72.9477347`;
+    
     // config.headers.GEOCODE = `19.1981882,72.9477347`
 
     // if (location || location !== ""){
