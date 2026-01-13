@@ -47,10 +47,10 @@ const InvoiceHistoryCard = ({
             {transactionId}
           </span>
         </div> */}
-        <div className="mb-3 flex items-center">
+        <div className="mb-3">
           <span className="text-sm text-gray-500 flex-shrink-0 self-start pt-0.5">
-            Transaction ID:&nbsp;
-          </span>
+            Transaction ID:
+          </span><br />
           <span className="font-semibold text-black text-sm break-all flex-1">
             {transactionId}
           </span>

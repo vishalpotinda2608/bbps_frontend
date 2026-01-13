@@ -2,23 +2,64 @@ import PageLayout from "@/components/PageLayout";
 import paymentService from "@/services/api/paymentService";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
-import { CheckCircle } from "lucide-react";
+import { ArrowLeft, CheckCircle, FileSearch, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import PaymentHistorySkeleton from "@/components/payment/PaymentHistorySkeleton";
 
 const PaymentHistory = () => {
   const { invoiceNumber } = useParams();
   const location = useLocation();
+  const navigate = useNavigate();
+  const { paymentStatus, buyerId } = location.state || {};
+
   const { data, isPending } = useQuery({
     queryKey: ["payment" + invoiceNumber],
     queryFn: ({ signal }) =>
-      paymentService.getInvoiceHistoryDetails(invoiceNumber, "buyer1"),
+      paymentService.getInvoiceHistoryDetails(invoiceNumber, buyerId),
   });
-  const navigate = useNavigate();
 
-  const { paymentStatus } = location.state || {};
+  console.log(data);
 
-  //   document.body.style.overflow = 'hidden';
+  if (data?.statusCode == 404) {
+    return (
+      <PageLayout
+      title="Payment"
+      isBottom={false}
+      onBack={() => navigate("/payment")}
+    >
+      <div className="flex flex-col items-center justify-center text-center px-4 py-16">
+
+        {/* Icon */}
+        <div className="flex items-center justify-center w-20 h-20 rounded-full bg-red-50 text-red-500 mb-6">
+          <FileSearch size={40} />
+        </div>
+
+        {/* Title */}
+        <h1 className="text-2xl font-semibold text-gray-900 mb-2">
+          Invoice Not Found
+        </h1>
+
+        {/* Description */}
+        <p className="text-[#fff] max-w-md mb-8">
+          We couldn’t find an invoice for this payment.  
+        </p>
+
+        {/* Actions */}
+        <div className="flex gap-4 flex-wrap justify-center">
+          <Button
+            onClick={() => navigate("/payment")}
+                variant="outline"
+                size="lg"
+                className="flex-1 text-[#0E7077] hover:text-[#0E7077] border-[#0E7077] bg-transparent hover:bg-transparent"          >
+            <ArrowLeft size={18} />
+            Go Back
+          </Button>
+
+        </div>
+      </div>
+    </PageLayout>
+    );
+  }
 
   const handleShare = () => {
     if (navigator.share) {
@@ -36,7 +77,7 @@ const PaymentHistory = () => {
   };
 
   return (
-    <div className="h-screen overflow-hidden ">
+    <div className="h-screen">
       <PageLayout
         title="Payment"
         isBottom={false}
@@ -45,12 +86,12 @@ const PaymentHistory = () => {
         {isPending ? (
           <PaymentHistorySkeleton />
         ) : (
-          <div>
-            <div className="p-6 py-4 overflow-y-hidden bg-[#fff] rounded-[10px] m-3">
+          <div className="">
+            <div className="p-6 py-4  bg-[#fff] rounded-[10px] m-3 mb-10 ">
               {/* Company Name */}
-              <div className="text-center mb-4">
+              <div className="text-center ">
                 <h2 className="text-xl font-medium text-gray-900 mb-2">
-                  {data.data.supplierName}
+                  {data?.data?.supplierName || "-"}
                 </h2>
                 <div className="text-sm text-gray-600 mb-1">
                   Invoice Number:{" "}
@@ -71,7 +112,7 @@ const PaymentHistory = () => {
                 {/* <div className="flex justify-between items-center py-1">
                   <span className="text-gray-600 text-sm">Transaction ID</span>
                   <span className="text-gray-900 font-medium text-sm">
-                    {data.data.transactionId}
+                    {data?.data?.transactionId || "-"}
                   </span>
                 </div> */}
                 {/* <div className="flex justify-between items-start py-2">
@@ -79,7 +120,7 @@ const PaymentHistory = () => {
                     Transaction ID
                   </span>
                   <span className="text-gray-900 font-medium text-sm text-right break-all">
-                    {data.data.transactionId}
+                    {data?.data?.transactionId || "-"}
                   </span>
                 </div> */}
 
@@ -88,7 +129,7 @@ const PaymentHistory = () => {
                     Transaction ID
                   </span>
                   <span className="text-gray-900 font-medium text-sm text-right break-all">
-                    {data.data.transactionId}
+                    {data?.data?.transactionId || "-"}
                   </span>
                 </div>
 
@@ -99,7 +140,7 @@ const PaymentHistory = () => {
                     Milestone Reference ID
                   </span>
                   <span className="text-gray-900 font-medium text-sm">
-                    {data.data.milestoneReferenceID}
+                    {data?.data?.milestoneReferenceID || "-"}
                   </span>
                 </div>
 
@@ -108,7 +149,7 @@ const PaymentHistory = () => {
                 <div className="flex justify-between items-center py-1">
                   <span className="text-gray-600 text-sm">Invoice Date</span>
                   <span className="text-gray-900 font-medium text-sm">
-                    {data.data.invoiceDate}
+                    {data?.data?.invoiceDate || "-"}
                   </span>
                 </div>
 
@@ -118,7 +159,7 @@ const PaymentHistory = () => {
                   <span className="text-gray-600 text-sm">Invoice Status</span>
                   <div className="flex items-center">
                     <span className="text-green-600 font-medium text-sm">
-                      {data.data.invoiceStatus}
+                      {data?.data?.invoiceStatus || "-"}
                     </span>
                     <CheckCircle className="w-4 h-4 text-green-600 ml-1" />
                   </div>
@@ -129,7 +170,7 @@ const PaymentHistory = () => {
                 <div className="flex justify-between items-center py-1">
                   <span className="text-gray-600 text-sm">Due Date</span>
                   <span className="text-gray-900 font-medium text-sm">
-                    {data.data.dueDate}
+                    {data?.data?.dueDate || "-"}
                   </span>
                 </div>
 
@@ -140,7 +181,7 @@ const PaymentHistory = () => {
                     Purchase Order ID
                   </span>
                   <span className="text-gray-900 font-medium text-sm">
-                    {data.data.purchaseOrderId}
+                    {data?.data?.purchaseOrderId || "-"}
                   </span>
                 </div>
 
@@ -149,7 +190,7 @@ const PaymentHistory = () => {
                 <div className="flex justify-between items-center py-1">
                   <span className="text-gray-600 text-sm">PO Date</span>
                   <span className="text-gray-900 font-medium text-sm">
-                    {data.data.poDate}
+                    {data?.data?.poDate || "-"}
                   </span>
                 </div>
 
@@ -159,7 +200,7 @@ const PaymentHistory = () => {
                   <div className="flex justify-between items-center py-1">
                     <span className="text-gray-600 text-sm">Payment Date</span>
                     <span className="text-gray-900 font-medium text-sm">
-                      {data.data.paymentDate}
+                      {data?.data?.paymentDate || "-"}
                     </span>
                   </div>
 
@@ -168,14 +209,15 @@ const PaymentHistory = () => {
                       Total Invoice Amount
                     </span>
                     <span className="text-gray-900 font-medium text-sm">
-                      ₹ {Number(data.data.totalInvoiceAmount).toFixed(2)}
+                      ₹{" "}
+                      {Number(data?.data?.totalInvoiceAmount || "-").toFixed(2)}
                     </span>
                   </div>
 
                   <div className="flex justify-between items-center py-2">
                     <span className="text-gray-600 text-sm">Paid Amount</span>
                     <span className="text-gray-900 font-medium text-sm">
-                      ₹ {Number(data.data.paidAmount).toFixed(2)}
+                      ₹ {Number(data?.data?.paidAmount || "-").toFixed(2)}
                     </span>
                   </div>
                 </div>

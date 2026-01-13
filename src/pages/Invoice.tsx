@@ -60,6 +60,7 @@ const InvoiceCard: React.FC<InvoiceCardProps> = ({
       Unpaid: [WARNING_ICON, "#F6DD00"],
       ACCEPTED: [CIRCLE_CHECK, "#02AE47"],
       APPROVED: [CIRCLE_CHECK, "#02AE47"],
+      "PAYMENT INITIATED": [WARNING_ICON, "#F6DD00"],
       "Partially Paid": [PARTIALLY_PAYMENT, "#949494"],
     };
     return {
@@ -85,8 +86,8 @@ const InvoiceCard: React.FC<InvoiceCardProps> = ({
             <p className="text-md text-[#042A2F] mb-2">Status</p>
             <div className="flex items-center">
               <img className="mr-1" src={handleIconColor(status).icon} />
-              <span style={{ color: handleIconColor(status).color }}>
-                {status}
+              <span className="mr-2" style={{ color: handleIconColor(status).color }}>
+                {status.split(" ").join("_")}
               </span>
             </div>
           </div>

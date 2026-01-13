@@ -12,7 +12,7 @@ import {
   switchMap,
 } from "rxjs";
 import InvoiceCard from "@/components/payment/InvoiceCard";
-import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import { useAppSelector } from "@/store/hooks";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import paymentService from "@/services/api/paymentService";
 
@@ -72,30 +72,19 @@ const Payment = () => {
     queryFn: async ({ signal }) => {
       let tempDataVari;
       if (activeTab == "Transaction History") {
-         const buyerId = buyerDeails?.pan.businesses[0]?.b2BIds[0]?.b2bId;
+        const buyerId = buyerDeails?.pan.businesses[0]?.b2BIds[0]?.b2bId;
         const paymentBy = isSupplier ? "supplier" : "buyer";
         const tempDataVaribl: any = await paymentService.getInvoiceHistory(
           currInvoiceHistoryPage,
           buyerId,
           paymentBy,
           supplierId
-
         );
         // FIXME: comment this out
         if ("data" in tempDataVaribl) {
           tempDataVari = tempDataVaribl.data.responseList;
-          console.log(
-            "The value of invoHist is ----------------------",
-            tempDataVari
-          );
         }
-        console.log(
-          "The value of invoHist is ----------------------",
-          tempDataVari
-        );
-
         tempDataVari = tempDataVaribl.data.responseList;
-
         setInvoiceHistoryCart((prevalu) => [...prevalu, ...tempDataVari]);
 
         // FIXME: comment this out
@@ -118,14 +107,10 @@ const Payment = () => {
         if ("data" in tempDataVaribl) {
           tempDataVari = tempDataVaribl.data.responseList;
         }
-        // FIXME: comment this out
-
-        // FIXME: comment this in
         tempDataVari = tempDataVaribl.data.responseList;
 
         setDueInvoice((preValu) => [...preValu, ...tempDataVari]);
 
-        // FIXME: comment this out
         if ("data" in tempDataVaribl) {
           setTotalPages((preValu) => ({
             ...preValu,
@@ -148,15 +133,17 @@ const Payment = () => {
     }) => {
       if (searchBy == "invoiceNumber") {
         if (activeTab == "Transaction History") {
+          const buyerId = buyerDeails?.pan.businesses[0]?.b2BIds[0]?.b2bId;
           const data = await paymentService.searchInvoiceHistory(
             searchData.invoiceNumber,
-            "buyer1"
+            buyerId
           );
           return data;
         } else {
+          const buyerId = buyerDeails?.pan.businesses[0]?.b2BIds[0]?.b2bId;
           const data = await paymentService.searchInvoiceByNumber(
             searchData.invoiceNumber,
-            "buyer1"
+            buyerId
           );
           return data;
         }
@@ -209,9 +196,10 @@ const Payment = () => {
     paymentStatus
   ) => {
     if (activeTab == "Transaction History") {
-      navigate("/payment/history/" + "invoice1", {
+      navigate("/payment/history/" + `${invoiceNumber}`, {
         state: {
           paymentStatus: paymentStatus,
+          buyerId:buyerDeails.pan.businesses[0].b2BIds[0].b2bId
         },
       });
     } else {
@@ -383,7 +371,7 @@ const Payment = () => {
   return (
     <div className="h-screen  flex flex-col mt-14 fixed top-0 left-0 right-0">
       <PageLayout
-        title="Payment"
+        title="Payments"
         isBottom={false}
         onBack={() => navigate("/dashboard")}
       >
@@ -443,7 +431,7 @@ const Payment = () => {
           />
         </div>
 
-        {/* <BBPSNPSTFooter /> */}
+        <BBPSNPSTFooter />
       </PageLayout>
     </div>
     // </div>

@@ -1,13 +1,17 @@
-
-import axios, { AxiosError, AxiosInstance, InternalAxiosRequestConfig, AxiosResponse } from 'axios';
+import axios, {
+  AxiosError,
+  AxiosInstance,
+  InternalAxiosRequestConfig,
+  AxiosResponse,
+} from "axios";
 
 // Base API configuration
-const API_BASE_URL = 'https://api.example.com'; 
+const API_BASE_URL = "https://api.example.com";
 
 const httpClient: AxiosInstance = axios.create({
   baseURL: API_BASE_URL,
   headers: {
-    'Content-Type': 'application/json',
+    "Content-Type": "application/json",
   },
   timeout: 60000, // 60 seconds
 });
@@ -15,17 +19,23 @@ const httpClient: AxiosInstance = axios.create({
 // Request interceptor
 httpClient.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
-    const token = localStorage.getItem('auth_token');    
+    const token = localStorage.getItem("auth_token");
     if (token && config.headers) {
       config.headers.Authorization = `Bearer ${token}`;
     }
-    
-    config.headers.GEOCODE = `19.1981882,72.9477347`
+
+    if (config.url.includes("/payments/simple-detail?invoiceId")) {
+      config.headers.GEO_CODE = `19.1981882,72.9477347`;
+    } else {
+      config.headers.GEOCODE = `19.1981882,72.9477347`;
+    }
+
+    // config.headers.GEOCODE = `19.1981882,72.9477347`
 
     // if (location || location !== ""){
-    //   config.headers.GEO_CODE = `${location.latitude},${location.longitude}`  
+    //   config.headers.GEO_CODE = `${location.latitude},${location.longitude}`
     // }
-    
+
     return config;
   },
   (error: AxiosError) => {
@@ -49,7 +59,7 @@ httpClient.interceptors.request.use(
 //           variant: "destructive",
 //         });
 //         break;
-      
+
 //       case 403:
 //         toast({
 //           title: "Access Denied",
@@ -57,7 +67,7 @@ httpClient.interceptors.request.use(
 //           variant: "destructive",
 //         });
 //         break;
-        
+
 //       case 404:
 //         toast({
 //           title: "Not Found",
@@ -65,7 +75,7 @@ httpClient.interceptors.request.use(
 //           variant: "destructive",
 //         });
 //         break;
-        
+
 //       case 500:
 //       case 502:
 //       case 503:
@@ -76,7 +86,7 @@ httpClient.interceptors.request.use(
 //           variant: "destructive",
 //         });
 //         break;
-        
+
 //       default:
 //         toast({
 //           title: "Error",
@@ -84,7 +94,7 @@ httpClient.interceptors.request.use(
 //           variant: "destructive",
 //         });
 //     }
-    
+
 //     return Promise.reject(error);
 //   }
 // );

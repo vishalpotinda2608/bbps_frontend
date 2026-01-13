@@ -2,6 +2,7 @@ import React from "react";
 import { CheckCircle, XCircle } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import PageLayout from "@/components/PageLayout";
+import { Button } from "@/components/ui/button";
 
 export default function PaymentStatusPage() {
   //   const {
@@ -48,7 +49,7 @@ export default function PaymentStatusPage() {
       isLogo={false}
       onBack={() => navigate("/payment")}
     >
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-gray-50">
+      <div className="min-h-screen ">
         {/* Mobile Main Content */}
         <div className="px-4 py-3 pb-24">
           {/* Mobile Status Animation */}
@@ -78,10 +79,10 @@ export default function PaymentStatusPage() {
                 } rounded-full mx-auto opacity-20 animate-ping`}
               ></div>
             </div>
-            <h2 className="text-2xl font-bold text-gray-900 mb-2">
+            <h2 className="text-2xl font-bold text-[#fff] mb-2">
               {isSuccess ? "Payment Successful!" : "Payment Failed!"}
             </h2>
-            <p className="text-gray-600">
+            <p className="text-[#fff]">
               {isSuccess
                 ? "Transaction completed successfully"
                 : "Transaction could not be processed"}
@@ -89,29 +90,8 @@ export default function PaymentStatusPage() {
           </div>
 
           {/* Mobile Payment Details Card */}
-          <div className="bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden mb-6">
-            {/* Mobile Card Header */}
-            <div className="bg-[#0E7077] px-4 py-3">
-              <div className="flex items-center justify-between">
-                <h3 className="text-white font-medium">Transaction Details</h3>
-                <div
-                  className={`px-2 py-1 rounded-full ${
-                    isSuccess
-                      ? "bg-green-100 border border-green-200"
-                      : "bg-red-100 border border-red-200"
-                  }`}
-                >
-                  <span
-                    className={`text-xs font-semibold ${
-                      isSuccess ? "text-green-800" : "text-red-800"
-                    }`}
-                  >
-                    {isSuccess ? "COMPLETED" : "FAILED"}
-                  </span>
-                </div>
-              </div>
-            </div>
-
+          <div className="bg-[#fff] rounded-xl shadow-lg border border-gray-100 overflow-hidden mb-6">
+        
             {/* Mobile Card Content */}
             <div className="p-4">
               {/* Amount Section */}
@@ -141,16 +121,16 @@ export default function PaymentStatusPage() {
 
               {/* Mobile Details List */}
               <div className="space-y-2">
-                <div className="flex justify-between items-center py-2 border-b border-gray-100">
+                {/* <div className="flex justify-between items-center py-2  border-gray-100">
                   <span className="text-gray-600 text-sm font-medium">
                     Transaction ID
                   </span>
                   <span className="font-mono text-sm font-semibold text-gray-900">
                     {transactionId}
                   </span>
-                </div>
+                </div> */}
 
-                <div className="flex justify-between items-center py-2 border-b border-gray-100">
+                <div className="flex justify-between items-center py-2  border-gray-100">
                   <span className="text-gray-600 text-sm font-medium">
                     Invoice Number
                   </span>
@@ -159,7 +139,7 @@ export default function PaymentStatusPage() {
                   </span>
                 </div>
 
-                <div className="flex justify-between items-center py-2 border-b border-gray-100">
+                <div className="flex justify-between items-center py-2  border-gray-100">
                   <span className="text-gray-600 text-sm font-medium">
                     {isSuccess ? "Payment Date" : "Attempt Date"}
                   </span>
@@ -168,7 +148,7 @@ export default function PaymentStatusPage() {
                   </span>
                 </div>
 
-                <div className="flex justify-between items-center py-2 border-b border-gray-100">
+                <div className="flex justify-between items-center py-2  border-gray-100">
                   <span className="text-gray-600 text-sm font-medium">
                     Payment Method
                   </span>
@@ -199,14 +179,14 @@ export default function PaymentStatusPage() {
         </div>
 
         {/* Mobile Bottom Navigation */}
-        <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 px-4 py-4 safe-area-bottom">
-          <button
+        <div className="fixed bottom-0 left-0 right-0 bg-white border-gray-200 px-4 py-4 safe-area-bottom">
+          <Button
             className="w-full bg-[#0E7077] active:scale-95 text-white font-semibold py-4 px-6 rounded-lg transition-all duration-150 shadow-lg"
             onClick={handleClick}
           >
             {/* {isSuccess ? "Make Another Payment" : "Try Again"} */}
             Done
-          </button>
+          </Button>
         </div>
       </div>
     </PageLayout>

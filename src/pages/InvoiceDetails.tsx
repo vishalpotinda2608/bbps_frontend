@@ -83,6 +83,7 @@ const InvoiceDetails = () => {
       Unpaid: [WARNING_ICON, "#F6DD00"],
       ACCEPTED: [CIRCLE_CHECK, "#02AE47"],
       APPROVED: [CIRCLE_CHECK, "#02AE47"],
+      "PAYMENT INITIATED": [WARNING_ICON, "#F6DD00"],
       "Partially Paid": [PARTIALLY_PAYMENT, "#949494"],
     };
     return { icon: colorIcons[status][0], color: colorIcons[status][1] };
@@ -198,6 +199,18 @@ const InvoiceDetails = () => {
     // Sum of Other Charges = Pre-Tax Amount + Total Tax
     return (preTaxAmount + totalTax).toFixed(2);
   };
+
+  const goForPayment=()=>{
+    console.log(invoice)
+    navigate("/payment/due-invoice/" + `${invoice.supplierInvoiceNumber}`, {
+        state: {
+          paymentAmount: invoice.valueDetails.totalInvoiceValue,
+          supplierId: invoice.supplierDetails.b2bId,
+          buyerId:invoice.buyerDetails.b2bId,
+          createdOn: invoice.ts,
+        },
+      });
+  }
 
   return (
     <PageLayout onBack={() => navigate(-1)} isBottom={false} title="Invoice">
@@ -1369,7 +1382,9 @@ const InvoiceDetails = () => {
           {/* Action Buttons */}
           <div className="flex justify-center gap-4 p-4 mt-auto">
             {invoice?.statusTransition?.newStatus == "ACCEPTED" && (
-              <Button className="flex-1 bg-[#0E7077] hover:bg-[#0E7077] text-white font-semibold">
+              <Button className="flex-1 bg-[#0E7077] hover:bg-[#0E7077] text-white font-semibold"
+              onClick={()=>goForPayment()}
+              >
                 Go for Payment
               </Button>
             )}
