@@ -14,6 +14,7 @@ import {
   RELOAD_ICON,
   SEARCH_ICON,
   SENT_ICON,
+  WARNING_ICON,
 } from "@/constants/images";
 import { purchaseOrderService } from "@/services";
 import ListSupplierSkeleton from "@/components/ui/skeleton/ListSupplierSkeleton";
@@ -254,10 +255,12 @@ const POHistory = () => {
     setIsShowCalander((prev) => !prev);
   };
 
-  const searchInvoiceHandler = async (searchTerm: string) => {
-    setSearchTerm(searchTerm);
+  const searchInvoiceHandler = async (event: any) => {
+    if (event == "") {
+      return;
+    }
+    const inputSearch = event.target.value;
 
-    // Abort previous request
     if (searchAbortController.current) {
       searchAbortController.current.abort();
     }
@@ -266,24 +269,24 @@ const POHistory = () => {
     searchAbortController.current = controller;
 
     try {
-      if (!searchTerm.trim()) {
-        setPurchaseAllOrders([]);
-        return;
-      }
-
-      const response = await purchaseOrderService.search(searchTerm, {
+      const response = await purchaseOrderService.search(inputSearch, {
         signal: controller.signal,
       });
 
-      if (response.status !== "TS" || !response.success) {
-        throw new Error(response.message || "Failed to search invoices");
+      if(response.statusCode==200){
+        const searchPo=response.data;
+        setPurchaseAllOrders([searchPo]);
       }
 
-      // ✅ Update UI
-      setPurchaseAllOrders(response.data || []);
-    } catch (error: any) {
-      if (error.name === "AbortError") return;
-      console.error("Search failed:", error.message);
+       if(response.statusCode==404){
+        const searchPo=response.data;
+        setPurchaseAllOrders([]);
+      }
+
+      console.log(response);
+    } catch (err: any) {
+      // if (err?.canceled) return; // ✅ ignore canceled
+      console.error(err);
     }
   };
 
@@ -301,29 +304,30 @@ const POHistory = () => {
       case "UPDATED":
       case "ACCEPTED":
       case "SUPPLIER_ACCEPTED":
-        return { color: "#02AE47", Icon: CIRCLE_CHECK };
+        return { color: "#02AE47", Icon: CIRCLE_CHECK, status: status };
 
       case "SENT_TO_SUPPLIER":
-        return { color: "#568EFF", Icon: SENT_ICON };
+        return { color: "#568EFF", Icon: SENT_ICON, status: status };
 
       case "CREATION_IN_PROGRESS":
       case "UPDATION_IN_PROGRESS":
       case "Under Review":
       case "CANCELLATION_IN_PROGRESS":
-        return { color: "#ee9025", Icon: CircleAlert };
+      case "CREATION_IN_PROGRESS":
+        return { color: "#ee9025", Icon: WARNING_ICON, status: "Under Review" };
 
       case "CREATION_FAILED":
       case "UPDATION_FAILED":
       case "CANCEL_FAILED":
       case "CANCELLED":
       case "SUPPLIER_REJECTED":
-        return { color: "#e02424", Icon: CANCELLED_ICON };
+        return { color: "#e02424", Icon: CANCELLED_ICON, status: status };
 
       case "SUPPLIER_RETURNED":
-        return { color: "#6b7280", Icon: CircleAlert };
+        return { color: "#6b7280", Icon: CircleAlert, status: status };
 
       default:
-        return { color: "#4B5563", Icon: CircleAlert };
+        return { color: "#4B5563", Icon: CircleAlert, status };
     }
   };
 
@@ -342,7 +346,7 @@ const POHistory = () => {
         <div className="relative flex justify-between mb-4 gap-2">
           <div className="relative flex-1 flex items-center bg-gray-50 mt-2 border border-[#9A9CB2] rounded-[10px] overflow-hidden">
             <Input
-              // onChange={(e) => searchInvoiceHandler(e.target.value)}
+              onChange={(e) => searchInvoiceHandler(e)}
               className="pl-4 pr-10 bg-transparent border-none focus:ring-0 focus:outline-none shadow-none"
               placeholder="Search Invoice Number"
               style={{ boxShadow: "none" }}
@@ -412,7 +416,9 @@ const POHistory = () => {
                 <div className="space-y-4 pb-32">
                   {purchaseActiveOrders.length > 0 ? (
                     purchaseActiveOrders.map((po) => {
-                      const { color, Icon } = getStatusIcon(po.status || "");
+                      const { color, Icon, status } = getStatusIcon(
+                        po.status || ""
+                      );
                       return (
                         <div
                           key={po.buyerPONumber}
@@ -436,7 +442,7 @@ const POHistory = () => {
                                   src={Icon}
                                   alt="status"
                                 />
-                                <span style={{ color }}>{po.status}</span>
+                                <span style={{ color }}>{status}</span>
                               </div>
                             </div>
                           </div>
@@ -493,7 +499,9 @@ const POHistory = () => {
                 <div className="space-y-4 pb-32">
                   {purchaseAllOrders.length > 0 ? (
                     purchaseAllOrders.map((po) => {
-                      const { color, Icon } = getStatusIcon(po.status || "");
+                      const { color, Icon, status } = getStatusIcon(
+                        po.status || ""
+                      );
                       return (
                         <div
                           key={po.buyerPONumber}
@@ -505,7 +513,10 @@ const POHistory = () => {
                               <p className="text-md text-[#042A2F]">
                                 PO Number
                               </p>
-                              <p className="font-semibold" style={{fontSize:'15px'}}>
+                              <p
+                                className="font-semibold"
+                                style={{ fontSize: "15px" }}
+                              >
                                 {po.buyerPONumber}
                               </p>
                             </div>
@@ -517,7 +528,9 @@ const POHistory = () => {
                                   src={Icon}
                                   alt="status"
                                 />
-                                <span  style={{ color,fontSize:'15px' }}>{po.status}</span>
+                                <span style={{ color, fontSize: "15px" }}>
+                                  {status}
+                                </span>
                               </div>
                             </div>
                           </div>

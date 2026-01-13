@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState ,useRef} from "react";
 import PageLayout from "../components/PageLayout";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
@@ -42,12 +42,13 @@ const Profile = () => {
   const [profileStatusChangeClicked, setProfileStatusChangeClicked] =
     useState(false);
   const [profileStatus, setProfileStatus] = useState<string | null>(null);
+  const hasFetchedRef = useRef(false);
 
   // Extract primary b2bId and status
   const primaryB2BId = businessDetails?.b2bId?.[0];
   const currentStatus = primaryB2BId?.status || profileStatus;
 
-  console.log(primaryB2BId)
+  console.log(primaryB2BId);
 
   // Mutation for activate/deactivate profile
   const { mutate, isPending } = useMutation({
@@ -61,7 +62,7 @@ const Profile = () => {
     onSettled: (data) => {
       dispatch(updateLoadingDetails({ isLoading: false }));
 
-      console.log(data)
+      console.log(data);
       if (data?.success) {
         const newStatus = currentStatus === "ACTIVE" ? "INACTIVE" : "ACTIVE";
         setProfileStatus(newStatus);
@@ -99,104 +100,98 @@ const Profile = () => {
   });
 
   // Fetch profile data on mount
-  useEffect(() => {
-    const getDetails = async () => {
-      dispatch(updateLoadingDetails({ isLoading: true }));
+ useEffect(() => {
+  if (hasFetchedRef.current) return;
+  hasFetchedRef.current = true;
 
-      try {
-        const previousDetails = await onBoardingService.getReviewDetails();
+  const getDetails = async () => {
+    dispatch(updateLoadingDetails({ isLoading: true }));
 
-        const biz = previousDetails.data.pan.businesses[0];
-        const b2b = biz.b2BIds[0];
-        const bank = biz.bankAccounts[0];
-        const addr = biz.address;
-        const others = biz.otherDetails[0];
+    try {
+      const previousDetails = await onBoardingService.getReviewDetails();
 
-        console.log(others);
+      const biz = previousDetails.data.pan.businesses[0];
+      const b2b = biz.b2BIds[0];
+      const bank = biz.bankAccounts[0];
+      const addr = biz.address;
+      const others = biz.otherDetails[0];
 
-        // Business Details
-        dispatch(
-          updateBusinessDetails({
-            legalBusinessName: biz.legalBusinessName,
-            brandName: biz.brandName,
-            contactNumber: biz.contactNumber,
-            businessType: biz.businessType,
-            lineOfBusiness: biz.lineOfBusiness,
-            b2bId: biz.b2BIds,
-            businessId: biz.businessId,
-          })
-        );
+      dispatch(
+        updateBusinessDetails({
+          legalBusinessName: biz.legalBusinessName,
+          brandName: biz.brandName,
+          contactNumber: biz.contactNumber,
+          businessType: biz.businessType,
+          lineOfBusiness: biz.lineOfBusiness,
+          b2bId: biz.b2BIds,
+          businessId: biz.businessId,
+        })
+      );
 
-        // Business Identifier (PAN + Primary + Other)
-        const primaryId = b2b.primaryIdentifier;
-        dispatch(
-          updateBusinessIdentifier({
-            priDocumentType: primaryId.documentName,
-            priDocumentId: primaryId.documentId,
-            priRegisteredName:
-              primaryId.registeredName || biz.legalBusinessName,
-            othDocumentType: b2b.otherIdentifier?.documentName || "-",
-            othDocumentId: b2b.otherIdentifier?.documentId || "-",
-            othRegisteredName: b2b.otherIdentifier?.registeredName || "-",
-          })
-        );
+      dispatch(
+        updateBusinessIdentifier({
+          priDocumentType: b2b.primaryIdentifier.documentName,
+          priDocumentId: b2b.primaryIdentifier.documentId,
+          priRegisteredName:
+            b2b.primaryIdentifier.registeredName || biz.legalBusinessName,
+          othDocumentType: b2b.otherIdentifier?.documentName || "-",
+          othDocumentId: b2b.otherIdentifier?.documentId || "-",
+          othRegisteredName: b2b.otherIdentifier?.registeredName || "-",
+        })
+      );
 
-        // Address
-        dispatch(
-          updateAddress({
-            addressType: addr.addressType,
-            addressLine1: addr.addressLine1,
-            addressLine2: addr.addressLine2 || "-",
-            city: addr.city,
-            state: addr.state,
-            country: addr.country,
-            pincode: addr.pincode,
-          })
-        );
+      dispatch(
+        updateAddress({
+          addressType: addr.addressType,
+          addressLine1: addr.addressLine1,
+          addressLine2: addr.addressLine2 || "-",
+          city: addr.city,
+          state: addr.state,
+          country: addr.country,
+          pincode: addr.pincode,
+        })
+      );
 
-        // Bank Details
-        dispatch(
-          updateBankAccountDetails({
-            businessVpa: bank.businessVpa || "-",
-            typeOfAccount: bank.accountType,
-            ifsc: bank.ifsc,
-            accountNumber: bank.accountNumber,
-            beneficiaryName: bank.beneficiaryName,
-          })
-        );
+      dispatch(
+        updateBankAccountDetails({
+          businessVpa: bank.businessVpa || "-",
+          typeOfAccount: bank.accountType,
+          ifsc: bank.ifsc,
+          accountNumber: bank.accountNumber,
+          beneficiaryName: bank.beneficiaryName,
+        })
+      );
 
-        // Other Details
-        dispatch(
-          updateOtherDetails({
-            alternateContNum: others.alternateContact || "-",
-            secondaryEmail: others.alternateEmail || "-",
-            cin: others.cin || "-",
-            din: others.din || "-",
-          })
-        );
+      dispatch(
+        updateOtherDetails({
+          alternateContNum: others.alternateContact || "-",
+          secondaryEmail: others.alternateEmail || "-",
+          cin: others.cin || "-",
+          din: others.din || "-",
+        })
+      );
 
-        // PAN Validation
-        dispatch(
-          updatePanValidation({
-            buyerMobileNum: previousDetails.data.mobile,
-            panNumber: previousDetails.data.pan.panNumber,
-            nameOnCard: previousDetails.data.pan.registeredName,
-            mobileNumber: previousDetails.data.mobile,
-            doesUserExist: false,
-          })
-        );
+      dispatch(
+        updatePanValidation({
+          buyerMobileNum: previousDetails.data.mobile,
+          panNumber: previousDetails.data.pan.panNumber,
+          nameOnCard: previousDetails.data.pan.registeredName,
+          mobileNumber: previousDetails.data.mobile,
+          doesUserExist: false,
+        })
+      );
 
-        // Documents
-        dispatch(updateDocument(biz.documents));
-      } catch (err) {
-        console.error("Failed to load profile details", err);
-      } finally {
-        dispatch(updateLoadingDetails({ isLoading: false }));
-      }
-    };
+      dispatch(updateDocument(biz.documents));
+    } catch (err) {
+      console.error("Failed to load profile details", err);
+    } finally {
+      dispatch(updateLoadingDetails({ isLoading: false }));
+    }
+  };
 
-    getDetails();
-  }, [dispatch]);
+  getDetails();
+}, [dispatch]);
+
 
   // Sync profile status
   useEffect(() => {

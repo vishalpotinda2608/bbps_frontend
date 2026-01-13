@@ -1,10 +1,10 @@
-const BASE_URL = "https://test-bc2b.timepayonline.com/uatbbps/v1/";
-const AUTH_TOKEN = "https://test-bc2b.timepayonline.com/uatbbps/api/auth/login";
-const AUTH_ENQUIRY_URL="https://test-bc2b.timepayonline.com/uatbbps/api/enquiry";
+// const BASE_URL = "https://test-bc2b.timepayonline.com/uatbbps/v1/";
+// const AUTH_TOKEN = "https://test-bc2b.timepayonline.com/uatbbps/api/auth/login";
+// const AUTH_ENQUIRY_URL="https://test-bc2b.timepayonline.com/uatbbps/api/enquiry";
 
-// const BASE_URL = "http://10.103.31.43:8080/v1/";
-// const AUTH_TOKEN = "http://10.103.31.43:8080/api/auth/login";
-// const AUTH_ENQUIRY_URL='http://10.103.31.43:8080/api/enquiry';
+const BASE_URL = "http://10.103.31.43:8080/v1/";
+const AUTH_TOKEN = "http://10.103.31.43:8080/api/auth/login";
+const AUTH_ENQUIRY_URL='http://10.103.31.43:8080/api/enquiry';
 
 const ONBOARDING_END_POINTS = {
   generateB2bId: BASE_URL + "onboard/generate/b2bids",

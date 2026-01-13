@@ -1,4 +1,4 @@
-import httpClient from "./httpClient";
+import httpClient from "../../interceptor/httpClient";
 import { AUTH_ENQUIRY_URL } from "../endpoint";
 
 const commonService = {

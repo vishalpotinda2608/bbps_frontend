@@ -257,29 +257,30 @@ const PODetails = () => {
       case "UPDATED":
       case "ACCEPTED":
       case "SUPPLIER_ACCEPTED":
-        return { color: "#02AE47", Icon: CIRCLE_CHECK }; // green check
+        return { color: "#02AE47", Icon: CIRCLE_CHECK,status:status }; // green check
 
       case "SENT_TO_SUPPLIER":
-        return { color: "#568EFF", Icon: SENT_ICON };
+        return { color: "#568EFF", Icon: SENT_ICON ,status:status};
 
       case "CREATION_IN_PROGRESS":
       case "UPDATION_IN_PROGRESS":
       case "Under Review":
       case "CANCELLATION_IN_PROGRESS":
-        return { color: "#ee9025", Icon: WARNING_ICON }; // orange alert
+      case  "CREATION_IN_PROGRESS":
+        return { color: "#ee9025", Icon: WARNING_ICON,status:"Under Review" }; // orange alert
 
       case "CREATION_FAILED":
       case "UPDATION_FAILED":
       case "CANCEL_FAILED":
       case "CANCELLED":
       case "SUPPLIER_REJECTED":
-        return { color: "#e02424", Icon: CANCELLED_ICON }; // red cross
+        return { color: "#e02424", Icon: CANCELLED_ICON,status:status }; // red cross
 
       case "SUPPLIER_RETURNED":
-        return { color: "#6b7280", Icon: CircleAlert }; // grey
+        return { color: "#6b7280", Icon: CircleAlert,status:status }; // grey
 
       default:
-        return { color: "#4B5563", Icon: CircleAlert }; // default grey alert
+        return { color: "#4B5563", Icon: CircleAlert,status:status }; // default grey alert
     }
   };
 
@@ -325,7 +326,7 @@ const PODetails = () => {
                       fontSize: "15px",
                     }}
                   >
-                    {status}
+                    {getStatusIcon(status).status}
                   </span>
                 </div>
               </div>

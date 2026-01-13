@@ -1,5 +1,5 @@
 import { INVOICE_ENDPOINTS } from "../endpoint";
-import httpClient from "./httpClient";
+import httpClient from "../../interceptor/httpClient";
 
 export interface ConfirmInvoice {
   invoiceConfirmationP: {

@@ -3,7 +3,7 @@ import {
   PROFILE_ENDPOINTS,
   PROFORMA_ENDPOINTS,
 } from "../endpoint";
-import httpClient from "./httpClient";
+import httpClient from "../../interceptor/httpClient";
 
 export interface ConfirmProformaInvoice {
   invoiceConfirmationP: {

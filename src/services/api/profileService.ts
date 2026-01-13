@@ -1,5 +1,5 @@
 import { PROFILE_ENDPOINTS } from "../endpoint";
-import httpClient from "./httpClient";
+import httpClient from "../../interceptor/httpClient";
 
 export interface BusinessDetails {
   businessId: string;

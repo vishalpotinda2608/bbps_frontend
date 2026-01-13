@@ -1,6 +1,7 @@
 import { url } from "inspector";
 import { PURCHASE_ORDER_ENDPOINTS } from "../endpoint";
-import httpClient from "./httpClient";
+import httpClient from "../../interceptor/httpClient";
+import fetchClient from "@/interceptor/fetchClient";
 
 export interface PurchaseOrder {
   id?: string;
@@ -439,12 +440,19 @@ const purchaseOrderService = {
   },
 
   //Search PO by PONumber
-  search: async (PONumber, options?: { signal?: AbortSignal }) => {
-    const response = await httpClient.get(
-      PURCHASE_ORDER_ENDPOINTS.search + PONumber
-    );
-    return response.data;
-  },
+ search: async (
+  PONumber: string,
+  options?: { signal?: AbortSignal }
+) => {
+  const response = await httpClient.get(
+    PURCHASE_ORDER_ENDPOINTS.search + PONumber,
+    {
+      signal: options?.signal, // ✅ REQUIRED
+    }
+  );
+  return response.data;
+},
+
 };
 
 export default purchaseOrderService;

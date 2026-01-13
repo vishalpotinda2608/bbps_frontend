@@ -1,6 +1,6 @@
 import { AxiosResponse } from "axios";
 import { SERACH_ENDPOINTS } from "../endpoint";
-import httpClient from "./httpClient";
+import httpClient from "../../interceptor/httpClient";
 
 export interface SearchSupplier {
   searchType: string;

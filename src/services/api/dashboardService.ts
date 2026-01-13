@@ -1,5 +1,5 @@
 import { DASHBOARD_ENDPOINTS } from "../endpoint";
-import httpClient from "./httpClient";
+import httpClient from "../../interceptor/httpClient";
 
 const dashboardService = {
   // Get PI count

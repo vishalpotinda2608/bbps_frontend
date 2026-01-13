@@ -1,4 +1,4 @@
-import httpClient from "./httpClient";
+import httpClient from "../../interceptor/httpClient";
 import {  ONBOARDING_END_POINTS } from "../endpoint";
 import { BusinessDetails } from "@/models/Onboarding.model";
 

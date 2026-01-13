@@ -72,6 +72,8 @@ const Dashboard = () => {
   const [duePayments, setDuePayment] = useState([]);
   const duePaymentCarouselRef = useRef(null);
   const transactionCarouselRef = useRef(null);
+   const hasFetchedRef = useRef(false);
+
 
   const cardData = [
     {
@@ -206,14 +208,18 @@ const Dashboard = () => {
     }
   };
 
-  useEffect(() => {
-    dispatch(setIsSupplier(false));
-    getPurchaseOrderCount();
-    getPaymentDetails();
-    getInvoiceCounts();
-    getProformaInvoiceCounts();
-    getBuyerDetails();
-  }, []);
+
+useEffect(() => {
+  if (hasFetchedRef.current) return;
+  hasFetchedRef.current = true;
+
+  dispatch(setIsSupplier(false));
+  getPurchaseOrderCount();
+  getPaymentDetails();
+  getInvoiceCounts();
+  getProformaInvoiceCounts();
+  getBuyerDetails();
+}, []);
 
   // Handle scroll for Due Payment carousel
   const handleDuePaymentScroll = debounce(() => {

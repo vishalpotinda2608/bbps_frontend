@@ -1,5 +1,5 @@
 
-import httpClient from './httpClient';
+import httpClient from '../../interceptor/httpClient';
 
 export interface Supplier {
   id?: string;
