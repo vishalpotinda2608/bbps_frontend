@@ -173,18 +173,20 @@ const BusinessIdentifierForm = ({
           </button>
         </DrawerTrigger>
 
-        <DrawerContent>
-          {businessIdentifierOptions.map((opt) => (
-            <DrawerClose asChild key={opt.value}>
-              <button
-                type="button"
-                className="p-3 text-left"
-                onClick={() => selectType("priDocumentType", opt.value)}
-              >
-                {opt.label}
-              </button>
-            </DrawerClose>
-          ))}
+        <DrawerContent className="max-h-[80vh] pb-4">
+          <div className="flex flex-col divide-y max-h-[70vh] overflow-y-auto">
+            {businessIdentifierOptions.map((opt) => (
+              <DrawerClose asChild key={opt.value}>
+                <button
+                  type="button"
+                  className="p-3 text-left"
+                  onClick={() => selectType("priDocumentType", opt.value)}
+                >
+                  {opt.label}
+                </button>
+              </DrawerClose>
+            ))}
+          </div>
         </DrawerContent>
       </Drawer>
 
@@ -241,18 +243,20 @@ const BusinessIdentifierForm = ({
           </button>
         </DrawerTrigger>
 
-        <DrawerContent>
-          {businessIdentifierOptions.map((opt) => (
-            <DrawerClose asChild key={opt.value}>
-              <button
-                type="button"
-                className="p-3 text-left"
-                onClick={() => selectType("othDocumentType", opt.value)}
-              >
-                {opt.label}
-              </button>
-            </DrawerClose>
-          ))}
+        <DrawerContent className="max-h-[80vh] pb-4">
+          <div className="flex flex-col divide-y max-h-[70vh] overflow-y-auto">
+            {businessIdentifierOptions.map((opt) => (
+              <DrawerClose asChild key={opt.value}>
+                <button
+                  type="button"
+                  className="p-3 text-left"
+                  onClick={() => selectType("othDocumentType", opt.value)}
+                >
+                  {opt.label}
+                </button>
+              </DrawerClose>
+            ))}
+          </div>
         </DrawerContent>
       </Drawer>
 

@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Drawer,
@@ -15,6 +15,7 @@ import onBoardingService from "@/services/api/onBoardingService";
 import { updateErrorDetails } from "@/store/slices/errorSlice";
 import { updateLoadingDetails } from "@/store/slices/LoadingSlice";
 import BBPSNPSTFooter from "@/utils/BBPSNPSTFooter";
+import stateCityService from "@/services/api/stateCityService";
 
 const addressTypes = [
   { value: "REGISTERED_ADDRESS", label: "REGISTERED ADDRESS" },
@@ -50,7 +51,7 @@ const stateOptions = [
   { label: "GUJARAT", value: "GUJARAT" },
   { label: "HARYANA", value: "HARYANA" },
   { label: "HIMACHAL PRADESH", value: "HIMACHAL PRADESH" },
-  { label: "JAMMU & KASHMIR", value: "JAMMU & KASHMIR" },
+  { label: "JAMMU AND KASHMIR", value: "JAMMU AND KASHMIR" },
   { label: "JHARKHAND", value: "JHARKHAND" },
   { label: "KARNATAKA", value: "KARNATAKA" },
   { label: "KERALA", value: "KERALA" },
@@ -115,6 +116,10 @@ const OnboardingAddress = ({
 
   const [error, setError] = React.useState([]);
 
+  const [fetchCities, setFetchCities] = useState([]);
+  const [cityDrawer, setCityDrawer] = useState(false);
+  const [citySearch, setCitySearch] = useState("");
+
   useEffect(() => {
     if (
       formVals.addressLine1 == "" ||
@@ -172,6 +177,8 @@ const OnboardingAddress = ({
 
   const handleContinue = async (e: React.FormEvent) => {
     e.preventDefault();
+
+
     try {
       dispatch(updateLoadingDetails({ isLoading: true }));
       dispatch(
@@ -224,8 +231,6 @@ const OnboardingAddress = ({
     } finally {
       dispatch(updateLoadingDetails({ isLoading: false }));
     }
-
-   
   };
 
   const handleDrawerChange = (value: string) => {
@@ -238,20 +243,56 @@ const OnboardingAddress = ({
     }
   };
 
- 
+  // State and city api
+
+  useEffect(() => {
+    console.log(formVals)
+    if (selectedState != "") {
+      isError("city");
+      getBuyerDetails();
+    }
+  }, [selectedState]);
+
+  const getBuyerDetails = async () => {
+     setFormVals({
+        ...formVals,
+        city: "",
+      });
+    console.log(selectedState);
+    try {
+      const response: any = await stateCityService.getCityByState(
+        "India",
+        selectedState
+      );
+
+      const cities = response.data.map((city) => {
+        return { value: city, label: city };
+      });
+      setFetchCities(cities);
+      console.log(formVals);
+      console.log(selectedState);
+      console.log(error);
+     
+      isError("city");
+    } catch (error) {
+      console.error("Error fetching buyer details:", error);
+    }
+  };
+
+  const filteredCities = fetchCities.filter((city) =>
+    city.label.toLowerCase().includes(citySearch.toLowerCase())
+  );
 
   return (
     <form
       className="flex flex-col gap-5 bg-[#fff] p-8 flex-1 mx-4 rounded-[10px]  mt-28 mb-[130px]"
       onSubmit={handleContinue}
     >
-
       <div>
         <div className="flex justify-between">
           <label className="block mb-1 text-[15px] font-semibold">
             Address Type<span className="text-[#ea384c] ml-1">*</span>
           </label>
- 
         </div>
         <Drawer open={addressTypeDrawer} onOpenChange={setAddressTypeDrawer}>
           <DrawerTrigger asChild>
@@ -344,7 +385,21 @@ const OnboardingAddress = ({
           removErr={removError}
         />
       </div>
-      
+
+      {/* Country */}
+      <div>
+        <label className="block mb-1 text-[15px] font-semibold ">Country</label>
+        <ValidatedInput
+          className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
+          placeholder="Enter Country"
+          value={formVals.country}
+          name="country"
+          onChange={handleInputChange}
+          addError={isError}
+          removErr={removError}
+        />
+      </div>
+
       {/* State */}
       <div>
         <label className="block mb-1 text-[15px] font-semibold ">
@@ -406,39 +461,86 @@ const OnboardingAddress = ({
           </DrawerContent>
         </Drawer>
       </div>
+
       {/* City */}
       <div>
-        <label className="block mb-1 text-[15px] font-semibold ">
+        <label className="block mb-1 text-[15px] font-semibold">
           City<span className="text-[#ea384c] ml-1">*</span>
         </label>
-        <ValidatedInput
-          className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
-          placeholder="Enter City"
-          value={formVals.city}
-          name="city"
-          onChange={handleInputChange}
-          required
-          errorMessages={{
-            required: "City is required",
-          }}
-          errorClassName="border-red-500"
-          addError={isError}
-          removErr={removError}
-        />
+
+        <Drawer open={cityDrawer} onOpenChange={setCityDrawer}>
+          <DrawerTrigger asChild>
+            <button
+              type="button"
+              className="bg-[#F3F3F3] w-full rounded-[9px] text-[#222] text-base border-none px-3 py-3 flex justify-between items-center"
+              onClick={() => setCityDrawer(true)}
+            >
+              <span className={formVals.city ? "" : "text-[#8E9196]"}>
+                {formVals.city || "Select City"}
+              </span>
+              <DownCaretIcon />
+            </button>
+          </DrawerTrigger>
+
+          <DrawerContent className="max-h-[80vh] min-h-[80vh] pb-4 bg-[#fff]">
+            <h3 className="text-lg font-semibold px-4 pt-4">Select City</h3>
+
+            {/* 🔍 Search */}
+            <div className="px-4 mt-3">
+              <input
+                type="text"
+                placeholder="Search city"
+                value={citySearch}
+                onChange={(e) => setCitySearch(e.target.value)}
+                className="w-full h-11 px-3 rounded-md bg-[#F3F3F3] text-sm outline-none"
+              />
+            </div>
+
+            {/* City List */}
+            <div className="flex flex-col divide-y max-h-[60vh] overflow-y-auto mt-3">
+              {filteredCities.length ? (
+                filteredCities.map((city) => (
+                  <DrawerClose asChild key={city.value}>
+                    <button
+                      type="button"
+                      className="w-full px-5 py-3 text-left flex justify-between items-center hover:bg-[#f3f3f3]"
+                      onClick={() => {
+                        setFormVals((prev) => ({
+                          ...prev,
+                          city: city.label,
+                        }));
+                        removError("city");
+                        setCityDrawer(false);
+                        setCitySearch("");
+                      }}
+                    >
+                      <span>{city.label}</span>
+
+                      {formVals.city === city.label && (
+                        <svg width="28" height="28" viewBox="0 0 28 28">
+                          <circle cx="14" cy="14" r="9" fill="#09A0DC" />
+                          <path
+                            d="M11.5 14.5L13.3 16.3L16.5 13"
+                            stroke="white"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
+                      )}
+                    </button>
+                  </DrawerClose>
+                ))
+              ) : (
+                <p className="text-center text-sm text-[#8E9196] py-4">
+                  No city found
+                </p>
+              )}
+            </div>
+          </DrawerContent>
+        </Drawer>
       </div>
-      {/* Country */}
-      <div>
-        <label className="block mb-1 text-[15px] font-semibold ">Country</label>
-        <ValidatedInput
-          className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
-          placeholder="Enter Country"
-          value={formVals.country}
-          name="country"
-          onChange={handleInputChange}
-          addError={isError}
-          removErr={removError}
-        />
-      </div>
+
       {/* Pincode */}
       <div>
         <label className="block mb-1 text-[15px] font-semibold ">

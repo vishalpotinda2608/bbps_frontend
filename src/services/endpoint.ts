@@ -92,6 +92,11 @@ const DASHBOARD_ENDPOINTS = {
   getProformaInvoiceCount: BASE_URL + "proforma_invoice/count_PI",
 };
 
+const STATE_CITY_ENPOINTS={
+  getState:"https://countriesnow.space/api/v0.1/countries/states",
+  getCity:"https://countriesnow.space/api/v0.1/countries/state/cities"
+}
+
 export {
   BASE_URL,
   ONBOARDING_END_POINTS,
@@ -103,5 +108,6 @@ export {
   PAYMENT_ENDPOINTS,
   DASHBOARD_ENDPOINTS,
   PROFORMA_ENDPOINTS,
-  AUTH_ENQUIRY_URL
+  AUTH_ENQUIRY_URL,
+  STATE_CITY_ENPOINTS
 };

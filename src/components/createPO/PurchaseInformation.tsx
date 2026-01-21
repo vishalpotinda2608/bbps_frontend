@@ -3,7 +3,10 @@ import { Button } from "@/components/ui/button";
 import { InputWithValidation } from "@/components/ui/InputWithValidation";
 import CalendarModal from "@/components/ui/CalenderModel";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
-import { updatePurchaseInfo } from "@/store/slices/purchaseOrderSlice";
+import {
+  setError,
+  updatePurchaseInfo,
+} from "@/store/slices/purchaseOrderSlice";
 import { CalendarIcon } from "lucide-react";
 import { useFormContext } from "@/hooks/formContext";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
@@ -23,6 +26,7 @@ import {
 import { updateErrorDetails } from "@/store/slices/errorSlice";
 import { cn } from "@/lib/utils";
 import BBPSNPSTFooter from "@/utils/BBPSNPSTFooter";
+import stateCityService from "@/services/api/stateCityService";
 
 const formatDateToISO = (dateStr) => {
   if (!dateStr) return null;
@@ -67,9 +71,9 @@ const PurchaseInformation = ({
 
   console.log(purchaseInfo);
 
-  console.log(formatLocationName(
-        purchaseInfo.purchaseOrder.buyerDetails.address.state
-      ))
+  console.log(
+    formatLocationName(purchaseInfo.purchaseOrder.buyerDetails.address.state)
+  );
   // Initialize dropdown states with Redux store values if available
   const [selectedPlaceOfSupply, setSelectedPlaceOfSupply] = useState(
     formValues.placeOfSupply ||
@@ -148,6 +152,9 @@ const PurchaseInformation = ({
   const [placeOfSupplyDrawer, setPlaceOfSupplyDrawer] = useState(false);
   const [stateDrawer, setStateDrawer] = useState(false);
   const [addressTypeDrawer, setAddressTypeDrawer] = useState(false);
+  const [fetchCities, setFetchCities] = useState([]);
+  const [cityDrawer, setCityDrawer] = useState(false);
+  const [citySearch, setCitySearch] = useState("");
 
   // Update local state when dropdowns change
   useEffect(() => {
@@ -173,7 +180,6 @@ const PurchaseInformation = ({
     }
   }, [selectedPlaceOfSupply, selectedAddressType, selectedState]);
 
-  const [isCalendarOpen, setIsCalendarOpen] = useState(false);
   const [activeDate, setActiveDate] = useState<"orderDate" | "deliveryDate">(
     "orderDate"
   );
@@ -317,31 +323,45 @@ const PurchaseInformation = ({
     setSelectedState("");
   };
 
+  // State and city api
+
+  useEffect(() => {
+    if (selectedState != "") {
+      setFieldError("city", "City is required");
+      getBuyerDetails();
+    }
+  }, [selectedState]);
+
+  const getBuyerDetails = async () => {
+    console.log(selectedState);
+    try {
+      const response: any = await stateCityService.getCityByState(
+        "India",
+        selectedState
+      );
+
+      const cities = response.data.map((city) => {
+        return { value: city, label: city };
+      });
+      setFetchCities(cities);
+      setFormData({
+        ...formData,
+        city: "",
+      });
+      clearFieldError("city");
+    } catch (error) {
+      console.error("Error fetching buyer details:", error);
+    }
+  };
+
+  const filteredCities = fetchCities.filter((city) =>
+    city.label.toLowerCase().includes(citySearch.toLowerCase())
+  );
+
   return (
     <div className="flex flex-col gap-5 bg-[#fff] p-6 flex-1 mx-4  rounded-[10px]  mt-28 mb-[150px]  ">
       {/* Purchase Information Form */}
       <div className="space-y-2 py-4 ">
-        {/* PO Number */}
-        {/* <div>
-          <label className="block mb-1 text-sm font-medium">
-            PO Number<span className="text-[#ea384c]">*</span>
-          </label>
-          <InputWithValidation
-            className="bg-[#f3f3f3] h-12 text-sm border-none placeholder:text-[#8E9196]"
-            placeholder="Enter PO Number"
-            name="poNumber"
-            value={formData.poNumber}
-            onChange={(e) => {
-              const val = e.target.value;
-              if (/^\d*$/.test(val)) {
-                handleInputChange(e);
-              }
-            }}
-            error={formErrors.poNumber}
-            inputMode="numeric"
-            pattern="\d*"
-          />
-        </div> */}
         {/* Order Date */}
         <div>
           <label className="block mb-2 text-base font-medium text-[#222]">
@@ -607,18 +627,16 @@ const PurchaseInformation = ({
           />
         </div>
 
-        {/* City */}
+        {/* Country */}
         <div>
-          <label className="block mb-1 text-sm font-medium">
-            City<span className="text-[#ea384c]">*</span>
-          </label>
+          <label className="block mb-1 text-sm font-medium">Country</label>
           <InputWithValidation
             className="bg-[#f3f3f3] h-12 text-sm border-none placeholder:text-[#8E9196]"
-            placeholder="Please Enter City"
-            name="city"
-            value={formData.city}
+            placeholder="India"
+            name="country"
+            value={formData.country}
             onChange={handleInputChange}
-            error={formErrors.city}
+            readOnly
           />
         </div>
 
@@ -686,17 +704,86 @@ const PurchaseInformation = ({
           )}
         </div>
 
-        {/* Country */}
+        {/* City */}
         <div>
-          <label className="block mb-1 text-sm font-medium">Country</label>
-          <InputWithValidation
-            className="bg-[#f3f3f3] h-12 text-sm border-none placeholder:text-[#8E9196]"
-            placeholder="India"
-            name="country"
-            value={formData.country}
-            onChange={handleInputChange}
-            readOnly
-          />
+          <label className="block mb-1 text-[15px] font-semibold">
+            City<span className="text-[#ea384c] ml-1">*</span>
+          </label>
+
+          <Drawer open={cityDrawer} onOpenChange={setCityDrawer}>
+            <DrawerTrigger asChild>
+              <button
+                type="button"
+                className="bg-[#F3F3F3] w-full rounded-[9px] text-[#222] text-base border-none px-3 py-3 flex justify-between items-center"
+                onClick={() => setCityDrawer(true)}
+              >
+                <span className={formData.city ? "" : "text-[#8E9196]"}>
+                  {formData.city || "Select City"}
+                </span>
+                <DownCaretIcon />
+              </button>
+            </DrawerTrigger>
+
+            <DrawerContent className="max-h-[80vh] min-h-[80vh] pb-4 bg-[#fff]">
+              <h3 className="text-lg font-semibold px-4 pt-4">Select City</h3>
+
+              {/* 🔍 Search */}
+              <div className="px-4 mt-3">
+                <input
+                  type="text"
+                  placeholder="Search city"
+                  value={citySearch}
+                  onChange={(e) => setCitySearch(e.target.value)}
+                  className="w-full h-11 px-3 rounded-md bg-[#F3F3F3] text-sm outline-none"
+                />
+              </div>
+
+              {/* City List */}
+              <div className="flex flex-col divide-y max-h-[60vh] overflow-y-auto mt-3">
+                {filteredCities.length ? (
+                  filteredCities.map((city) => (
+                    <DrawerClose asChild key={city.value}>
+                      <button
+                        type="button"
+                        className="w-full px-5 py-3 text-left flex justify-between items-center hover:bg-[#f3f3f3]"
+                        onClick={() => {
+                          setFormData((prev) => ({
+                            ...prev,
+                            city: city.label,
+                          }));
+                          setCityDrawer(false);
+                          setCitySearch("");
+                        }}
+                      >
+                        <span>{city.label}</span>
+
+                        {formData.city === city.label && (
+                          <svg width="28" height="28" viewBox="0 0 28 28">
+                            <circle cx="14" cy="14" r="9" fill="#09A0DC" />
+                            <path
+                              d="M11.5 14.5L13.3 16.3L16.5 13"
+                              stroke="white"
+                              strokeWidth="2"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            />
+                          </svg>
+                        )}
+                      </button>
+                    </DrawerClose>
+                  ))
+                ) : (
+                  <p className="text-center text-sm text-[#8E9196] py-4">
+                    No city found
+                  </p>
+                )}
+              </div>
+            </DrawerContent>
+          </Drawer>
+
+          {formErrors.city && (
+            <p className="text-red-500 text-xs mt-1">{formErrors.city}</p>
+          )}
         </div>
 
         {/* PIN Code */}

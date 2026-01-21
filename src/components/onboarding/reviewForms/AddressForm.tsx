@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Drawer,
   DrawerTrigger,
@@ -8,6 +8,8 @@ import {
 import DownCaretIcon from "@/components/ui/down-caret";
 import { ValidatedInput } from "@/components/ui/validated-input";
 import { PIN_REGEX } from "@/constants/regex";
+import stateCityService from "@/services/api/stateCityService";
+import { setFips } from "node:crypto";
 
 /* ---------- TYPES ---------- */
 export interface AddressFormData {
@@ -30,21 +32,55 @@ const addressTypes = [
 ];
 
 const stateOptions = [
+  {
+    label: "ANDAMAN AND NICOBAR ISLANDS",
+    value: "ANDAMAN AND NICOBAR ISLANDS",
+  },
   { label: "ANDHRA PRADESH", value: "ANDHRA PRADESH" },
+  { label: "ARUNACHAL PRADESH", value: "ARUNACHAL PRADESH" },
+  { label: "ASSAM", value: "ASSAM" },
+  { label: "BIHAR", value: "BIHAR" },
+  { label: "CHANDIGARH", value: "CHANDIGARH" },
+  { label: "CHHATTISGARH", value: "CHHATTISGARH" },
+  { label: "DADRA AND NAGAR HAVELI", value: "DADRA AND NAGAR HAVELI" },
+  { label: "DAMAN AND DIU", value: "DAMAN AND DIU" },
   { label: "DELHI", value: "DELHI" },
+  { label: "GOA", value: "GOA" },
+  { label: "GUJARAT", value: "GUJARAT" },
+  { label: "HARYANA", value: "HARYANA" },
+  { label: "HIMACHAL PRADESH", value: "HIMACHAL PRADESH" },
+  { label: "JAMMU AND KASHMIR", value: "JAMMU AND KASHMIR" },
+  { label: "JHARKHAND", value: "JHARKHAND" },
   { label: "KARNATAKA", value: "KARNATAKA" },
+  { label: "KERALA", value: "KERALA" },
+  { label: "LADAKH", value: "LADAKH" },
+  { label: "LAKSHADWEEP", value: "LAKSHADWEEP" },
+  { label: "MADHYA PRADESH", value: "MADHYA PRADESH" },
   { label: "MAHARASHTRA", value: "MAHARASHTRA" },
+  { label: "MANIPUR", value: "MANIPUR" },
+  { label: "MEGHALAYA", value: "MEGHALAYA" },
+  { label: "MIZORAM", value: "MIZORAM" },
+  { label: "NAGALAND", value: "NAGALAND" },
+  { label: "ODISHA", value: "ODISHA" },
+  { label: "PUDUCHERRY", value: "PUDUCHERRY" },
+  { label: "PUNJAB", value: "PUNJAB" },
+  { label: "RAJASTHAN", value: "RAJASTHAN" },
+  { label: "SIKKIM", value: "SIKKIM" },
   { label: "TAMIL NADU", value: "TAMIL NADU" },
   { label: "TELANGANA", value: "TELANGANA" },
+  { label: "TRIPURA", value: "TRIPURA" },
+  { label: "UTTAR PRADESH", value: "UTTAR PRADESH" },
+  { label: "UTTARAKHAND", value: "UTTARAKHAND" },
   { label: "WEST BENGAL", value: "WEST BENGAL" },
 ];
 
-/* ---------- UTILS ---------- */
 const getLabel = (list: any[], val: string) =>
   list.find((o) => o.value === val)?.label || "";
 
-/* ---------- SAFE VALIDATION HANDLERS ---------- */
 const noop = () => {};
+
+const inputClass =
+  "bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]";
 
 /* ---------- COMPONENT ---------- */
 const AddressForm = ({
@@ -56,40 +92,95 @@ const AddressForm = ({
   isEdit: boolean;
   onChange: (data: AddressFormData) => void;
 }) => {
-  console.log(value);
-  const [form, setForm] = useState<AddressFormData>(value);
   const [typeDrawer, setTypeDrawer] = useState(false);
   const [stateDrawer, setStateDrawer] = useState(false);
+  const [cityDrawer, setCityDrawer] = useState(false);
 
-  /* Sync parent → child */
-  useEffect(() => {
-    setForm(value);
-  }, [value]);
+  const [cities, setCities] = useState<{ label: string; value: string }[]>([]);
+  const [citySearch, setCitySearch] = useState("");
+  const [errors, setErrors] = useState<Record<string, string>>({});
 
-  /* Emit changes */
-  useEffect(() => {
-    onChange(form);
-  }, [form]);
-
-  const handleInput = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-    setForm((p) => ({ ...p, [name]: value }));
+  /* ---------- HELPERS ---------- */
+  const update = (field: keyof AddressFormData, val: string) => {
+    onChange({ ...value, [field]: val });
+    clearError(field);
   };
 
+  const setError = (field: keyof AddressFormData, msg: string) => {
+    setErrors((p) => ({ ...p, [field]: msg }));
+  };
+
+  const clearError = (field: keyof AddressFormData) => {
+    setErrors((p) => {
+      const copy = { ...p };
+      delete copy[field];
+      return copy;
+    });
+  };
+
+  /* ---------- STATE → CITY API ---------- */
+  useEffect(() => {
+    if (!value.state) return;
+
+    // Reset city on state change
+    onChange({ ...value, city: "" });
+    setCities([]);
+    setCitySearch("");
+
+    fetchCitiesByState(value.state);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [value.state]);
+
+  const fetchCitiesByState = async (state: string) => {
+    try {
+      const response: any = await stateCityService.getCityByState(
+        "India",
+        state
+      );
+
+      const cityList:{label:string,value:string}[] = response.data.map((c: string) => ({
+        label: c,
+        value: c,
+      }));
+
+      const cityIndex=cityList.findIndex((c)=>c.value==value.city);
+      console.log(cityIndex)
+
+      setCities(cityList);
+
+      if(cityIndex!==-1){
+        setCitySearch(value.city);
+      }else{
+        setCitySearch("")
+      }
+
+      if (cityList.length === 0) {
+        setError("city", "No cities found for selected state");
+      }
+    } catch (err) {
+      console.error(err);
+      setError("city", "Failed to load cities");
+    }
+  };
+
+  const filteredCities = cities.filter((c) =>
+    c.label.toLowerCase().includes(citySearch.toLowerCase())
+  );
+
+  /* ---------- UI ---------- */
   return (
     <div className="flex flex-col gap-4">
       {/* Address Type */}
-      <label className="block mb-1 text-[15px] font-semibold">
-        Address Type<span className="text-[#ea384c] ml-1">*</span>
+      <label className="font-semibold">
+        Address Type<span className="text-red-500">*</span>
       </label>
       <Drawer open={typeDrawer} onOpenChange={setTypeDrawer}>
         <DrawerTrigger asChild>
           <button
-            type="button"
             disabled={isEdit}
-            className="bg-[#F3F3F3] p-3 rounded-[12px] flex justify-between"
+            className="bg-[#F3F3F3] p-3 rounded flex justify-between"
           >
-            {getLabel(addressTypes, form.addressType) || "Select Address Type"}
+            {getLabel(addressTypes, value.addressType) || "Select Address Type"}
             <DownCaretIcon />
           </button>
         </DrawerTrigger>
@@ -97,11 +188,8 @@ const AddressForm = ({
           {addressTypes.map((opt) => (
             <DrawerClose asChild key={opt.value}>
               <button
-                type="button"
                 className="p-3 text-left"
-                onClick={() =>
-                  setForm((p) => ({ ...p, addressType: opt.value }))
-                }
+                onClick={() => update("addressType", opt.value)}
               >
                 {opt.label}
               </button>
@@ -111,107 +199,152 @@ const AddressForm = ({
       </Drawer>
 
       {/* Address Line 1 */}
-      <label className="block mb-1 text-[15px] font-semibold">
-        Address Line 1<span className="text-[#ea384c] ml-1">*</span>
+      <label className="font-semibold">
+        Address Line 1<span className="text-red-500">*</span>
       </label>
       <ValidatedInput
-        className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
+        className={inputClass}
         name="addressLine1"
-        value={form.addressLine1}
-        onChange={handleInput}
+        value={value.addressLine1}
+        onChange={(e) => update("addressLine1", e.target.value)}
         disabled={isEdit}
-        placeholder="Address Line 1"
         required
         addError={noop}
         removErr={noop}
       />
 
       {/* Address Line 2 */}
-      <label className="block mb-1 text-[15px] font-semibold">
-        Address Line 2
-      </label>
+      <label className="font-semibold">Address Line 2</label>
       <ValidatedInput
-        className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
+        className={inputClass}
         name="addressLine2"
-        value={form.addressLine2}
-        onChange={handleInput}
+        value={value.addressLine2}
+        onChange={(e) => update("addressLine2", e.target.value)}
         disabled={isEdit}
-        placeholder="Address Line 2"
         addError={noop}
         removErr={noop}
       />
+
+      {/* Country */}
+      <label className="font-semibold">Country</label>
+      <ValidatedInput
+        className={inputClass}
+        name="country"
+        value={value.country}
+        onChange={(e) => update("country", e.target.value)}
+        disabled={isEdit}
+        addError={noop}
+        removErr={noop}
+      />
+
+    {/* State */}
+<label className="block mb-1 text-[15px] font-semibold">
+  State<span className="text-[#ea384c] ml-1">*</span>
+</label>
+
+<Drawer open={stateDrawer} onOpenChange={setStateDrawer}>
+  <DrawerTrigger asChild>
+    <button
+      type="button"
+      disabled={isEdit}
+      onClick={() => setStateDrawer(true)}
+      className="bg-[#F3F3F3] w-full rounded-[12px] text-[#222] text-base border-none px-3 py-3 flex justify-between items-center"
+    >
+      <span className={value.state ? "" : "text-[#8E9196]"}>
+        {getLabel(stateOptions, value.state) || "Select State"}
+      </span>
+      <DownCaretIcon />
+    </button>
+  </DrawerTrigger>
+
+  <DrawerContent className="max-h-[90vh] pb-4">
+    {/* Accessible title */}
+    <div className="px-4 py-2 font-semibold text-lg">Select State</div>
+
+    <div className="flex flex-col divide-y max-h-[70vh] overflow-y-auto">
+      {stateOptions.map((option) => (
+        <button
+          key={option.value}
+          type="button"
+          className="w-full text-left px-5 py-3 text-base text-[#222] bg-transparent hover:bg-[#f3f3f3] flex items-center justify-between"
+          onClick={() => {
+            update("state", option.value); // parent update
+            setStateDrawer(false);        // ✅ REQUIRED
+          }}
+        >
+          <span>{option.label}</span>
+
+          {value.state === option.value && (
+            <svg
+              width="28"
+              height="28"
+              viewBox="0 0 28 28"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <circle cx="14" cy="14" r="9" fill="#09A0DC" />
+              <path
+                d="M11.5 14.5L13.3 16.3L16.5 13"
+                stroke="white"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          )}
+        </button>
+      ))}
+    </div>
+  </DrawerContent>
+</Drawer>
 
       {/* City */}
-      <label className="block mb-1 text-[15px] font-semibold ">
-        City<span className="text-[#ea384c] ml-1">*</span>
+      <label className="font-semibold">
+        City<span className="text-red-500">*</span>
       </label>
-      <ValidatedInput
-        className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
-        name="city"
-        value={form.city}
-        onChange={handleInput}
-        disabled={isEdit}
-        placeholder="City"
-        required
-        addError={noop}
-        removErr={noop}
-      />
-
-      {/* State */}
-      <label className="block mb-1 text-[15px] font-semibold ">
-        State<span className="text-[#ea384c] ml-1">*</span>
-      </label>
-      <Drawer open={stateDrawer} onOpenChange={setStateDrawer}>
+      <Drawer open={cityDrawer} onOpenChange={setCityDrawer}>
         <DrawerTrigger asChild>
           <button
-            type="button"
-            disabled={isEdit}
-            className="bg-[#F3F3F3] p-3 rounded-[12px] flex justify-between"
+            disabled={isEdit || !value.state}
+            className="bg-[#F3F3F3] p-3 rounded flex justify-between"
           >
-            {getLabel(stateOptions, form.state) || "Select State"}
+            {value.city || "Select City"}
             <DownCaretIcon />
           </button>
         </DrawerTrigger>
-        <DrawerContent>
-          {stateOptions.map((opt) => (
-            <DrawerClose asChild key={opt.value}>
-              <button
-                type="button"
-                className="p-3 text-left"
-                onClick={() => setForm((p) => ({ ...p, state: opt.value }))}
-              >
-                {opt.label}
-              </button>
-            </DrawerClose>
-          ))}
+        <DrawerContent className="max-h-[80vh] min-h-[80vh] pb-4">
+          <input
+            className="p-2 m-2 border rounded"
+            placeholder="Search city"
+            value={citySearch}
+            onChange={(e) => setCitySearch(e.target.value)}
+          />
+          <div className="flex flex-col divide-y max-h-[70vh]  overflow-y-auto">
+            {filteredCities.map((c) => (
+              <DrawerClose asChild key={c.value}>
+                <button
+                  className="p-3 text-left"
+                  onClick={() => update("city", c.value)}
+                >
+                  {c.label}
+                </button>
+              </DrawerClose>
+            ))}
+          </div>
         </DrawerContent>
       </Drawer>
-
-      {/* Country */}
-      <label className="block mb-1 text-[15px] font-semibold ">Country</label>
-
-      <ValidatedInput
-        className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
-        name="country"
-        value={form.country}
-        onChange={handleInput}
-        disabled={isEdit}
-        placeholder="Country"
-        addError={noop}
-        removErr={noop}
-      />
+      {errors.city && <p className="text-sm text-red-500">{errors.city}</p>}
 
       {/* Pincode */}
-      <label className="block mb-1 text-[15px] font-semibold ">
-        Pincode<span className="text-[#ea384c] ml-1">*</span>
+      <label className="font-semibold">
+        Pincode<span className="text-red-500">*</span>
       </label>
       <ValidatedInput
-        className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
+        className={inputClass}
         name="pincode"
-        value={form.pincode}
-        onChange={handleInput}
+        value={value.pincode}
+        onChange={(e) => update("pincode", e.target.value)}
         disabled={isEdit}
-        placeholder="Pincode"
         pattern={PIN_REGEX}
         required
         addError={noop}
