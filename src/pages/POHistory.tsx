@@ -313,7 +313,6 @@ const POHistory = () => {
       case "UPDATION_IN_PROGRESS":
       case "Under Review":
       case "CANCELLATION_IN_PROGRESS":
-      case "CREATION_IN_PROGRESS":
         return { color: "#ee9025", Icon: WARNING_ICON, status: "Under Review" };
 
       case "CREATION_FAILED":
