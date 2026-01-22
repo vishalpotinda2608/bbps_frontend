@@ -73,17 +73,19 @@ const PurchaseInformation = ({
   const [selectedPlaceOfSupply, setSelectedPlaceOfSupply] = useState(
     formValues.placeOfSupply ||
       purchaseInfo.purchaseOrder.buyerDetails.placeOfSupply ||
-      ""
+      "",
   );
   const [selectedAddressType, setSelectedAddressType] = useState(
     formValues.addressType ||
       purchaseInfo.purchaseOrder.addressDetails[0]?.addressType ||
-      ""
+      purchaseInfo?.purchaseOrder?.buyerDetails?.address?.type ||
+      "",
   );
   const [selectedState, setSelectedState] = useState(
     formValues.state ||
       purchaseInfo.purchaseOrder.addressDetails[0]?.address.state ||
-      ""
+      purchaseInfo?.purchaseOrder?.buyerDetails?.address?.state ||
+      null,
   );
 
   // Initialize formData with Redux store values prioritized
@@ -128,7 +130,7 @@ const PurchaseInformation = ({
       formValues.state ||
       purchaseInfo.purchaseOrder.addressDetails[0]?.address.state ||
       formatLocationName(
-        purchaseInfo.purchaseOrder.buyerDetails.address.state
+        purchaseInfo.purchaseOrder.buyerDetails.address.state,
       ) ||
       selectedState ||
       "",
@@ -176,7 +178,7 @@ const PurchaseInformation = ({
   }, [selectedPlaceOfSupply, selectedAddressType, selectedState]);
 
   const [activeDate, setActiveDate] = useState<"orderDate" | "deliveryDate">(
-    "orderDate"
+    "orderDate",
   );
 
   const getStateLabel = (val: string) => {
@@ -228,6 +230,8 @@ const PurchaseInformation = ({
     //   isValid = false;
     // }
 
+    console.log(formData);
+
     if (!formData.orderDate) {
       setFieldError("orderDate", "Order date is required");
       isValid = false;
@@ -258,11 +262,11 @@ const PurchaseInformation = ({
       isValid = false;
     }
 
-    if (!formData.state) {
+    if (!selectedState) {
       setFieldError("state", "State is required");
       isValid = false;
     }
-
+    
     if (!formData.pinCode.trim()) {
       setFieldError("pinCode", "PIN Code is required");
       isValid = false;
@@ -272,14 +276,19 @@ const PurchaseInformation = ({
   };
 
   const handleNext = () => {
+    const payload = {
+      ...formData,
+      state: selectedState,
+    };
+
     if (validateForm()) {
-      dispatch(updatePurchaseInfo(formData));
+      dispatch(updatePurchaseInfo(payload));
       dispatch(
         updateErrorDetails({
           title: "Success",
           displayError: "Purchase information saved successfully",
           success: true,
-        })
+        }),
       );
       setActiveStep(activeStep + 1);
     } else {
@@ -288,7 +297,7 @@ const PurchaseInformation = ({
           title: "Validation Error",
           displayError: "Please fill in all required fields.",
           success: false,
-        })
+        }),
       );
     }
   };
@@ -322,7 +331,6 @@ const PurchaseInformation = ({
 
   useEffect(() => {
     if (selectedState != "") {
-      setFieldError("city", "City is required");
       getBuyerDetails();
     }
   }, [selectedState]);
@@ -332,7 +340,7 @@ const PurchaseInformation = ({
     try {
       const response: any = await stateCityService.getCityByState(
         "India",
-        selectedState
+        selectedState,
       );
 
       const cities = response.data.map((city) => {
@@ -350,7 +358,7 @@ const PurchaseInformation = ({
   };
 
   const filteredCities = fetchCities.filter((city) =>
-    city.label.toLowerCase().includes(citySearch.toLowerCase())
+    city.label.toLowerCase().includes(citySearch.toLowerCase()),
   );
 
   return (
@@ -368,7 +376,7 @@ const PurchaseInformation = ({
                 variant={"outline"}
                 className={cn(
                   "w-full text-left h-[48px] px-5 py-3 rounded-[8px] border-none text-base hover-none text-[#222] bg-transparent bg-[#f3f3f3] hover:bg-[#f3f3f3] flex items-center justify-between",
-                  !formData.orderDate && "text-[#8E9196]"
+                  !formData.orderDate && "text-[#8E9196]",
                 )}
               >
                 {formData.orderDate ? formData.orderDate : "Select Order Date"}
@@ -414,7 +422,7 @@ const PurchaseInformation = ({
                 variant={"outline"}
                 className={cn(
                   "w-full text-left h-[48px] px-5 py-3 rounded-[8px] border-none text-base hover-none text-[#222] bg-transparent bg-[#f3f3f3] hover:bg-[#f3f3f3] flex items-center justify-between",
-                  !formData.deliveryDate && "text-[#8E9196]"
+                  !formData.deliveryDate && "text-[#8E9196]",
                 )}
               >
                 {formData.deliveryDate
@@ -746,6 +754,10 @@ const PurchaseInformation = ({
                             ...prev,
                             city: city.label,
                           }));
+
+                          setFieldValue("city", city.label);
+                          clearFieldError("city");
+
                           setCityDrawer(false);
                           setCitySearch("");
                         }}
