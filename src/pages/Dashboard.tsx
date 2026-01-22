@@ -126,40 +126,17 @@ const Dashboard = () => {
   const getPaymentDetails = async () => {
     try {
       setIsPaymentSkeleton(true);
-      const response: any = await dashboardService.getPaymentDetails("buyer1");
-      const latestTransactions = response.data.latestTransactions || [];
-      const dueInvoices =
-        response.data.duePayment || [] ? [response.data.duePayment] : [];
-      const paymentCount = response.data.totalPaymentsCount || 0;
-      setPaymentCount(paymentCount);
-      setTransactions([]);
-      setDuePayment([
-        {
-          dueDate: "2025-10-05",
-          amountDue: "1,500",
-          invoiceNumber: "INV-1001",
-        },
-        {
-          dueDate: "2025-10-10",
-          amountDue: "2,200",
-          invoiceNumber: "INV-1002",
-        },
-        {
-          dueDate: "2025-10-15",
-          amountDue: "3,750",
-          invoiceNumber: "INV-1003",
-        },
-        {
-          dueDate: "2025-10-20",
-          amountDue: "4,100",
-          invoiceNumber: "INV-1004",
-        },
-        {
-          dueDate: "2025-10-25",
-          amountDue: "5,500",
-          invoiceNumber: "INV-1005",
-        },
-      ]);
+      const b2bId = buyerDeails?.pan?.businesses[0]?.b2BIds[0].b2bId;
+      console.log(b2bId);
+      const response: any = await dashboardService.getPaymentDetails(b2bId);
+      if (response.statusCode == 200) {
+        response?.data?.latestTransactions &&
+          setTransactions(response?.data?.latestTransactions);
+        response?.data?.duePayment && setDuePayment([response.data.duePayment]);
+      } else {
+        setTransactions([]);
+        setDuePayment([]);
+      }
     } catch (error) {
       console.error("Error fetching payment details:", error);
       setPaymentCount(0);
@@ -379,9 +356,11 @@ const Dashboard = () => {
             <div style={{ height: 50 }} />
 
             <div className="mb-4">
-              <p className="text-white font-semibold text-lg">{getGreetingByTime()}</p>
+              <p className="text-white font-semibold text-lg">
+                {getGreetingByTime()}
+              </p>
               <p className="text-white/90 text-sm">
-                Hi, {buyerDeails.pan.registeredName}
+                Hi, {buyerDeails?.pan?.registeredName || ""}
               </p>
             </div>
 
@@ -612,7 +591,7 @@ const Dashboard = () => {
                           <div className="flex items-center justify-between mb-4">
                             <div className="flex items-center gap-3">
                               <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#FF8A71] text-white font-semibold">
-                                {"Vishal Potinda"
+                                { transaction.supplierName
                                   .split(" ")
                                   .map((n) => n[0])
                                   .slice(0, 2)
@@ -621,16 +600,16 @@ const Dashboard = () => {
                               </div>
                               <div>
                                 <p className="text-base font-medium text-gray-900">
-                                  {"Vishal Potinda"}
+                                  {transaction.supplierName}
                                 </p>
                                 <p className="text-sm text-gray-500">
-                                  04/05/2025, 03:45 pm
+                                  {transaction.paymentDate}
                                 </p>
                               </div>
                             </div>
                             <div className="text-right">
                               <p className="text-sm font-medium text-[#2AB500]">
-                                ₹ 50000.00 /-
+                                ₹ {transaction.amountPaid} /-
                               </p>
 
                               <p className="text-sm font-medium mt-1">

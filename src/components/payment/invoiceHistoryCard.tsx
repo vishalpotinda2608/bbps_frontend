@@ -70,11 +70,11 @@ const InvoiceHistoryCard = ({
         <div className="flex justify-between mb-2">
           <div>
             <p className="text-sm text-gray-500">Status</p>
-            {status == "Successful" ? (
+            {status == "SUCCESS" ? (
               <div className="inline-flex items-center mt-1 rounded-full">
                 <CheckCircle className="w-4 h-4 text-green-600 mr-1.5" />
                 <span className="text-green-600 font-medium text-sm">
-                  Successful
+                  {status}
                 </span>
               </div>
             ) : status == "Pending" ? (
@@ -88,7 +88,7 @@ const InvoiceHistoryCard = ({
               <div className="inline-flex items-center mt-1 rounded-full">
                 <AlertCircle className="w-4 h-4 text-red-600 mr-1.5" />
                 <span className="text-red-600 font-medium text-sm">
-                  Cancelled
+                  Failed
                 </span>
               </div>
             )}
