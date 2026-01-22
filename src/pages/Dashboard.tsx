@@ -57,6 +57,7 @@ const Dashboard = () => {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const { mobileNumber } = useAppSelector((state) => state.auth);
+  const { buyerDeails } = useAppSelector((state) => state.dashboard);
   const [purchaseOrderCount, setPurchaseOrderCount] = useState(0);
   const [paymentCount, setPaymentCount] = useState(0);
   const [invoiceCount, setInvoiceCount] = useState(0);
@@ -72,8 +73,7 @@ const Dashboard = () => {
   const [duePayments, setDuePayment] = useState([]);
   const duePaymentCarouselRef = useRef(null);
   const transactionCarouselRef = useRef(null);
-   const hasFetchedRef = useRef(false);
-
+  const hasFetchedRef = useRef(false);
 
   const cardData = [
     {
@@ -128,9 +128,8 @@ const Dashboard = () => {
       setIsPaymentSkeleton(true);
       const response: any = await dashboardService.getPaymentDetails("buyer1");
       const latestTransactions = response.data.latestTransactions || [];
-      const dueInvoices = response.data.duePayment || []
-        ? [response.data.duePayment]
-        : [];
+      const dueInvoices =
+        response.data.duePayment || [] ? [response.data.duePayment] : [];
       const paymentCount = response.data.totalPaymentsCount || 0;
       setPaymentCount(paymentCount);
       setTransactions([]);
@@ -208,18 +207,17 @@ const Dashboard = () => {
     }
   };
 
+  useEffect(() => {
+    if (hasFetchedRef.current) return;
+    hasFetchedRef.current = true;
 
-useEffect(() => {
-  if (hasFetchedRef.current) return;
-  hasFetchedRef.current = true;
-
-  dispatch(setIsSupplier(false));
-  getPurchaseOrderCount();
-  getPaymentDetails();
-  getInvoiceCounts();
-  getProformaInvoiceCounts();
-  getBuyerDetails();
-}, []);
+    dispatch(setIsSupplier(false));
+    getPurchaseOrderCount();
+    getPaymentDetails();
+    getInvoiceCounts();
+    getProformaInvoiceCounts();
+    getBuyerDetails();
+  }, []);
 
   // Handle scroll for Due Payment carousel
   const handleDuePaymentScroll = debounce(() => {
@@ -231,7 +229,7 @@ useEffect(() => {
           16 || 1;
       const newIndex = Math.min(
         Math.round(scrollLeft / itemWidth),
-        duePayments.length - 1
+        duePayments.length - 1,
       );
       setActiveDuePaymentIndex(newIndex);
     }
@@ -247,7 +245,7 @@ useEffect(() => {
           16 || 1;
       const newIndex = Math.min(
         Math.round(scrollLeft / itemWidth),
-        transactions.length - 1
+        transactions.length - 1,
       );
       setActiveTransactionIndex(newIndex);
     }
@@ -269,7 +267,7 @@ useEffect(() => {
       if (transactionCarousel) {
         transactionCarousel.removeEventListener(
           "scroll",
-          handleTransactionScroll
+          handleTransactionScroll,
         );
       }
     };
@@ -353,6 +351,24 @@ useEffect(() => {
     );
   };
 
+  const getGreetingByTime = (): string => {
+    const hour = new Date().getHours(); // 0 - 23
+
+    if (hour >= 5 && hour < 12) {
+      return "Good Morning";
+    }
+
+    if (hour >= 12 && hour < 17) {
+      return "Good Afternoon";
+    }
+
+    if (hour >= 17 && hour < 21) {
+      return "Good Evening";
+    }
+
+    return "Good Night";
+  };
+
   return (
     <PageLayout isHeader={false} title="" onBack={() => navigate(-1)}>
       <div className="px-0 py-0">
@@ -363,8 +379,10 @@ useEffect(() => {
             <div style={{ height: 50 }} />
 
             <div className="mb-4">
-              <p className="text-white font-semibold text-lg">Good Morning</p>
-              <p className="text-white/90 text-sm">Hi, Diwakar Patel</p>
+              <p className="text-white font-semibold text-lg">{getGreetingByTime()}</p>
+              <p className="text-white/90 text-sm">
+                Hi, {buyerDeails.pan.registeredName}
+              </p>
             </div>
 
             <div className="bg-[#699499] p-4 rounded-[15px]">
@@ -467,13 +485,13 @@ useEffect(() => {
                               <p className="text-xs text-gray-500">
                                 {format(
                                   new Date("2025-04-05T15:45:00"),
-                                  "hh:mm a,"
+                                  "hh:mm a,",
                                 )}
                               </p>
                               <p className="text-xs text-gray-500">
                                 {format(
                                   new Date("2025-04-05T15:45:00"),
-                                  "dd MMM yyyy"
+                                  "dd MMM yyyy",
                                 )}
                               </p>
                             </div>
@@ -496,7 +514,7 @@ useEffect(() => {
                                   navigate(
                                     `/payment/due-invoice/${
                                       (duePayment as any).invoiceNumber
-                                    }`
+                                    }`,
                                   )
                                 }
                               >
@@ -520,7 +538,7 @@ useEffect(() => {
                       className="flex-none max-w-full snap-start"
                       role="group"
                       style={{
-                        width:'100%'
+                        width: "100%",
                       }}
                       aria-label="No due payments"
                     >
@@ -587,11 +605,10 @@ useEffect(() => {
                             navigate(
                               `/payment/history/${
                                 (transaction as any).invoiceNumber
-                              }`
+                              }`,
                             );
                           }}
                         >
-
                           <div className="flex items-center justify-between mb-4">
                             <div className="flex items-center gap-3">
                               <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#FF8A71] text-white font-semibold">
@@ -612,12 +629,14 @@ useEffect(() => {
                               </div>
                             </div>
                             <div className="text-right">
-                               <p className="text-sm font-medium text-[#2AB500]">
+                              <p className="text-sm font-medium text-[#2AB500]">
                                 ₹ 50000.00 /-
                               </p>
-                              
-                               <p className="text-sm font-medium mt-1">
-                                <span className="bg-[#2AB500] p-[2px] pl-2 pr-2 pb-1 rounded-[5px] text-[#fff]">Success</span>
+
+                              <p className="text-sm font-medium mt-1">
+                                <span className="bg-[#2AB500] p-[2px] pl-2 pr-2 pb-1 rounded-[5px] text-[#fff]">
+                                  Success
+                                </span>
                               </p>
                             </div>
                           </div>
@@ -636,8 +655,8 @@ useEffect(() => {
                     <div
                       className="flex-none w-80 sm:w-96 max-w-full snap-start"
                       role="group"
-                       style={{
-                        width:'100%'
+                      style={{
+                        width: "100%",
                       }}
                       aria-label="No transactions"
                     >
