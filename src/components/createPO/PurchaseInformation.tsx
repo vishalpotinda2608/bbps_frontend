@@ -69,11 +69,6 @@ const PurchaseInformation = ({
 
   const purchaseInfo: any = useAppSelector((state) => state.purchaseOrder);
 
-  console.log(purchaseInfo);
-
-  console.log(
-    formatLocationName(purchaseInfo.purchaseOrder.buyerDetails.address.state)
-  );
   // Initialize dropdown states with Redux store values if available
   const [selectedPlaceOfSupply, setSelectedPlaceOfSupply] = useState(
     formValues.placeOfSupply ||

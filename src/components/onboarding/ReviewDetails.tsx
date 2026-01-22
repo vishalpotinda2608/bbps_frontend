@@ -105,7 +105,7 @@ const ReviewDetails = ({
         title: "Error",
         displayError: "Sorry unable to save your data",
         success: false,
-      })
+      }),
     );
   }
 
@@ -125,7 +125,7 @@ const ReviewDetails = ({
             title: "Error",
             displayError: error.message,
             success: false,
-          })
+          }),
         );
         return;
       } finally {
@@ -226,7 +226,7 @@ const ReviewDetails = ({
             title: "Failed",
             displayError: "Request ID not received",
             success: false,
-          })
+          }),
         );
         return;
       }
@@ -253,7 +253,7 @@ const ReviewDetails = ({
                 title: "Success",
                 displayError: "Onboarding process completed",
                 success: true,
-              })
+              }),
             );
 
             navigate("/dashboard");
@@ -268,7 +268,7 @@ const ReviewDetails = ({
                 title: "Failed",
                 displayError: "Onboarding process failed",
                 success: false,
-              })
+              }),
             );
           }
 
@@ -282,7 +282,7 @@ const ReviewDetails = ({
                 displayError:
                   "Onboarding is taking longer than expected. Please check later.",
                 success: false,
-              })
+              }),
             );
           }
         } catch (error) {
@@ -297,7 +297,7 @@ const ReviewDetails = ({
           title: "Error",
           displayError: error?.message || "Something went wrong",
           success: false,
-        })
+        }),
       );
     } finally {
       dispatch(updateLoadingDetails({ isLoading: false }));
@@ -307,7 +307,7 @@ const ReviewDetails = ({
 
   const handleClearError = () => {
     dispatch(
-      updateErrorDetails({ title: null, displayError: null, success: null })
+      updateErrorDetails({ title: null, displayError: null, success: null }),
     );
   };
 
@@ -389,10 +389,10 @@ const ReviewDetails = ({
           title: "Success",
           displayError: "Updated successfully.",
           success: true,
-        })
+        }),
       );
       dispatch(updateLoadingDetails({ isLoading: false }));
-     setIsEdit(!isEdit)
+      setIsEdit(!isEdit);
     } catch (error) {
       updateErrorDetails({
         title: "Failed",
@@ -400,9 +400,27 @@ const ReviewDetails = ({
         success: false,
       });
       dispatch(updateLoadingDetails({ isLoading: false }));
-      
     } finally {
       dispatch(updateLoadingDetails({ isLoading: false }));
+    }
+  };
+
+  /*Download document*/
+  const downloadDocHandler = async (documentId) => {
+    try {
+      console.log(documentId);
+      const response = await onBoardingService.downloadDocuments(documentId);
+      if (response.statusCode == 200) {
+        console.log(response.data);
+        const link = document.createElement("a");
+        link.href = `data:image/png;base64,` + response.data.content;
+        link.download = response.data.documentName; 
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      }
+    } catch (error) {
+      console.log(error);
     }
   };
 
@@ -524,40 +542,29 @@ const ReviewDetails = ({
             <h2 className="text-[18px] font-bold mb-0 ">Documents</h2>
             <div className="flex-grow mx-4 h-[1px] bg-gray-300" />
             <div className="text-[18px] flex font-bold mb-0 text-[#0E7077]">
-              <p>Step</p>{" "}
+              <p>Step</p>
               <div className="bg-[#0E7077] w-6 h-6 ml-2  flex items-center justify-center text-[#fff] rounded-full">
                 <span>6</span>
               </div>
             </div>
           </div>
 
-          {/* <p className="flex justify-between mb-2">
-            <span className="block text-[15px] font-semibold">PAN Card</span>
-
-            {
-              <DownloadFile
-                base64Data={
-                  reviewDetails.data.pan.businesses[0].documents[0].content
-                }
-                fileName={
-                  reviewDetails.data.pan.businesses[0].documents[0].fileName
-                }
-              />
-            }
-          </p> */}
-
           {reviewDetails.data.pan.businesses[0].documents.length > 0 &&
-            reviewDetails.data.pan.businesses[0].documents.map((document) => {
-              console.log(document);
-              return (
-                <div className="flex justify-between">
-                  <h3 className="flex-1">{document.documentName}</h3>
-                  <Button className="bg-[#0E7077] hover:bg-[#0E7077] text-white font-semibold">
-                    Download
-                  </Button>
-                </div>
-              );
-            })}
+            reviewDetails.data.pan.businesses[0].documents.map(
+              (document, index) => {
+                return (
+                  <div className="flex justify-between" key={index}>
+                    <h3 className="flex-1">{document.documentName}</h3>
+                    <Button
+                      onClick={() => downloadDocHandler(document.value)}
+                      className="bg-[#0E7077] hover:bg-[#0E7077] text-white font-semibold"
+                    >
+                      Download
+                    </Button>
+                  </div>
+                );
+              },
+            )}
 
           {isEdit && (
             <div className="flex z-4 pb-2 fixed bottom-[45px] self-center bg-[#79D0B7] justify-center w-full">

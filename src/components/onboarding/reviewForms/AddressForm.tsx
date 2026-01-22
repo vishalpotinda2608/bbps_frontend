@@ -99,6 +99,7 @@ const AddressForm = ({
   const [cities, setCities] = useState<{ label: string; value: string }[]>([]);
   const [citySearch, setCitySearch] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [city, setCity] = useState(value.city)
 
   /* ---------- HELPERS ---------- */
   const update = (field: keyof AddressFormData, val: string) => {
@@ -122,13 +123,14 @@ const AddressForm = ({
   useEffect(() => {
     if (!value.state) return;
 
+    console.log(value.state)
+
     // Reset city on state change
     onChange({ ...value, city: "" });
     setCities([]);
     setCitySearch("");
 
     fetchCitiesByState(value.state);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value.state]);
 
   const fetchCitiesByState = async (state: string) => {
@@ -138,20 +140,20 @@ const AddressForm = ({
         state
       );
 
+      console.log(response.data)
+      console.log(value.city)
       const cityList:{label:string,value:string}[] = response.data.map((c: string) => ({
         label: c,
         value: c,
       }));
 
       const cityIndex=cityList.findIndex((c)=>c.value==value.city);
-      console.log(cityIndex)
-
+     
       setCities(cityList);
 
+      console.log(value.city,cityIndex)
       if(cityIndex!==-1){
-        setCitySearch(value.city);
-      }else{
-        setCitySearch("")
+        setCity(value.city);
       }
 
       if (cityList.length === 0) {
@@ -308,7 +310,7 @@ const AddressForm = ({
             disabled={isEdit || !value.state}
             className="bg-[#F3F3F3] p-3 rounded flex justify-between"
           >
-            {value.city || "Select City"}
+            {city || "Select City"}
             <DownCaretIcon />
           </button>
         </DrawerTrigger>
@@ -324,7 +326,10 @@ const AddressForm = ({
               <DrawerClose asChild key={c.value}>
                 <button
                   className="p-3 text-left"
-                  onClick={() => update("city", c.value)}
+                  onClick={() =>{
+                     update("city", c.value)
+                     setCity(c.value)
+                    }}
                 >
                   {c.label}
                 </button>
