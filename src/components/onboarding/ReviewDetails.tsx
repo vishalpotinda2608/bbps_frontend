@@ -247,7 +247,8 @@ const ReviewDetails = ({
           if (status === "SUCCESS") {
             clearInterval(intervelRef.current);
             setCount(0);
-
+            setIsSheetOpen(false);
+            dispatch(updateLoadingDetails({ isLoading: false }));
             dispatch(
               updateErrorDetails({
                 title: "Success",
@@ -262,7 +263,8 @@ const ReviewDetails = ({
           // ❌ FAILED
           if (status === "FAILED") {
             clearInterval(intervelRef.current);
-
+            setIsSheetOpen(false);
+            dispatch(updateLoadingDetails({ isLoading: false }));
             dispatch(
               updateErrorDetails({
                 title: "Failed",
@@ -275,7 +277,8 @@ const ReviewDetails = ({
           // ⏰ TIMEOUT
           if (attempts >= maxAttempts) {
             clearInterval(intervelRef.current);
-
+            setIsSheetOpen(false);
+            dispatch(updateLoadingDetails({ isLoading: false }));
             dispatch(
               updateErrorDetails({
                 title: "In Progress",
@@ -287,11 +290,11 @@ const ReviewDetails = ({
           }
         } catch (error) {
           console.error("Polling error:", error);
-        } finally {
-          dispatch(updateLoadingDetails({ isLoading: false }));
         }
       }, 2000);
     } catch (error) {
+      setIsSheetOpen(false);
+      dispatch(updateLoadingDetails({ isLoading: false }));
       dispatch(
         updateErrorDetails({
           title: "Error",
@@ -299,9 +302,6 @@ const ReviewDetails = ({
           success: false,
         }),
       );
-    } finally {
-      dispatch(updateLoadingDetails({ isLoading: false }));
-      setIsSheetOpen(false);
     }
   };
 
@@ -414,7 +414,7 @@ const ReviewDetails = ({
         console.log(response.data);
         const link = document.createElement("a");
         link.href = `data:image/png;base64,` + response.data.content;
-        link.download = response.data.documentName; 
+        link.download = response.data.documentName;
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
