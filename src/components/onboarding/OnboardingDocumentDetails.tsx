@@ -7,6 +7,7 @@ import { updateErrorDetails } from "@/store/slices/errorSlice";
 import { updateLoadingDetails } from "@/store/slices/LoadingSlice";
 import BBPSNPSTFooter from "@/utils/BBPSNPSTFooter";
 import { ADD_LOGO, DOCUMENT } from "@/constants/images";
+import OtherDetails from "./OtherDetails";
 
 /* ---------- helpers ---------- */
 const isImage = (type?: string) =>
@@ -65,33 +66,58 @@ const OnboardingDocumentDetails = ({
   /* ---------- PREPARE DOCUMENT LIST ---------- */
   useEffect(() => {
     console.log("Hi");
-    if (documents.length == 0) {
-      const uploadDocuments = [
-        {
-          label: "PAN",
-          required: true,
-          fieldName: "PAN",
-          path: "",
-          type: "",
-        },
-        {
-          label: businessIdentifier.priDocumentType,
-          required: false,
-          fieldName: businessIdentifier.priDocumentType,
-          path: "",
-          type: "",
-        },
-        {
-          label: businessIdentifier.othDocumentType,
-          required: false,
-          fieldName: "",
-          path: "",
-          type: "",
-        },
-      ];
-      uploadDocuments.sort((a, b) => Number(b.required) - Number(a.required));
-      setdocList(uploadDocuments);
-      return;
+    let uploadDocuments = [];
+    const findPanIndex = documents.findIndex(
+      (doc) => doc.documentName == "PAN",
+    );
+    if (findPanIndex == -1) {
+      uploadDocuments.push({
+        label: "PAN",
+        required: true,
+        fieldName: "PAN",
+        path: "",
+        type: "",
+      });
+    }
+
+    const findPrimIndex = documents.findIndex(
+      (doc) => doc.documentName == businessIdentifier.priDocumentType,
+    );
+    console.log(findPrimIndex);
+    if (findPrimIndex == -1) {
+      uploadDocuments.push({
+        label: businessIdentifier.priDocumentType,
+        required: false,
+        fieldName: businessIdentifier.priDocumentType,
+        path: "",
+        type: "",
+      });
+    }
+
+    // const findSecIndex = documents.findIndex(
+    //   (doc) => doc.documentName == businessIdentifier.othDocumentType,
+    // );
+    // console.log(findSecIndex);
+    // if (findSecIndex == -1) {
+    //   uploadDocuments.push({
+    //     label: businessIdentifier.othDocumentType,
+    //     required: false,
+    //     fieldName: businessIdentifier.othDocumentType,
+    //     path: "",
+    //     type: "",
+    //   });
+    // }
+
+    if (uploadDocuments.length > 0) {
+      setdocList((prev) => {
+        const merged = [...prev, ...uploadDocuments];
+        const uniqueByLabel = Array.from(
+          new Map(merged.map((item) => [item.label, item])).values(),
+        );
+        uniqueByLabel.sort((a, b) => Number(b.required) - Number(a.required));
+
+        return uniqueByLabel;
+      });
     }
 
     const prepareDocList = async () => {
@@ -113,7 +139,18 @@ const OnboardingDocumentDetails = ({
       );
 
       list.sort((a, b) => Number(b.required) - Number(a.required));
-      setdocList(list);
+
+      setdocList((prev) => {
+        const merged = [...prev, ...list];
+
+        const uniqueByLabel = Array.from(
+          new Map(merged.map((item) => [item.label, item])).values(),
+        );
+
+        uniqueByLabel.sort((a, b) => Number(b.required) - Number(a.required));
+
+        return uniqueByLabel;
+      });
     };
 
     if (documents?.length) {
@@ -197,6 +234,21 @@ const OnboardingDocumentDetails = ({
   /* ---------- SUBMIT ---------- */
   const submitHandler = (e: React.FormEvent) => {
     e.preventDefault();
+
+    const findPanIndex = documents.findIndex(
+      (doc) => doc.documentName == "PAN",
+    );
+    console.log(findPanIndex);
+    if (findPanIndex == -1) {
+      dispatch(
+        updateErrorDetails({
+          title: "Error",
+          displayError: "Please Upload PAN card.",
+          success: false,
+        }),
+      );
+      return;
+    }
     dispatch(setCurrentStep(6));
     setActiveStep(6);
   };
@@ -216,9 +268,9 @@ const OnboardingDocumentDetails = ({
           </span>
         </div>
 
-        <form className="flex flex-col gap-4 w-full">
-          {docList.map((doc) => (
-            <div key={doc.fieldName}>
+        <div className="flex flex-col gap-4 w-full">
+          {docList.map((doc, index) => (
+            <div key={`${doc.fieldName}_${index}`}>
               <span className="block mb-1 text-[15px] font-semibold">
                 {doc.label}
                 {doc.required && <span className="text-[#ea384c] ml-1">*</span>}
@@ -253,7 +305,7 @@ const OnboardingDocumentDetails = ({
                     <img
                       src={docs[doc.fieldName] || doc.path}
                       alt="Preview"
-                      className="w-40 rounded-lg border"
+                      className="w-40 h-40 rounded-lg border"
                     />
                   </div>
                 )}
@@ -274,7 +326,7 @@ const OnboardingDocumentDetails = ({
                 )}
             </div>
           ))}
-        </form>
+        </div>
       </div>
 
       <div className="flex z-4 fixed bottom-[45px] gap-4 px-5 py-2 self-center bg-[#79D0B7] justify-center w-full">

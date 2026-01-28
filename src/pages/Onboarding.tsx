@@ -32,6 +32,7 @@ enum STAGE {
   STAGE_OTHER_DETAILS = "STAGE_OTHER_DETAILS",
   STAGE_DOCUMENTS = "STAGE_DOCUMENTS",
   REVIEW_DOCUMENTS = "REVIEW_DOCUMENTS",
+  STATE_PAN="STAGE_PAN"
 }
 
 const checkActiveStage = (stage: string): string[] => {
@@ -79,7 +80,7 @@ const checkActiveStage = (stage: string): string[] => {
 };
 
 const Onboarding = () => {
-  const { previousDetails, signupMobile, stage, mobileNumber, steper } =
+  const { previousDetails, stage, mobileNumber } =
     useAppSelector((state) => state.auth);
   const { panValidation, currentStep } = useAppSelector(
     (state) => state.onboarding,
@@ -232,7 +233,7 @@ const Onboarding = () => {
             }),
           );
 
-          dispatch(
+        dispatch(
             updatePanValidation({
               buyerMobileNum: previousDetails.data.mobile,
               panNumber: previousDetails.data.pan.panNumber,

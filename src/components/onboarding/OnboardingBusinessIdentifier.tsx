@@ -5,6 +5,7 @@ import {
   DrawerTrigger,
   DrawerContent,
   DrawerClose,
+  DrawerTitle,
 } from "@/components/ui/drawer";
 import DownCaretIcon from "@/components/ui/down-caret";
 import onBoardingService from "@/services/api/onBoardingService";
@@ -425,6 +426,7 @@ const OnboardingBusinessIdentifier = ({
             </button>
           </DrawerTrigger>
           <DrawerContent className="max-h-[90vh] pb-4">
+            <DrawerTitle></DrawerTitle>
             <h3 className="text-lg text-[#222] font-semibold px-2">
               Document Type
             </h3>
@@ -557,6 +559,7 @@ const OnboardingBusinessIdentifier = ({
             </button>
           </DrawerTrigger>
           <DrawerContent className="max-h-[90vh] pb-4">
+            <DrawerTitle></DrawerTitle>
             <h3 className="text-lg text-[#222] font-semibold px-2">
               Document Type
             </h3>

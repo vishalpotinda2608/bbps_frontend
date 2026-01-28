@@ -5,6 +5,7 @@ import {
   DrawerTrigger,
   DrawerContent,
   DrawerClose,
+  DrawerTitle,
 } from "@/components/ui/drawer";
 import DownCaretIcon from "@/components/ui/down-caret";
 import { ACCO_REGEX, ALPHABET_REGEX, IFSC_REGEX } from "@/constants/regex";
@@ -117,15 +118,7 @@ const OnboardingBankAccount = ({
     e.preventDefault();
     try {
       dispatch(updateLoadingDetails({ isLoading: true }));
-      dispatch(
-        updateBankAccountDetails({
-          businessVpa: formVals.busVpa,
-          typeOfAccount: accountType,
-          ifsc: formVals.ifsc,
-          accountNumber: formVals.accNumber,
-          beneficiaryName: formVals.beneficiary,
-        }),
-      );
+
       updateErrorDetails({ title: null, displayError: null, success: null });
 
       const res = await onBoardingService.addBankDetails([
@@ -141,6 +134,16 @@ const OnboardingBankAccount = ({
       ]);
 
       if (res.data.statusCode == 200 || res.data.statusCode == 201) {
+        dispatch(
+          updateBankAccountDetails({
+            businessVpa: formVals.busVpa,
+            typeOfAccount: accountType,
+            ifsc: formVals.ifsc,
+            accountNumber: formVals.accNumber,
+            beneficiaryName: formVals.beneficiary,
+            isEdit: true,
+          }),
+        );
         dispatch(
           updateErrorDetails({
             title: "Success",
@@ -160,11 +163,6 @@ const OnboardingBankAccount = ({
         );
       }
     } catch (error) {
-      console.log(
-        "---------------------%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%",
-        error,
-      );
-      // setDisplayError(error);
       dispatch(
         updateErrorDetails({
           title: "Error",
@@ -205,7 +203,7 @@ const OnboardingBankAccount = ({
             ifsc: formVals.ifsc,
             accountNumber: formVals.accNumber,
             beneficiaryName: formVals.beneficiary,
-            isEdit:true
+            isEdit: true,
           }),
         );
         dispatch(
@@ -227,7 +225,6 @@ const OnboardingBankAccount = ({
         );
       }
     } catch (error) {
-      
       dispatch(
         updateErrorDetails({
           title: "Error",
@@ -292,6 +289,7 @@ const OnboardingBankAccount = ({
             </button>
           </DrawerTrigger>
           <DrawerContent className="max-h-[90vh] pb-4">
+            <DrawerTitle></DrawerTitle>
             <h3 className="text-lg text-[#222] font-semibold px-2">
               Select Account Type
             </h3>

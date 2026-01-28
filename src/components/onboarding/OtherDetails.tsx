@@ -93,7 +93,7 @@ const OtherDetails = ({
         dispatch(
           updateOtherDetails({
             alternateContNum: formVals.contactNumber,
-            priEmail: formVals.secondaryEmail,
+            secondaryEmail: formVals.secondaryEmail,
             cin: formVals.cin,
             din: formVals.din,
             isEdit: true,
@@ -160,7 +160,7 @@ const OtherDetails = ({
         dispatch(
           updateOtherDetails({
             alternateContNum: formVals.contactNumber,
-            priEmail: formVals.secondaryEmail,
+            secondaryEmail: formVals.secondaryEmail,
             cin: formVals.cin,
             din: formVals.din,
             isEdit: true,

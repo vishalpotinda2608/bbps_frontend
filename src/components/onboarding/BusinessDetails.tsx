@@ -3,6 +3,7 @@ import {
   Drawer,
   DrawerClose,
   DrawerContent,
+  DrawerTitle,
   DrawerTrigger,
 } from "../ui/drawer";
 import { useState, useEffect } from "react";
@@ -354,6 +355,7 @@ const BusinessDetails = ({
             </button>
           </DrawerTrigger>
           <DrawerContent className="max-h-[90vh] pb-4">
+            <DrawerTitle></DrawerTitle>
             <h3 className="text-lg text-[#222] font-semibold px-2">
               Business Type
             </h3>
@@ -415,6 +417,7 @@ const BusinessDetails = ({
             </button>
           </DrawerTrigger>
           <DrawerContent className="max-h-[90vh] pb-4">
+            <DrawerTitle></DrawerTitle>
             <h3 className="text-lg text-[#222] font-semibold px-2">
               Line of Business
             </h3>

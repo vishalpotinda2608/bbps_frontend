@@ -5,6 +5,7 @@ import {
   DrawerTrigger,
   DrawerContent,
   DrawerClose,
+  DrawerTitle,
 } from "@/components/ui/drawer";
 import DownCaretIcon from "@/components/ui/down-caret";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
@@ -386,6 +387,7 @@ const OnboardingAddress = ({
             </button>
           </DrawerTrigger>
           <DrawerContent className="max-h-[90vh] pb-4">
+            <DrawerTitle></DrawerTitle>
             <h3 className="text-lg text-[#222] font-semibold px-2">
               Select Address Type
             </h3>
@@ -497,6 +499,7 @@ const OnboardingAddress = ({
             </button>
           </DrawerTrigger>
           <DrawerContent className="max-h-[90vh] pb-4">
+            <DrawerTitle></DrawerTitle>
             <h3 className="text-lg text-[#222] font-semibold px-2">
               Select State
             </h3>
@@ -561,6 +564,7 @@ const OnboardingAddress = ({
           </DrawerTrigger>
 
           <DrawerContent className="max-h-[80vh] min-h-[80vh] pb-4 bg-[#fff]">
+             <DrawerTitle></DrawerTitle>
             <h3 className="text-lg font-semibold px-4 pt-4">Select City</h3>
 
             {/* 🔍 Search */}
