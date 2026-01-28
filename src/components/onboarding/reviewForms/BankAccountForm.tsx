@@ -4,6 +4,7 @@ import {
   DrawerTrigger,
   DrawerContent,
   DrawerClose,
+  DrawerTitle,
 } from "@/components/ui/drawer";
 import DownCaretIcon from "@/components/ui/down-caret";
 import { ValidatedInput } from "@/components/ui/validated-input";
@@ -70,11 +71,10 @@ const BankAccountForm = ({
   return (
     <div className="flex flex-col gap-4">
       {/* Business VPA */}
-              <label className="block text-[15px] font-semibold ">Business VPA</label>
+      <label className="block text-[15px] font-semibold ">Business VPA</label>
 
       <ValidatedInput
-              className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
-
+        className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
         name="businessVpa"
         value={form.businessVpa}
         onChange={handleInput}
@@ -86,8 +86,8 @@ const BankAccountForm = ({
 
       {/* Account Type */}
       <label className="block mb-1 text-[15px] font-semibold">
-          Type of Account<span className="text-[#ea384c] ml-1">*</span>
-        </label>
+        Type of Account<span className="text-[#ea384c] ml-1">*</span>
+      </label>
       <Drawer open={accountTypeDrawer} onOpenChange={setAccountTypeDrawer}>
         <DrawerTrigger asChild>
           <button
@@ -95,13 +95,14 @@ const BankAccountForm = ({
             disabled={isEdit}
             className="bg-[#F3F3F3] p-3 rounded-[12px] flex justify-between items-center"
           >
-            {getAccountTypeLabel(form.typeOfAccount) ||
-              "Select Account Type"}
+            {getAccountTypeLabel(form.typeOfAccount) || "Select Account Type"}
             <DownCaretIcon />
           </button>
         </DrawerTrigger>
 
         <DrawerContent>
+          <DrawerTitle></DrawerTitle>
+
           {accountTypeOptions.map((opt) => (
             <DrawerClose asChild key={opt.value}>
               <button
@@ -120,11 +121,10 @@ const BankAccountForm = ({
 
       {/* IFSC */}
       <label className="block mb-1 text-[15px] font-semibold">
-          IFSC<span className="text-[#ea384c] ml-1">*</span>
-        </label>
+        IFSC<span className="text-[#ea384c] ml-1">*</span>
+      </label>
       <ValidatedInput
-              className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
-
+        className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
         name="ifsc"
         value={form.ifsc}
         onChange={handleInput}
@@ -136,12 +136,11 @@ const BankAccountForm = ({
       />
 
       {/* Account Number */}
-       <label className="block mb-1 text-[15px] font-semibold ">
-          Account Number<span className="text-[#ea384c] ml-1">*</span>
-        </label>
+      <label className="block mb-1 text-[15px] font-semibold ">
+        Account Number<span className="text-[#ea384c] ml-1">*</span>
+      </label>
       <ValidatedInput
-              className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
-
+        className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
         name="accountNumber"
         value={form.accountNumber}
         onChange={handleInput}
@@ -153,12 +152,11 @@ const BankAccountForm = ({
       />
 
       {/* Beneficiary Name */}
-       <label className="block mb-1 text-[15px] font-semibold ">
-          Beneficiary Name<span className="text-[#ea384c] ml-1">*</span>
-        </label>
+      <label className="block mb-1 text-[15px] font-semibold ">
+        Beneficiary Name<span className="text-[#ea384c] ml-1">*</span>
+      </label>
       <ValidatedInput
-              className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
-
+        className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
         name="beneficiaryName"
         value={form.beneficiaryName}
         onChange={handleInput}

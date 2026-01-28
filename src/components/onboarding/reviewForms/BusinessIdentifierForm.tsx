@@ -4,6 +4,7 @@ import {
   DrawerTrigger,
   DrawerContent,
   DrawerClose,
+  DrawerTitle,
 } from "@/components/ui/drawer";
 import DownCaretIcon from "@/components/ui/down-caret";
 import { ValidatedInput } from "@/components/ui/validated-input";
@@ -142,7 +143,7 @@ const BusinessIdentifierForm = ({
 
   const selectType = (
     key: "priDocumentType" | "othDocumentType",
-    value: string
+    value: string,
   ) => {
     setForm((prev) => ({
       ...prev,
@@ -174,6 +175,8 @@ const BusinessIdentifierForm = ({
         </DrawerTrigger>
 
         <DrawerContent className="max-h-[80vh] pb-4">
+          <DrawerTitle></DrawerTitle>
+
           <div className="flex flex-col divide-y max-h-[70vh] overflow-y-auto">
             {businessIdentifierOptions.map((opt) => (
               <DrawerClose asChild key={opt.value}>
@@ -244,6 +247,7 @@ const BusinessIdentifierForm = ({
         </DrawerTrigger>
 
         <DrawerContent className="max-h-[80vh] pb-4">
+          <DrawerTitle></DrawerTitle>
           <div className="flex flex-col divide-y max-h-[70vh] overflow-y-auto">
             {businessIdentifierOptions.map((opt) => (
               <DrawerClose asChild key={opt.value}>

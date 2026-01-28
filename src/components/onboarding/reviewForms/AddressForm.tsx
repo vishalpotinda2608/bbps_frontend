@@ -191,6 +191,7 @@ const AddressForm = ({
           </button>
         </DrawerTrigger>
         <DrawerContent>
+          <DrawerTitle></DrawerTitle>
           {addressTypes.map((opt) => (
             <DrawerClose asChild key={opt.value}>
               <button
@@ -269,6 +270,7 @@ const AddressForm = ({
 
         <DrawerContent className="max-h-[90vh] pb-4">
           {/* Accessible title */}
+          <DrawerTitle></DrawerTitle>
           <div className="px-4 py-2 font-semibold text-lg">Select State</div>
 
           <div className="flex flex-col divide-y max-h-[70vh] overflow-y-auto">

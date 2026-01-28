@@ -3,6 +3,7 @@ import {
   Drawer,
   DrawerClose,
   DrawerContent,
+  DrawerTitle,
   DrawerTrigger,
 } from "../../ui/drawer";
 import { useState, useEffect } from "react";
@@ -29,8 +30,6 @@ const BusinessForm = ({ business, isEdit, onChange, onError }) => {
   const [lineOfBusiness, setLineOfBusiness] = useState(business.lineOfBusiness);
   const [b2bId, setB2bId] = useState();
   const [error, setError] = useState([]);
-
-  console.log(error);
 
   const isError = (fieldName: string) => {
     if (!error.find((val) => val == fieldName)) {
@@ -168,6 +167,7 @@ const BusinessForm = ({ business, isEdit, onChange, onError }) => {
             </button>
           </DrawerTrigger>
           <DrawerContent className="max-h-[90vh] pb-4">
+            <DrawerTitle></DrawerTitle>
             <h3 className="text-lg text-[#222] font-semibold px-2">
               Business Type
             </h3>
@@ -230,6 +230,7 @@ const BusinessForm = ({ business, isEdit, onChange, onError }) => {
             </button>
           </DrawerTrigger>
           <DrawerContent className="max-h-[90vh] pb-4">
+            <DrawerTitle></DrawerTitle>
             <h3 className="text-lg text-[#222] font-semibold px-2">
               Line of Business
             </h3>
