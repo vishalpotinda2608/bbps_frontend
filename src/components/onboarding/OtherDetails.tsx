@@ -26,6 +26,8 @@ const OtherDetails = ({
 }) => {
   const { otherDetails } = useAppSelector((state) => state.onboarding);
   const { businessDetails } = useAppSelector((state) => state.onboarding);
+
+  console.log(otherDetails);
   const [formVals, setFormVals] = React.useState({
     contactNumber: otherDetails.alternateContNum || "",
     secondaryEmail: otherDetails.secondaryEmail || "",
@@ -75,14 +77,7 @@ const OtherDetails = ({
       //   })
       // );
       dispatch(updateLoadingDetails({ isLoading: true }));
-      dispatch(
-        updateOtherDetails({
-          alternateContNum: formVals.contactNumber,
-          priEmail: formVals.secondaryEmail,
-          cin: formVals.cin,
-          din: formVals.din,
-        })
-      );
+
       // setDisplayError(null);
       updateErrorDetails({ title: null, displayError: null, success: null });
 
@@ -96,11 +91,20 @@ const OtherDetails = ({
       });
       if (res.data.statusCode == 200 || res.data.statusCode == 201) {
         dispatch(
+          updateOtherDetails({
+            alternateContNum: formVals.contactNumber,
+            priEmail: formVals.secondaryEmail,
+            cin: formVals.cin,
+            din: formVals.din,
+            isEdit: true,
+          }),
+        );
+        dispatch(
           updateErrorDetails({
             title: "Success",
             displayError: "Other details saved successfully.",
             success: true,
-          })
+          }),
         );
         dispatch(setCurrentStep(4));
         setActiveStep(4);
@@ -110,7 +114,7 @@ const OtherDetails = ({
             title: "Error",
             displayError: "Failed to save others details.",
             success: false,
-          })
+          }),
         );
       }
     } catch (error) {
@@ -119,19 +123,84 @@ const OtherDetails = ({
           title: "Error",
           displayError: error,
           success: false,
-        })
+        }),
       );
       return;
     } finally {
       dispatch(updateLoadingDetails({ isLoading: false }));
     }
 
-    
     dispatch(setCurrentStep(5));
     setActiveStep(5);
     // Send Http Request
   };
 
+  const handleUpdateContinue = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      // dispatch(
+      //   updateAddress({
+      //     ...formVals
+      //   })
+      // );
+      dispatch(updateLoadingDetails({ isLoading: true }));
+
+      // setDisplayError(null);
+      updateErrorDetails({ title: null, displayError: null, success: null });
+
+      const res = await onBoardingService.updateOtherDetails({
+        businessId: businessDetails.businessId,
+        countryCode: "+91",
+        alternateContact: formVals.contactNumber,
+        alternateEmail: formVals.secondaryEmail,
+        cin: formVals.cin,
+        din: formVals.din,
+      });
+      if (res.statusCode == 200 || res.statusCode == 201) {
+        dispatch(
+          updateOtherDetails({
+            alternateContNum: formVals.contactNumber,
+            priEmail: formVals.secondaryEmail,
+            cin: formVals.cin,
+            din: formVals.din,
+            isEdit: true,
+          }),
+        );
+        dispatch(
+          updateErrorDetails({
+            title: "Success",
+            displayError: "Other details saved successfully.",
+            success: true,
+          }),
+        );
+        dispatch(setCurrentStep(4));
+        setActiveStep(4);
+      } else {
+        dispatch(
+          updateErrorDetails({
+            title: "Error",
+            displayError: "Failed to save others details.",
+            success: false,
+          }),
+        );
+      }
+    } catch (error) {
+      dispatch(
+        updateErrorDetails({
+          title: "Error",
+          displayError: error,
+          success: false,
+        }),
+      );
+      return;
+    } finally {
+      dispatch(updateLoadingDetails({ isLoading: false }));
+    }
+
+    dispatch(setCurrentStep(5));
+    setActiveStep(5);
+    // Send Http Request
+  };
 
   const skipHandler = () => {
     setActiveStep(5);
@@ -238,14 +307,27 @@ const OtherDetails = ({
         >
           Clear
         </Button>
-        <Button
-          type="submit"
-          size="lg"
-          disabled={error.length > 0 && notShowSubm}
-          className="flex-1 bg-[#0E7077] hover:bg-[#0E7077] text-white font-semibold"
-        >
-          Save & Proceed
-        </Button>
+
+        {!otherDetails.isEdit ? (
+          <Button
+            type="submit"
+            size="lg"
+            disabled={error.length > 0 && notShowSubm}
+            className="flex-1 bg-[#0E7077] hover:bg-[#0E7077] text-white font-semibold"
+          >
+            Save & Proceed
+          </Button>
+        ) : (
+          <Button
+            onClick={handleUpdateContinue}
+            type="button"
+            size="lg"
+            disabled={error.length > 0 && notShowSubm}
+            className="flex-1 bg-[#0E7077] hover:bg-[#0E7077] text-white font-semibold"
+          >
+            Update & Proceed
+          </Button>
+        )}
       </div>
       <BBPSNPSTFooter />
     </form>

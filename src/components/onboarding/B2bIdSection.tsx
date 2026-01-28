@@ -271,9 +271,10 @@ const B2bIdSection = ({
           </div>
           <div className="">
             <div className="w-full mb-2">
+              <p className="text-left mt-2">Prefix</p>
               <ValidatedInput
                 className="bg-[var(--color-neutral-100)] text-[var(--color-text)] text-base border-none placeholder:text-[var(--color-neutral-500)]  h-[48px] rounded-[9px] inline-block"
-                placeholder="Enter Prefix"
+                placeholder="Enter Business Name"
                 value={dropDownValue.text1}
                 onChange={(event) => handleCustomB2bIdChange(event, "text1")}
                 pattern={B2BID_REGEX}
@@ -282,7 +283,7 @@ const B2bIdSection = ({
                 addError={isError}
                 removErr={removError}
               />
-              <p className="text-left mt-2">Prefix</p>
+              
             </div>
             {/* <CustomDropDown
               dropDownDisplay={dropDownDisplay.dropDown1}
@@ -294,9 +295,10 @@ const B2bIdSection = ({
             /> */}
 
             <div className="w-full mb-2">
+              <p className="text-left mt-2">Main Identifier</p>
               <ValidatedInput
                 className="bg-[var(--color-neutral-100)] text-[var(--color-text)] text-base border-none placeholder:text-[var(--color-neutral-500)] w-full h-[48px] rounded-[9px] inline-block"
-                placeholder="Enter Identifier"
+                placeholder="Enter Unique Registered Number"
                 value={dropDownValue.text2}
                 onChange={(event) => handleCustomB2bIdChange(event, "text2")}
                 pattern={B2BID_REGEX}
@@ -305,7 +307,7 @@ const B2bIdSection = ({
                 addError={isError}
                 removErr={removError}
               />
-              <p className="text-left mt-2">Main Identifier</p>
+              
             </div>
 
             {/* <CustomDropDown
@@ -317,9 +319,10 @@ const B2bIdSection = ({
               dropDownName="dropDown2"
             /> */}
             <div className="w-full mb-2">
+              <p className="text-left mt-2">Suffix</p>
               <ValidatedInput
                 className="bg-[var(--color-neutral-100)] text-[var(--color-text)] text-base border-none placeholder:text-[var(--color-neutral-500)] w-full h-[48px] rounded-[9px] inline-block"
-                placeholder="Enter Suffix"
+                placeholder="Enter Category or Department"
                 value={dropDownValue.text3}
                 onChange={(event) => handleCustomB2bIdChange(event, "text3")}
                 pattern={B2BID_REGEX}
@@ -328,7 +331,7 @@ const B2bIdSection = ({
                 addError={isError}
                 removErr={removError}
               />
-              <p className="text-left mt-2">Suffix</p>
+              
             </div>
           </div>
           <div className="ml-auto w-[160px]">

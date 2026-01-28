@@ -49,8 +49,10 @@ const OnboardingBankAccount = ({
   const [accountTypeDrawer, setAccountTypeDrawer] = React.useState(false);
   const { bankAccountDetails } = useAppSelector((state) => state.onboarding);
   const { businessDetails } = useAppSelector((state) => state.onboarding);
+
+  console.log(bankAccountDetails);
   const [accountType, setAccountType] = React.useState(
-    bankAccountDetails.typeOfAccount || ""
+    bankAccountDetails.typeOfAccount || "",
   );
   const dispatch = useAppDispatch();
   const [formVals, setFormVals] = React.useState({
@@ -105,8 +107,8 @@ const OnboardingBankAccount = ({
         requiredVals.filter(
           (valu) =>
             formVals[valu] == "" ||
-            (valu == "typeOfAccount" && accountType == "")
-        )
+            (valu == "typeOfAccount" && accountType == ""),
+        ),
       );
     }
   }, []);
@@ -122,7 +124,7 @@ const OnboardingBankAccount = ({
           ifsc: formVals.ifsc,
           accountNumber: formVals.accNumber,
           beneficiaryName: formVals.beneficiary,
-        })
+        }),
       );
       updateErrorDetails({ title: null, displayError: null, success: null });
 
@@ -144,7 +146,7 @@ const OnboardingBankAccount = ({
             title: "Success",
             displayError: "Bank details saved successfully.",
             success: true,
-          })
+          }),
         );
         dispatch(setCurrentStep(4));
         setActiveStep(4);
@@ -154,13 +156,13 @@ const OnboardingBankAccount = ({
             title: "Error",
             displayError: "Failed to save bank details.",
             success: false,
-          })
+          }),
         );
       }
     } catch (error) {
       console.log(
         "---------------------%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%",
-        error
+        error,
       );
       // setDisplayError(error);
       dispatch(
@@ -168,7 +170,70 @@ const OnboardingBankAccount = ({
           title: "Error",
           displayError: error,
           success: false,
-        })
+        }),
+      );
+      return;
+    } finally {
+      dispatch(updateLoadingDetails({ isLoading: false }));
+    }
+  };
+
+  const handleUpdateContinue = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      dispatch(updateLoadingDetails({ isLoading: true }));
+
+      updateErrorDetails({ title: null, displayError: null, success: null });
+
+      const res = await onBoardingService.updateBankAccount([
+        {
+          businessId: businessDetails.businessId,
+          businessVpa: formVals.busVpa,
+          accountType: accountType,
+          ifsc: formVals.ifsc,
+          accountNumber: formVals.accNumber,
+          beneficiaryName: formVals.beneficiary,
+          defaultAccount: true,
+        },
+      ]);
+
+      if (res.statusCode == 200 || res.statusCode == 201) {
+        dispatch(
+          updateBankAccountDetails({
+            businessVpa: formVals.busVpa,
+            typeOfAccount: accountType,
+            ifsc: formVals.ifsc,
+            accountNumber: formVals.accNumber,
+            beneficiaryName: formVals.beneficiary,
+            isEdit:true
+          }),
+        );
+        dispatch(
+          updateErrorDetails({
+            title: "Success",
+            displayError: "Bank details updated successfully.",
+            success: true,
+          }),
+        );
+        dispatch(setCurrentStep(4));
+        setActiveStep(4);
+      } else {
+        dispatch(
+          updateErrorDetails({
+            title: "Error",
+            displayError: "Failed to update bank details.",
+            success: false,
+          }),
+        );
+      }
+    } catch (error) {
+      
+      dispatch(
+        updateErrorDetails({
+          title: "Error",
+          displayError: error,
+          success: false,
+        }),
       );
       return;
     } finally {
@@ -179,7 +244,6 @@ const OnboardingBankAccount = ({
   const handleDrawerChange = () => {
     setError((preValu) => preValu.filter((valu) => valu != "typeOfAccount"));
   };
-
 
   const skipHandler = () => {
     setActiveStep(4);
@@ -349,14 +413,26 @@ const OnboardingBankAccount = ({
         >
           Clear
         </Button>
-        <Button
-          type="submit"
-          size="lg"
-          disabled={error.length > 0 && notShowSubm}
-          className="flex-1 bg-[#0E7077] hover:bg-[#0E7077] text-white font-semibold"
-        >
-          Save & Proceed
-        </Button>
+        {!bankAccountDetails.isEdit ? (
+          <Button
+            type="submit"
+            size="lg"
+            disabled={error.length > 0 && notShowSubm}
+            className="flex-1 bg-[#0E7077] hover:bg-[#0E7077] text-white font-semibold"
+          >
+            Save & Proceed
+          </Button>
+        ) : (
+          <Button
+            type="button"
+            size="lg"
+            onClick={handleUpdateContinue}
+            disabled={error.length > 0 && notShowSubm}
+            className="flex-1 bg-[#0E7077] hover:bg-[#0E7077] text-white font-semibold"
+          >
+            Update & Proceed
+          </Button>
+        )}
       </div>
       <BBPSNPSTFooter />
     </form>

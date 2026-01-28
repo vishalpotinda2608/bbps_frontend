@@ -13,6 +13,9 @@ interface BusinessDetails {
   lineOfBusiness: string;
   b2bId: any;
   businessId: string;
+  isEdit?:boolean;
+  
+  
 }
 
 interface BusinessIdentifier {
@@ -22,6 +25,7 @@ interface BusinessIdentifier {
   othDocumentType: string;
   othDocumentId: string;
   othRegisteredName: string;
+  isEdit?:boolean;
 }
 
 interface Address {
@@ -32,6 +36,7 @@ interface Address {
   state: string;
   country: string;
   pincode: string;
+  isEdit?:boolean;
 }
 
 interface BankAccountDetails {
@@ -40,6 +45,7 @@ interface BankAccountDetails {
   ifsc: string;
   accountNumber: string;
   beneficiaryName: string;
+  isEdit?:boolean;
 }
 
 interface OtherDetails {
@@ -48,6 +54,7 @@ interface OtherDetails {
   secondaryEmail: string;
   cin: string;
   din: string;
+  isEdit?:boolean;
 }
 
 interface PanValidation {
@@ -61,6 +68,7 @@ interface PanValidation {
 interface Document {
   documentName: string;
   value: string;
+  isEdit?:boolean;
 }
 
 interface OnboardingState {
@@ -87,6 +95,8 @@ const initialState: OnboardingState = {
     lineOfBusiness: "",
     b2bId: "",
     businessId: "",
+    isEdit:false
+   
   },
   businessIdentifier: {
     priDocumentType: "",
@@ -95,6 +105,7 @@ const initialState: OnboardingState = {
     othDocumentType: "",
     othDocumentId: "",
     othRegisteredName: "",
+    isEdit:false
   },
   address: {
     addressType: "",
@@ -104,6 +115,7 @@ const initialState: OnboardingState = {
     state: "",
     country: "",
     pincode: "",
+    isEdit:false
   },
   bankAccountDetails: {
     businessVpa: "",
@@ -111,6 +123,7 @@ const initialState: OnboardingState = {
     ifsc: "",
     accountNumber: "",
     beneficiaryName: "",
+    isEdit:false
   },
   otherDetails: {
     alternateContNum: "",
@@ -118,6 +131,7 @@ const initialState: OnboardingState = {
     secondaryEmail: "",
     cin: "",
     din: "",
+    isEdit:false
   },
   panValidation: {
     buyerMobileNum: "",
@@ -125,6 +139,7 @@ const initialState: OnboardingState = {
     nameOnCard: "",
     mobileNumber: "",
     doesUserExist: false,
+    
   },
   location: {
     isLocationSet: false,
@@ -171,6 +186,7 @@ const onboardingSlice = createSlice({
       state,
       action: PayloadAction<Partial<OtherDetails>>
     ) => {
+      console.log(action.payload)
       state.otherDetails = {
         ...state.otherDetails,
         ...action.payload,

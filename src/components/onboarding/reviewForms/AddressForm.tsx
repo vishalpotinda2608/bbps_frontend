@@ -126,7 +126,8 @@ const AddressForm = ({
     console.log(value.state)
 
     // Reset city on state change
-    onChange({ ...value, city: "" });
+    onChange({ ...value, city: "",pincode:'' });
+    setCity("")
     setCities([]);
     setCitySearch("");
 

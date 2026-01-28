@@ -77,6 +77,7 @@ const App = () => {
       window.localStorage.setItem("auth_token", response.data.data.accessToken);
       const userExistResponse = await onBoardingService.checkUser();
       const fetchUser: any = await onBoardingService.getReviewDetails();
+      
       dispatch(setNewUser({ isNewUser: !userExistResponse.data.userExists }));
       dispatch(setStage({ stage: fetchUser.data?.stage ?? null }));
       dispatch(

@@ -35,9 +35,11 @@ const BusinessDetails = ({
 }) => {
   const dispatch = useAppDispatch();
   const { businessDetails, isPanVerified: reduxPanVerified } = useAppSelector(
-    (state) => state.onboarding
+    (state) => state.onboarding,
   );
-  const {mobileNumber}=useAppSelector((state)=>state.auth)
+  console.log(businessDetails)
+
+  const { mobileNumber } = useAppSelector((state) => state.auth);
 
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [lobDrawerOpen, setLobDrawerOpen] = useState(false);
@@ -47,10 +49,10 @@ const BusinessDetails = ({
     contactNumber: mobileNumber,
   });
   const [businessType, setBusinessType] = useState(
-    businessDetails.businessType || ""
+    businessDetails.businessType || "",
   );
   const [lineOfBusiness, setLineOfBusiness] = useState(
-    businessDetails.lineOfBusiness || ""
+    businessDetails.lineOfBusiness || "",
   );
   const [b2bId, setB2bId] = useState(businessDetails.b2bId);
   const [error, setError] = React.useState([]);
@@ -81,8 +83,8 @@ const BusinessDetails = ({
         requiredVals.filter(
           (valu) =>
             formValues[valu] == "" ||
-            (valu == "businessType" && businessType == "")
-        )
+            (valu == "businessType" && businessType == ""),
+        ),
       );
     }
   }, []);
@@ -92,7 +94,7 @@ const BusinessDetails = ({
     try {
       dispatch(updateLoadingDetails({ isLoading: true }));
       dispatch(
-        updateErrorDetails({ title: null, displayError: null, success: null })
+        updateErrorDetails({ title: null, displayError: null, success: null }),
       );
 
       console.log(businessDetails);
@@ -118,16 +120,17 @@ const BusinessDetails = ({
             title: "Success",
             displayError: "Business details saved successfully.",
             success: true,
-          })
+          }),
         );
-         dispatch(
-        updateBusinessDetails({
-          ...formValues,
-          businessType: businessType,
-          lineOfBusiness: lineOfBusiness,
-          businessId:response.data.data.businessId
-        })
-      );
+        dispatch(
+          updateBusinessDetails({
+            ...formValues,
+            businessType: businessType,
+            lineOfBusiness: lineOfBusiness,
+            businessId: response.data.data.businessId,
+            isEdit:true
+          }),
+        );
         dispatch(setCurrentStep(1));
         setActiveStep(1);
       } else {
@@ -138,7 +141,7 @@ const BusinessDetails = ({
             title: "Error",
             displayError: "Failed to save business details.",
             success: false,
-          })
+          }),
         );
       }
     } catch (error) {
@@ -147,7 +150,76 @@ const BusinessDetails = ({
           title: "Error",
           displayError: error,
           success: false,
-        })
+        }),
+      );
+      return;
+    } finally {
+      dispatch(updateLoadingDetails({ isLoading: false }));
+    }
+  };
+
+  const handleUpdateContinue = async (event: React.FormEvent) => {
+    event.preventDefault();
+    try {
+      dispatch(updateLoadingDetails({ isLoading: true }));
+      dispatch(
+        updateErrorDetails({ title: null, displayError: null, success: null }),
+      );
+      const response = await onBoardingService.updateBusinessDetails({
+        businessId: businessDetails.businessId,
+        legalBusinessName: formValues.legalBusinessName,
+        brandName: formValues.brandName,
+        contactNumber: formValues.contactNumber,
+        businessType: businessType,
+        lineOfBusiness: lineOfBusiness,
+        b2BIds: [
+          {
+            b2bId: b2bId[0].b2bId,
+            b2bIdType: "PUBLIC",
+            defaultB2bId: true,
+          },
+        ],
+      });
+
+      console.log(response);
+      if (response.statusCode == 200) {
+        dispatch(setCurrentStep(1));
+        setActiveStep(1);
+        dispatch(
+          updateErrorDetails({
+            title: "Success",
+            displayError: "Business details updated successfully.",
+            success: true,
+          }),
+        );
+        dispatch(
+          updateBusinessDetails({
+            ...formValues,
+            businessType: businessType,
+            lineOfBusiness: lineOfBusiness,
+            businessId: response.data.businessId,
+          }),
+        );
+        dispatch(setCurrentStep(1));
+        setActiveStep(1);
+      } else {
+        console.log(response);
+        const error: string = response.data.message;
+        dispatch(
+          updateErrorDetails({
+            title: "Error",
+            displayError: "Failed to save business details.",
+            success: false,
+          }),
+        );
+      }
+    } catch (error) {
+      dispatch(
+        updateErrorDetails({
+          title: "Error",
+          displayError: error,
+          success: false,
+        }),
       );
       return;
     } finally {
@@ -395,14 +467,27 @@ const BusinessDetails = ({
         >
           Clear
         </Button>
-        <Button
-          type="submit"
-          size="lg"
-          className="flex-1 bg-[#0E7077] hover:bg-[#0E7077] text-white font-semibold"
-          disabled={error.length > 0 || permDefault}
-        >
-          Save & Proceed
-        </Button>
+
+        {!businessDetails.isEdit ? (
+          <Button
+            type="submit"
+            size="lg"
+            className="flex-1 bg-[#0E7077] hover:bg-[#0E7077] text-white font-semibold"
+            disabled={error.length > 0 || permDefault}
+          >
+            Save & Proceed
+          </Button>
+        ) : (
+          <Button
+            type="button"
+            size="lg"
+            onClick={handleUpdateContinue}
+            className="flex-1 bg-[#0E7077] hover:bg-[#0E7077] text-white font-semibold"
+            disabled={error.length > 0 || permDefault}
+          >
+            Update & Proceed
+          </Button>
+        )}
       </div>
       <BBPSNPSTFooter />
 

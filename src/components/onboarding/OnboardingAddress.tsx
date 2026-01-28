@@ -94,14 +94,16 @@ const OnboardingAddress = ({
   setActiveStep: (step: number) => void;
 }) => {
   const dispatch = useAppDispatch();
-  const { address } = useAppSelector((state) => state.onboarding);
-  const { businessDetails } = useAppSelector((state) => state.onboarding);
+  const { businessDetails, address } = useAppSelector(
+    (state) => state.onboarding,
+  );
 
+  console.log(address);
   const [stateDrawer, setStateDrawer] = React.useState(false);
   const [selectedState, setSelectedState] = React.useState(address.state || "");
   const [addressTypeDrawer, setAddressTypeDrawer] = React.useState(false);
   const [selectedAddressType, setSelectedAddressType] = React.useState(
-    address.addressType || ""
+    address.addressType || "",
   );
   const [notShowSubm, setNotShowSubm] = React.useState(true);
   const [formVals, setFormVals] = React.useState({
@@ -119,6 +121,7 @@ const OnboardingAddress = ({
   const [fetchCities, setFetchCities] = useState([]);
   const [cityDrawer, setCityDrawer] = useState(false);
   const [citySearch, setCitySearch] = useState("");
+  const [city, setCity] = useState(address.city);
 
   useEffect(() => {
     if (
@@ -133,8 +136,8 @@ const OnboardingAddress = ({
           (valu) =>
             formVals[valu] == "" ||
             (valu == "selectedAddressType" && selectedAddressType == "") ||
-            (valu == "selectedState" && selectedState == "")
-        )
+            (valu == "selectedState" && selectedState == ""),
+        ),
       );
     }
   }, []);
@@ -178,16 +181,8 @@ const OnboardingAddress = ({
   const handleContinue = async (e: React.FormEvent) => {
     e.preventDefault();
 
-
     try {
       dispatch(updateLoadingDetails({ isLoading: true }));
-      dispatch(
-        updateAddress({
-          ...formVals,
-          state: selectedState,
-          addressType: selectedAddressType,
-        })
-      );
       updateErrorDetails({ title: null, displayError: null, success: null });
 
       const res = await onBoardingService.addAddressDetails({
@@ -203,11 +198,19 @@ const OnboardingAddress = ({
 
       if (res.data.statusCode == 200 || res.data.statusCode == 201) {
         dispatch(
+          updateAddress({
+            ...formVals,
+            state: selectedState,
+            addressType: selectedAddressType,
+            isEdit: true,
+          }),
+        );
+        dispatch(
           updateErrorDetails({
             title: "Success",
             displayError: "Address details saved successfully.",
             success: true,
-          })
+          }),
         );
         dispatch(setCurrentStep(3));
         setActiveStep(3);
@@ -217,7 +220,7 @@ const OnboardingAddress = ({
             title: "Error",
             displayError: "Failed to save address details.",
             success: false,
-          })
+          }),
         );
       }
     } catch (error) {
@@ -226,7 +229,66 @@ const OnboardingAddress = ({
           title: "Error",
           displayError: error,
           success: false,
-        })
+        }),
+      );
+    } finally {
+      dispatch(updateLoadingDetails({ isLoading: false }));
+    }
+  };
+
+  const handleUpdateContinue = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    try {
+      dispatch(updateLoadingDetails({ isLoading: true }));
+
+      updateErrorDetails({ title: null, displayError: null, success: null });
+
+      const res = await onBoardingService.updateAddress({
+        businessId: businessDetails.businessId,
+        addressType: selectedAddressType,
+        addressLine1: formVals.addressLine1,
+        addressLine2: formVals.addressLine2,
+        city: formVals.city,
+        state: selectedState.toLocaleUpperCase(),
+        country: formVals.country.toLocaleUpperCase(),
+        pincode: formVals.pincode,
+      });
+
+      if (res.statusCode == 200 || res.statusCode == 201) {
+        dispatch(
+          updateAddress({
+            ...formVals,
+            state: selectedState,
+            addressType: selectedAddressType,
+            isEdit: true,
+          }),
+        );
+        dispatch(
+          updateErrorDetails({
+            title: "Success",
+            displayError: "Address details saved successfully.",
+            success: true,
+          }),
+        );
+        dispatch(setCurrentStep(3));
+        setActiveStep(3);
+      } else {
+        dispatch(
+          updateErrorDetails({
+            title: "Error",
+            displayError: "Failed to save address details.",
+            success: false,
+          }),
+        );
+      }
+    } catch (error) {
+      dispatch(
+        updateErrorDetails({
+          title: "Error",
+          displayError: error,
+          success: false,
+        }),
       );
     } finally {
       dispatch(updateLoadingDetails({ isLoading: false }));
@@ -236,7 +298,7 @@ const OnboardingAddress = ({
   const handleDrawerChange = (value: string) => {
     if (value == "selectedAddressType") {
       setError((preValu) =>
-        preValu.filter((valu) => valu != "selectedAddressType")
+        preValu.filter((valu) => valu != "selectedAddressType"),
       );
     } else {
       setError((preValu) => preValu.filter((valu) => valu != "selectedState"));
@@ -246,41 +308,57 @@ const OnboardingAddress = ({
   // State and city api
 
   useEffect(() => {
-    console.log(formVals)
+    setFormVals({
+      ...formVals,
+      city: "",
+      pincode: "",
+    });
     if (selectedState != "") {
-      isError("city");
       getBuyerDetails();
     }
   }, [selectedState]);
 
   const getBuyerDetails = async () => {
-     setFormVals({
-        ...formVals,
-        city: "",
-      });
-    console.log(selectedState);
+    setFormVals({
+      ...formVals,
+      pincode: "",
+      city: "",
+    });
+    setCity("");
+    dispatch(updateLoadingDetails({ isLoading: true }));
+
     try {
       const response: any = await stateCityService.getCityByState(
         "India",
-        selectedState
+        selectedState,
       );
 
       const cities = response.data.map((city) => {
         return { value: city, label: city };
       });
+
+      const cityIndex = cities.findIndex((c) => c.value == address.city);
+
       setFetchCities(cities);
-      console.log(formVals);
-      console.log(selectedState);
-      console.log(error);
-     
-      isError("city");
+
+      console.log(address.city, cityIndex);
+
+      if (cityIndex !== -1) {
+        setCity(address.city);
+        setFormVals({
+          ...formVals,
+          pincode: address.pincode,
+        });
+      }
     } catch (error) {
       console.error("Error fetching buyer details:", error);
+    } finally {
+      dispatch(updateLoadingDetails({ isLoading: false }));
     }
   };
 
   const filteredCities = fetchCities.filter((city) =>
-    city.label.toLowerCase().includes(citySearch.toLowerCase())
+    city.label.toLowerCase().includes(citySearch.toLowerCase()),
   );
 
   return (
@@ -475,8 +553,8 @@ const OnboardingAddress = ({
               className="bg-[#F3F3F3] w-full rounded-[9px] text-[#222] text-base border-none px-3 py-3 flex justify-between items-center"
               onClick={() => setCityDrawer(true)}
             >
-              <span className={formVals.city ? "" : "text-[#8E9196]"}>
-                {formVals.city || "Select City"}
+              <span className={city ? "" : "text-[#8E9196]"}>
+                {city || "Select City"}
               </span>
               <DownCaretIcon />
             </button>
@@ -507,8 +585,9 @@ const OnboardingAddress = ({
                       onClick={() => {
                         setFormVals((prev) => ({
                           ...prev,
-                          city: city.label,
+                          city: city.value,
                         }));
+                        setCity(city.value);
                         removError("city");
                         setCityDrawer(false);
                         setCitySearch("");
@@ -576,14 +655,26 @@ const OnboardingAddress = ({
         >
           Clear
         </Button>
-        <Button
-          type="submit"
-          size="lg"
-          className="flex-1 bg-[#0E7077] hover:bg-[#0E7077] text-white font-semibold"
-          disabled={error.length > 0 && notShowSubm}
-        >
-          Save & Proceed
-        </Button>
+
+        {!address.isEdit ? (
+          <Button
+            type="submit"
+            size="lg"
+            className="flex-1 bg-[#0E7077] hover:bg-[#0E7077] text-white font-semibold"
+            disabled={error.length > 0 && notShowSubm}
+          >
+            Save & Proceed
+          </Button>
+        ) : (
+          <Button
+            onClick={handleUpdateContinue}
+            size="lg"
+            className="flex-1 bg-[#0E7077] hover:bg-[#0E7077] text-white font-semibold"
+            disabled={error.length > 0 && notShowSubm}
+          >
+            Update & Proceed
+          </Button>
+        )}
       </div>
       <BBPSNPSTFooter />
     </form>

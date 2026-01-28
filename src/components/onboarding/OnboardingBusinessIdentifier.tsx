@@ -19,6 +19,7 @@ import {
 import { updateErrorDetails } from "@/store/slices/errorSlice";
 import { updateLoadingDetails } from "@/store/slices/LoadingSlice";
 import BBPSNPSTFooter from "@/utils/BBPSNPSTFooter";
+import { Underline } from "lucide-react";
 
 // Business Identifier Options
 const businessIdentifierOptions = [
@@ -116,8 +117,10 @@ const OnboardingBusinessIdentifier = ({
 }) => {
   const dispatch = useAppDispatch();
   const { businessIdentifier, businessDetails } = useAppSelector(
-    (state) => state.onboarding
+    (state) => state.onboarding,
   );
+
+  console.log(businessIdentifier)
 
   const [identifierDrawer, setIdentifierDrawer] = React.useState(false);
   const [priIdentifierDrawer, setPriIdentifierDrawer] = React.useState(false);
@@ -151,7 +154,7 @@ const OnboardingBusinessIdentifier = ({
       "othDocumentId",
     ];
     const emptyFields = requiredFields.filter(
-      (field) => !identifierValue[field as keyof typeof identifierValue]
+      (field) => !identifierValue[field as keyof typeof identifierValue],
     );
     setError(emptyFields);
   }, []);
@@ -225,7 +228,7 @@ const OnboardingBusinessIdentifier = ({
 
   const handleDrawerChange = (
     field: "priDocumentType" | "othDocumentType",
-    value: string
+    value: string,
   ) => {
     setIdentifierValue((prev) => ({
       ...prev,
@@ -235,7 +238,7 @@ const OnboardingBusinessIdentifier = ({
     }));
     removeError(field);
     removeError(
-      field === "priDocumentType" ? "priDocumentId" : "othDocumentId"
+      field === "priDocumentType" ? "priDocumentId" : "othDocumentId",
     );
   };
 
@@ -257,7 +260,6 @@ const OnboardingBusinessIdentifier = ({
 
     try {
       dispatch(updateLoadingDetails({ isLoading: true }));
-      dispatch(updateBusinessIdentifier({ ...identifierValue }));
 
       const res = await onBoardingService.addBusinessIdentifier([
         {
@@ -280,12 +282,14 @@ const OnboardingBusinessIdentifier = ({
       ]);
 
       if (res.data.statusCode === 200 || res.data.statusCode === 201) {
+        dispatch(updateBusinessIdentifier({ ...identifierValue,isEdit:true }));
+
         dispatch(
           updateErrorDetails({
             title: "Success",
             displayError: res.data.message,
             success: true,
-          })
+          }),
         );
         dispatch(setCurrentStep(2));
         setActiveStep(2);
@@ -295,7 +299,7 @@ const OnboardingBusinessIdentifier = ({
             title: "Error",
             displayError: res.data.message || "Something went wrong",
             success: false,
-          })
+          }),
         );
       }
     } catch (error: any) {
@@ -304,7 +308,81 @@ const OnboardingBusinessIdentifier = ({
           title: "Error",
           displayError: error?.message || "Network error",
           success: false,
-        })
+        }),
+      );
+    } finally {
+      dispatch(updateLoadingDetails({ isLoading: false }));
+    }
+  };
+
+  const handleUpdateContinue = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    // Final validation before submit
+    const requiredErrors = [
+      !identifierValue.priDocumentType && "priDocumentType",
+      !identifierValue.othDocumentType && "othDocumentType",
+      !identifierValue.priDocumentId && "priDocumentId",
+      !identifierValue.othDocumentId && "othDocumentId",
+    ].filter(Boolean) as string[];
+
+    if (requiredErrors.length > 0) {
+      setError((prev) => [...new Set([...prev, ...requiredErrors])]);
+      return;
+    }
+
+    try {
+      dispatch(updateLoadingDetails({ isLoading: true }));
+
+      const res = await onBoardingService.updateBusinessIdentifer([
+        {
+          businessId: businessDetails.businessId,
+          documentId: identifierValue.priDocumentId,
+          documentName: identifierValue.priDocumentType,
+          registeredName: identifierValue.priRegisteredName,
+          primaryBusinessIdentifier: true,
+        },
+      ]);
+
+      const res2 = await onBoardingService.updateBusinessIdentifer([
+        {
+          businessId: businessDetails.businessId,
+          documentId: identifierValue.othDocumentId,
+          documentName: identifierValue.othDocumentType,
+          registeredName: identifierValue.othRegisteredName,
+          primaryBusinessIdentifier: false,
+        },
+      ]);
+
+      console.log(res)
+      if (res.statusCode === 200 || res.statusCode === 201) {
+        dispatch(updateBusinessIdentifier({ ...identifierValue,isEdit:true }));
+
+        dispatch(
+          updateErrorDetails({
+            title: "Success",
+            displayError: "Business identifier updated successfully!",
+            success: true,
+          }),
+        );
+        dispatch(setCurrentStep(2));
+        setActiveStep(2);
+      } else {
+        dispatch(
+          updateErrorDetails({
+            title: "Error",
+            displayError: res.message || "Something went wrong",
+            success: false,
+          }),
+        );
+      }
+    } catch (error: any) {
+      dispatch(
+        updateErrorDetails({
+          title: "Error",
+          displayError: error?.message || "Network error",
+          success: false,
+        }),
       );
     } finally {
       dispatch(updateLoadingDetails({ isLoading: false }));
@@ -592,14 +670,27 @@ const OnboardingBusinessIdentifier = ({
         >
           Clear
         </Button>
-        <Button
-          type="submit"
-          size="lg"
-          disabled={error.length > 0}
-          className="flex-1 bg-[#0E7077] hover:bg-[#0E7077] text-white font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-          Save & Proceed
-        </Button>
+
+        {!businessIdentifier.isEdit ? (
+          <Button
+            type="submit"
+            size="lg"
+            disabled={error.length > 0}
+            className="flex-1 bg-[#0E7077] hover:bg-[#0E7077] text-white font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            Save & Proceed
+          </Button>
+        ) : (
+          <Button
+            type="button"
+            onClick={handleUpdateContinue}
+            size="lg"
+            disabled={error.length > 0}
+            className="flex-1 bg-[#0E7077] hover:bg-[#0E7077] text-white font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            Update & Proceed
+          </Button>
+        )}
       </div>
 
       <BBPSNPSTFooter />

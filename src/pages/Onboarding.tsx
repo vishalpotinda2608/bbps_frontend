@@ -24,33 +24,80 @@ import { useNavigate } from "react-router-dom";
 import OnboardingStepper3 from "@/components/onboarding/OnboardingStepper3";
 import LoadingScreen from "@/utils/LoadingHome";
 
+enum STAGE {
+  STAGE_BUSINESS_DETAILS = "STAGE_BUSINESS_DETAILS",
+  STAGE_BUSINESS_IDENTIFIER = "STAGE_BUSINESS_IDENTIFIER",
+  STAGE_BUSINESS_ADDRESS = "STAGE_BUSINESS_ADDRESS",
+  STAGE_BANK_ACCOUNT = "STAGE_BANK_ACCOUNT",
+  STAGE_OTHER_DETAILS = "STAGE_OTHER_DETAILS",
+  STAGE_DOCUMENTS = "STAGE_DOCUMENTS",
+  REVIEW_DOCUMENTS = "REVIEW_DOCUMENTS",
+}
+
+const checkActiveStage = (stage: string): string[] => {
+  const stages: Record<string, string[]> = {
+    STAGE_BUSINESS_DETAILS: [
+      "STAGE_BUSINESS_DETAILS",
+      "STAGE_BUSINESS_IDENTIFIER",
+      "STAGE_BUSINESS_ADDRESS",
+      "STAGE_BANK_ACCOUNT",
+      "STAGE_OTHER_DETAILS",
+      "STAGE_DOCUMENTS",
+      "REVIEW_DOCUMENTS",
+    ],
+    STAGE_BUSINESS_IDENTIFIER: [
+      "STAGE_BUSINESS_IDENTIFIER",
+      "STAGE_BUSINESS_ADDRESS",
+      "STAGE_BANK_ACCOUNT",
+      "STAGE_OTHER_DETAILS",
+      "STAGE_DOCUMENTS",
+      "REVIEW_DOCUMENTS",
+    ],
+    STAGE_BUSINESS_ADDRESS: [
+      "STAGE_BUSINESS_ADDRESS",
+      "STAGE_BANK_ACCOUNT",
+      "STAGE_OTHER_DETAILS",
+      "STAGE_DOCUMENTS",
+      "REVIEW_DOCUMENTS",
+    ],
+    STAGE_BANK_ACCOUNT: [
+      "STAGE_BANK_ACCOUNT",
+      "STAGE_OTHER_DETAILS",
+      "STAGE_DOCUMENTS",
+      "REVIEW_DOCUMENTS",
+    ],
+    STAGE_OTHER_DETAILS: [
+      "STAGE_OTHER_DETAILS",
+      "STAGE_DOCUMENTS",
+      "REVIEW_DOCUMENTS",
+    ],
+    STAGE_DOCUMENTS: ["STAGE_DOCUMENTS", "REVIEW_DOCUMENTS"],
+    REVIEW_DOCUMENTS: ["REVIEW_DOCUMENTS"],
+  };
+
+  return stages[stage] ?? [];
+};
+
 const Onboarding = () => {
-  const { previousDetails, signupMobile, stage, mobileNumber,steper } = useAppSelector(
-    (state) => state.auth
-  );
+  const { previousDetails, signupMobile, stage, mobileNumber, steper } =
+    useAppSelector((state) => state.auth);
   const { panValidation, currentStep } = useAppSelector(
-    (state) => state.onboarding
+    (state) => state.onboarding,
   );
   const dispatch = useAppDispatch();
   const [activeStep, setActiveStep] = React.useState(null);
   const [isStagePanVerification, setIsStagePanVerification] = useState(false);
   const navigate = useNavigate();
 
-
   const handleGoToOnboarding = (b2bId: string) => {
-    console.log(b2bId)
+    console.log(b2bId);
     setIsStagePanVerification(false);
     dispatch(setCurrentStep(0));
     dispatch(updateBusinessDetails({ b2bId: b2bId }));
     setActiveStep(0);
-    console.log(
-      "------------------------------------hey Running---------------------------"
-    );
   };
 
   useEffect(() => {
-    console.log(stage);
-    console.log(previousDetails);
     async function getDetails() {
       if (
         previousDetails.data.stage == "STAGE_PAN" ||
@@ -73,134 +120,135 @@ const Onboarding = () => {
       } else if (previousDetails.data.stage == "REVIEW_DOCUMENTS") {
         setActiveStep(6);
       }
-      // // FIXME:
+
       if (
-        //FIXME:
-        // (previousDetails.data.onboardingStatus !== "COMPLETED" ||
-        // userExistResponse.data.userExists == true &&
         previousDetails.data.profileStatus !== "COMPLETED" &&
         !isStagePanVerification
       ) {
-        console.log(
-          "-----------------------------------------the data is",
-          previousDetails
-        );
-        // if (true) {
-        if (activeStep != null) {
-          dispatch(setPanVerified(true));
-        } else {
-          dispatch(setPanVerified(false));
-          console.log("--------------running------------#########&&&&&&&&&&&");
-        }
-        dispatch(
-          updateBusinessDetails({
-            legalBusinessName:
-              previousDetails.data.pan.businesses[0].legalBusinessName,
-            brandName: previousDetails.data.pan.businesses[0].brandName,
-            contactNumber: previousDetails.data.pan.businesses[0].contactNumber,
-            businessType: previousDetails.data.pan.businesses[0].businessType,
-            lineOfBusiness:
-              previousDetails.data.pan.businesses[0].lineOfBusiness,
-            b2bId:
-              previousDetails.data.pan.businesses[0].b2BIds.length > 0
-                ? previousDetails.data.pan.businesses[0].b2BIds
-                : [],
-            businessId: previousDetails.data.pan.businesses[0].businessId,
-          })
-        );
-        dispatch(
-          updateBusinessIdentifier({
-            priDocumentType:
-              previousDetails.data.pan.businesses[0].b2BIds.length > 0
-                ? previousDetails.data.pan.businesses[0].b2BIds[0]
-                    .primaryIdentifier?.documentName
-                : "",
-            priDocumentId:
-              previousDetails.data.pan.businesses[0].b2BIds.length > 0
-                ? previousDetails.data.pan.businesses[0].b2BIds[0]
-                    .primaryIdentifier?.documentId
-                : "",
-            priRegisteredName:
-              previousDetails.data.pan.businesses[0].b2BIds.length > 0
-                ? previousDetails.data.pan.businesses[0].b2BIds[0]
-                    .primaryIdentifier?.documentName
-                : "",
-            othDocumentType:
-              previousDetails.data.pan.businesses[0].b2BIds.length > 0
-                ? previousDetails.data.pan.businesses[0].b2BIds[0]
-                    .primaryIdentifier?.documentName
-                : "",
-            othDocumentId:
-              previousDetails.data.pan.businesses[0].b2BIds.length > 0
-                ? previousDetails.data.pan.businesses[0].b2BIds[0]
-                    .primaryIdentifier?.documentId
-                : "",
-            othRegisteredName:
-              previousDetails.data.pan.businesses[0].b2BIds.length > 0
-                ? previousDetails.data.pan.businesses[0].b2BIds[0]
-                    .primaryIdentifier?.documentName
-                : "",
-          })
-        );
-        dispatch(
-          updateAddress({
-            addressType:
-              previousDetails.data.pan.businesses[0].address.addressType,
-            addressLine1:
-              previousDetails.data.pan.businesses[0].address.addressLine1,
-            addressLine2:
-              previousDetails.data.pan.businesses[0].address.addressLine2,
-            city: previousDetails.data.pan.businesses[0].address.city,
-            state: previousDetails.data.pan.businesses[0].address.state,
-            country: previousDetails.data.pan.businesses[0].address.country,
-            pincode: previousDetails.data.pan.businesses[0].address.pincode,
-          })
-        );
-        dispatch(
-          updateBankAccountDetails({
-            businessVpa:
-              previousDetails.data.pan.businesses[0].bankAccounts[0]
-                .businessVpa,
-            typeOfAccount:
-              previousDetails.data.pan.businesses[0].bankAccounts[0]
-                .accountType,
-            ifsc: previousDetails.data.pan.businesses[0].bankAccounts[0].ifsc,
-            accountNumber:
-              previousDetails.data.pan.businesses[0].bankAccounts[0]
-                .accountNumber,
-            beneficiaryName:
-              previousDetails.data.pan.businesses[0].bankAccounts[0]
-                .beneficiaryName,
-          })
-        );
-        dispatch(
-          updateOtherDetails({
-            alternateContNum: previousDetails.data.alternateMobile,
-            secondaryEmail: previousDetails.data.primaryEmail,
-            cin: previousDetails.data.pan.businesses[0].cin,
-            din: previousDetails.data.pan.businesses[0].din,
-          })
-        );
+        activeStep != null
+          ? dispatch(setPanVerified(true))
+          : dispatch(setPanVerified(false));
 
-        dispatch(
-          updatePanValidation({
-            buyerMobileNum: previousDetails.data.mobile,
-            panNumber: previousDetails.data.pan.panNumber,
-            nameOnCard: previousDetails.data.pan.registeredName,
-            mobileNumber: previousDetails.data.mobile,
-            doesUserExist: false,
-          })
-        );
+        const activeStages = previousDetails.data.stage;
 
-        dispatch(
-          updateDocument(previousDetails.data.pan.businesses[0].documents)
-        );
+        checkActiveStage(STAGE.STAGE_BUSINESS_DETAILS).includes(activeStages) &&
+          dispatch(
+            updateBusinessDetails({
+              legalBusinessName:
+                previousDetails.data.pan.businesses[0].legalBusinessName,
+              brandName: previousDetails.data.pan.businesses[0].brandName,
+              contactNumber:
+                previousDetails.data.pan.businesses[0].contactNumber,
+              businessType: previousDetails.data.pan.businesses[0].businessType,
+              lineOfBusiness:
+                previousDetails.data.pan.businesses[0].lineOfBusiness,
+              b2bId:
+                previousDetails.data.pan.businesses[0].b2BIds.length > 0
+                  ? previousDetails.data.pan.businesses[0].b2BIds
+                  : [],
+              businessId: previousDetails.data.pan.businesses[0].businessId,
+              isEdit: true,
+            }),
+          );
+        checkActiveStage(STAGE.STAGE_BUSINESS_IDENTIFIER).includes(activeStages) &&
+          dispatch(
+            updateBusinessIdentifier({
+              priDocumentType:
+                previousDetails.data.pan.businesses[0].b2BIds.length > 0
+                  ? previousDetails.data.pan.businesses[0].b2BIds[0]
+                      .primaryIdentifier?.documentName
+                  : "",
+              priDocumentId:
+                previousDetails.data.pan.businesses[0].b2BIds.length > 0
+                  ? previousDetails.data.pan.businesses[0].b2BIds[0]
+                      .primaryIdentifier?.documentId
+                  : "",
+              priRegisteredName:
+                previousDetails.data.pan.businesses[0].b2BIds.length > 0
+                  ? previousDetails.data.pan.businesses[0].b2BIds[0]
+                      .primaryIdentifier?.documentName
+                  : "",
+              othDocumentType:
+                previousDetails.data.pan.businesses[0].b2BIds.length > 0
+                  ? previousDetails.data.pan.businesses[0].b2BIds[0]
+                      .primaryIdentifier?.documentName
+                  : "",
+              othDocumentId:
+                previousDetails.data.pan.businesses[0].b2BIds.length > 0
+                  ? previousDetails.data.pan.businesses[0].b2BIds[0]
+                      .primaryIdentifier?.documentId
+                  : "",
+              othRegisteredName:
+                previousDetails.data.pan.businesses[0].b2BIds.length > 0
+                  ? previousDetails.data.pan.businesses[0].b2BIds[0]
+                      .primaryIdentifier?.documentName
+                  : "",
+              isEdit: true,
+            }),
+          );
+        checkActiveStage(STAGE.STAGE_BUSINESS_ADDRESS).includes(activeStages) &&
+          dispatch(
+            updateAddress({
+              addressType:
+                previousDetails.data.pan.businesses[0].address.addressType,
+              addressLine1:
+                previousDetails.data.pan.businesses[0].address.addressLine1,
+              addressLine2:
+                previousDetails.data.pan.businesses[0].address.addressLine2,
+              city: previousDetails.data.pan.businesses[0].address.city,
+              state: previousDetails.data.pan.businesses[0].address.state,
+              country: previousDetails.data.pan.businesses[0].address.country,
+              pincode: previousDetails.data.pan.businesses[0].address.pincode,
+              isEdit: true,
+            }),
+          );
+        checkActiveStage(STAGE.STAGE_BANK_ACCOUNT).includes(activeStages) &&
+          dispatch(
+            updateBankAccountDetails({
+              businessVpa:
+                previousDetails.data.pan.businesses[0].bankAccounts[0]
+                  .businessVpa,
+              typeOfAccount:
+                previousDetails.data.pan.businesses[0].bankAccounts[0]
+                  .accountType,
+              ifsc: previousDetails.data.pan.businesses[0].bankAccounts[0].ifsc,
+              accountNumber:
+                previousDetails.data.pan.businesses[0].bankAccounts[0]
+                  .accountNumber,
+              beneficiaryName:
+                previousDetails.data.pan.businesses[0].bankAccounts[0]
+                  .beneficiaryName,
+              isEdit: true,
+            }),
+          );
+        checkActiveStage(STAGE.STAGE_OTHER_DETAILS).includes(activeStages) &&
+          dispatch(
+            updateOtherDetails({
+              alternateContNum: previousDetails.data.pan.businesses[0].otherDetails[0].alternateContact,
+              secondaryEmail: previousDetails.data.pan.businesses[0].otherDetails[0].alternateEmail,
+              cin: previousDetails.data.pan.businesses[0].otherDetails[0].cin,
+              din: previousDetails.data.pan.businesses[0].otherDetails[0].din,
+              isEdit: true,
+            }),
+          );
+
+          dispatch(
+            updatePanValidation({
+              buyerMobileNum: previousDetails.data.mobile,
+              panNumber: previousDetails.data.pan.panNumber,
+              nameOnCard: previousDetails.data.pan.registeredName,
+              mobileNumber: previousDetails.data.mobile,
+              doesUserExist: false,
+            }),
+          );
+
+        checkActiveStage(STAGE.STAGE_DOCUMENTS).includes(activeStages) &&
+          dispatch(
+            updateDocument(previousDetails.data.pan.businesses[0].documents),
+          );
       } else if (
-        // userExistResponse.data.userExists == true &&
-        // previousDetails.data.onboardingStatus !== "COMPLETED"
         previousDetails.data.profileStatus !== "COMPLETED" &&
         isStagePanVerification
-        // userExistResponse.data.userExists == false
       ) {
         setIsStagePanVerification(true);
         dispatch(
@@ -210,23 +258,9 @@ const Onboarding = () => {
             nameOnCard: previousDetails.data.pan.registeredName,
             mobileNumber: previousDetails.data.mobile,
             doesUserExist: previousDetails.data.pan.panVerified,
-          })
+          }),
         );
-      } else if (
-        // userExistResponse.data.userExists == true &&
-        // previousDetails.data.onboardingStatus == "COMPLETED"
-        previousDetails.data.profileStatus == "COMPLETED"
-      ) {
-        // setIsStagePanVerification(true);
-        // dispatch(
-        //   updatePanValidation({
-        //     buyerMobileNum: previousDetails.data.mobile,
-        //     panNumber: previousDetails.data.pan.panNumber,
-        //     nameOnCard: previousDetails.data.pan.registeredName,
-        //     mobileNumber: previousDetails.data.mobile,
-        //     doesUserExist: true,
-        //   })
-        // );
+      } else if (previousDetails.data.profileStatus == "COMPLETED") {
         navigate("/dashboard");
       }
     }
@@ -236,17 +270,16 @@ const Onboarding = () => {
     } else {
       console.log("Called");
       setIsStagePanVerification(true);
-      console.log(mobileNumber)
-      dispatch(updatePanValidation({
-        buyerMobileNum: mobileNumber,
-        panNumber: "",
-        nameOnCard: "",
-        mobileNumber: mobileNumber,
-        doesUserExist: false,
-      }))
-
-
-    
+      console.log(mobileNumber);
+      dispatch(
+        updatePanValidation({
+          buyerMobileNum: mobileNumber,
+          panNumber: "",
+          nameOnCard: "",
+          mobileNumber: mobileNumber,
+          doesUserExist: false,
+        }),
+      );
     }
   }, []);
 
@@ -256,7 +289,6 @@ const Onboarding = () => {
       dispatch(setCurrentStep(currentStep - 1));
     }
   };
-
 
   if (mobileNumber == "") {
     return (
@@ -339,7 +371,7 @@ const Onboarding = () => {
         title="Onboarding"
         isBottom={false}
         isLogo={false}
-        // onBack={handleBack}
+        onBack={handleBack}
       >
         {activeStep != null && (
           <OnboardingStepper3 activeStep={activeStep + 1} totalSteps={7} />
