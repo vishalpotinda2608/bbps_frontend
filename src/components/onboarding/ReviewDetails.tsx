@@ -28,6 +28,15 @@ import OtherDetailsForm, {
   OtherDetailsFormData,
 } from "./reviewForms/OtherDetailsForm";
 
+type ErrorSource = "ADDRESS" | "BUSINESS" | "BANK" | "OTHERS";
+
+type ErrorsState = {
+  addressError: string[];
+  businessError: string[];
+  bankError: string[];
+  otherError:string[]
+};
+
 const ReviewDetails = ({
   activeStep,
   setActiveStep,
@@ -44,10 +53,18 @@ const ReviewDetails = ({
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [isEdit, setIsEdit] = useState(true);
   const [isError, setIsError] = useState(false);
-  const [errors, setErrors] = useState({
-    businessError: [],
+  const [errors, setErrors] = useState<ErrorsState>({
     addressError: [],
+    businessError: [],
+    bankError: [],
+    otherError:[]
   });
+  const ERROR_KEY_MAP: Record<ErrorSource, keyof ErrorsState> = {
+    ADDRESS: "addressError",
+    BUSINESS: "businessError",
+    BANK: "bankError",
+    OTHERS: "otherError",
+  };
   const [updatedBusinessForm, setUpdatedBusinessForm] =
     useState<BusinessDetails>({
       businessId: "",
@@ -429,27 +446,24 @@ const ReviewDetails = ({
   };
 
   /*Handler Error*/
- const handleError = (
-  error: any[],
-  sourceError: "ADDRESS" | "BUSINESS"
-) => {
-  setErrors(prevErrors => {
-    const updatedErrors =
-      sourceError === "ADDRESS"
-        ? { ...prevErrors, addressError: error }
-        : { ...prevErrors, businessError: error };
+  const handleError = (error: any[], sourceError: ErrorSource) => {
+    setErrors((prevErrors) => {
+      const key = ERROR_KEY_MAP[sourceError];
 
-    // derive isError from updated state
-    const hasError =
-      updatedErrors.addressError.length > 0 ||
-      updatedErrors.businessError.length > 0;
+      const updatedErrors = {
+        ...prevErrors,
+        [key]: error,
+      };
 
-    setIsError(hasError);
+      const hasError = Object.values(updatedErrors).some(
+        (errArr) => errArr.length > 0,
+      );
 
-    return updatedErrors;
-  });
-};
+      setIsError(hasError);
 
+      return updatedErrors;
+    });
+  };
   if (reviewDetails !== null) {
     return (
       <>
@@ -547,6 +561,7 @@ const ReviewDetails = ({
             value={bankAccountForm}
             isEdit={isEdit}
             onChange={setBankAccountForm}
+            onError={(error) => handleError(error, "BANK")}
           />
 
           <div className="flex justify-between items-center mt-2">
@@ -564,6 +579,7 @@ const ReviewDetails = ({
             value={otherDetailsForm}
             isEdit={isEdit}
             onChange={setOtherDetailsForm}
+            onError={(error) => handleError(error, "OTHERS")}
           />
 
           <div className="flex justify-between items-center mt-2">

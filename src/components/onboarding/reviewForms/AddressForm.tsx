@@ -158,14 +158,15 @@ const AddressForm = ({
       const cityIndex = cityList.findIndex((c) => c.value == value.city);
       if (cityIndex !== -1) {
         setCity(value.city);
-        onChange({ ...value, pincode: value.pincode });
+        onChange({ ...value,city:value.city, pincode: value.pincode });
+        removeError('city')
       }
 
-      if (!cityList.length) {
+      if (cityList.length==0) {
         addError("city");
       }
     } catch {
-      addError("city");
+      // addError("city");
     }
   };
 
@@ -281,7 +282,7 @@ const AddressForm = ({
                 className="w-full text-left px-5 py-3 text-base text-[#222] bg-transparent hover:bg-[#f3f3f3] flex items-center justify-between"
                 onClick={() => {
                   update("state", option.value); // parent update
-                  setStateDrawer(false); // ✅ REQUIRED
+                  setStateDrawer(false); 
                 }}
               >
                 <span>{option.label}</span>

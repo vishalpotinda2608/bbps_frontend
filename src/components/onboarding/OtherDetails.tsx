@@ -71,14 +71,8 @@ const OtherDetails = ({
   const handleContinue = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      // dispatch(
-      //   updateAddress({
-      //     ...formVals
-      //   })
-      // );
-      dispatch(updateLoadingDetails({ isLoading: true }));
 
-      // setDisplayError(null);
+      dispatch(updateLoadingDetails({ isLoading: true }));
       updateErrorDetails({ title: null, displayError: null, success: null });
 
       const res = await onBoardingService.addOtherDetails({

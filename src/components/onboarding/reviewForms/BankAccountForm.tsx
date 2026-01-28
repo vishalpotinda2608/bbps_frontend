@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useState,useEffect } from "react";
 import {
   Drawer,
   DrawerTrigger,
@@ -37,51 +37,67 @@ const accountTypeOptions = [
 const getAccountTypeLabel = (val: string) =>
   accountTypeOptions.find((opt) => opt.value === val)?.label || "";
 
-/* ---------- SAFE VALIDATION HANDLERS ---------- */
-const noop = () => {};
-
 /* ---------- COMPONENT ---------- */
 const BankAccountForm = ({
   value,
   isEdit,
   onChange,
+  onError
 }: {
   value: BankAccountFormData;
   isEdit: boolean;
   onChange: (data: BankAccountFormData) => void;
+  onError:(data:string[])=>void;
 }) => {
-  const [form, setForm] = useState<BankAccountFormData>(value);
   const [accountTypeDrawer, setAccountTypeDrawer] = useState(false);
+  const [errors, setErrors] = useState<string[]>([]);
 
-  /* Sync parent → child */
-  useEffect(() => {
-    setForm(value);
-  }, [value]);
+  /* ---------- ERROR HANDLERS ---------- */
+  const addError = (field: string) => {
+    setErrors((prev) => (prev.includes(field) ? prev : [...prev, field]));
+  };
 
-  /* Emit changes to parent */
-  useEffect(() => {
-    onChange(form);
-  }, [form]);
+  const removeError = (field: string) => {
+    setErrors((prev) => prev.filter((f) => f !== field));
+  };
 
   const handleInput = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
+    const { name, value: inputValue } = e.target;
+    onChange({
+      ...value,
+      [name]: inputValue,
+    });
   };
+
+  const handleAccountTypeSelect = (type: string) => {
+    onChange({
+      ...value,
+      typeOfAccount: type,
+    });
+    setAccountTypeDrawer(false);
+    removeError("typeOfAccount");
+  };
+
+  // Optional: expose this if needed
+  const hasError = errors.length > 0;
+
+  useEffect(() => {
+    onError(errors);
+  }, [errors]);
 
   return (
     <div className="flex flex-col gap-4">
       {/* Business VPA */}
-      <label className="block text-[15px] font-semibold ">Business VPA</label>
-
+      <label className="block text-[15px] font-semibold">Business VPA</label>
       <ValidatedInput
         className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
         name="businessVpa"
-        value={form.businessVpa}
+        value={value.businessVpa}
         onChange={handleInput}
         disabled={isEdit}
         placeholder="Business VPA"
-        addError={noop}
-        removErr={noop}
+        addError={() => addError("businessVpa")}
+        removErr={() => removeError("businessVpa")}
       />
 
       {/* Account Type */}
@@ -95,22 +111,19 @@ const BankAccountForm = ({
             disabled={isEdit}
             className="bg-[#F3F3F3] p-3 rounded-[12px] flex justify-between items-center"
           >
-            {getAccountTypeLabel(form.typeOfAccount) || "Select Account Type"}
+            {getAccountTypeLabel(value.typeOfAccount) || "Select Account Type"}
             <DownCaretIcon />
           </button>
         </DrawerTrigger>
 
         <DrawerContent>
-          <DrawerTitle></DrawerTitle>
-
+          <DrawerTitle />
           {accountTypeOptions.map((opt) => (
             <DrawerClose asChild key={opt.value}>
               <button
                 type="button"
-                className="p-3 text-left"
-                onClick={() =>
-                  setForm((p) => ({ ...p, typeOfAccount: opt.value }))
-                }
+                className="p-3 text-left w-full"
+                onClick={() => handleAccountTypeSelect(opt.value)}
               >
                 {opt.label}
               </button>
@@ -126,45 +139,45 @@ const BankAccountForm = ({
       <ValidatedInput
         className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
         name="ifsc"
-        value={form.ifsc}
+        value={value.ifsc}
         onChange={handleInput}
         disabled={isEdit}
         placeholder="IFSC Code"
         pattern={IFSC_REGEX}
-        addError={noop}
-        removErr={noop}
+        addError={() => addError("ifsc")}
+        removErr={() => removeError("ifsc")}
       />
 
       {/* Account Number */}
-      <label className="block mb-1 text-[15px] font-semibold ">
+      <label className="block mb-1 text-[15px] font-semibold">
         Account Number<span className="text-[#ea384c] ml-1">*</span>
       </label>
       <ValidatedInput
         className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
         name="accountNumber"
-        value={form.accountNumber}
+        value={value.accountNumber}
         onChange={handleInput}
         disabled={isEdit}
         placeholder="Account Number"
         pattern={ACCO_REGEX}
-        addError={noop}
-        removErr={noop}
+        addError={() => addError("accountNumber")}
+        removErr={() => removeError("accountNumber")}
       />
 
       {/* Beneficiary Name */}
-      <label className="block mb-1 text-[15px] font-semibold ">
+      <label className="block mb-1 text-[15px] font-semibold">
         Beneficiary Name<span className="text-[#ea384c] ml-1">*</span>
       </label>
       <ValidatedInput
         className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
         name="beneficiaryName"
-        value={form.beneficiaryName}
+        value={value.beneficiaryName}
         onChange={handleInput}
         disabled={isEdit}
         placeholder="Beneficiary Name"
         pattern={ALPHABET_REGEX}
-        addError={noop}
-        removErr={noop}
+        addError={() => addError("beneficiaryName")}
+        removErr={() => removeError("beneficiaryName")}
       />
     </div>
   );
