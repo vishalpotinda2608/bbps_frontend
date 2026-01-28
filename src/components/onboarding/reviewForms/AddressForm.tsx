@@ -4,12 +4,13 @@ import {
   DrawerTrigger,
   DrawerContent,
   DrawerClose,
+  DrawerTitle,
 } from "@/components/ui/drawer";
 import DownCaretIcon from "@/components/ui/down-caret";
 import { ValidatedInput } from "@/components/ui/validated-input";
 import { PIN_REGEX } from "@/constants/regex";
 import stateCityService from "@/services/api/stateCityService";
-import { setFips } from "node:crypto";
+import { error } from "console";
 
 /* ---------- TYPES ---------- */
 export interface AddressFormData {
@@ -77,7 +78,9 @@ const stateOptions = [
 const getLabel = (list: any[], val: string) =>
   list.find((o) => o.value === val)?.label || "";
 
-const noop = () => {};
+const noop = () => {
+  console.log("error");
+};
 
 const inputClass =
   "bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]";
@@ -87,49 +90,54 @@ const AddressForm = ({
   value,
   isEdit,
   onChange,
+  onError,
 }: {
   value: AddressFormData;
   isEdit: boolean;
   onChange: (data: AddressFormData) => void;
+  onError: (data: string[]) => void;
 }) => {
   const [typeDrawer, setTypeDrawer] = useState(false);
   const [stateDrawer, setStateDrawer] = useState(false);
   const [cityDrawer, setCityDrawer] = useState(false);
 
+  console.log(value);
+
   const [cities, setCities] = useState<{ label: string; value: string }[]>([]);
   const [citySearch, setCitySearch] = useState("");
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const [city, setCity] = useState(value.city)
+  const [errors, setErrors] = useState<string[]>([]);
+  const [city, setCity] = useState(value.city);
 
-  /* ---------- HELPERS ---------- */
+  console.log(errors);
+
+  /* ---------- ERROR HELPERS ---------- */
+  const addError = (field: string) => {
+    setErrors((prev) => (prev.includes(field) ? prev : [...prev, field]));
+  };
+
+  const removeError = (field: string) => {
+    setErrors((prev) => prev.filter((f) => f !== field));
+  };
+
+  /* ---------- UPDATE ---------- */
   const update = (field: keyof AddressFormData, val: string) => {
     onChange({ ...value, [field]: val });
-    clearError(field);
+    removeError(field);
   };
 
-  const setError = (field: keyof AddressFormData, msg: string) => {
-    setErrors((p) => ({ ...p, [field]: msg }));
-  };
-
-  const clearError = (field: keyof AddressFormData) => {
-    setErrors((p) => {
-      const copy = { ...p };
-      delete copy[field];
-      return copy;
-    });
-  };
+  useEffect(() => {
+    onError(errors);
+  }, [errors]);
 
   /* ---------- STATE → CITY API ---------- */
   useEffect(() => {
     if (!value.state) return;
 
-    console.log(value.state)
-
-    // Reset city on state change
-    onChange({ ...value, city: "",pincode:'' });
-    setCity("")
+    onChange({ ...value, city: "", pincode: "" });
+    setCity("");
     setCities([]);
     setCitySearch("");
+    addError("city");
 
     fetchCitiesByState(value.state);
   }, [value.state]);
@@ -138,36 +146,31 @@ const AddressForm = ({
     try {
       const response: any = await stateCityService.getCityByState(
         "India",
-        state
+        state,
       );
 
-      console.log(response.data)
-      console.log(value.city)
-      const cityList:{label:string,value:string}[] = response.data.map((c: string) => ({
+      const cityList = response.data.map((c: string) => ({
         label: c,
         value: c,
       }));
 
-      const cityIndex=cityList.findIndex((c)=>c.value==value.city);
-     
       setCities(cityList);
-
-      console.log(value.city,cityIndex)
-      if(cityIndex!==-1){
+      const cityIndex = cityList.findIndex((c) => c.value == value.city);
+      if (cityIndex !== -1) {
         setCity(value.city);
+        onChange({ ...value, pincode: value.pincode });
       }
 
-      if (cityList.length === 0) {
-        setError("city", "No cities found for selected state");
+      if (!cityList.length) {
+        addError("city");
       }
-    } catch (err) {
-      console.error(err);
-      setError("city", "Failed to load cities");
+    } catch {
+      addError("city");
     }
   };
 
   const filteredCities = cities.filter((c) =>
-    c.label.toLowerCase().includes(citySearch.toLowerCase())
+    c.label.toLowerCase().includes(citySearch.toLowerCase()),
   );
 
   /* ---------- UI ---------- */
@@ -192,7 +195,10 @@ const AddressForm = ({
             <DrawerClose asChild key={opt.value}>
               <button
                 className="p-3 text-left"
-                onClick={() => update("addressType", opt.value)}
+                onClick={() => {
+                  update("addressType", opt.value);
+                  removeError("addressType");
+                }}
               >
                 {opt.label}
               </button>
@@ -212,8 +218,8 @@ const AddressForm = ({
         onChange={(e) => update("addressLine1", e.target.value)}
         disabled={isEdit}
         required
-        addError={noop}
-        removErr={noop}
+        addError={() => addError("addressLine1")}
+        removErr={() => removeError("addressLine1")}
       />
 
       {/* Address Line 2 */}
@@ -222,10 +228,11 @@ const AddressForm = ({
         className={inputClass}
         name="addressLine2"
         value={value.addressLine2}
-        onChange={(e) => update("addressLine2", e.target.value)}
+        onChange={(e) => {
+          update("addressLine2", e.target.value);
+          removeError("state");
+        }}
         disabled={isEdit}
-        addError={noop}
-        removErr={noop}
       />
 
       {/* Country */}
@@ -234,72 +241,72 @@ const AddressForm = ({
         className={inputClass}
         name="country"
         value={value.country}
-        onChange={(e) => update("country", e.target.value)}
+        onChange={(e) => {
+          update("country", e.target.value);
+        }}
         disabled={isEdit}
-        addError={noop}
-        removErr={noop}
       />
 
-    {/* State */}
-<label className="block mb-1 text-[15px] font-semibold">
-  State<span className="text-[#ea384c] ml-1">*</span>
-</label>
+      {/* State */}
+      <label className="block mb-1 text-[15px] font-semibold">
+        State<span className="text-[#ea384c] ml-1">*</span>
+      </label>
 
-<Drawer open={stateDrawer} onOpenChange={setStateDrawer}>
-  <DrawerTrigger asChild>
-    <button
-      type="button"
-      disabled={isEdit}
-      onClick={() => setStateDrawer(true)}
-      className="bg-[#F3F3F3] w-full rounded-[12px] text-[#222] text-base border-none px-3 py-3 flex justify-between items-center"
-    >
-      <span className={value.state ? "" : "text-[#8E9196]"}>
-        {getLabel(stateOptions, value.state) || "Select State"}
-      </span>
-      <DownCaretIcon />
-    </button>
-  </DrawerTrigger>
+      <Drawer open={stateDrawer} onOpenChange={setStateDrawer}>
+        <DrawerTrigger asChild>
+          <button
+            type="button"
+            disabled={isEdit}
+            onClick={() => setStateDrawer(true)}
+            className="bg-[#F3F3F3] w-full rounded-[12px] text-[#222] text-base border-none px-3 py-3 flex justify-between items-center"
+          >
+            <span className={value.state ? "" : "text-[#8E9196]"}>
+              {getLabel(stateOptions, value.state) || "Select State"}
+            </span>
+            <DownCaretIcon />
+          </button>
+        </DrawerTrigger>
 
-  <DrawerContent className="max-h-[90vh] pb-4">
-    {/* Accessible title */}
-    <div className="px-4 py-2 font-semibold text-lg">Select State</div>
+        <DrawerContent className="max-h-[90vh] pb-4">
+          {/* Accessible title */}
+          <div className="px-4 py-2 font-semibold text-lg">Select State</div>
 
-    <div className="flex flex-col divide-y max-h-[70vh] overflow-y-auto">
-      {stateOptions.map((option) => (
-        <button
-          key={option.value}
-          type="button"
-          className="w-full text-left px-5 py-3 text-base text-[#222] bg-transparent hover:bg-[#f3f3f3] flex items-center justify-between"
-          onClick={() => {
-            update("state", option.value); // parent update
-            setStateDrawer(false);        // ✅ REQUIRED
-          }}
-        >
-          <span>{option.label}</span>
+          <div className="flex flex-col divide-y max-h-[70vh] overflow-y-auto">
+            {stateOptions.map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                className="w-full text-left px-5 py-3 text-base text-[#222] bg-transparent hover:bg-[#f3f3f3] flex items-center justify-between"
+                onClick={() => {
+                  update("state", option.value); // parent update
+                  setStateDrawer(false); // ✅ REQUIRED
+                }}
+              >
+                <span>{option.label}</span>
 
-          {value.state === option.value && (
-            <svg
-              width="28"
-              height="28"
-              viewBox="0 0 28 28"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <circle cx="14" cy="14" r="9" fill="#09A0DC" />
-              <path
-                d="M11.5 14.5L13.3 16.3L16.5 13"
-                stroke="white"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          )}
-        </button>
-      ))}
-    </div>
-  </DrawerContent>
-</Drawer>
+                {value.state === option.value && (
+                  <svg
+                    width="28"
+                    height="28"
+                    viewBox="0 0 28 28"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <circle cx="14" cy="14" r="9" fill="#09A0DC" />
+                    <path
+                      d="M11.5 14.5L13.3 16.3L16.5 13"
+                      stroke="white"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                )}
+              </button>
+            ))}
+          </div>
+        </DrawerContent>
+      </Drawer>
 
       {/* City */}
       <label className="font-semibold">
@@ -316,6 +323,7 @@ const AddressForm = ({
           </button>
         </DrawerTrigger>
         <DrawerContent className="max-h-[80vh] min-h-[80vh] pb-4">
+          <DrawerTitle className="ml-3">Select City</DrawerTitle>
           <input
             className="p-2 m-2 border rounded"
             placeholder="Search city"
@@ -327,10 +335,11 @@ const AddressForm = ({
               <DrawerClose asChild key={c.value}>
                 <button
                   className="p-3 text-left"
-                  onClick={() =>{
-                     update("city", c.value)
-                     setCity(c.value)
-                    }}
+                  onClick={() => {
+                    update("city", c.value);
+                    setCity(c.value);
+                    removeError("city");
+                  }}
                 >
                   {c.label}
                 </button>
@@ -339,7 +348,6 @@ const AddressForm = ({
           </div>
         </DrawerContent>
       </Drawer>
-      {errors.city && <p className="text-sm text-red-500">{errors.city}</p>}
 
       {/* Pincode */}
       <label className="font-semibold">
@@ -353,8 +361,8 @@ const AddressForm = ({
         disabled={isEdit}
         pattern={PIN_REGEX}
         required
-        addError={noop}
-        removErr={noop}
+        addError={() => addError("pincode")}
+        removErr={() => removeError("pincode")}
       />
     </div>
   );

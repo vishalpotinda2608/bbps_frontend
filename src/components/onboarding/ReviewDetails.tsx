@@ -42,8 +42,12 @@ const ReviewDetails = ({
   const dispatch = useAppDispatch();
   const { errorDetails } = useAppSelector((state) => state.error);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
-  const [error, setError] = useState([]);
   const [isEdit, setIsEdit] = useState(true);
+  const [isError, setIsError] = useState(false);
+  const [errors, setErrors] = useState({
+    businessError: [],
+    addressError: [],
+  });
   const [updatedBusinessForm, setUpdatedBusinessForm] =
     useState<BusinessDetails>({
       businessId: "",
@@ -424,6 +428,28 @@ const ReviewDetails = ({
     }
   };
 
+  /*Handler Error*/
+ const handleError = (
+  error: any[],
+  sourceError: "ADDRESS" | "BUSINESS"
+) => {
+  setErrors(prevErrors => {
+    const updatedErrors =
+      sourceError === "ADDRESS"
+        ? { ...prevErrors, addressError: error }
+        : { ...prevErrors, businessError: error };
+
+    // derive isError from updated state
+    const hasError =
+      updatedErrors.addressError.length > 0 ||
+      updatedErrors.businessError.length > 0;
+
+    setIsError(hasError);
+
+    return updatedErrors;
+  });
+};
+
   if (reviewDetails !== null) {
     return (
       <>
@@ -467,6 +493,7 @@ const ReviewDetails = ({
             business={updatedBusinessForm}
             isEdit={isEdit}
             onChange={handleBusinessFormChange}
+            onError={(error) => handleError(error, "BUSINESS")}
           />
 
           <div className="flex justify-between items-center mt-2">
@@ -500,6 +527,7 @@ const ReviewDetails = ({
             value={addressForm}
             isEdit={isEdit}
             onChange={setAddressForm}
+            onError={(error) => handleError(error, "ADDRESS")}
           />
 
           <div className="flex justify-between items-center mt-2">
@@ -594,6 +622,7 @@ const ReviewDetails = ({
                 size="lg"
                 className="flex-1 bg-[#0E7077] hover:bg-[#0E7077] text-white font-semibold"
                 onClick={onUpdateHandler}
+                disabled={isError}
               >
                 Update
               </Button>

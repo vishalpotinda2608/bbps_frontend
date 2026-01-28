@@ -16,8 +16,7 @@ import { ALPHABET_REGEX, EMAIL_REGEX, MOBILE_REGEX } from "@/constants/regex";
 
 const requiredVals = ["legalBusinessName", "businessType"];
 
-const BusinessForm = ({ business, isEdit, onChange }) => {
-
+const BusinessForm = ({ business, isEdit, onChange, onError }) => {
   console.log(business);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [lobDrawerOpen, setLobDrawerOpen] = useState(false);
@@ -30,6 +29,8 @@ const BusinessForm = ({ business, isEdit, onChange }) => {
   const [lineOfBusiness, setLineOfBusiness] = useState(business.lineOfBusiness);
   const [b2bId, setB2bId] = useState();
   const [error, setError] = useState([]);
+
+  console.log(error);
 
   const isError = (fieldName: string) => {
     if (!error.find((val) => val == fieldName)) {
@@ -49,8 +50,8 @@ const BusinessForm = ({ business, isEdit, onChange }) => {
         requiredVals.filter(
           (valu) =>
             formValues[valu] == "" ||
-            (valu == "businessType" && businessType == "")
-        )
+            (valu == "businessType" && businessType == ""),
+        ),
       );
     }
   }, []);
@@ -64,11 +65,15 @@ const BusinessForm = ({ business, isEdit, onChange }) => {
     });
   }, [formValues, businessType, lineOfBusiness]);
 
-const handleInputChange = (e) => {
-  const { name, value } = e.target;
-  setFormValues((prev) => ({ ...prev, [name]: value }));
-};
+  useEffect(() => {
+    onError(error);
+  }, [error]);
 
+  
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+    setFormValues((prev) => ({ ...prev, [name]: value }));
+  };
 
   const handleDrawerChange = () => {
     setError((preValu) => preValu.filter((valu) => valu != "businessType"));
