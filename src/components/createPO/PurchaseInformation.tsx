@@ -69,6 +69,8 @@ const PurchaseInformation = ({
 
   const purchaseInfo: any = useAppSelector((state) => state.purchaseOrder);
 
+  console.log(purchaseInfo);
+
   // Initialize dropdown states with Redux store values if available
   const [selectedPlaceOfSupply, setSelectedPlaceOfSupply] = useState(
     formValues.placeOfSupply ||
@@ -266,7 +268,7 @@ const PurchaseInformation = ({
       setFieldError("state", "State is required");
       isValid = false;
     }
-    
+
     if (!formData.pinCode.trim()) {
       setFieldError("pinCode", "PIN Code is required");
       isValid = false;
@@ -276,6 +278,7 @@ const PurchaseInformation = ({
   };
 
   const handleNext = () => {
+    console.log(formData);
     const payload = {
       ...formData,
       state: selectedState,
@@ -331,6 +334,12 @@ const PurchaseInformation = ({
 
   useEffect(() => {
     if (selectedState != "") {
+      setFetchCities([]);
+      setFormData({
+        ...formData,
+        city: "",
+        pinCode: "",
+      });
       getBuyerDetails();
     }
   }, [selectedState]);
@@ -347,13 +356,26 @@ const PurchaseInformation = ({
         return { value: city, label: city };
       });
       setFetchCities(cities);
-      setFormData({
-        ...formData,
-        city: "",
-      });
-      clearFieldError("city");
+
+      const valueCity =
+        purchaseInfo?.purchaseOrder?.addressDetails[0]?.address?.city;
+      const valuePincode =
+        purchaseInfo?.purchaseOrder?.addressDetails[0]?.address?.pincode;
+      const cityIndex = cities.findIndex((c) => c.value == valueCity);
+      console.log(cityIndex);
+      console.log(cityIndex !== -1);
+      if (cityIndex !== -1) {
+        setFormData({ ...formData, city: valueCity,pinCode:valuePincode });
+        clearFieldError("city");
+      }
+
+      console.log(formData);
+
+      if (cities.length == 0) {
+        setFieldError("city", "City is required");
+      }
     } catch (error) {
-      console.error("Error fetching buyer details:", error);
+      console.error("Error fetching  details:", error);
     }
   };
 

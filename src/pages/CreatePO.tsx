@@ -352,6 +352,7 @@ const CreatePO = () => {
       supplierDetails: {
         b2bId: src.supplierDetails?.b2bId,
         legalName: src.supplierDetails?.legalName,
+        
       },
 
       buyerDetails: {

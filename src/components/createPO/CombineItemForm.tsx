@@ -83,7 +83,7 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const [openItems, setOpenItems] = useState<string[]>([]);
   const [unitsDrawer, setUnitsDrawer] = useState<{ [key: string]: boolean }>(
-    {}
+    {},
   );
 
   const units = [
@@ -137,11 +137,11 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
           };
 
           const additionalCharges = setItemValueDetails(
-            item.itemValueDetails || []
+            item.itemValueDetails || [],
           );
           newItems.push({ ...itemDetails, ...additionalCharges });
           newOpenItems.push(itemId);
-        }
+        },
       );
     } else {
       const defaultItem: ItemData = {
@@ -189,7 +189,7 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
     setOpenItems((prev) =>
       prev.includes(itemId)
         ? prev.filter((id) => id !== itemId)
-        : [...prev, itemId]
+        : [...prev, itemId],
     );
   };
 
@@ -249,7 +249,7 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
 
   const getLabel = (
     val: string,
-    optionsArray: { label: string; value: string }[]
+    optionsArray: { label: string; value: string }[],
   ) => {
     const found = optionsArray.find((opt) => opt.value === val);
     return found ? found.label : "Select Units";
@@ -268,6 +268,12 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
     items.forEach((item) => {
       if (!item.itemCode.trim()) {
         setFieldError(`itemCode_${item.id}`, "Item Code is required");
+        isValid = false;
+      }
+
+    
+      if (!item.batchNumber.trim()) {
+        setFieldError(`batchNumber_${item.id}`, "Batch Number is required");
         isValid = false;
       }
 
@@ -293,8 +299,8 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
   const updateItem = (itemId: string, field: keyof ItemData, value: any) => {
     setItems((prev) =>
       prev.map((item) =>
-        item.id === itemId ? { ...item, [field]: value } : item
-      )
+        item.id === itemId ? { ...item, [field]: value } : item,
+      ),
     );
 
     if (field === "itemCode" && value.trim())
@@ -303,6 +309,9 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
       clearFieldError(`quantity_${itemId}`);
     if (field === "units" && value.trim()) {
       clearFieldError(`units_${itemId}`);
+    }
+    if(field==="batchNumber" && value.trim()){
+      clearFieldError(`batchNumber_${itemId}`)
     }
     if (field === "pricePerUnit" && value.trim())
       clearFieldError(`pricePerUnit_${itemId}`);
@@ -361,7 +370,7 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
           title: "Validation Error",
           displayError: "Please fill in all required fields.",
           success: false,
-        })
+        }),
       );
     }
   };
@@ -486,7 +495,9 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                     onChange={(e) =>
                       updateItem(item.id, "productDescription", e.target.value)
                     }
+
                   />
+                  
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
@@ -526,7 +537,7 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                   <div className="space-y-4">
                     <div>
                       <label className="block text-base font-medium text-[#222] mb-2">
-                        Batch Number
+                        Batch Number<span className="text-[#ea384c]">*</span>
                       </label>
                       <InputWithValidation
                         placeholder="Enter Batch Number"
@@ -536,6 +547,11 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                           updateItem(item.id, "batchNumber", e.target.value)
                         }
                       />
+                      {formErrors[`batchNumber_${item.id}`] && (
+                        <p className="text-red-500 text-xs mt-1">
+                          {formErrors[`batchNumber_${item.id}`]}
+                        </p>
+                      )}
                     </div>
 
                     <div>
@@ -548,7 +564,7 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                             variant={"outline"}
                             className={cn(
                               "w-full text-left h-[48px] px-5 py-3 rounded-[8px] border-none text-base hover-none text-[#222] bg-transparent bg-[#f3f3f3] hover:bg-[#f3f3f3] flex items-center justify-between",
-                              !item.expiryDate && "text-[#8E9196]"
+                              !item.expiryDate && "text-[#8E9196]",
                             )}
                           >
                             {item.expiryDate || "Select Expiry Date"}
@@ -588,7 +604,7 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                             variant={"outline"}
                             className={cn(
                               "w-full text-left px-5 py-3 h-[48px] rounded-[8px] border-none text-base hover-none text-[#222] bg-transparent bg-[#f3f3f3] hover:bg-[#f3f3f3] flex items-center justify-between",
-                              !item.warrantyDate && "text-[#8E9196]"
+                              !item.warrantyDate && "text-[#8E9196]",
                             )}
                           >
                             {item.warrantyDate || "Select Warranty Date"}
@@ -644,7 +660,7 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                           updateItem(
                             item.id,
                             "totalAmount",
-                            totalAmount.toFixed(2)
+                            totalAmount.toFixed(2),
                           );
                         }
                       }}
@@ -686,7 +702,7 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                         variant="outline"
                         className={cn(
                           "bg-[#F3F3F3] w-full rounded-[9px] text-[#222] text-base border-none px-3 py-3 h-[48px] flex justify-between items-center",
-                          !item.units && "text-[#8E9196]"
+                          !item.units && "text-[#8E9196]",
                         )}
                       >
                         <span>{getLabel(item.units, units)}</span>
@@ -776,7 +792,7 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                         updateItem(
                           item.id,
                           "totalAmount",
-                          totalAmount.toFixed(2)
+                          totalAmount.toFixed(2),
                         );
                       }
                     }}
@@ -982,7 +998,7 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                         updateItem(
                           item.id,
                           "stateCessNonAdvol",
-                          e.target.value
+                          e.target.value,
                         );
                       }
                     }}
