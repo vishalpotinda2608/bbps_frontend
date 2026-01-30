@@ -205,6 +205,7 @@ const InvoiceDetails = () => {
     navigate("/payment/due-invoice/" + `${invoice.supplierInvoiceNumber}`, {
         state: {
           paymentAmount: invoice.valueDetails.totalInvoiceValue,
+          assessmentValue:invoice.valueDetails.assessmentValue || 0,
           supplierId: invoice.supplierDetails.b2bId,
           buyerId:invoice.buyerDetails.b2bId,
           createdOn: invoice.ts,

@@ -6,6 +6,7 @@ import {
   DrawerContent,
   DrawerOverlay,
   DrawerPortal,
+  DrawerTitle,
   DrawerTrigger,
 } from "../ui/drawer";
 
@@ -49,6 +50,7 @@ const DrawerInputForm = ({
           </button>
         </DrawerTrigger>
         <DrawerContent className="max-h-[90vh] pb-4">
+          <DrawerTitle></DrawerTitle>
           <h3 className="text-lg text-[#222] font-semibold px-2">
             {"Select " + label}
           </h3>

@@ -225,14 +225,7 @@ const B2bIdSection = ({
     }
   };
 
-  const handleDropDown = (label: string) => {
-    setDropDownDisplay((preValu) => ({ ...preValu, [label]: !preValu[label] }));
-  };
-
-  const handleClcik = (valu: string, key: string) => {
-    setDropDownDisplay(dropDownInitialState);
-    setDropDownValue((preValu) => ({ ...preValu, [key]: valu }));
-  };
+ 
 
   return (
     <div id="newPare">
@@ -285,15 +278,7 @@ const B2bIdSection = ({
               />
               
             </div>
-            {/* <CustomDropDown
-              dropDownDisplay={dropDownDisplay.dropDown1}
-              handleDropDown={handleDropDown}
-              dropDownValue={dropDownValue.dropDown1}
-              dummy_li={dummy_li}
-              handleClcik={handleClcik}
-              dropDownName="dropDown1"
-            /> */}
-
+           
             <div className="w-full mb-2">
               <p className="text-left mt-2">Main Identifier</p>
               <ValidatedInput
@@ -310,14 +295,6 @@ const B2bIdSection = ({
               
             </div>
 
-            {/* <CustomDropDown
-              dropDownDisplay={dropDownDisplay.dropDown2}
-              handleDropDown={handleDropDown}
-              dropDownValue={dropDownValue.dropDown2}
-              dummy_li={dummy_li}
-              handleClcik={handleClcik}
-              dropDownName="dropDown2"
-            /> */}
             <div className="w-full mb-2">
               <p className="text-left mt-2">Suffix</p>
               <ValidatedInput

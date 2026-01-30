@@ -373,7 +373,7 @@ const purchaseOrderSlice = createSlice({
           unitPrice: item.pricePerUnit,
           totalAmt: item.totalAmount,
 
-          assessmentAmount: 0,
+          assessmentAmount:item.assessmentAmount,
           gstRate: 0,
           totalItemValue: 0,
           originCountry: "",

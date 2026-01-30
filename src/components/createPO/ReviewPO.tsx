@@ -250,10 +250,10 @@ const ReviewPO = ({
           Purchase Information
         </h2>
         <div className="grid grid-cols-2 gap-4">
-          <div>
+          {/* <div>
             <p className="text-sm text-gray-600">PO Number</p>
             <p className="font-medium">{purchaseInfo.buyerPONumber || "-"}</p>
-          </div>
+          </div> */}
           <div>
             <p className="text-sm text-gray-600">Order Date</p>
             <p className="font-medium">{purchaseInfo.orderDate || "-"}</p>

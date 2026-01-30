@@ -1,10 +1,11 @@
-const BASE_URL = "https://test-bc2b.timepayonline.com/uatbbps/v1/";
-const AUTH_TOKEN = "https://test-bc2b.timepayonline.com/uatbbps/api/auth/login";
-const AUTH_ENQUIRY_URL="https://test-bc2b.timepayonline.com/uatbbps/api/enquiry";
+// const BASE_URL = "https://test-bc2b.timepayonline.com/uatbbps/v1/";
+// const AUTH_TOKEN = "https://test-bc2b.timepayonline.com/uatbbps/api/auth/login";
+// const AUTH_ENQUIRY_URL="https://test-bc2b.timepayonline.com/uatbbps/api/enquiry";
 
-// const BASE_URL = "http://10.103.31.43:8080/v1/";
-// const AUTH_TOKEN = "http://10.103.31.43:8080/api/auth/login";
-// const AUTH_ENQUIRY_URL='http://10.103.31.43:8080/api/enquiry';
+const BASE_URL = "http://10.103.31.43:8080/v1/";
+const AUTH_TOKEN = "http://10.103.31.43:8080/api/auth/login";
+const AUTH_ENQUIRY_URL='http://10.103.31.43:8080/api/enquiry';
+
 
 const ONBOARDING_END_POINTS = {
   generateB2bId: BASE_URL + "onboard/generate/b2bids",
@@ -22,10 +23,10 @@ const ONBOARDING_END_POINTS = {
   uploadDocuments: BASE_URL + "onboard/upload-document",
   registerEntity: BASE_URL + "onboard/regEntity",
   checkUser: BASE_URL + "onboard/check-user",
-  enquiryStatus:AUTH_ENQUIRY_URL,
+  enquiryStatus: AUTH_ENQUIRY_URL,
   downloadDocument: BASE_URL + "onboard/download-document",
   saveOtherDeatils: BASE_URL + "onboard/user/other-details",
-  editOtherDetails:BASE_URL+"onboard/user/other-details/edit",
+  editOtherDetails: BASE_URL + "onboard/user/other-details/edit",
 };
 
 const SERACH_ENDPOINTS = {
@@ -59,7 +60,7 @@ const PURCHASE_ORDER_ENDPOINTS = {
   getActivePurchaseOrder: BASE_URL + "purchaseOrder",
   getAllPurchaseOrder: BASE_URL + "purchaseOrder",
   getPurchaseOrderDetails: BASE_URL + "purchaseOrder",
-  search:BASE_URL+"purchaseOrder/search/",
+  search: BASE_URL + "purchaseOrder/search/",
 };
 
 const PROFILE_ENDPOINTS = {
@@ -92,10 +93,10 @@ const DASHBOARD_ENDPOINTS = {
   getProformaInvoiceCount: BASE_URL + "proforma_invoice/count_PI",
 };
 
-const STATE_CITY_ENPOINTS={
-  getState:"https://countriesnow.space/api/v0.1/countries/states",
-  getCity:"https://countriesnow.space/api/v0.1/countries/state/cities"
-}
+const STATE_CITY_ENPOINTS = {
+  getState: "https://countriesnow.space/api/v0.1/countries/states",
+  getCity: "https://countriesnow.space/api/v0.1/countries/state/cities",
+};
 
 export {
   BASE_URL,
@@ -109,5 +110,5 @@ export {
   DASHBOARD_ENDPOINTS,
   PROFORMA_ENDPOINTS,
   AUTH_ENQUIRY_URL,
-  STATE_CITY_ENPOINTS
+  STATE_CITY_ENPOINTS,
 };

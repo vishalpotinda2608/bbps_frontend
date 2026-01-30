@@ -16,6 +16,7 @@ import {
   DrawerHandle,
   DrawerOverlay,
   DrawerPortal,
+  DrawerTitle,
 } from "../ui/drawer";
 import RadioInputForm from "./RadioInputForm";
 import TextInputForm from "./TextInputForm";
@@ -269,6 +270,7 @@ const EditProfileV2 = ({
           <DrawerOverlay />
           <DrawerHandle />
           <DrawerContent className="max-h-[90vh] pb-4">
+            <DrawerTitle></DrawerTitle>
             {isActionButtonClicked ? (
               <form>
                 <p className="text-start ml-4 mb-2 text-[#042A2F]" style={{fontSize:'20px'}}>
@@ -302,11 +304,11 @@ const EditProfileV2 = ({
             ) : (
               <form className="max-h-[70vh] mb-12 overflow-y-auto">
                 <div>
-                  <p className="px-2 font-bold w-full bg-white fixed">
+                  <p className="px-2 font-bold w-full bg-[#fff] mt-0 fixed">
                     Edit Profile
                   </p>
                 </div>
-                <div className="mt-6 pb-12">
+                <div className="mt-8 pb-12">
                   {...formsMap}
                   {/* <div className="flex gap-4 px-5 py-2 self-center bg-white border border-white justify-center w-full"> */}
                   <div className="flex z-4 fixed bottom-[45px] gap-4 px-5 py-2 self-center bg-[#79D0B7] justify-center w-full">

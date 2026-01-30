@@ -6,9 +6,19 @@ const text = (
   <span className="text-black">
     <h2 className="font-montserrat font-bold text-[15px]">B2B ID Format</h2>
     <ul className="list-disc pl-4">
-        <li className="font-montserrat text-[15px]">Prefix - Business Name</li>
-        <li className="font-montserrat text-[15px]">Main Identifier - Unique Registered Number</li>
-        <li className="font-montserrat text-[15px]">Suffix - Additional information i.e. Category, department</li>
+      <li className="font-montserrat text-[15px]">Prefix - Business Name</li>
+      <li className="font-montserrat text-[15px]">
+        Main Identifier - Unique Registered Number
+      </li>
+      <li className="font-montserrat text-[15px]">
+        Suffix - Additional information i.e. Category, department
+      </li>
+      <li className="font-montserrat text-[15px]">
+        <p>B2B ID Example:</p>
+        <p>
+          <strong>ACME-REG12345-RETAIL</strong>
+        </p>
+      </li>
     </ul>
   </span>
 );

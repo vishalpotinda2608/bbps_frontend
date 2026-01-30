@@ -110,30 +110,30 @@ const Profile = () => {
     try {
       const previousDetails = await onBoardingService.getReviewDetails();
 
-      const biz = previousDetails.data.pan.businesses[0];
-      const b2b = biz.b2BIds[0];
-      const bank = biz.bankAccounts[0];
-      const addr = biz.address;
-      const others = biz.otherDetails[0];
+      const biz = previousDetails?.data?.pan?.businesses[0];
+      const b2b = biz?.b2BIds[0];
+      const bank = biz?.bankAccounts[0];
+      const addr = biz?.address;
+      const others = biz?.otherDetails[0];
 
       dispatch(
         updateBusinessDetails({
-          legalBusinessName: biz.legalBusinessName,
-          brandName: biz.brandName,
-          contactNumber: biz.contactNumber,
-          businessType: biz.businessType,
-          lineOfBusiness: biz.lineOfBusiness,
-          b2bId: biz.b2BIds,
-          businessId: biz.businessId,
+          legalBusinessName: biz?.legalBusinessName,
+          brandName: biz?.brandName,
+          contactNumber: biz?.contactNumber,
+          businessType: biz?.businessType,
+          lineOfBusiness: biz?.lineOfBusiness,
+          b2bId: biz?.b2BIds,
+          businessId: biz?.businessId,
         })
       );
 
       dispatch(
         updateBusinessIdentifier({
-          priDocumentType: b2b.primaryIdentifier.documentName,
-          priDocumentId: b2b.primaryIdentifier.documentId,
+          priDocumentType: b2b.primaryIdentifier?.documentName,
+          priDocumentId: b2b.primaryIdentifier?.documentId,
           priRegisteredName:
-            b2b.primaryIdentifier.registeredName || biz.legalBusinessName,
+            b2b.primaryIdentifier?.registeredName || biz?.legalBusinessName,
           othDocumentType: b2b.otherIdentifier?.documentName || "-",
           othDocumentId: b2b.otherIdentifier?.documentId || "-",
           othRegisteredName: b2b.otherIdentifier?.registeredName || "-",

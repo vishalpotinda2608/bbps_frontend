@@ -4,6 +4,7 @@ import {
   DrawerHandle,
   DrawerOverlay,
   DrawerPortal,
+  DrawerTitle,
 } from "../ui/drawer";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Button } from "@/components/ui/button";
@@ -31,6 +32,7 @@ const PaymentMethodSelectionDrawer = ({
         <DrawerOverlay />
         <DrawerHandle />
         <DrawerContent className="max-h-[90vh] pb-4">
+          <DrawerTitle></DrawerTitle>
           <div className="mb-6 px-6">
             <h2 className="text-lg font-semibold text-gray-900 mb-1">
               Payment Method

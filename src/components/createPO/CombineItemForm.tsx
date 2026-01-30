@@ -24,6 +24,7 @@ import { updateItemsDetails } from "@/store/slices/purchaseOrderSlice";
 import { updateErrorDetails } from "@/store/slices/errorSlice";
 import { SquareChevronUp, SquareChevronDown } from "lucide-react";
 import BBPSNPSTFooter from "@/utils/BBPSNPSTFooter";
+import { Input } from "../ui/input";
 
 interface CombinedItemFormProps {
   activeStep: number;
@@ -45,6 +46,7 @@ interface ItemData {
   quantity: string;
   freeQuantity: string;
   units: string;
+  assessmentAmount: string;
   pricePerUnit: string;
   totalAmount: string;
   otherAmount: string;
@@ -86,6 +88,10 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
     {},
   );
 
+  const [selected, setSelected] = useState<"ASSEMBLE" | "DISCOUNT">("ASSEMBLE");
+  const [assembleAmount, setAssembleAmount] = useState("");
+  const [discount, setDiscount] = useState("");
+
   const units = [
     { label: "Kilogram", value: "Kilogram" },
     { label: "Gram", value: "Gram" },
@@ -117,6 +123,7 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
             quantity: item.quantity || "",
             freeQuantity: item.freeQuantity || "",
             units: item.unit || "",
+            assessmentAmount: item.assessmentAmount || "0.00",
             pricePerUnit: item.unitPrice || "",
             totalAmount: item.totalAmt || "",
             otherAmount: "",
@@ -159,6 +166,7 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
         quantity: "",
         freeQuantity: "",
         units: "",
+        assessmentAmount: "0.00",
         pricePerUnit: "",
         totalAmount: "",
         otherAmount: "",
@@ -210,6 +218,7 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
       quantity: "",
       freeQuantity: "",
       units: "",
+      assessmentAmount: "0.00",
       pricePerUnit: "",
       totalAmount: "",
       otherAmount: "",
@@ -271,7 +280,6 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
         isValid = false;
       }
 
-    
       if (!item.batchNumber.trim()) {
         setFieldError(`batchNumber_${item.id}`, "Batch Number is required");
         isValid = false;
@@ -310,8 +318,8 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
     if (field === "units" && value.trim()) {
       clearFieldError(`units_${itemId}`);
     }
-    if(field==="batchNumber" && value.trim()){
-      clearFieldError(`batchNumber_${itemId}`)
+    if (field === "batchNumber" && value.trim()) {
+      clearFieldError(`batchNumber_${itemId}`);
     }
     if (field === "pricePerUnit" && value.trim())
       clearFieldError(`pricePerUnit_${itemId}`);
@@ -495,38 +503,34 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                     onChange={(e) =>
                       updateItem(item.id, "productDescription", e.target.value)
                     }
-
                   />
-                  
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-base font-medium text-[#222] mb-2">
-                      HSN Code
-                    </label>
-                    <InputWithValidation
-                      placeholder="Enter HSN Code"
-                      className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
-                      value={item.hsnCode}
-                      onChange={(e) =>
-                        updateItem(item.id, "hsnCode", e.target.value)
-                      }
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-base font-medium text-[#222] mb-2">
-                      Bar Code
-                    </label>
-                    <InputWithValidation
-                      placeholder="Enter Bar Code"
-                      className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
-                      value={item.barCode}
-                      onChange={(e) =>
-                        updateItem(item.id, "barCode", e.target.value)
-                      }
-                    />
-                  </div>
+                <div>
+                  <label className="block text-base font-medium text-[#222] mb-2">
+                    HSN Code
+                  </label>
+                  <InputWithValidation
+                    placeholder="Enter HSN Code"
+                    className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
+                    value={item.hsnCode}
+                    onChange={(e) =>
+                      updateItem(item.id, "hsnCode", e.target.value)
+                    }
+                  />
+                </div>
+                <div>
+                  <label className="block text-base font-medium text-[#222] mb-2">
+                    Bar Code
+                  </label>
+                  <InputWithValidation
+                    placeholder="Enter Bar Code"
+                    className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
+                    value={item.barCode}
+                    onChange={(e) =>
+                      updateItem(item.id, "barCode", e.target.value)
+                    }
+                  />
                 </div>
 
                 {/* Batch Details */}
@@ -643,48 +647,46 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                   Quantity Details
                 </h3>
 
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm font-medium text-[#222] mb-1">
-                      Quantity<span className="text-red-500">*</span>
-                    </label>
-                    <InputWithValidation
-                      value={item.quantity}
-                      onChange={(e) => {
-                        const val = e.target.value;
-                        if (/^\d*\.?\d*$/.test(val)) {
-                          const totalAmount =
-                            parseFloat(e.target.value || "0") *
-                            parseFloat(item.pricePerUnit || "0");
-                          updateItem(item.id, "quantity", e.target.value);
-                          updateItem(
-                            item.id,
-                            "totalAmount",
-                            totalAmount.toFixed(2),
-                          );
-                        }
-                      }}
-                      className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
-                      placeholder="Enter Quantity"
-                      error={formErrors[`quantity_${item.id}`]}
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-[#222] mb-1">
-                      Free Quantity
-                    </label>
-                    <InputWithValidation
-                      value={item.freeQuantity}
-                      onChange={(e) => {
-                        const val = e.target.value;
-                        if (/^\d*\.?\d*$/.test(val)) {
-                          updateItem(item.id, "freeQuantity", e.target.value);
-                        }
-                      }}
-                      className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
-                      placeholder="Enter Quantity"
-                    />
-                  </div>
+                <div>
+                  <label className="block text-sm font-medium text-[#222] mb-1">
+                    Quantity<span className="text-red-500">*</span>
+                  </label>
+                  <InputWithValidation
+                    value={item.quantity}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      if (/^\d*\.?\d*$/.test(val)) {
+                        const totalAmount =
+                          parseFloat(e.target.value || "0") *
+                          parseFloat(item.pricePerUnit || "0");
+                        updateItem(item.id, "quantity", e.target.value);
+                        updateItem(
+                          item.id,
+                          "totalAmount",
+                          totalAmount.toFixed(2),
+                        );
+                      }
+                    }}
+                    className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
+                    placeholder="Enter Quantity"
+                    error={formErrors[`quantity_${item.id}`]}
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-[#222] mb-1">
+                    Free Quantity (Optional)
+                  </label>
+                  <InputWithValidation
+                    value={item.freeQuantity}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      if (/^\d*\.?\d*$/.test(val)) {
+                        updateItem(item.id, "freeQuantity", e.target.value);
+                      }
+                    }}
+                    className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
+                    placeholder="Enter Quantity"
+                  />
                 </div>
 
                 <div>
@@ -811,13 +813,97 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                 </div>
               </div>
 
+              {/* Other Amount */}
+              <div className="w-full max-w-sm">
+                {/* Title */}
+                <h3 className="text-lg font-medium text-[var(--color-bharat-connect)] mb-4">
+                  Other Amount
+                </h3>
+
+                {/* Radio Buttons */}
+                <div className="space-y-2 mb-4">
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="radio"
+                      name="otherAmount"
+                      checked={selected === "ASSEMBLE"}
+                      onChange={() => setSelected("ASSEMBLE")}
+                      className="accent-[#0e7077]"
+                    />
+                    <span className="text-sm text-[#222]">Assemble Amount</span>
+                  </label>
+
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="radio"
+                      name="otherAmount"
+                      checked={selected === "DISCOUNT"}
+                      onChange={() => setSelected("DISCOUNT")}
+                      className="accent-[#0e7077]"
+                    />
+                    <span className="text-sm text-[#222]">Discount</span>
+                  </label>
+                </div>
+
+                {/* Assemble Amount Input */}
+                {selected === "ASSEMBLE" && (
+                  <div>
+                    <label className="block text-sm font-medium text-[#222] mb-1">
+                      Assemble Amount
+                    </label>
+                    <div className="relative">
+                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8E9196]">
+                        ₹
+                      </span>
+                      <InputWithValidation
+                        placeholder="Enter Assemble Amount"
+                        className="bg-[#F3F3F3] text-[#222] pl-8 text-base border-none placeholder:text-[#8E9196]"
+                        name="assessmentAmount"
+                        value={item.assessmentAmount}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          if (/^\d*\.?\d*$/.test(val)) {
+                            updateItem(
+                              item.id,
+                              "assessmentAmount",
+                              e.target.value,
+                            );
+                          }
+                        }}
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {/* Discount Input */}
+                {selected === "DISCOUNT" && (
+                  <div>
+                    <label className="block text-sm font-medium text-[#222] mb-1">
+                      Discount (%)
+                    </label>
+                    <InputWithValidation
+                      placeholder="10%"
+                      className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
+                      name="discount"
+                      value={item.discount}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        if (/^(100(\.0*)?|[0-9]{1,2}(\.\d*)?)?$/.test(val)) {
+                          updateItem(item.id, "discount", val);
+                        }
+                      }}
+                    />
+                  </div>
+                )}
+              </div>
+
               {/* Additional Details */}
               <div>
                 <h3 className="text-lg font-medium text-[var(--color-bharat-connect)] mb-4">
-                  Additional Charges
+                  Other Taxes
                 </h3>
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
+                <div className="grid grid-cols-1 gap-4">
+                  {/* <div>
                     <label className="block text-sm font-medium text-[#222] mb-1">
                       Discount(%)
                     </label>
@@ -833,7 +919,7 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                         }
                       }}
                     />
-                  </div>
+                  </div> */}
                   <div>
                     <label className="block text-sm font-medium text-[#222] mb-1">
                       Pre-Tax
@@ -1007,13 +1093,13 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
               </div>
 
               <div>
-                <h3 className="text-lg font-medium text-[var(--color-bharat-connect)] mb-4">
+                {/* <h3 className="text-lg font-medium text-[var(--color-bharat-connect)] mb-4">
                   Other Taxes
-                </h3>
+                </h3> */}
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <label className="block text-sm font-medium text-[#222] mb-1">
-                      Tax Name
+                      Other Tax Title
                     </label>
                     <InputWithValidation
                       placeholder="Tax Name"
@@ -1117,6 +1203,7 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                   quantity: "",
                   freeQuantity: "",
                   units: "",
+                  assessmentAmount: "0.00",
                   pricePerUnit: "",
                   totalAmount: "",
                   otherAmount: "",

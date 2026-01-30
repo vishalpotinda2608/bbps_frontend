@@ -12,7 +12,7 @@ export interface recordInvoiceData {
   buyerId: string;
   supplierId: string;
   paymentMethod: string;
-  utr: string;
+  utr?: string;
   paymentDate: string;
   amount: {
     netPaidAmount: number;

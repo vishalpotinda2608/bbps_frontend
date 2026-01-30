@@ -399,6 +399,7 @@ const CreatePO = () => {
           productSerialNumber: item.productSerialNumber,
           barCode: item.barCode,
           unit: item.unit,
+          // assessmentAmount:item.assessmentAmount,
           totalItemValue: Number(item.totalItemValue).toFixed(2),
 
           batchDetails: {

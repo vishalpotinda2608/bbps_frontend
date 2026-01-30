@@ -1,6 +1,6 @@
 import PageLayout from "@/components/PageLayout";
 import paymentService from "@/services/api/paymentService";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import {  useQuery } from "@tanstack/react-query";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, CheckCircle, Wifi, Battery, Signal } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -14,6 +14,7 @@ import {
   DrawerTrigger,
   DrawerContent,
   DrawerClose,
+  DrawerTitle,
 } from "@/components/ui/drawer";
 import DownCaretIcon from "@/components/ui/down-caret";
 import {
@@ -35,7 +36,7 @@ const REQUIRED_FIELDS_OFF_PAYMENT_NO_CASH = [
 const REQUIRED_FIELDS_OFF_PAYMENT_CASH = ["dueDate", "paymentMethod"];
 
 const PaymentMethodSelection = () => {
-  const { paymentAmount, supplierId, createdOn, buyerId } = useLocation().state;
+  const { paymentAmount,assessmentValue, supplierId, createdOn, buyerId } = useLocation().state;
 
   const navigate = useNavigate();
   const { invoiceNumber } = useParams();
@@ -107,10 +108,6 @@ const PaymentMethodSelection = () => {
     }));
   };
 
-  const handleClearForm = () => {
-    setError(REQUIRED_FIELDS_OFF_PAYMENT_NO_CASH);
-    setSelectedPaymentMethod(null);
-  };
 
   const handleInputChange = (fieldName: string, valu: string) => {
     if (valu == null || valu == "" || valu == " ") {
@@ -178,7 +175,7 @@ const PaymentMethodSelection = () => {
         paymentDate: formValu.dueDate,
         amount: {
           netPaidAmount: paymentAmount,
-          netAdjustmentAmount: 0.0,
+          netAdjustmentAmount: assessmentValue,
           totalAmount: paymentAmount,
           currency: "INR",
         },
@@ -401,6 +398,7 @@ const PaymentMethodSelection = () => {
                       </button>
                     </DrawerTrigger>
                     <DrawerContent className="max-h-[90vh] pb-4">
+                      <DrawerTitle></DrawerTitle>
                       <h3 className="text-lg text-[#222] font-semibold px-2">
                         Select Payment Method
                       </h3>
