@@ -258,6 +258,7 @@ const Invoice = () => {
     try {
       console.log(`Fetching all invoices page ${pageNum}`);
       const buyerId = buyerDeails?.pan.businesses[0]?.b2BIds[0]?.b2bId;
+      console.log(buyerId)
       const invoiceBy = isSupplier ? "supplier" : "buyer";
       const response = await invoiceService.getAllInvoices(
         buyerId,

@@ -38,6 +38,7 @@ import Support from "./pages/Support";
 import { Stage } from "./services/api/onBoardingService";
 import { updatePanValidation } from "./store/slices/onboardingSlice";
 import SupplierDetails from "./pages/SupplierDetails";
+import { setBuyerDetails } from "./store/slices/dashboardSlice";
 Modal.setAppElement("#root");
 export const queryClient = new QueryClient();
 
@@ -53,9 +54,11 @@ const App = () => {
     const name = params.get("mobile_number");
     const longitude = params.get("longitude");
     const latitude = params.get("latitude");
+    const localMobileNumber = localStorage.getItem("mobile_number");
 
-    const mobileNumber = name
-      ? name.replace(/^(\+91|91)/, "").replace(/\D/g, "")
+    const mobileNo = name ? name : "91" + localMobileNumber;
+    const mobileNumber = mobileNo
+      ? mobileNo.replace(/^(\+91|91)/, "").replace(/\D/g, "")
       : "";
 
     setMobile_number(mobileNumber);
@@ -75,20 +78,31 @@ const App = () => {
     const getToken = async () => {
       const response = await authService.login(mobile_number);
       window.localStorage.setItem("auth_token", response.data.data.accessToken);
+
+      mobile_number &&
+        window.localStorage.setItem("mobile_number", mobile_number);
       const userExistResponse = await onBoardingService.checkUser();
       const fetchUser: any = await onBoardingService.getReviewDetails();
-      
+
       dispatch(setNewUser({ isNewUser: !userExistResponse.data.userExists }));
       dispatch(setStage({ stage: fetchUser.data?.stage ?? null }));
       dispatch(
         setDetails({
           previousDetails: fetchUser ?? null,
           mobileNumber: mobile_number,
-        })
+        }),
       );
       dispatch(updatePanValidation({ mobileNumber: fetchUser?.data?.mobile }));
+      if (fetchUser?.data?.pan?.businesses[0].b2BIds[0].b2bId) {
+        window.localStorage.setItem(
+          "B2B",
+          fetchUser?.data?.pan?.businesses[0].b2BIds[0].b2bId,
+        );
+      }
+      dispatch(setBuyerDetails(fetchUser.data));
+
       console.log(userExistResponse);
-      console.log(fetchUser.data);
+      console.log(fetchUser?.data);
     };
 
     if (mobile_number != null) {

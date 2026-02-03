@@ -45,6 +45,7 @@ httpClient.interceptors.request.use(
 httpClient.interceptors.response.use(
   (response: AxiosResponse) => response,
   (error: AxiosError) => {
+    console.log(error)
     // ✅ Handle canceled requests globally
     if (axios.isCancel(error) || error.code === "ERR_CANCELED") {
       return Promise.reject({ canceled: true });
