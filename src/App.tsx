@@ -35,7 +35,7 @@ import OnlinePayment from "./pages/OnlinePayment";
 import SplashScreen from "./utils/SplashScreen";
 import Onboarding from "./pages/Onboarding";
 import Support from "./pages/Support";
-import { Stage } from "./services/api/onBoardingService";
+import { Stage } from "./services/onBoardingService";
 import { updatePanValidation } from "./store/slices/onboardingSlice";
 import SupplierDetails from "./pages/SupplierDetails";
 import { setBuyerDetails } from "./store/slices/dashboardSlice";

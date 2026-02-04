@@ -1,5 +1,5 @@
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
-import onBoardingService from "@/services/api/onBoardingService";
+import onBoardingService from "@/services/onBoardingService";
 import { useEffect, useState } from "react";
 import { ValidatedInput } from "../ui/validated-input";
 import { ALPHABET_REGEX, PAN_REGEX } from "@/constants/regex";
@@ -9,7 +9,7 @@ import { updatePanValidation } from "@/store/slices/onboardingSlice";
 import { updateErrorDetails } from "@/store/slices/errorSlice";
 import { updateLoadingDetails } from "@/store/slices/LoadingSlice";
 import { BHARAT_CONNECT_1, POWERDBY_NPST_BLACK } from "@/constants/images";
-import commonService from "@/services/api/commonService";
+import commonService from "@/services/commonService";
 
 const requiredVals = ["panNumber", "nameOnCard", "b2bId"];
 const fourthCharToPanPropTypes = {

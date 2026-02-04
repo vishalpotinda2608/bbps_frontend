@@ -4,7 +4,7 @@ import axios, {
   InternalAxiosRequestConfig,
   AxiosResponse,
 } from "axios";
-import { BASE_URL } from "../services/endpoint";
+import { BASE_URL } from "../environments/endpoint";
 
 const httpClient: AxiosInstance = axios.create({
   baseURL: BASE_URL,

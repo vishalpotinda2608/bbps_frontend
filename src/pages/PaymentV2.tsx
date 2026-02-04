@@ -14,7 +14,7 @@ import {
 import InvoiceCard from "@/components/payment/InvoiceCard";
 import { useAppSelector } from "@/store/hooks";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import paymentService from "@/services/api/paymentService";
+import paymentService from "@/services/paymentService";
 
 import { queryClient } from "@/App";
 import {

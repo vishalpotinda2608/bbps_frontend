@@ -21,7 +21,7 @@ import {
 } from "@/constants/images";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { setInvoiceParams } from "@/store/slices/invoiceSlice";
-import proformaInvoiceService from "@/services/api/proformaService";
+import proformaInvoiceService from "@/services/proformaService";
 import CalendarModal from "@/components/ui/CalenderModel";
 import DateRangePicker from "@/components/ui/DateRangePicker";
 

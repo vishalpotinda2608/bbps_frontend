@@ -1,6 +1,6 @@
 import { url } from "inspector";
-import { PURCHASE_ORDER_ENDPOINTS } from "../endpoint";
-import httpClient from "../../interceptor/httpClient";
+import { PURCHASE_ORDER_ENDPOINTS } from "../environments/endpoint";
+import httpClient from "../interceptor/httpClient";
 import fetchClient from "@/interceptor/fetchClient";
 
 export interface PurchaseOrder {

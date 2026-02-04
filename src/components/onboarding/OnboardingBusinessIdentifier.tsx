@@ -8,7 +8,7 @@ import {
   DrawerTitle,
 } from "@/components/ui/drawer";
 import DownCaretIcon from "@/components/ui/down-caret";
-import onBoardingService from "@/services/api/onBoardingService";
+import onBoardingService from "@/services/onBoardingService";
 import { ALPHABET_REGEX } from "@/constants/regex";
 import { ValidatedInput } from "../ui/validated-input";
 import ErrorModal from "@/error/Error";

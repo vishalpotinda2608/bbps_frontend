@@ -18,7 +18,7 @@ import {
   PURCHASE_ORDER,
   RIGHT_CHEVRON,
 } from "@/constants/images";
-import dashboardService from "@/services/api/dashboardService";
+import dashboardService from "@/services/dashboardService";
 import PoDashboardSkeleton from "@/components/ui/skeleton/PoDashboardSkeleton";
 import { CheckCircle } from "lucide-react";
 import { onBoardingService } from "@/services";

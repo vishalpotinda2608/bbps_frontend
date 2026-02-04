@@ -26,7 +26,7 @@ import {
 import { updateErrorDetails } from "@/store/slices/errorSlice";
 import { cn } from "@/lib/utils";
 import BBPSNPSTFooter from "@/utils/BBPSNPSTFooter";
-import stateCityService from "@/services/api/stateCityService";
+import stateCityService from "@/services/stateCityService";
 
 const formatDateToISO = (dateStr) => {
   if (!dateStr) return null;

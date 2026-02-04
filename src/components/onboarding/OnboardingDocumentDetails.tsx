@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import onBoardingService from "@/services/api/onBoardingService";
+import onBoardingService from "@/services/onBoardingService";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { setCurrentStep, updateDocument } from "@/store/slices/onboardingSlice";
 import { updateErrorDetails } from "@/store/slices/errorSlice";

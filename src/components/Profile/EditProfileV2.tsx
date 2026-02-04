@@ -31,7 +31,7 @@ import {
 } from "@/store/slices/onboardingSlice";
 import { updateOtherDetails } from "@/store/slices/purchaseOrderSlice";
 import { useMutation } from "@tanstack/react-query";
-import profileService from "@/services/api/profileService";
+import profileService from "@/services/profileService";
 import BBPSNPSTFooter from "@/utils/BBPSNPSTFooter";
 
 const EditProfileV2 = ({

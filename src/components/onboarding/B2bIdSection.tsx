@@ -5,9 +5,9 @@ import { B2BID_REGEX } from "@/constants/regex";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import CustomDropDown from "../ui/customDropDown";
 import CustomToolTip from "../ui/customToolTip";
-import onBoardingService from "@/services/api/onBoardingService";
+import onBoardingService from "@/services/onBoardingService";
 import { updateLoadingDetails } from "@/store/slices/LoadingSlice";
-import commonService from "@/services/api/commonService";
+import commonService from "@/services/commonService";
 const dummy_li = ["-"];
 const dropDownInitialState = {
   dropDown1: false,

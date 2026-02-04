@@ -29,6 +29,7 @@ export default function PaymentStatusPage() {
     paymentResponse,
     creationDate,
     isSuccess,
+    utrNumber
   } = location.state || {};
 
   const today = new Date();
@@ -47,11 +48,12 @@ export default function PaymentStatusPage() {
       title="Payment"
       isBottom={false}
       isLogo={false}
+      isHeader={false}
       onBack={() => navigate("/payment")}
     >
       <div className="min-h-screen ">
         {/* Mobile Main Content */}
-        <div className="px-4 py-3 pb-24">
+        <div className="px-4 py-3 pb-24 pt-10">
           {/* Mobile Status Animation */}
           <div className="text-center mb-2">
             <div className="mb-2 relative">
@@ -136,6 +138,15 @@ export default function PaymentStatusPage() {
                   </span>
                   <span className="font-semibold text-gray-900 text-sm">
                     {invoiceNumber}
+                  </span>
+                </div>
+
+                <div className="flex justify-between items-center py-2  border-gray-100">
+                  <span className="text-gray-600 text-sm font-medium">
+                    UTR Number
+                  </span>
+                  <span className="font-semibold text-gray-900 text-sm">
+                    {utrNumber || "-"}
                   </span>
                 </div>
 

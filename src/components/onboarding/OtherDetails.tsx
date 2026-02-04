@@ -7,7 +7,7 @@ import {
   EMAIL_REGEX,
   MOBILE_REGEX,
 } from "@/constants/regex";
-import onBoardingService from "@/services/api/onBoardingService";
+import onBoardingService from "@/services/onBoardingService";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import {
   setCurrentStep,

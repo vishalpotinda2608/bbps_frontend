@@ -8,11 +8,11 @@ import { FormProvider } from "@/hooks/formContext";
 import POStepper2 from "@/components/createPO/POStepper2";
 import CombinedItemForm from "@/components/createPO/CombineItemForm";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
-import purchaseOrderService from "@/services/api/purchaseOrderService";
+import purchaseOrderService from "@/services/purchaseOrderService";
 import { updateErrorDetails } from "@/store/slices/errorSlice";
 import POStepper3 from "@/components/createPO/POStepper3";
 import { updateLoadingDetails } from "@/store/slices/LoadingSlice";
-import commonService from "@/services/api/commonService";
+import commonService from "@/services/commonService";
 
 const CreatePO = () => {
   const navigate = useNavigate();

@@ -10,7 +10,7 @@ import {
 import DownCaretIcon from "@/components/ui/down-caret";
 import { ACCO_REGEX, ALPHABET_REGEX, IFSC_REGEX } from "@/constants/regex";
 import { ValidatedInput } from "../ui/validated-input";
-import onBoardingService from "@/services/api/onBoardingService";
+import onBoardingService from "@/services/onBoardingService";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import {
   setCurrentStep,

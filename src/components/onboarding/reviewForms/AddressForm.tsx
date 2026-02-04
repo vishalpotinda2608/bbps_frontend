@@ -9,7 +9,7 @@ import {
 import DownCaretIcon from "@/components/ui/down-caret";
 import { ValidatedInput } from "@/components/ui/validated-input";
 import { PIN_REGEX } from "@/constants/regex";
-import stateCityService from "@/services/api/stateCityService";
+import stateCityService from "@/services/stateCityService";
 import { error } from "console";
 
 /* ---------- TYPES ---------- */

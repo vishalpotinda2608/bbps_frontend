@@ -1,6 +1,6 @@
 import PageLayout from "@/components/PageLayout";
-import paymentService from "@/services/api/paymentService";
-import {  useQuery } from "@tanstack/react-query";
+import paymentService from "@/services/paymentService";
+import { useQuery } from "@tanstack/react-query";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, CheckCircle, Wifi, Battery, Signal } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -36,7 +36,14 @@ const REQUIRED_FIELDS_OFF_PAYMENT_NO_CASH = [
 const REQUIRED_FIELDS_OFF_PAYMENT_CASH = ["dueDate", "paymentMethod"];
 
 const PaymentMethodSelection = () => {
-  const { paymentAmount,assessmentValue, supplierId, createdOn, buyerId } = useLocation().state;
+  const {
+    paymentAmount,
+    assessmentValue,
+    supplierId,
+    createdOn,
+    buyerId,
+    invoiceStatus,
+  } = useLocation().state;
 
   const navigate = useNavigate();
   const { invoiceNumber } = useParams();
@@ -85,7 +92,7 @@ const PaymentMethodSelection = () => {
           title: "Error",
           displayError: "Please select a payment method to proceed",
           success: false,
-        })
+        }),
       );
       setPayNowDrawerState(false);
     }
@@ -107,7 +114,6 @@ const PaymentMethodSelection = () => {
       dueDate: `${year}-${month}-${day}`,
     }));
   };
-
 
   const handleInputChange = (fieldName: string, valu: string) => {
     if (valu == null || valu == "" || valu == " ") {
@@ -136,7 +142,7 @@ const PaymentMethodSelection = () => {
         paymentReferenceNumber: null,
       }));
       setError((preValu) =>
-        preValu.filter((valu) => valu != "paymentReferenceNumber")
+        preValu.filter((valu) => valu != "paymentReferenceNumber"),
       );
     }
 
@@ -183,7 +189,7 @@ const PaymentMethodSelection = () => {
 
       const response = await paymentService.recordPayment(paymentObj);
 
-      console.log(response)
+      console.log(response);
 
       if (response.statusCode == 201) {
         paymentResponse = "";
@@ -193,7 +199,7 @@ const PaymentMethodSelection = () => {
             title: "Success",
             displayError: "Payment is recorded Successfully",
             success: true,
-          })
+          }),
         );
         navigate("/payment/confirmation", {
           state: {
@@ -201,6 +207,7 @@ const PaymentMethodSelection = () => {
             amountPaid: Number(paymentAmount).toFixed(2),
             transactionId: response.requestId,
             invoiceNumber: data.data.invoiceNumber,
+            utrNumber:response.data.utr,
             paymentMethod: formValu.paymentMethod,
             paymentResponse: response.message,
             creationDate: createdOn,
@@ -209,13 +216,13 @@ const PaymentMethodSelection = () => {
         });
       }
 
-      if(response.statusCode==400){
+      if (response.statusCode == 400) {
         dispatch(
           updateErrorDetails({
             title: "Failed",
             displayError: response.message,
             success: false,
-          })
+          }),
         );
       }
 
@@ -228,7 +235,7 @@ const PaymentMethodSelection = () => {
           title: "Failed",
           displayError: error.message,
           success: false,
-        })
+        }),
       );
 
       dispatch(updateLoadingDetails({ isLoading: false }));
@@ -237,17 +244,40 @@ const PaymentMethodSelection = () => {
     }
   };
 
+  const navBack = () => {
+    console.log(invoiceNumber);
+    navigate("/invoice-details", {
+      state: { invoiceId: invoiceNumber, type: invoiceStatus },
+    });
+  };
+
+  const handlerPaymentMode = (mode: string) => {
+    console.log(mode);
+    if (mode === "On Payment") {
+      setPayNowDrawerState(false);
+      dispatch(
+        updateErrorDetails({
+          title: "Coming Soon",
+          displayError: "Online payment coming soon.",
+          success: false,
+        }),
+      );
+    } else {
+      setSelectedPaymentMethod(mode);
+    }
+  };
+
   return (
     <PageLayout
       title="Payment"
       isBottom={false}
-      onBack={() => navigate("/payment")}
+      onBack={navBack}
       isLogo={false}
     >
       <PaymentMethodSelectionDrawer
         drawerState={payNowDrawerState}
         selectedPaymentMethod={selectedPaymentMethod}
-        setSelectedPaymentMethod={setSelectedPaymentMethod}
+        setSelectedPaymentMethod={handlerPaymentMode}
         onOpenChange={changePayNowDrawerState}
         handleNext={handleNext}
       />
@@ -344,7 +374,7 @@ const PaymentMethodSelection = () => {
 
                 <div className="mt-3">
                   <label className="block mb-1 text-[15px] font-semibold ">
-                    Due Date
+                    Payment Date
                     <span className="text-[#ea384c] ml-1">*</span>
                   </label>
                   <Button
@@ -358,7 +388,7 @@ const PaymentMethodSelection = () => {
                         <p>
                           {formValu.dueDate
                             ? formValu.dueDate
-                            : "Select Due Date"}
+                            : "Select Payment Date"}
                         </p>
                       </div>
                       <div>

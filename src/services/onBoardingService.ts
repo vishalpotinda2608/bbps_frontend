@@ -1,5 +1,5 @@
-import httpClient from "../../interceptor/httpClient";
-import {  ONBOARDING_END_POINTS } from "../endpoint";
+import httpClient from "../interceptor/httpClient";
+import {  ONBOARDING_END_POINTS } from "../environments/endpoint";
 import { BusinessDetails } from "@/models/Onboarding.model";
 
 export interface OnBoarding {

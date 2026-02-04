@@ -20,7 +20,7 @@ import {
   updateBusinessDetails,
   setCurrentStep,
 } from "@/store/slices/onboardingSlice";
-import onBoardingService from "@/services/api/onBoardingService";
+import onBoardingService from "@/services/onBoardingService";
 import React from "react";
 import { updateErrorDetails } from "@/store/slices/errorSlice";
 import { updateLoadingDetails } from "@/store/slices/LoadingSlice";

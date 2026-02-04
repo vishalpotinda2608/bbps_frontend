@@ -31,7 +31,7 @@ import {
   INVOICE_BLUE,
 } from "@/constants/images";
 import { useLocation } from "react-router-dom";
-import invoiceService, { ConfirmInvoice } from "@/services/api/invoiceService";
+import invoiceService, { ConfirmInvoice } from "@/services/invoiceService";
 import {
   Collapsible,
   CollapsibleContent,
@@ -46,7 +46,7 @@ import {
 } from "../components/ui/sheet";
 import { Input } from "@/components/ui/input";
 import { useAppDispatch } from "@/store/hooks";
-import proformaInvoiceService from "@/services/api/proformaService";
+import proformaInvoiceService from "@/services/proformaService";
 import { updateErrorDetails } from "@/store/slices/errorSlice";
 // Mock invoice data with complete information
 

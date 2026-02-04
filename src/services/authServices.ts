@@ -1,5 +1,5 @@
-import { AUTH_TOKEN } from "../endpoint";
-import httpClient from "../../interceptor/httpClient";
+import { AUTH_TOKEN } from "../environments/endpoint";
+import httpClient from "../interceptor/httpClient";
 
 export interface LoginState {
   mobileNumber: string;

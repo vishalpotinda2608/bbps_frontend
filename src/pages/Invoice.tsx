@@ -20,7 +20,7 @@ import {
 } from "@/constants/images";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import invoiceService from "@/services/api/invoiceService";
+import invoiceService from "@/services/invoiceService";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { setInvoiceParams } from "@/store/slices/invoiceSlice";
 import CalendarModal from "@/components/ui/CalenderModel";
@@ -166,7 +166,7 @@ const Invoice = () => {
   const { isSupplier } = useAppSelector((state) => state.supplier);
   const { supplierId } = useAppSelector((state) => state.supplier);
   const [searchTerm, setSearchTerm] = useState("");
-  const [activeTab, setActiveTab] = useState("due-invoice");
+  const [activeTab, setActiveTab] = useState("history");
   const tabsRef = useRef(null);
   const [touchStart, setTouchStart] = useState<number | null>(null);
   const [touchEnd, setTouchEnd] = useState<number | null>(null);

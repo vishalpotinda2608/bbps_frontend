@@ -12,11 +12,11 @@ import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { updateAddress, setCurrentStep } from "@/store/slices/onboardingSlice";
 import { ValidatedInput } from "../ui/validated-input";
 import { PIN_REGEX } from "@/constants/regex";
-import onBoardingService from "@/services/api/onBoardingService";
+import onBoardingService from "@/services/onBoardingService";
 import { updateErrorDetails } from "@/store/slices/errorSlice";
 import { updateLoadingDetails } from "@/store/slices/LoadingSlice";
 import BBPSNPSTFooter from "@/utils/BBPSNPSTFooter";
-import stateCityService from "@/services/api/stateCityService";
+import stateCityService from "@/services/stateCityService";
 
 const addressTypes = [
   { value: "REGISTERED_ADDRESS", label: "REGISTERED ADDRESS" },

@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
-import searchService from "@/services/api/searchSupplierService";
+import searchService from "@/services/searchSupplierService";
 import { setIsSkeleton } from "@/store/slices/searchSlice";
 import ListSupplierSkeleton from "@/components/ui/skeleton/ListSupplierSkeleton";
 import Empty from "@/components/ui/empty";

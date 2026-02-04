@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import PageLayout from "../components/PageLayout";
 import { useNavigate } from "react-router-dom";
 import { purchaseOrderService } from "@/services";
@@ -7,26 +7,14 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
-import {
-  SquareChevronUp,
-  SquareChevronDown,
-  CircleCheck,
-  CircleAlert,
-  CircleX,
-} from "lucide-react";
+import { SquareChevronUp, SquareChevronDown } from "lucide-react";
 import { useAppDispatch } from "@/store/hooks";
 import {
   patchPurchaseDetails,
   updateIsEdit,
 } from "@/store/slices/purchaseOrderSlice";
 import { useLocation } from "react-router-dom";
-import {
-  CANCELLED_ICON,
-  CIRCLE_CHECK,
-  PO_DETAILS_BAG,
-  SENT_ICON,
-  WARNING_ICON,
-} from "@/constants/images";
+import { PO_DETAILS_BAG } from "@/constants/images";
 import BBPSNPSTFooter from "@/utils/BBPSNPSTFooter";
 import {
   Sheet,
@@ -39,24 +27,77 @@ import { Button } from "../components/ui/button";
 import { Input } from "@/components/ui/input";
 import { updateLoadingDetails } from "@/store/slices/LoadingSlice";
 import { updateErrorDetails } from "@/store/slices/errorSlice";
-import commonService from "@/services/api/commonService";
+import commonService from "@/services/commonService";
+import { getStatusIcon } from "@/utils/poUtils";
 
 const PODetails = () => {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
+  const hasFetched = useRef(false);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const location = useLocation();
   const purchaseOrderId = location.state;
-
   const [remark, setRemark] = useState("");
-  const [buyerDetails, setBuyerDetails] = useState(null);
   const [purchaseInfo, setPurchaseInfo] = useState(null);
   const [openIndex, setOpenIndex] = useState(null);
   const [status, setStatus] = useState("");
 
+  /*------------------- Handler Function ---------------------*/
   const handleCancel = () => {
     setIsSheetOpen(false);
   };
+
+  const calculateSumOfOtherAmount = (item) => {
+    let preTaxAmount = 0;
+    let totalTax = 0;
+
+    // Extract Pre-Tax Amount
+    const preTax = item.itemValueDetails?.find(
+      (additional) => additional.type === "PRETAXVAL",
+    );
+    preTaxAmount = preTax ? Number(preTax.value) || 0 : 0;
+
+    // Sum tax amounts from itemValueDetails
+    const taxTypes = [
+      "CGSTAMT",
+      "SGSTAMT",
+      "UGSTAMT",
+      "IGSTAMT",
+      "CESAMT",
+      "CESNONADVLAMT",
+      "STATECESAMT",
+      "STATECESNONADVLAMT",
+    ];
+    const taxSum =
+      item.itemValueDetails
+        ?.filter((additional) => taxTypes.includes(additional.type))
+        .reduce(
+          (sum, additional) => sum + (Number(additional.value) || 0),
+          0,
+        ) || 0;
+
+    // Sum other taxes from otherTaxes array
+    const otherTaxesSum =
+      item.otherTaxes?.reduce(
+        (sum, tax) => sum + (Number(tax.amount) || 0),
+        0,
+      ) || 0;
+
+    // Total Tax = sum of taxes from itemValueDetails + otherTaxes
+    totalTax = taxSum + otherTaxesSum;
+
+    // Sum of Other Amount = Pre-Tax Amount + Total Tax
+    return (preTaxAmount + totalTax).toFixed(2);
+  };
+
+  const editPo = () => {
+    dispatch(updateIsEdit(true));
+    dispatch(patchPurchaseDetails(purchaseInfo));
+    navigate("/create-po");
+  };
+
+  /*------------------- API Calls ---------------------*/
+
   const handleReviseCost = async () => {
     console.log(purchaseInfo);
 
@@ -82,7 +123,7 @@ const PODetails = () => {
             displayError:
               response?.message || "Failed to cancel purchase order",
             success: false,
-          })
+          }),
         );
         return;
       }
@@ -97,9 +138,8 @@ const PODetails = () => {
             try {
               attempts++;
 
-              const statusRes = await commonService.checkEnquiryStatus(
-                requestId
-              );
+              const statusRes =
+                await commonService.checkEnquiryStatus(requestId);
 
               console.log("Polling Cancel Status:", attempts, statusRes);
 
@@ -121,7 +161,7 @@ const PODetails = () => {
               else if (attempts >= maxAttempts) {
                 clearInterval(interval);
                 reject(
-                  "Cancellation is taking longer than expected. Please check PO history later."
+                  "Cancellation is taking longer than expected. Please check PO history later.",
                 );
               }
             } catch (err) {
@@ -142,7 +182,7 @@ const PODetails = () => {
             title: "In Progress",
             displayError: "Purchase order cancellation is in progress...",
             success: true,
-          })
+          }),
         );
 
         await pollCancelStatus(response.requestId);
@@ -153,7 +193,7 @@ const PODetails = () => {
             title: "Cancelled",
             displayError: "Purchase order cancelled successfully",
             success: true,
-          })
+          }),
         );
 
         setIsSheetOpen(false);
@@ -167,7 +207,7 @@ const PODetails = () => {
           title: "Failed",
           displayError: "Unexpected response while cancelling purchase order",
           success: false,
-        })
+        }),
       );
     } catch (err: any) {
       dispatch(
@@ -178,7 +218,7 @@ const PODetails = () => {
               ? err
               : err?.message || "Something went wrong",
           success: false,
-        })
+        }),
       );
     } finally {
       dispatch(updateLoadingDetails({ isLoading: false }));
@@ -186,101 +226,19 @@ const PODetails = () => {
   };
 
   useEffect(() => {
+    if (hasFetched.current) return;
+    hasFetched.current = true;
     getPurchaseDetails();
   }, []);
 
   const getPurchaseDetails = async () => {
     dispatch(updateLoadingDetails({ isLoading: true }));
-    const response = await purchaseOrderService.getPurchaseOrderByPONumber(
-      purchaseOrderId
-    );
+    const response =
+      await purchaseOrderService.getPurchaseOrderByPONumber(purchaseOrderId);
     console.log(response);
     setPurchaseInfo(response.data.purchaseOrder);
     setStatus(response.data.status);
     dispatch(updateLoadingDetails({ isLoading: false }));
-  };
-
-  // Function to calculate Sum of Other Amount for an item
-  const calculateSumOfOtherAmount = (item) => {
-    let preTaxAmount = 0;
-    let totalTax = 0;
-
-    // Extract Pre-Tax Amount
-    const preTax = item.itemValueDetails?.find(
-      (additional) => additional.type === "PRETAXVAL"
-    );
-    preTaxAmount = preTax ? Number(preTax.value) || 0 : 0;
-
-    // Sum tax amounts from itemValueDetails
-    const taxTypes = [
-      "CGSTAMT",
-      "SGSTAMT",
-      "UGSTAMT",
-      "IGSTAMT",
-      "CESAMT",
-      "CESNONADVLAMT",
-      "STATECESAMT",
-      "STATECESNONADVLAMT",
-    ];
-    const taxSum =
-      item.itemValueDetails
-        ?.filter((additional) => taxTypes.includes(additional.type))
-        .reduce(
-          (sum, additional) => sum + (Number(additional.value) || 0),
-          0
-        ) || 0;
-
-    // Sum other taxes from otherTaxes array
-    const otherTaxesSum =
-      item.otherTaxes?.reduce(
-        (sum, tax) => sum + (Number(tax.amount) || 0),
-        0
-      ) || 0;
-
-    // Total Tax = sum of taxes from itemValueDetails + otherTaxes
-    totalTax = taxSum + otherTaxesSum;
-
-    // Sum of Other Amount = Pre-Tax Amount + Total Tax
-    return (preTaxAmount + totalTax).toFixed(2);
-  };
-
-  const editPo = () => {
-    dispatch(updateIsEdit(true));
-    dispatch(patchPurchaseDetails(purchaseInfo));
-    navigate("/create-po");
-  };
-
-  const getStatusIcon = (status): any => {
-    console.log(status);
-    switch (status) {
-      case "ACTIVE":
-      case "UPDATED":
-      case "ACCEPTED":
-      case "SUPPLIER_ACCEPTED":
-        return { color: "#02AE47", Icon: CIRCLE_CHECK,status:status }; // green check
-
-      case "SENT_TO_SUPPLIER":
-        return { color: "#568EFF", Icon: SENT_ICON ,status:status};
-
-      case "CREATION_IN_PROGRESS":
-      case "UPDATION_IN_PROGRESS":
-      case "Under Review":
-      case "CANCELLATION_IN_PROGRESS":
-        return { color: "#ee9025", Icon: WARNING_ICON,status:"Under Review" }; // orange alert
-
-      case "CREATION_FAILED":
-      case "UPDATION_FAILED":
-      case "CANCEL_FAILED":
-      case "CANCELLED":
-      case "SUPPLIER_REJECTED":
-        return { color: "#e02424", Icon: CANCELLED_ICON,status:status }; // red cross
-
-      case "SUPPLIER_RETURNED":
-        return { color: "#6b7280", Icon: CircleAlert,status:status }; // grey
-
-      default:
-        return { color: "#4B5563", Icon: CircleAlert,status:status }; // default grey alert
-    }
   };
 
   return (

@@ -1,6 +1,6 @@
 import { resolve } from "path";
-import { PAYMENT_ENDPOINTS } from "../endpoint";
-import httpClient from "../../interceptor/httpClient";
+import { PAYMENT_ENDPOINTS } from "../environments/endpoint";
+import httpClient from "../interceptor/httpClient";
 import { delay } from "rxjs";
 
 export interface searchInvoice {

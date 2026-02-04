@@ -10,7 +10,7 @@ import {
   setSearchResults,
 } from "@/store/slices/searchSlice";
 import { useNavigate } from "react-router-dom";
-import searchService from "@/services/api/searchSupplierService";
+import searchService from "@/services/searchSupplierService";
 import {
   Sheet,
   SheetContent,

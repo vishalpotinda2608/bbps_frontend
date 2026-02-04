@@ -2,19 +2,15 @@ import React, { useState, useRef, useEffect } from "react";
 import PageLayout from "../components/PageLayout";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
-import { CircleAlert, RefreshCw } from "lucide-react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { RefreshCw } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import DateRangePicker from "@/components/ui/DateRangePicker";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import {
   CALENDER,
-  CANCELLED_ICON,
-  CIRCLE_CHECK,
   PLUS_ICON,
   RELOAD_ICON,
   SEARCH_ICON,
-  SENT_ICON,
-  WARNING_ICON,
 } from "@/constants/images";
 import { purchaseOrderService } from "@/services";
 import ListSupplierSkeleton from "@/components/ui/skeleton/ListSupplierSkeleton";
@@ -25,6 +21,7 @@ import {
   updateIsEdit,
 } from "@/store/slices/purchaseOrderSlice";
 import BBPSNPSTFooter from "@/utils/BBPSNPSTFooter";
+import { getStatusIcon } from "@/utils/poUtils";
 
 const POHistory = () => {
   const navigate = useNavigate();
@@ -32,13 +29,14 @@ const POHistory = () => {
 
   const { isSupplier } = useAppSelector((state) => state.supplier);
   const { supplierId } = useAppSelector((state) => state.supplier);
-
-  const [activeTab, setActiveTab] = useState("active");
+  const [activeTab, setActiveTab] = useState("completed");
   const tabsRef = useRef<HTMLDivElement>(null);
+  const hasFetchedRef = useRef<{ active: boolean; all: boolean }>({
+    active: false,
+    all: false,
+  });
   const [touchStart, setTouchStart] = useState<number | null>(null);
   const [touchEnd, setTouchEnd] = useState<number | null>(null);
-
-  // Data & pagination states
   const [purchaseActiveOrders, setPurchaseActiveOrders] = useState<any[]>([]);
   const [purchaseAllOrders, setPurchaseAllOrders] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -47,9 +45,11 @@ const POHistory = () => {
   const [hasMoreActive, setHasMoreActive] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [hasMoreAll, setHasMoreAll] = useState(true);
-  const size = 10; // Items per page for infinite scroll
   const searchAbortController = useRef<AbortController | null>(null);
   const [isShowCalander, setIsShowCalander] = useState(false);
+  const [size, setSize] = useState(10);
+
+  /*-------------------Handler Function------------------------*/
 
   const openCalender = () => setIsShowCalander(true);
 
@@ -63,7 +63,6 @@ const POHistory = () => {
     navigate("/po-details", { state: id });
   };
 
-  // Touch handlers for swipe between tabs
   const onTouchStart = (e: React.TouchEvent) => {
     setTouchEnd(null);
     setTouchStart(e.targetTouches[0].clientX);
@@ -88,7 +87,6 @@ const POHistory = () => {
     }
   };
 
-  // Mouse handlers (for desktop drag)
   const onMouseDown = (e: React.MouseEvent) => {
     setTouchEnd(null);
     setTouchStart(e.clientX);
@@ -116,7 +114,6 @@ const POHistory = () => {
     setTouchEnd(null);
   };
 
-  // Wheel handler for horizontal scroll/swipe simulation
   const onWheel = (e: React.WheelEvent) => {
     if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
       e.preventDefault();
@@ -128,21 +125,10 @@ const POHistory = () => {
     }
   };
 
-  // Reset and load data when tab changes
-  useEffect(() => {
-    setPage(0);
-    if (activeTab === "active") {
-      setPurchaseActiveOrders([]);
-      setHasMoreActive(true);
-      getActivePurchaseOrder(0, true);
-    } else {
-      setPurchaseAllOrders([]);
-      setHasMoreAll(true);
-      getAllPurchaseOrder(0, true);
-    }
-  }, [activeTab]);
+  const backHandler = () => {
+    navigate("/dashboard");
+  };
 
-  // Infinite scroll detection
   const handleScroll = () => {
     const scrollContainer = document.documentElement;
     const nearBottom =
@@ -158,6 +144,35 @@ const POHistory = () => {
       loadMore();
     }
   };
+
+  const handleDateSelectionDone = (value: any) => {
+    // Format dates if needed for future filtering
+    console.log("Selected range:", value);
+    setIsShowCalander(false);
+  };
+
+  const handleCalanderClick = () => {
+    setIsShowCalander((prev) => !prev);
+  };
+
+  /*------------------- API Call------------------------*/
+
+  useEffect(() => {
+    setPage(0);
+    if (activeTab === "active") {
+      if (hasFetchedRef.current.active) return;
+      hasFetchedRef.current.active = true;
+      setPurchaseActiveOrders([]);
+      setHasMoreActive(true);
+      getActivePurchaseOrder(0, true);
+    } else {
+      if (hasFetchedRef.current.all) return;
+      hasFetchedRef.current.all = true;
+      setPurchaseAllOrders([]);
+      setHasMoreAll(true);
+      getAllPurchaseOrder(0, true);
+    }
+  }, [activeTab]);
 
   useEffect(() => {
     window.addEventListener("scroll", handleScroll);
@@ -175,7 +190,7 @@ const POHistory = () => {
   // Fetch Active Purchase Orders
   const getActivePurchaseOrder = async (
     pageNum: number,
-    reset: boolean = false
+    reset: boolean = false,
   ) => {
     if (isLoading && !reset) return;
     setIsLoading(true);
@@ -187,7 +202,7 @@ const POHistory = () => {
         pageNum,
         size,
         poBy,
-        supplierId
+        supplierId,
       );
       const newData = response.data.responseList || [];
 
@@ -211,7 +226,7 @@ const POHistory = () => {
   // Fetch All Purchase Orders
   const getAllPurchaseOrder = async (
     pageNum: number,
-    reset: boolean = false
+    reset: boolean = false,
   ) => {
     if (isLoading && !reset) return;
     setIsLoading(true);
@@ -223,7 +238,7 @@ const POHistory = () => {
         supplierId,
         pageNum,
         size,
-        poBy
+        poBy,
       );
       const newData = response?.data?.responseList || [];
 
@@ -244,17 +259,7 @@ const POHistory = () => {
     }
   };
 
-  // Date selection handler (you can implement filtering later)
-  const handleDateSelectionDone = (value: any) => {
-    // Format dates if needed for future filtering
-    console.log("Selected range:", value);
-    setIsShowCalander(false);
-  };
-
-  const handleCalanderClick = () => {
-    setIsShowCalander((prev) => !prev);
-  };
-
+  // Search Invoice
   const searchInvoiceHandler = async (event: any) => {
     if (event == "") {
       return;
@@ -273,13 +278,13 @@ const POHistory = () => {
         signal: controller.signal,
       });
 
-      if(response.statusCode==200){
-        const searchPo=response.data;
+      if (response.statusCode == 200) {
+        const searchPo = response.data;
         setPurchaseAllOrders([searchPo]);
       }
 
-       if(response.statusCode==404){
-        const searchPo=response.data;
+      if (response.statusCode == 404) {
+        const searchPo = response.data;
         setPurchaseAllOrders([]);
       }
 
@@ -297,42 +302,6 @@ const POHistory = () => {
 
     return () => clearTimeout(delay);
   }, [searchTerm]);
-
-  const getStatusIcon = (status: string): any => {
-    switch (status) {
-      case "ACTIVE":
-      case "UPDATED":
-      case "ACCEPTED":
-      case "SUPPLIER_ACCEPTED":
-        return { color: "#02AE47", Icon: CIRCLE_CHECK, status: status };
-
-      case "SENT_TO_SUPPLIER":
-        return { color: "#568EFF", Icon: SENT_ICON, status: status };
-
-      case "CREATION_IN_PROGRESS":
-      case "UPDATION_IN_PROGRESS":
-      case "Under Review":
-      case "CANCELLATION_IN_PROGRESS":
-        return { color: "#ee9025", Icon: WARNING_ICON, status: "Under Review" };
-
-      case "CREATION_FAILED":
-      case "UPDATION_FAILED":
-      case "CANCEL_FAILED":
-      case "CANCELLED":
-      case "SUPPLIER_REJECTED":
-        return { color: "#e02424", Icon: CANCELLED_ICON, status: status };
-
-      case "SUPPLIER_RETURNED":
-        return { color: "#6b7280", Icon: CircleAlert, status: status };
-
-      default:
-        return { color: "#4B5563", Icon: CircleAlert, status };
-    }
-  };
-
-  const backHandler = () => {
-    navigate("/dashboard");
-  };
 
   return (
     <PageLayout
@@ -416,7 +385,7 @@ const POHistory = () => {
                   {purchaseActiveOrders.length > 0 ? (
                     purchaseActiveOrders.map((po) => {
                       const { color, Icon, status } = getStatusIcon(
-                        po.status || ""
+                        po.status || "",
                       );
                       return (
                         <div
@@ -499,7 +468,7 @@ const POHistory = () => {
                   {purchaseAllOrders.length > 0 ? (
                     purchaseAllOrders.map((po) => {
                       const { color, Icon, status } = getStatusIcon(
-                        po.status || ""
+                        po.status || "",
                       );
                       return (
                         <div

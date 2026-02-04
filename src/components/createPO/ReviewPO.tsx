@@ -22,7 +22,7 @@ import {
 } from "../../components/ui/sheet";
 import { Input } from "../ui/input";
 import { updateErrorDetails } from "@/store/slices/errorSlice";
-import searchService from "@/services/api/searchSupplierService";
+import searchService from "@/services/searchSupplierService";
 import { format } from "date-fns";
 import BBPSNPSTFooter from "@/utils/BBPSNPSTFooter";
 

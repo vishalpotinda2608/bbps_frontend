@@ -25,7 +25,7 @@ import {
 } from "@/constants/images";
 
 import { useLocation } from "react-router-dom";
-import invoiceService from "@/services/api/invoiceService";
+import invoiceService from "@/services/invoiceService";
 import {
   Collapsible,
   CollapsibleContent,
@@ -209,12 +209,13 @@ const InvoiceDetails = () => {
           supplierId: invoice.supplierDetails.b2bId,
           buyerId:invoice.buyerDetails.b2bId,
           createdOn: invoice.ts,
+          invoiceStatus:invoice.statusTransition.newStatus
         },
       });
   }
 
   return (
-    <PageLayout onBack={() => navigate(-1)} isBottom={false} title="Invoice">
+    <PageLayout onBack={() => navigate("/invoice")} isBottom={false} title="Invoice">
       {invoice ? (
         <div className="flex flex-col min-h-[calc(100vh-120px)] pt-2 m-4 mb-[56px] rounded-[10px] bg-[#fff]">
           <div className="flex items-center gap-3 p-3 rounded-xl shadow-sm bg-white">

@@ -6,7 +6,7 @@ import { Separator } from "@/components/ui/separator";
 import { Card } from "@/components/ui/card";
 import { useNavigate } from "react-router-dom";
 import { DEACTIVATE, ACTIVATE } from "@/constants/images";
-import onBoardingService from "@/services/api/onBoardingService";
+import onBoardingService from "@/services/onBoardingService";
 import {
   updateAddress,
   updateBankAccountDetails,
@@ -18,7 +18,7 @@ import {
 } from "@/store/slices/onboardingSlice";
 import { useMutation } from "@tanstack/react-query";
 import { updateErrorDetails } from "@/store/slices/errorSlice";
-import profileService from "@/services/api/profileService";
+import profileService from "@/services/profileService";
 import { updateLoadingDetails } from "@/store/slices/LoadingSlice";
 import EditProfileV2 from "@/components/Profile/EditProfileV2";
 import ProfileStatusChange from "@/components/Profile/ProfileStatusChange";
