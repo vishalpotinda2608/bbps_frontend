@@ -5,6 +5,7 @@ import {
   DrawerTrigger,
   DrawerContent,
   DrawerHeader,
+  DrawerTitle,
 } from "../ui/drawer";
 import { Check } from "lucide-react";
 import { B2BID_REGEX, GSTIN_REGEX, PAN_REGEX } from "@/constants/regex";
@@ -130,6 +131,7 @@ const SearchForm: React.FC<SearchFormProps> = ({
             </button>
           </DrawerTrigger>
           <DrawerContent className="max-h-[80vh] pb-4 bg-[#fff]">
+            <DrawerTitle></DrawerTitle>
             <h3 className="text-lg text-[#222] font-semibold px-2">
               Supplier Identifier
             </h3>

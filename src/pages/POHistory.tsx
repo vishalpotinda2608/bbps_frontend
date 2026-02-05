@@ -334,7 +334,7 @@ const POHistory = () => {
     >
       <div className="flex flex-col p-4 pt-2">
         {/* Search & Filters */}
-        <div className="fixed flex justify-between bg-[#2f7877] mb-4 pb-2 pl-4 pr-2 left-0 gap-2 mt-[-5px]">
+        <div className="fixed left-0 right-0 flex justify-between bg-[#2f7877] mb-4 pb-2 pl-4 pr-2  gap-2 mt-[-5px]">
           <div className="relative  flex-1 flex items-center bg-gray-50 mt-3 border border-[#9A9CB2] rounded-[10px] overflow-hidden">
             <Input
               onChange={(e) => searchInvoiceHandler(e)}
