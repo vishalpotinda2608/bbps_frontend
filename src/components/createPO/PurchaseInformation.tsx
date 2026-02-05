@@ -140,7 +140,7 @@ const PurchaseInformation = ({
       formValues.country ||
       purchaseInfo.purchaseOrder.addressDetails[0]?.address.country ||
       purchaseInfo.purchaseOrder.buyerDetails.address.country ||
-      "India",
+      "INDIA",
     pinCode:
       formValues.pinCode ||
       purchaseInfo.purchaseOrder.addressDetails[0]?.address.pincode ||
@@ -316,7 +316,7 @@ const PurchaseInformation = ({
       addressType2: "",
       city: "",
       state: "",
-      country: "India",
+      country: "INDIA",
       pinCode: "",
     });
 
@@ -365,7 +365,7 @@ const PurchaseInformation = ({
       console.log(cityIndex);
       console.log(cityIndex !== -1);
       if (cityIndex !== -1) {
-        setFormData({ ...formData, city: valueCity,pinCode:valuePincode });
+        setFormData({ ...formData, city: valueCity, pinCode: valuePincode });
         clearFieldError("city");
       }
 
@@ -635,6 +635,8 @@ const PurchaseInformation = ({
             value={formData.addressType1}
             onChange={handleInputChange}
             error={formErrors.addressType1}
+            minLength={0}
+            maxLength={256}
           />
         </div>
 
@@ -649,6 +651,8 @@ const PurchaseInformation = ({
             name="addressType2"
             value={formData.addressType2}
             onChange={handleInputChange}
+            minLength={0}
+            maxLength={256}
           />
         </div>
 
@@ -657,7 +661,7 @@ const PurchaseInformation = ({
           <label className="block mb-1 text-sm font-medium">Country</label>
           <InputWithValidation
             className="bg-[#f3f3f3] h-12 text-sm border-none placeholder:text-[#8E9196]"
-            placeholder="India"
+            placeholder="INDIA"
             name="country"
             value={formData.country}
             onChange={handleInputChange}

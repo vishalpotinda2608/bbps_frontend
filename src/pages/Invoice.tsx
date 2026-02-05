@@ -86,7 +86,10 @@ const InvoiceCard: React.FC<InvoiceCardProps> = ({
             <p className="text-md text-[#042A2F] mb-2">Status</p>
             <div className="flex items-center">
               <img className="mr-1" src={handleIconColor(status).icon} />
-              <span className="mr-2" style={{ color: handleIconColor(status).color }}>
+              <span
+                className="mr-2"
+                style={{ color: handleIconColor(status).color }}
+              >
                 {status.split(" ").join("_")}
               </span>
             </div>
@@ -213,7 +216,7 @@ const Invoice = () => {
         pageNum - 1,
         10,
         invoiceBy,
-        supplierId
+        supplierId,
       );
       if (response.status !== "TS" || !response.success) {
         throw new Error(response.message || "Failed to fetch due invoices");
@@ -237,7 +240,7 @@ const Invoice = () => {
         pageNum - 1,
         10,
         invoiceBy,
-        supplierId
+        supplierId,
       );
       if (response.status !== "TS" || !response.success) {
         throw new Error(response.message || "Failed to fetch pending invoices");
@@ -258,14 +261,14 @@ const Invoice = () => {
     try {
       console.log(`Fetching all invoices page ${pageNum}`);
       const buyerId = buyerDeails?.pan.businesses[0]?.b2BIds[0]?.b2bId;
-      console.log(buyerId)
+      console.log(buyerId);
       const invoiceBy = isSupplier ? "supplier" : "buyer";
       const response = await invoiceService.getAllInvoices(
         buyerId,
         pageNum - 1,
         10,
         invoiceBy,
-        supplierId
+        supplierId,
       );
       if (response.status !== "TS" || !response.success) {
         throw new Error(response.message || "Failed to fetch all invoices");
@@ -295,7 +298,7 @@ const Invoice = () => {
       const response = await invoiceService.searchInvoiceDetails(
         buyerId,
         searchTerm,
-        { signal: controller.signal }
+        { signal: controller.signal },
       );
       if (response.status !== "TS" || !response.success) {
         throw new Error(response.message || "Failed to search invoices");
@@ -377,8 +380,8 @@ const Invoice = () => {
           activeTab === "due-invoice"
             ? dueInvoices
             : activeTab === "pending-invoice"
-            ? pendingInvoices
-            : historyInvoices
+              ? pendingInvoices
+              : historyInvoices,
         );
       }
       setIsLoading(false);
@@ -395,18 +398,18 @@ const Invoice = () => {
           (activeTab === "due-invoice"
             ? hasMoreDue
             : activeTab === "pending-invoice"
-            ? hasMorePending
-            : hasMoreHistory) &&
+              ? hasMorePending
+              : hasMoreHistory) &&
           !isLoading &&
           !isLoadingMore
         ) {
           console.log(
-            `IntersectionObserver triggered for ${activeTab}, loading more...`
+            `IntersectionObserver triggered for ${activeTab}, loading more...`,
           );
           loadMoreData();
         }
       },
-      { threshold: 0.1, rootMargin: "200px" }
+      { threshold: 0.1, rootMargin: "200px" },
     );
 
     if (loaderRef.current) {
@@ -433,12 +436,12 @@ const Invoice = () => {
       activeTab === "due-invoice"
         ? dueInvoices
         : activeTab === "pending-invoice"
-        ? pendingInvoices
-        : historyInvoices;
+          ? pendingInvoices
+          : historyInvoices;
     const filtered = currentInvoices.filter((invoice) =>
       invoice.supplierInvoiceNumber
         .toLowerCase()
-        .includes(searchTerm.toLowerCase())
+        .includes(searchTerm.toLowerCase()),
     );
     setFilteredInvoices(filtered);
   }, [searchTerm, dueInvoices, pendingInvoices, historyInvoices, activeTab]);
@@ -531,9 +534,53 @@ const Invoice = () => {
     setIsShowCalander((preValu) => !preValu);
   };
 
+  const handleRefresh = async () => {
+    // reset common states
+    setIsLoading(true);
+    setIsLoadingMore(false);
+    setSearchTerm("");
+    setFilteredInvoices([]);
+
+    // reset pagination + data based on active tab
+    if (activeTab === "due-invoice") {
+      setDuePage(1);
+      setDueInvoices([]);
+      setHasMoreDue(true);
+
+      const { invoices, isLastPage } = await fetchDueInvoice(1);
+      setDueInvoices(invoices);
+      setFilteredInvoices(invoices);
+      setHasMoreDue(!isLastPage);
+    }
+
+    if (activeTab === "pending-invoice") {
+      setPendingPage(1);
+      setPendingInvoices([]);
+      setHasMorePending(true);
+
+      const { invoices, isLastPage } = await fetchPendingInvoice(1);
+      setPendingInvoices(invoices);
+      setFilteredInvoices(invoices);
+      setHasMorePending(!isLastPage);
+    }
+
+    if (activeTab === "history") {
+      setHistoryPage(1);
+      setHistoryInvoices([]);
+      setHasMoreHistory(true);
+
+      const { invoices, isLastPage } = await fetchAllInvoice(1);
+      setHistoryInvoices(invoices);
+      setFilteredInvoices(invoices);
+      setHasMoreHistory(!isLastPage);
+    }
+
+    setIsLoading(false);
+  };
+
   return (
     <PageLayout
-      onBack={() => navigate('/dashboard')}
+      onBack={() => navigate("/dashboard")}
       isBottom={false}
       title="Invoices"
       isLogo={false}
@@ -562,7 +609,13 @@ const Invoice = () => {
             >
               <img src={CALENDER} className="h-7 w-7 " />
             </Button>
-            <Button variant="link" size="icon" className="ml-2">
+            <Button
+              onClick={handleRefresh}
+              disabled={isLoading}
+              variant="link"
+              size="icon"
+              className="ml-2"
+            >
               <img src={RELOAD_ICON} className="h-6 w-6 text-[#09A0DC]" />
             </Button>
           </div>
@@ -614,8 +667,8 @@ const Invoice = () => {
                     activeTab === "history"
                       ? 100
                       : activeTab === "pending-invoice"
-                      ? 50
-                      : -100,
+                        ? 50
+                        : -100,
                 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{
@@ -624,8 +677,8 @@ const Invoice = () => {
                     activeTab === "history"
                       ? -100
                       : activeTab === "pending-invoice"
-                      ? -50
-                      : 100,
+                        ? -50
+                        : 100,
                 }}
                 transition={{ duration: 0.3, ease: "easeInOut" }}
                 className="mt-4"
@@ -655,7 +708,7 @@ const Invoice = () => {
                             onClick={() =>
                               handleInvoiceClick(
                                 invoice.supplierInvoiceNumber,
-                                "DUE_INVOICE"
+                                "DUE_INVOICE",
                               )
                             }
                           />
@@ -708,7 +761,7 @@ const Invoice = () => {
                             onClick={() =>
                               handleInvoiceClick(
                                 invoice.supplierInvoiceNumber,
-                                "PENDING_INVOICE"
+                                "PENDING_INVOICE",
                               )
                             }
                           />
@@ -758,7 +811,7 @@ const Invoice = () => {
                             onClick={() =>
                               handleInvoiceClick(
                                 invoice.supplierInvoiceNumber,
-                                invoice.status
+                                invoice.status,
                               )
                             }
                           />

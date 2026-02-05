@@ -295,6 +295,29 @@ const POHistory = () => {
     }
   };
 
+  // Refresh Page
+  const handleRefresh = () => {
+    setPage(0);
+    setIsSkeleton(true);
+    setIsLoading(false);
+
+    // reset fetched flags
+    hasFetchedRef.current = {
+      active: false,
+      all: false,
+    };
+
+    if (activeTab === "active") {
+      setPurchaseActiveOrders([]);
+      setHasMoreActive(true);
+      getActivePurchaseOrder(0, true);
+    } else {
+      setPurchaseAllOrders([]);
+      setHasMoreAll(true);
+      getAllPurchaseOrder(0, true);
+    }
+  };
+
   useEffect(() => {
     const delay = setTimeout(() => {
       searchInvoiceHandler(searchTerm);
@@ -311,8 +334,8 @@ const POHistory = () => {
     >
       <div className="flex flex-col p-4 pt-2">
         {/* Search & Filters */}
-        <div className="relative flex justify-between mb-4 gap-2">
-          <div className="relative flex-1 flex items-center bg-gray-50 mt-2 border border-[#9A9CB2] rounded-[10px] overflow-hidden">
+        <div className="fixed flex justify-between bg-[#2f7877] mb-4 pb-2 pl-4 pr-2 left-0 gap-2 mt-[-5px]">
+          <div className="relative  flex-1 flex items-center bg-gray-50 mt-3 border border-[#9A9CB2] rounded-[10px] overflow-hidden">
             <Input
               onChange={(e) => searchInvoiceHandler(e)}
               className="pl-4 pr-10 bg-transparent border-none focus:ring-0 focus:outline-none shadow-none"
@@ -330,11 +353,17 @@ const POHistory = () => {
               variant="link"
               size="icon"
               onClick={openCalender}
-              className="p-0 h-7 w-7 ml-4"
+              className="p-0 h-7 w-7 ml-4 cursor-pointer"
             >
               <img src={CALENDER} className="h-7 w-7" alt="calendar" />
             </Button>
-            <Button variant="link" size="icon" className="ml-2">
+            <Button
+              onClick={handleRefresh}
+              disabled={isLoading}
+              variant="link"
+              size="icon"
+              className="ml-2 cursor-pointer"
+            >
               <img
                 src={RELOAD_ICON}
                 className="h-6 w-6 text-[#09A0DC]"
@@ -354,14 +383,14 @@ const POHistory = () => {
           onMouseMove={onMouseMove}
           onMouseUp={onMouseUp}
           onWheel={onWheel}
-          className="select-none"
+          className=" mt-[56px]"
         >
           <Tabs
             value={activeTab}
             onValueChange={setActiveTab}
             className="w-full"
           >
-            <TabsList className="w-full grid grid-cols-2 h-10 mb-4 p-0 bg-transparent border-b border-[#00DBA4]">
+            <TabsList className=" fixed bg-[#2f7877] w-full left-0 right-0 top-[117px] grid grid-cols-2 h-10 mb-4 border-b border-[#00DBA4]">
               <TabsTrigger
                 value="active"
                 className="text-[#fff] data-[state=active]:text-[#fff] data-[state=active]:border-b-4 data-[state=active]:bg-transparent data-[state=active]:border-[#00DBA4] data-[state=active]:font-bold rounded-none"
@@ -377,7 +406,7 @@ const POHistory = () => {
             </TabsList>
 
             {/* Active Tab Content */}
-            <TabsContent value="active" className="mt-0 overflow-y-auto">
+            <TabsContent value="active" className="overflow-y-auto  mt-12">
               {isSkeleton && page === 0 ? (
                 <ListSupplierSkeleton />
               ) : (
@@ -460,11 +489,11 @@ const POHistory = () => {
             </TabsContent>
 
             {/* All Tab Content */}
-            <TabsContent value="completed" className="mt-0">
+            <TabsContent value="completed" className="overflow-y-auto mt-12">
               {isSkeleton && page === 0 ? (
                 <ListSupplierSkeleton />
               ) : (
-                <div className="space-y-4 pb-32">
+                <div className="space-y-4 pb-32 ">
                   {purchaseAllOrders.length > 0 ? (
                     purchaseAllOrders.map((po) => {
                       const { color, Icon, status } = getStatusIcon(

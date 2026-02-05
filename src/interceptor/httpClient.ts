@@ -6,6 +6,7 @@ import axios, {
 } from "axios";
 import { BASE_URL } from "../environments/endpoint";
 
+
 const httpClient: AxiosInstance = axios.create({
   baseURL: BASE_URL,
   headers: {
@@ -36,7 +37,7 @@ httpClient.interceptors.request.use(
 
     return config;
   },
-  (error: AxiosError) => Promise.reject(error)
+  (error: AxiosError) => Promise.reject(error),
 );
 
 // =======================
@@ -45,19 +46,22 @@ httpClient.interceptors.request.use(
 httpClient.interceptors.response.use(
   (response: AxiosResponse) => response,
   (error: AxiosError) => {
-    console.log(error)
-    // ✅ Handle canceled requests globally
+    console.log(error.status);
+
+    // if (error?.status === 403) {
+    //   navigate("/dashboard");
+    // }
+
     if (axios.isCancel(error) || error.code === "ERR_CANCELED") {
       return Promise.reject({ canceled: true });
     }
-
-    // 🔴 Handle real API errors
+    
     if (error.response) {
       return Promise.reject(error.response.data);
     }
 
     return Promise.reject(error);
-  }
+  },
 );
 
 export default httpClient;

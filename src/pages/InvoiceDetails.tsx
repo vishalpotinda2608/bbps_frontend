@@ -62,7 +62,7 @@ const InvoiceDetails = () => {
     const getInvoiceDetails = async () => {
       setLoading(true);
       const invoiceData = await invoiceService.getInvoiceDetails(
-        invoiceParam?.invoiceId
+        invoiceParam?.invoiceId,
       );
       console.log(invoiceData);
       setInvoice(invoiceData);
@@ -128,7 +128,7 @@ const InvoiceDetails = () => {
           title: "Success",
           displayError: "Confirm Invoice successfully",
           success: true,
-        })
+        }),
       );
     } else {
       dispatch(
@@ -136,7 +136,7 @@ const InvoiceDetails = () => {
           title: "Failed",
           displayError: "Failed to confirm invoice",
           success: false,
-        })
+        }),
       );
     }
     setIsSheetOpen(false);
@@ -163,7 +163,7 @@ const InvoiceDetails = () => {
 
     // Extract Pre-Tax Amount
     const preTax = item.itemValueDetails?.find(
-      (additional) => additional.type === "PRETAXVAL"
+      (additional) => additional.type === "PRETAXVAL",
     );
     preTaxAmount = preTax ? Number(preTax.value) || 0 : 0;
 
@@ -183,14 +183,14 @@ const InvoiceDetails = () => {
         ?.filter((additional) => taxTypes.includes(additional.type))
         .reduce(
           (sum, additional) => sum + (Number(additional.value) || 0),
-          0
+          0,
         ) || 0;
 
     // Sum other taxes from otherTaxes array
     const otherTaxesSum =
       item.otherTaxes?.reduce(
         (sum, tax) => sum + (Number(tax.amount) || 0),
-        0
+        0,
       ) || 0;
 
     // Total Tax = sum of taxes from itemValueDetails + otherTaxes
@@ -200,22 +200,26 @@ const InvoiceDetails = () => {
     return (preTaxAmount + totalTax).toFixed(2);
   };
 
-  const goForPayment=()=>{
-    console.log(invoice)
+  const goForPayment = () => {
+    console.log(invoice);
     navigate("/payment/due-invoice/" + `${invoice.supplierInvoiceNumber}`, {
-        state: {
-          paymentAmount: invoice.valueDetails.totalInvoiceValue,
-          assessmentValue:invoice.valueDetails.assessmentValue || 0,
-          supplierId: invoice.supplierDetails.b2bId,
-          buyerId:invoice.buyerDetails.b2bId,
-          createdOn: invoice.ts,
-          invoiceStatus:invoice.statusTransition.newStatus
-        },
-      });
-  }
+      state: {
+        paymentAmount: invoice.valueDetails.totalInvoiceValue,
+        assessmentValue: invoice.valueDetails.assessmentValue || 0,
+        supplierId: invoice.supplierDetails.b2bId,
+        buyerId: invoice.buyerDetails.b2bId,
+        createdOn: invoice.ts,
+        invoiceStatus: invoice.statusTransition.newStatus,
+      },
+    });
+  };
 
   return (
-    <PageLayout onBack={() => navigate("/invoice")} isBottom={false} title="Invoice">
+    <PageLayout
+      onBack={() => navigate("/invoice")}
+      isBottom={false}
+      title="Invoice"
+    >
       {invoice ? (
         <div className="flex flex-col min-h-[calc(100vh-120px)] pt-2 m-4 mb-[56px] rounded-[10px] bg-[#fff]">
           <div className="flex items-center gap-3 p-3 rounded-xl shadow-sm bg-white">
@@ -235,7 +239,9 @@ const InvoiceDetails = () => {
                 <p className="text-sm text-[#042A2F]">
                   Proforma Invoice Number
                 </p>
-                <p className="font-semibold text-base">{invoiceParam?.invoiceId}</p>
+                <p className="font-semibold text-base">
+                  {invoiceParam?.invoiceId}
+                </p>
               </div>
 
               {/* Status */}
@@ -246,7 +252,7 @@ const InvoiceDetails = () => {
                     className="h-4 w-4"
                     src={
                       handleIconColor(
-                        invoice?.statusTransition?.newStatus || "N/A"
+                        invoice?.statusTransition?.newStatus || "N/A",
                       ).icon
                     }
                     alt="status"
@@ -255,7 +261,7 @@ const InvoiceDetails = () => {
                     className="font-medium"
                     style={{
                       color: handleIconColor(
-                        invoice?.statusTransition?.newStatus || "N/A"
+                        invoice?.statusTransition?.newStatus || "N/A",
                       ).color,
                     }}
                   >
@@ -298,14 +304,14 @@ const InvoiceDetails = () => {
                           className="mr-1"
                           src={
                             handleIconColor(
-                              invoice?.statusTransition?.newStatus
+                              invoice?.statusTransition?.newStatus,
                             ).icon
                           }
                         />
                         <span
                           style={{
                             color: handleIconColor(
-                              invoice?.statusTransition?.newStatus
+                              invoice?.statusTransition?.newStatus,
                             ).color,
                           }}
                         >
@@ -1384,8 +1390,9 @@ const InvoiceDetails = () => {
           {/* Action Buttons */}
           <div className="flex justify-center gap-4 p-4 mt-auto">
             {invoice?.statusTransition?.newStatus == "ACCEPTED" && (
-              <Button className="flex-1 bg-[#0E7077] hover:bg-[#0E7077] text-white font-semibold"
-              onClick={()=>goForPayment()}
+              <Button
+                className="flex-1 bg-[#0E7077] hover:bg-[#0E7077] text-white font-semibold"
+                onClick={() => goForPayment()}
               >
                 Go for Payment
               </Button>
@@ -1427,9 +1434,7 @@ const InvoiceDetails = () => {
                   >
                     <SheetHeader className="text-center pb-4">
                       <SheetTitle className="text-left font-medium text-gray-700">
-                        {`Are you sure want to ${actionStatus
-                          .toLowerCase()
-                          .slice(0, -2)} the Invoice?`}
+                        {`Are you sure want to ${actionStatus.toLowerCase()} the Invoice?`}
                       </SheetTitle>
                     </SheetHeader>
                     <Input
@@ -1437,17 +1442,17 @@ const InvoiceDetails = () => {
                       onChange={(e) => setBuyerRemarks(e.target.value)}
                       className="bg-[#F3F3F3] h-[100px] rounded-[12px] mb-4 text-[#222]"
                     />
-                    <div className="flex flex-row gap-3 pb-6">
+                    <div className="flex    gap-4 justify-center w-[100%]">
                       <Button
                         onClick={() => handleCancel()}
                         variant="outline"
-                        className="bg-gray-200 text-[#979797] border-[#979797] hover:bg-gray-300 rounded-[12px] h-12 w-full"
+                        className="flex-1 text-[#0E7077] border-[#0E7077] bg-transparent"
                       >
                         Cancel
                       </Button>
                       <Button
                         onClick={() => saveConfirmInvoice()}
-                        className="bg-[#09A0DC] text-white hover:bg-[#09A0DC]/90 rounded-[12px] h-12 w-full"
+                        className="flex-1 bg-[#0E7077] hover:bg-[#0E7077] text-white font-semibold"
                       >
                         Save Changes
                       </Button>

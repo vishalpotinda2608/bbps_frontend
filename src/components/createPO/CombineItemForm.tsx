@@ -25,6 +25,17 @@ import { updateErrorDetails } from "@/store/slices/errorSlice";
 import { SquareChevronUp, SquareChevronDown } from "lucide-react";
 import BBPSNPSTFooter from "@/utils/BBPSNPSTFooter";
 import { Input } from "../ui/input";
+import {
+  BAR_CODE_REGEX,
+  BATCH_NUMBER,
+  HSN_CODE_REGEX,
+  ITEM_CODE_REGEX,
+  LINE_OF_REF_REGEX,
+  PROD_DESC_REGEX,
+  PRODUCT_SERIAL_REGEX,
+} from "@/constants/regex";
+import { ValidateFieldParams } from "@/models/PurchaseOrder.model";
+import { isValid } from "date-fns";
 
 interface CombinedItemFormProps {
   activeStep: number;
@@ -87,6 +98,8 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
   const [unitsDrawer, setUnitsDrawer] = useState<{ [key: string]: boolean }>(
     {},
   );
+
+  const [isFormValid, setIsFormValid] = useState(true);
 
   const [selected, setSelected] = useState<"ASSEMBLE" | "DISCOUNT">("ASSEMBLE");
   const [assembleAmount, setAssembleAmount] = useState("");
@@ -299,6 +312,11 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
         setFieldError(`pricePerUnit_${item.id}`, "Price Per Unit is required");
         isValid = false;
       }
+
+      if (item.hsnCode.length > 0 && !HSN_CODE_REGEX.test(item.hsnCode)) {
+        setFieldError(`hsnCode_${item.id}`, "HSN Code must be 4 to 8 digits");
+        isValid = false;
+      }
     });
 
     return isValid;
@@ -318,6 +336,7 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
     if (field === "units" && value.trim()) {
       clearFieldError(`units_${itemId}`);
     }
+
     if (field === "batchNumber" && value.trim()) {
       clearFieldError(`batchNumber_${itemId}`);
     }
@@ -369,7 +388,7 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
   };
 
   const handleNext = () => {
-    if (validateForm()) {
+    if (validateForm() || !isFormValid) {
       dispatch(updateItemsDetails(items));
       setActiveStep(activeStep + 1);
     } else {
@@ -380,6 +399,31 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
           success: false,
         }),
       );
+    }
+  };
+
+  const validateField = ({
+    value,
+    regex,
+    fieldKey,
+    errorMessage,
+    required = false,
+  }: ValidateFieldParams) => {
+    if (!value) {
+      if (required) {
+        setFieldError(fieldKey, "This field is required");
+      } else {
+        clearFieldError(fieldKey);
+      }
+      return;
+    }
+
+    if (!regex.test(value)) {
+      setFieldError(fieldKey, errorMessage);
+      setIsFormValid(true);
+    } else {
+      clearFieldError(fieldKey);
+      setIsFormValid(false);
     }
   };
 
@@ -457,9 +501,20 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                     placeholder="Enter Order Line Reference"
                     className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
                     value={item.orderLineRef}
-                    onChange={(e) =>
-                      updateItem(item.id, "orderLineRef", e.target.value)
-                    }
+                    onChange={(e) => {
+                      const value = e.target.value;
+                      updateItem(item.id, "orderLineRef", value);
+                      validateField({
+                        value,
+                        regex: LINE_OF_REF_REGEX,
+                        fieldKey: `orderLineRef_${item.id}`,
+                        errorMessage: "Order Line Reference must be 1 to 50",
+                        required: false,
+                      });
+                    }}
+                    error={formErrors[`orderLineRef_${item.id}`]}
+                    minLength={1}
+                    maxLength={50}
                   />
                 </div>
 
@@ -471,9 +526,20 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                     placeholder="Enter Product Serial Number"
                     className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
                     value={item.serialNumber}
-                    onChange={(e) =>
-                      updateItem(item.id, "serialNumber", e.target.value)
-                    }
+                    onChange={(e) => {
+                      const value = e.target.value;
+                      updateItem(item.id, "serialNumber", value);
+                      validateField({
+                        value,
+                        regex: PRODUCT_SERIAL_REGEX,
+                        fieldKey: `serialNumber_${item.id}`,
+                        errorMessage: "Product Serial Number must be 1 to 20",
+                        required: false,
+                      });
+                    }}
+                    error={formErrors[`serialNumber_${item.id}`]}
+                    minLength={1}
+                    maxLength={20}
                   />
                 </div>
 
@@ -485,10 +551,20 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                     placeholder="Enter Item Code"
                     className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
                     value={item.itemCode}
-                    onChange={(e) =>
-                      updateItem(item.id, "itemCode", e.target.value)
-                    }
+                    onChange={(e) => {
+                      const value = e.target.value;
+                      updateItem(item.id, "itemCode", value);
+                      validateField({
+                        value,
+                        regex: ITEM_CODE_REGEX,
+                        fieldKey: `itemCode_${item.id}`,
+                        errorMessage: "Item code must be 1 to 35",
+                        required: true,
+                      });
+                    }}
                     error={formErrors[`itemCode_${item.id}`]}
+                    minLength={1}
+                    maxLength={35}
                   />
                 </div>
 
@@ -500,9 +576,20 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                     placeholder="Enter Product Description"
                     className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
                     value={item.productDescription}
-                    onChange={(e) =>
-                      updateItem(item.id, "productDescription", e.target.value)
-                    }
+                    onChange={(e) => {
+                      const value = e.target.value;
+                      updateItem(item.id, "productDescription", value);
+                      validateField({
+                        value,
+                        regex: PROD_DESC_REGEX,
+                        fieldKey: `productDescription_${item.id}`,
+                        errorMessage: "Item code must be 1 to 256",
+                        required: false,
+                      });
+                    }}
+                    error={formErrors[`productDescription_${item.id}`]}
+                    minLength={1}
+                    maxLength={256}
                   />
                 </div>
 
@@ -514,9 +601,20 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                     placeholder="Enter HSN Code"
                     className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
                     value={item.hsnCode}
-                    onChange={(e) =>
-                      updateItem(item.id, "hsnCode", e.target.value)
-                    }
+                    onChange={(e) => {
+                      const value = e.target.value.replace(/\D/g, "");
+                      updateItem(item.id, "hsnCode", value);
+                      validateField({
+                        value,
+                        regex: HSN_CODE_REGEX,
+                        fieldKey: `hsnCode_${item.id}`,
+                        errorMessage: "HSN Code must be 4 to 8 digits",
+                        required: false,
+                      });
+                    }}
+                    error={formErrors[`hsnCode_${item.id}`]}
+                    minLength={4}
+                    maxLength={8}
                   />
                 </div>
                 <div>
@@ -527,9 +625,20 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                     placeholder="Enter Bar Code"
                     className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
                     value={item.barCode}
-                    onChange={(e) =>
-                      updateItem(item.id, "barCode", e.target.value)
-                    }
+                    onChange={(e) => {
+                      const value = e.target.value;
+                      updateItem(item.id, "barCode", value);
+                      validateField({
+                        value,
+                        regex: BAR_CODE_REGEX,
+                        fieldKey: `barCode_${item.id}`,
+                        errorMessage: "Bar code must be 3 to 30 digits",
+                        required: false,
+                      });
+                    }}
+                    error={formErrors[`barCode_${item.id}`]}
+                    minLength={3}
+                    maxLength={30}
                   />
                 </div>
 
@@ -547,15 +656,19 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                         placeholder="Enter Batch Number"
                         className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
                         value={item.batchNumber}
-                        onChange={(e) =>
-                          updateItem(item.id, "batchNumber", e.target.value)
-                        }
+                        onChange={(e) => {
+                          const value = e.target.value;
+                          updateItem(item.id, "batchNumber", value);
+                          validateField({
+                            value,
+                            regex: BATCH_NUMBER,
+                            fieldKey: `batchNumber_${item.id}`,
+                            errorMessage: "Batch Number must be 3 to 20 digits",
+                            required: false,
+                          });
+                        }}
+                        error={formErrors[`batchNumber_${item.id}`]}
                       />
-                      {formErrors[`batchNumber_${item.id}`] && (
-                        <p className="text-red-500 text-xs mt-1">
-                          {formErrors[`batchNumber_${item.id}`]}
-                        </p>
-                      )}
                     </div>
 
                     <div>
@@ -653,6 +766,8 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                   </label>
                   <InputWithValidation
                     value={item.quantity}
+                    className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
+                    placeholder="Enter Quantity"
                     onChange={(e) => {
                       const val = e.target.value;
                       if (/^\d*\.?\d*$/.test(val)) {
@@ -667,9 +782,9 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                         );
                       }
                     }}
-                    className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
-                    placeholder="Enter Quantity"
                     error={formErrors[`quantity_${item.id}`]}
+                    minLength={0}
+                    maxLength={9999999999.999}
                   />
                 </div>
                 <div>
@@ -686,6 +801,8 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                     }}
                     className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
                     placeholder="Enter Quantity"
+                    minLength={0}
+                    maxLength={9999999999.999}
                   />
                 </div>
 
