@@ -6,19 +6,25 @@ interface CalendarModalProps {
   isOpenModel: boolean;
   closeModal: () => void;
   onDateSelect?: (date: Date) => void;
-  // selectedDate?: Date;
-  // setSelectedDate?: (date: Date) => void
 }
 
-const CalendarModal: React.FC<CalendarModalProps> = ({ isOpenModel, closeModal, onDateSelect }) => {
-  const [selectedDate, setSelectedDate] = React.useState(new Date());
+const CalendarModal: React.FC<CalendarModalProps> = ({
+  isOpenModel,
+  closeModal,
+  onDateSelect,
+}) => {
+  const [selectedDate, setSelectedDate] = React.useState<Date | null>(null);
 
   const onDateChange = (date: Date) => {
-    console.log("--------------------------------------The value of date is ",date)
     setSelectedDate(date);
-    onDateSelect(date)
-    closeModal();  // close after date selection
+    onDateSelect?.(date);
+    closeModal();
   };
+
+  // ✅ Disable today & past dates
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  tomorrow.setHours(0, 0, 0, 0);
 
   return (
     <Modal
@@ -31,8 +37,9 @@ const CalendarModal: React.FC<CalendarModalProps> = ({ isOpenModel, closeModal, 
       <Calendar
         onChange={onDateChange}
         value={selectedDate}
+        minDate={tomorrow}   // ✅ CORRECT place
         className="REACT-CALENDAR p-2 rounded-lg border-none"
-      />    
+      />
     </Modal>
   );
 };

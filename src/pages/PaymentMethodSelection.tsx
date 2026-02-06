@@ -207,7 +207,7 @@ const PaymentMethodSelection = () => {
             amountPaid: Number(paymentAmount).toFixed(2),
             transactionId: response.requestId,
             invoiceNumber: data.data.invoiceNumber,
-            utrNumber:response.data.utr,
+            utrNumber: response.data.utr,
             paymentMethod: formValu.paymentMethod,
             paymentResponse: response.message,
             creationDate: createdOn,
