@@ -23,7 +23,7 @@ const CalendarModal: React.FC<CalendarModalProps> = ({
 
   // ✅ Disable today & past dates
   const tomorrow = new Date();
-  tomorrow.setDate(tomorrow.getDate() + 1);
+  tomorrow.setDate(tomorrow.getDate());
   tomorrow.setHours(0, 0, 0, 0);
 
   return (
