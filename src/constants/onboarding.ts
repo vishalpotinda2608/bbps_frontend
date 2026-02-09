@@ -15,6 +15,7 @@
 //   },
 // ];
 
+import { Label } from "recharts";
 import {
   ONBOARDING_ADDRESS,
   ONBOARDING_BANK,
@@ -25,8 +26,7 @@ import {
   ONBOARDING_REVIEW,
 } from "./images";
 
-
-const PAN_TYPES=[
+const PAN_TYPES = [
   { value: "Sole Proprietorship", label: "Sole Proprietorship" },
   { value: "Body of Individuals", label: "Body of Individuals" },
   { value: "Association of Persons", label: "Association of Persons" },
@@ -44,7 +44,7 @@ const PAN_TYPES=[
     value: "Artificial Juridical Person",
     label: "Artificial Juridical Person",
   },
-]
+];
 const BUSINESS_TYPE_OPTIONS = [
   { value: "MICRO", label: "MICRO" },
   { value: "SMALL", label: "SMALL" },
@@ -74,6 +74,19 @@ const LINE_OF_BUSINESS_OPTIONS = [
   {
     label: "BROADCASTING AND TELECOM LICENSE NUMBER",
     value: "BROADCASTING AND TELECOM LICENSE NUMBER",
+  },
+  {
+    label: "BUSINESS AS SCHOOL",
+    value: "BUSINESS AS SCHOOL",
+  },
+  {
+    label: "COLLEGE",
+    value: "COLLEGE",
+  },
+
+  {
+    label: "HOTEL",
+    value: "HOTEL",
   },
 ];
 
@@ -166,7 +179,6 @@ const STATE_OPTIONS = [
   { label: "WEST BENGAL", value: "WEST BENGAL" },
 ];
 
-
 export {
   BUSINESS_TYPE_OPTIONS,
   LINE_OF_BUSINESS_OPTIONS,
@@ -174,5 +186,5 @@ export {
   PLACE_OF_SUPPLY,
   ADDRESS_TYPE,
   STATE_OPTIONS,
-  PAN_TYPES
+  PAN_TYPES,
 };
