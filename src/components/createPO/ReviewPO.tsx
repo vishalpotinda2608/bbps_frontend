@@ -45,12 +45,12 @@ const ReviewPO = ({
   const [searchTerm, setSearchTerm] = useState("");
 
   const purchaseInfo = useAppSelector(
-    (state) => state.purchaseOrder.purchaseOrder
+    (state) => state.purchaseOrder.purchaseOrder,
   );
   const isEdit = useAppSelector((state) => state.purchaseOrder.isEdit);
   const [finalAmount, setFinalAmount] = useState(0);
 
-  const sumOfOtherAmount = (item: any) => {
+  const calulateOtherTaxAmount = (item: any) => {
     const excludeTypes = ["DISCOUNT", "PRETAXVAL"];
     const totalTax = item.itemValueDetails.reduce(
       (sum: number, detail: any) => {
@@ -59,22 +59,33 @@ const ReviewPO = ({
         }
         return sum;
       },
-      0
+      0,
     );
 
-    const discount = parseFloat(
-      item.itemValueDetails.find((detail: any) => detail.type === "DISCOUNT")
-        ?.value || "0"
-    );
     const preTax = parseFloat(
       item.itemValueDetails.find((detail: any) => detail.type === "PRETAXVAL")
-        ?.value || "0"
+        ?.value || "0",
     );
     const otherTaxAmount = parseFloat(item.otherTaxes[0]?.amount || "0");
-
     const baseAmount = totalTax + preTax + otherTaxAmount;
-    const discountAmount = (discount / 100) * baseAmount;
-    return (baseAmount - discountAmount).toFixed(2);
+    return parseFloat(baseAmount.toFixed(2));
+  };
+
+  const calulateDiscount = (item): number => {
+    const discount = parseFloat(
+      item.itemValueDetails.find((detail: any) => detail.type === "DISCOUNT")
+        ?.value || "0",
+    );
+    return discount;
+  };
+
+  const calulateAssessment = (item): number => {
+    const assessmentAmount: number =
+      parseFloat(item.assessmentAmount) > 0
+        ? parseFloat(item.assessmentAmount)
+        : 0;
+
+    return parseFloat(assessmentAmount.toFixed(2));
   };
 
   const calculateTotalPOValue = () => {
@@ -83,10 +94,25 @@ const ReviewPO = ({
     }
 
     const total = purchaseInfo.itemLists.reduce((sum: number, item: any) => {
-      const itemTotal =
-        parseFloat(sumOfOtherAmount(item)) + parseFloat(item.totalAmt);
-      console.log(itemTotal, item.totalAmt);
-      return sum + (isNaN(itemTotal) ? 0 : itemTotal);
+      const otherTaxs = calulateOtherTaxAmount(item);
+      const discount = calulateDiscount(item);
+      const assessment = calulateAssessment(item);
+      const itemOrTaxAmount = parseFloat(item.totalAmt) + otherTaxs;
+      let discountAmount = 0;
+
+      if (discount > 0) {
+        discountAmount = (itemOrTaxAmount * discount) / 100;
+      }
+
+      if (assessment > 0) {
+        discountAmount = assessment;
+      }
+
+      const finalPoValue = itemOrTaxAmount - discountAmount;
+
+      console.log(finalPoValue);
+
+      return sum + (isNaN(finalPoValue) ? 0 : finalPoValue);
     }, 0);
 
     dispatch(updatePoValueDetails({ totalPOValue: total.toFixed(2) }));
@@ -105,7 +131,7 @@ const ReviewPO = ({
           title: "Error",
           displayError: "Please select a supplier before confirming.",
           success: false,
-        })
+        }),
       );
       setIsSheetPOOpen(false);
       setIsSheetOpen(false);
@@ -124,7 +150,7 @@ const ReviewPO = ({
     }, []);
 
     const getSupplierList = async () => {
-      const buyerId=buyerDeails?.pan?.businesses[0]?.b2BIds[0].b2bId;
+      const buyerId = buyerDeails?.pan?.businesses[0]?.b2BIds[0].b2bId;
       const response = await searchService.getMappedSuppliers(buyerId, 0, 10);
       console.log(response.data.responseList);
       response.statusCode == 200 &&
@@ -243,7 +269,7 @@ const ReviewPO = ({
   };
 
   return (
-    <div className="flex flex-col gap-5 bg-[#fff] p-6 flex-1 mx-4 rounded-[10px]  mt-28 mb-[150px]">
+    <div className="relative flex flex-col gap-5 bg-[#fff] p-6 flex-1 mx-4 rounded-[10px]  mt-28 mb-[180px]">
       {/* Purchase Information */}
       <div>
         <h2 className="text-lg font-medium text-[var(--color-bharat-connect)] mb-4">
@@ -456,9 +482,17 @@ const ReviewPO = ({
                 </div>
 
                 {/* Additional Charges */}
+
                 <h3 className="text-md font-medium mb-2 mt-4 text-[var(--color-bharat-connect)]">
                   Additional Charges
                 </h3>
+                <div className="grid grid-cols gap-4">
+                  <div>
+                    <p className="text-sm text-gray-600">Assessment Amount</p>
+                    <p className="font-medium">{item.assessmentAmount || 0} </p>
+                  </div>
+                </div>
+
                 <div className="grid grid-cols-2 gap-4">
                   {item.itemValueDetails.map(
                     (additional: any, index: number) => (
@@ -550,7 +584,7 @@ const ReviewPO = ({
                           </div>
                         )}
                       </div>
-                    )
+                    ),
                   )}
                 </div>
 
@@ -580,7 +614,7 @@ const ReviewPO = ({
                   <div>
                     <p className="text-sm text-gray-600">Sum of Other Amount</p>
                     <p className="font-medium text-lg pt-2 rounded-[5px] p-1 bg-[var(--color-bg-bharat-connect)]">
-                      ₹ {sumOfOtherAmount(item)}
+                      ₹ {calulateOtherTaxAmount(item)}
                     </p>
                   </div>
                 </div>
@@ -731,15 +765,9 @@ const ReviewPO = ({
       </div>
 
       {/* Total Purchase Order Value */}
-      <div className="mt-4 pt-4">
-        <div>
-          <p className="font-medium text-lg text-[var(--color-bharat-connect)]">
-            Total Purchase Order Value
-          </p>
-          <p className="font-medium text-lg pt-2 rounded-[5px] p-1 bg-[var(--color-bg-bharat-connect)]">
-            ₹ {calculateTotalPOValue()}
-          </p>
-        </div>
+      <div className="mt-4 p-4 absolute flex justify-between items-center bottom-[-50px] rounded-[18px] left-0 bg-[#515151] w-full">
+        <p className=" text-md text-[#fff]">Total Purchase Order Value</p>
+        <p className=" text-lg text-[#2CD1D5]">₹ {calculateTotalPOValue()}</p>
       </div>
 
       <div className="flex  fixed bottom-[45px] left-0 gap-4 px-5 py-4 self-center bg-[#79D0B7] justify-center w-full">

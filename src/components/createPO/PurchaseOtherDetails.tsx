@@ -15,6 +15,7 @@ import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { updateErrorDetails } from "@/store/slices/errorSlice";
 import { updateOtherDetails } from "@/store/slices/purchaseOrderSlice";
 import BBPSNPSTFooter from "@/utils/BBPSNPSTFooter";
+import SingleDatePicker from "../ui/SingleDatePicker";
 
 interface PaymentMilestone {
   paymentDate: Date | undefined;
@@ -38,6 +39,13 @@ const PurchaseOthersDetails = ({
     clearFieldError,
   }: any = useFormContext();
 
+  const [datePickerOpen, setDatePickerOpen] = useState(false);
+  const [activeMilestoneIndex, setActiveMilestoneIndex] = useState<
+    number | null
+  >(null);
+  const [activeDateField, setActiveDateField] = useState<
+    "paymentMilestone" | "receiptAdviceDate" | null
+  >(null);
   const units = [
     { label: "Kilogram", value: "Kilogram" },
     { label: "Gram", value: "Gram" },
@@ -73,24 +81,31 @@ const PurchaseOthersDetails = ({
       "",
     batchReferenceNo:
       formValues.batchReferenceNo ||
-      purchaseInfo.purchaseOrder.contractReferenceDetails[0]?.batchReferenceNo ||
+      purchaseInfo.purchaseOrder.contractReferenceDetails[0]
+        ?.batchReferenceNo ||
       "",
     contractRefNo:
       formValues.contractRefNo ||
-      purchaseInfo.purchaseOrder.contractReferenceDetails[0]?.contractReferenceNo ||
+      purchaseInfo.purchaseOrder.contractReferenceDetails[0]
+        ?.contractReferenceNo ||
       "",
     otherRefNo:
       formValues.otherRefNo ||
-      purchaseInfo.purchaseOrder.contractReferenceDetails[0]?.extraReferenceNo ||
+      purchaseInfo.purchaseOrder.contractReferenceDetails[0]
+        ?.extraReferenceNo ||
       "",
     projectReferenceNo:
       formValues.projectReferenceNo ||
-      purchaseInfo.purchaseOrder.contractReferenceDetails[0]?.projectReferenceNo ||
+      purchaseInfo.purchaseOrder.contractReferenceDetails[0]
+        ?.projectReferenceNo ||
       "",
   });
 
-  const [paymentMilestones, setPaymentMilestones] = useState<PaymentMilestone[]>(() => {
-    const initialMilestones = purchaseInfo.purchaseOrder.paymentMilestones || [];
+  const [paymentMilestones, setPaymentMilestones] = useState<
+    PaymentMilestone[]
+  >(() => {
+    const initialMilestones =
+      purchaseInfo.purchaseOrder.paymentMilestones || [];
     return initialMilestones.length > 0
       ? initialMilestones.map((milestone) => ({
           paymentDate: milestone.milestoneDate
@@ -107,14 +122,15 @@ const PurchaseOthersDetails = ({
     () => {
       const initialDate =
         formValues.receiptAdviceDate ||
-        purchaseInfo.purchaseOrder.contractReferenceDetails[0]?.receiptAdviceDate;
+        purchaseInfo.purchaseOrder.contractReferenceDetails[0]
+          ?.receiptAdviceDate;
       if (initialDate) {
         return typeof initialDate === "string"
           ? parseISO(initialDate)
           : new Date(initialDate);
       }
       return undefined;
-    }
+    },
   );
 
   const [unitsDrawerOpen, setUnitsDrawerOpen] = useState(false);
@@ -132,12 +148,12 @@ const PurchaseOthersDetails = ({
   const handleMilestoneChange = (
     index: number,
     field: keyof PaymentMilestone,
-    value: Date | string | undefined
+    value: Date | string | undefined,
   ) => {
     setPaymentMilestones((prev) =>
       prev.map((milestone, i) =>
-        i === index ? { ...milestone, [field]: value } : milestone
-      )
+        i === index ? { ...milestone, [field]: value } : milestone,
+      ),
     );
     if (field === "paymentDate") {
       const formattedValue =
@@ -168,7 +184,7 @@ const PurchaseOthersDetails = ({
             ? format(milestone.paymentDate, "dd/MM/yyyy")
             : "",
           dueAmount: milestone.dueAmount,
-        }))
+        })),
       );
     }
   };
@@ -194,50 +210,53 @@ const PurchaseOthersDetails = ({
     setUnitsDrawerOpen(false);
   };
 
- 
- 
   const handleSkip = () => {
     setActiveStep(activeStep + 1);
   };
 
   const handleNext = () => {
-      try {
-        // Filter out milestones with invalid or undefined dates
+    try {
+      // Filter out milestones with invalid or undefined dates
 
-        console.log()
-        const validMilestones = paymentMilestones
-          .filter((milestone) => milestone.paymentDate && !isNaN(milestone.paymentDate.getTime()))
-          .map((milestone) => ({
-            milestoneDate:formatDate(format(milestone.paymentDate!, "dd/MM/yyyy")),
-            dueAmount: milestone.dueAmount,
-          }));
+      console.log();
+      const validMilestones = paymentMilestones
+        .filter(
+          (milestone) =>
+            milestone.paymentDate && !isNaN(milestone.paymentDate.getTime()),
+        )
+        .map((milestone) => ({
+          milestoneDate: formatDate(
+            format(milestone.paymentDate!, "dd/MM/yyyy"),
+          ),
+          dueAmount: milestone.dueAmount,
+        }));
 
-        const dataToDispatch = {
-          ...formData,
-          paymentMilestones: validMilestones,
-          receiptAdviceDate: receiptAdviceDate && !isNaN(receiptAdviceDate.getTime())
+      const dataToDispatch = {
+        ...formData,
+        paymentMilestones: validMilestones,
+        receiptAdviceDate:
+          receiptAdviceDate && !isNaN(receiptAdviceDate.getTime())
             ? formatDate(format(receiptAdviceDate, "dd/MM/yyyy"))
             : "",
-        };
-        dispatch(updateOtherDetails(dataToDispatch));
-        setActiveStep(activeStep + 1);
-      } catch (error) {
-        console.log(error);
-        dispatch(
-          updateErrorDetails({
-            title: "Error",
-            displayError: "Failed to save other details",
-            success: false,
-          })
-        );
-      }
-  
+      };
+      dispatch(updateOtherDetails(dataToDispatch));
+      setActiveStep(activeStep + 1);
+    } catch (error) {
+      console.log(error);
+      dispatch(
+        updateErrorDetails({
+          title: "Error",
+          displayError: "Failed to save other details",
+          success: false,
+        }),
+      );
+    }
   };
 
-  const formatDate=(inputDate)=> {
-    const [day, month, year] = inputDate.split('/');
-    return `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
-}
+  const formatDate = (inputDate) => {
+    const [day, month, year] = inputDate.split("/");
+    return `${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}`;
+  };
 
   const handleClear = () => {
     const clearedFormData = {
@@ -265,6 +284,31 @@ const PurchaseOthersDetails = ({
     });
     setFieldValue("paymentMilestones", [{ paymentDate: "", dueAmount: "" }]);
     setFieldValue("receiptAdviceDate", "");
+  };
+
+  const handleSingleDateSelect = (date: Date) => {
+    if (!activeDateField) return;
+
+    const formatted = format(date, "dd/MM/yyyy");
+
+    // ✅ Payment Milestone Date
+    if (
+      activeDateField === "paymentMilestone" &&
+      activeMilestoneIndex !== null
+    ) {
+      handleMilestoneChange(activeMilestoneIndex, "paymentDate", date);
+    }
+
+    // ✅ Receipt Advice Date
+    if (activeDateField === "receiptAdviceDate") {
+      setReceiptAdviceDate(date);
+      setFieldValue("receiptAdviceDate", formatted);
+      clearFieldError("receiptAdviceDate");
+    }
+
+    setDatePickerOpen(false);
+    setActiveDateField(null);
+    setActiveMilestoneIndex(null);
   };
 
   return (
@@ -309,7 +353,7 @@ const PurchaseOthersDetails = ({
             name="taxDescription"
             value={formData.taxDescription}
             onChange={handleInputChange}
-            className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
+            className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196] "
             placeholder="Enter Tax Description"
             error={formErrors.taxDescription}
           />
@@ -327,7 +371,7 @@ const PurchaseOthersDetails = ({
             </button>
           </div>
           {paymentMilestones.map((milestone, index) => (
-            <div key={index} className="space-y-4 mb-6 relative">
+            <div key={index} className="space-y-4 mb-6">
               <div className="flex items-center justify-between">
                 <label className="block text-sm font-medium text-[#222]">
                   Payment Milestone {index + 1}
@@ -345,34 +389,27 @@ const PurchaseOthersDetails = ({
                 <label className="block text-sm font-medium text-[#222] mb-1">
                   Payment Date
                 </label>
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <Button
-                      className={cn(
-                        "w-full text-left px-5 h-[48px] rounded-[9px] py-3 text-base hover-none text-[#222] bg-transparent bg-[#f3f3f3] hover:bg-[#f3f3f3] flex items-center justify-between",
-                        !milestone.paymentDate && "text-[#8E9196]"
-                      )}
-                    >
-                      {milestone.paymentDate
-                        ? format(milestone.paymentDate, "dd/MM/yyyy")
-                        : "Select Payment Date"}
-                      <CalendarIcon className="ml-auto h-4 w-4 text-[#09A0DC]" />
-                    </Button>
-                  </PopoverTrigger>
-                  <PopoverContent
-                    className="w-auto p-0 border-none shadow-lg"
-                    align="start"
-                  >
-                    <Calendar
-                      mode="single"
-                      selected={milestone.paymentDate}
-                      onSelect={(date) =>
-                        handleMilestoneChange(index, "paymentDate", date)
-                      }
-                      initialFocus
-                    />
-                  </PopoverContent>
-                </Popover>
+                <Button
+                  type="button"
+                  className={cn(
+                    "w-full text-left px-5 h-[48px] rounded-[9px] py-3 text-base",
+                    "bg-[#e0e1e475] text-[#222]",
+                    "hover:bg-[#e0e1e475] hover:text-[#222]",
+                    "focus:bg-[#e0e1e475] active:bg-[#e0e1e475]",
+                    "flex items-center justify-between",
+                  )}
+                  onClick={() => {
+                    setActiveDateField("paymentMilestone");
+                    setActiveMilestoneIndex(index);
+                    setDatePickerOpen(true);
+                  }}
+                >
+                  {milestone.paymentDate
+                    ? format(milestone.paymentDate, "dd/MM/yyyy")
+                    : "Select Payment Date"}
+                  <CalendarIcon className="h-4 w-4 text-[#0e7077]" />
+                </Button>
+
                 {formErrors[`paymentMilestones[${index}].paymentDate`] && (
                   <p className="text-red-500 text-xs mt-1">
                     {formErrors[`paymentMilestones[${index}].paymentDate`]}
@@ -490,32 +527,26 @@ const PurchaseOthersDetails = ({
           >
             Receipt Advice Date
           </label>
-          <Popover>
-            <PopoverTrigger asChild>
-              <Button
-                className={cn(
-                  "w-full text-left rounded-[9px] h-[48px] px-5 py-3 text-base hover-none text-[#222] bg-transparent bg-[#f3f3f3] hover:bg-[#f3f3f3] flex items-center justify-between",
-                  !receiptAdviceDate && "text-[#8E9196]"
-                )}
-              >
-                {receiptAdviceDate
-                  ? format(receiptAdviceDate, "dd/MM/yyyy")
-                  : "Select Receipt Advice Date"}
-                <CalendarIcon className="ml-auto h-4 w-4 text-[#09A0DC]" />
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent
-              className="w-auto p-0 border-none shadow-lg"
-              align="start"
-            >
-              <Calendar
-                mode="single"
-                selected={receiptAdviceDate}
-                onSelect={handleReceiptAdviceDateChange}
-                initialFocus
-              />
-            </PopoverContent>
-          </Popover>
+          <Button
+            type="button"
+            className={cn(
+              "w-full text-left rounded-[9px] h-[48px] px-5 py-3 text-base",
+              "bg-[#e0e1e475] text-[#222]",
+              "hover:bg-[#e0e1e475] hover:text-[#0e7077]",
+              "focus:bg-[#e0e1e475] active:bg-[#e0e1e475]",
+              "flex items-center justify-between",
+            )}
+            onClick={() => {
+              setActiveDateField("receiptAdviceDate");
+              setDatePickerOpen(true);
+            }}
+          >
+            {receiptAdviceDate
+              ? format(receiptAdviceDate, "dd/MM/yyyy")
+              : "Select Receipt Advice Date"}
+            <CalendarIcon className="h-4 w-4 text-[#222]" />
+          </Button>
+
           {formErrors.receiptAdviceDate && (
             <p className="text-red-500 text-xs mt-1">
               {formErrors.receiptAdviceDate}
@@ -534,7 +565,7 @@ const PurchaseOthersDetails = ({
             name="batchReferenceNo"
             value={formData.batchReferenceNo}
             onChange={handleInputChange}
-            className="bg-[#F3F3F3] text-[#222] text-base border-none placeholder:text-[#8E9196]"
+            className="bg-[#F3F3F3] text-[#222] text-base border-none bg-none placeholder:text-[#8E9196]"
             placeholder="Enter Batch Reference No"
             error={formErrors.batchReferenceNo}
           />
@@ -590,6 +621,14 @@ const PurchaseOthersDetails = ({
             error={formErrors.projectReferenceNo}
           />
         </div>
+
+        {datePickerOpen && (
+          <SingleDatePicker
+            isModalOpen={datePickerOpen}
+            onClose={() => setDatePickerOpen(false)}
+            onDateSelect={handleSingleDateSelect}
+          />
+        )}
 
         <div className="flex  fixed bottom-[45px] left-0 gap-4 px-5 py-4 self-center bg-[#79D0B7] justify-center w-full">
           <Button

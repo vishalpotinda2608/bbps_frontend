@@ -455,10 +455,10 @@ const POHistory = () => {
                             </div>
                             <div>
                               <div className="text-sm text-gray-600">
-                                Creation Date
+                                Order Date
                               </div>
                               <div className="font-medium">
-                                {po.creationDate || "2025-10-15"}
+                                {po.orderDate || " "}
                               </div>
                             </div>
                           </div>
@@ -546,7 +546,7 @@ const POHistory = () => {
                                 Creation Date
                               </div>
                               <div className="font-medium">
-                                {po.creationDate || "2025-10-15"}
+                                {po.orderDate || ""}
                               </div>
                             </div>
                           </div>

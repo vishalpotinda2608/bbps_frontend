@@ -21,13 +21,13 @@ const CreatePO = () => {
 
   const handleBack = () => {
     if (activeStep == 0) {
-      navigate('/po-history');
+      navigate("/po-history");
     }
     console.log(activeStep);
     if (activeStep > 0) setActiveStep(activeStep - 1);
   };
   const purchaseInfo = useAppSelector(
-    (state) => state.purchaseOrder.purchaseOrder
+    (state) => state.purchaseOrder.purchaseOrder,
   );
   const isEdit = useAppSelector((state) => state.purchaseOrder.isEdit);
 
@@ -77,9 +77,9 @@ const CreatePO = () => {
   };
 
   const sendUpdatePOHandler = async () => {
-    console.log(purchaseInfo)
+    console.log(purchaseInfo);
     const po = buildPurchaseOrderPayload(purchaseInfo);
-    console.log(po)
+    console.log(po);
 
     try {
       dispatch(updateLoadingDetails({ isLoading: true }));
@@ -94,7 +94,7 @@ const CreatePO = () => {
             title: "Already Exists",
             displayError: "Purchase order already exists",
             success: false,
-          })
+          }),
         );
         return;
       }
@@ -106,12 +106,12 @@ const CreatePO = () => {
             title: "Failed",
             displayError: "Failed to update purchase order",
             success: false,
-          })
+          }),
         );
         return;
       }
 
-      console.log(response)
+      console.log(response);
       // ---------- Polling Function ----------
       const pollPOStatus = async (requestId) => {
         let attempts = 0;
@@ -137,13 +137,13 @@ const CreatePO = () => {
             if (poStatus === "FAILED") {
               clearInterval(interval);
               reject("Purchase order updating failed");
-            } 
+            }
 
             // ⏰ TIMEOUT
             if (attempts >= maxAttempts) {
               clearInterval(interval);
               reject(
-                "Purchase order updating is taking longer than expected. Please check PO history later."
+                "Purchase order updating is taking longer than expected. Please check PO history later.",
               );
             }
           }, 2000); // poll every 2 seconds
@@ -160,7 +160,7 @@ const CreatePO = () => {
             title: "In Progress",
             displayError: "Purchase order creation is in progress...",
             success: true,
-          })
+          }),
         );
 
         await pollPOStatus(response.requestId);
@@ -171,7 +171,7 @@ const CreatePO = () => {
             title: "Success",
             displayError: "Purchase order updated successfully",
             success: true,
-          })
+          }),
         );
 
         navigate("/po-history");
@@ -185,7 +185,7 @@ const CreatePO = () => {
             title: "Already Sent",
             displayError: "Purchase order already sent",
             success: false,
-          })
+          }),
         );
         return;
       }
@@ -196,7 +196,7 @@ const CreatePO = () => {
           title: "Failed",
           displayError: "Failed to update purchase order",
           success: false,
-        })
+        }),
       );
     } catch (err) {
       dispatch(
@@ -204,7 +204,7 @@ const CreatePO = () => {
           title: "Error",
           displayError: err,
           success: false,
-        })
+        }),
       );
     } finally {
       dispatch(updateLoadingDetails({ isLoading: false }));
@@ -226,7 +226,7 @@ const CreatePO = () => {
             title: "Already Exists",
             displayError: "Purchase order already exists",
             success: false,
-          })
+          }),
         );
         return;
       }
@@ -238,7 +238,7 @@ const CreatePO = () => {
             title: "Failed",
             displayError: "Failed to create purchase order",
             success: false,
-          })
+          }),
         );
         return;
       }
@@ -274,7 +274,7 @@ const CreatePO = () => {
             if (attempts >= maxAttempts) {
               clearInterval(interval);
               reject(
-                "Purchase order creation is taking longer than expected. Please check PO history later."
+                "Purchase order creation is taking longer than expected. Please check PO history later.",
               );
             }
           }, 2000); // poll every 2 seconds
@@ -291,7 +291,7 @@ const CreatePO = () => {
             title: "In Progress",
             displayError: "Purchase order creation is in progress...",
             success: true,
-          })
+          }),
         );
 
         await pollPOStatus(response.requestId);
@@ -302,7 +302,7 @@ const CreatePO = () => {
             title: "Success",
             displayError: "Purchase order created successfully",
             success: true,
-          })
+          }),
         );
 
         navigate("/po-history");
@@ -316,7 +316,7 @@ const CreatePO = () => {
             title: "Already Sent",
             displayError: "Purchase order already sent",
             success: false,
-          })
+          }),
         );
         return;
       }
@@ -327,7 +327,7 @@ const CreatePO = () => {
           title: "Failed",
           displayError: "Failed to create purchase order",
           success: false,
-        })
+        }),
       );
     } catch (err) {
       dispatch(
@@ -335,7 +335,7 @@ const CreatePO = () => {
           title: "Error",
           displayError: err,
           success: false,
-        })
+        }),
       );
     } finally {
       dispatch(updateLoadingDetails({ isLoading: false }));
@@ -343,6 +343,7 @@ const CreatePO = () => {
   };
 
   function buildPurchaseOrderPayload(src) {
+    console.log(src)
     return {
       buyerPONumber: src.buyerPONumber,
       orderDate: src.orderDate,
@@ -352,7 +353,6 @@ const CreatePO = () => {
       supplierDetails: {
         b2bId: src.supplierDetails?.b2bId,
         legalName: src.supplierDetails?.legalName,
-        
       },
 
       buyerDetails: {
@@ -400,9 +400,11 @@ const CreatePO = () => {
           barCode: item.barCode,
           unit: item.unit,
           // assessmentAmount:item.assessmentAmount,
+          // itemValueDetails:item?.itemValueDetails,
           totalItemValue: Number(item.totalItemValue).toFixed(2),
 
           batchDetails: {
+            expiryDate: item.batchDetails?.expiryDate,
             batchNumber: item.batchDetails?.batchNumber,
             batchWarrantyDate: item.batchDetails?.batchWarrantyDate,
           },

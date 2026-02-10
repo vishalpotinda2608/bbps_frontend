@@ -181,7 +181,7 @@ const PaymentMethodSelection = () => {
         paymentDate: formValu.dueDate,
         amount: {
           netPaidAmount: paymentAmount,
-          netAdjustmentAmount: assessmentValue,
+          netAdjustmentAmount: paymentAmount,
           totalAmount: paymentAmount,
           currency: "INR",
         },

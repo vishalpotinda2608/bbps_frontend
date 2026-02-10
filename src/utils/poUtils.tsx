@@ -28,9 +28,13 @@ export const getStatusIcon = (status: string): any => {
     case "CREATION_FAILED":
     case "UPDATION_FAILED":
     case "CANCEL_FAILED":
-    case "CANCELLED":
     case "SUPPLIER_REJECTED":
-      return { color: "#e02424", Icon: CANCELLED_ICON, status: status };
+      return { color: "#e02424", Icon: CANCELLED_ICON, status: "Failed" };
+
+    case "CANCELLED":
+      return {
+        color: "#e02424", Icon: CANCELLED_ICON, status: "PO Cancelled" 
+      }
 
     case "SUPPLIER_RETURNED":
       return { color: "#6b7280", Icon: CircleAlert, status: status };

@@ -14,6 +14,7 @@ import {
   Drawer,
   DrawerClose,
   DrawerContent,
+  DrawerTitle,
   DrawerTrigger,
 } from "../ui/drawer";
 import DownCaretIcon from "../ui/down-caret";
@@ -26,6 +27,8 @@ import { updateErrorDetails } from "@/store/slices/errorSlice";
 import { cn } from "@/lib/utils";
 import BBPSNPSTFooter from "@/utils/BBPSNPSTFooter";
 import stateCityService from "@/services/stateCityService";
+import SingleDatePicker from "../ui/SingleDatePicker";
+import { Title } from "@radix-ui/react-toast";
 
 const formatDateToISO = (dateStr) => {
   if (!dateStr) return null;
@@ -154,6 +157,11 @@ const PurchaseInformation = ({
   const [cityDrawer, setCityDrawer] = useState(false);
   const [citySearch, setCitySearch] = useState("");
 
+  const [datePickerOpen, setDatePickerOpen] = useState(false);
+  const [activeDate, setActiveDate] = useState<"orderDate" | "deliveryDate">(
+    "orderDate",
+  );
+
   // Update local state when dropdowns change
   useEffect(() => {
     if (selectedPlaceOfSupply) {
@@ -177,10 +185,6 @@ const PurchaseInformation = ({
       clearFieldError("state");
     }
   }, [selectedPlaceOfSupply, selectedAddressType, selectedState]);
-
-  const [activeDate, setActiveDate] = useState<"orderDate" | "deliveryDate">(
-    "orderDate",
-  );
 
   const getStateLabel = (val: string) => {
     const found = STATE_OPTIONS.find((opt) => opt.value === val);
@@ -221,6 +225,23 @@ const PurchaseInformation = ({
 
     setFieldValue(activeDate, formattedDate);
     clearFieldError(activeDate);
+  };
+
+  const handleSingleDateSelect = (date: Date) => {
+    const formatted = [
+      date.getFullYear(),
+      String(date.getMonth() + 1).padStart(2, "0"),
+      String(date.getDate()).padStart(2, "0"),
+    ].join("-");
+
+    setFormData((prev) => ({
+      ...prev,
+      [activeDate]: formatted,
+    }));
+
+    setFieldValue(activeDate, formatted);
+    clearFieldError(activeDate);
+    setDatePickerOpen(false);
   };
 
   const validateForm = () => {
@@ -391,40 +412,23 @@ const PurchaseInformation = ({
           <label className="block mb-2 text-base font-medium text-[#222]">
             Order Date<span className="text-[#ea384c]">*</span>
           </label>
-          <Popover>
-            <PopoverTrigger asChild>
-              <Button
-                variant={"outline"}
-                className={cn(
-                  "w-full text-left h-[48px] px-5 py-3 rounded-[8px] border-none text-base hover-none text-[#222] bg-transparent bg-[#f3f3f3] hover:bg-[#f3f3f3] flex items-center justify-between",
-                  !formData.orderDate && "text-[#8E9196]",
-                )}
-              >
-                {formData.orderDate ? formData.orderDate : "Select Order Date"}
-                <CalendarIcon className="ml-auto h-4 w-4 text-[#09A0DC]" />
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent className="w-auto p-0 border-none" align="start">
-              <Calendar
-                mode="single"
-                onSelect={(date: Date | undefined) => {
-                  if (date) {
-                    const newDate = new Date(date)
-                      .toISOString()
-                      .substring(0, 10);
-                    setFormData((prev) => ({
-                      ...prev,
-                      orderDate: newDate,
-                    }));
-                    setFieldValue("orderDate", newDate);
-                    clearFieldError("orderDate");
-                  }
-                }}
-                initialFocus
-                fromDate={new Date()}
-              />
-            </PopoverContent>
-          </Popover>
+
+          <Button
+            type="button"
+            variant="outline"
+            className={cn(
+              "w-full text-left h-[48px] px-5 py-3 rounded-[8px] border-none text-base bg-[#f3f3f3] flex items-center justify-between",
+              !formData.orderDate && "text-[#8E9196]",
+            )}
+            onClick={() => {
+              setActiveDate("orderDate");
+              setDatePickerOpen(true);
+            }}
+          >
+            {formData.orderDate || "Select Order Date"}
+            <CalendarIcon className="h-4 w-4 text-[#09A0DC]" />
+          </Button>
+
           {formErrors.orderDate && (
             <p className="text-[#ea384c] text-sm mt-1">
               {formErrors.orderDate}
@@ -437,45 +441,23 @@ const PurchaseInformation = ({
           <label className="block mb-2 text-base font-medium text-[#222]">
             Delivery Date<span className="text-[#ea384c]">*</span>
           </label>
-          <Popover>
-            <PopoverTrigger asChild>
-              <Button
-                variant={"outline"}
-                className={cn(
-                  "w-full text-left h-[48px] px-5 py-3 rounded-[8px] border-none text-base hover-none text-[#222] bg-transparent bg-[#f3f3f3] hover:bg-[#f3f3f3] flex items-center justify-between",
-                  !formData.deliveryDate && "text-[#8E9196]",
-                )}
-              >
-                {formData.deliveryDate
-                  ? formData.deliveryDate
-                  : "Select Delivery Date"}
-                <CalendarIcon className="ml-auto h-4 w-4 text-[#09A0DC]" />
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent className="w-auto p-0 border-none" align="start">
-              <Calendar
-                mode="single"
-                selected={
-                  formData.deliveryDate
-                    ? new Date(formData.deliveryDate)
-                    : undefined
-                }
-                onSelect={(date: Date | undefined) => {
-                  if (date) {
-                    const newDate = new Date(date).toISOString().split("T")[0];
-                    setFormData((prev) => ({
-                      ...prev,
-                      deliveryDate: newDate,
-                    }));
-                    setFieldValue("deliveryDate", newDate);
-                    clearFieldError("deliveryDate");
-                  }
-                }}
-                fromDate={new Date()}
-                initialFocus
-              />
-            </PopoverContent>
-          </Popover>
+
+          <Button
+            type="button"
+            variant="outline"
+            className={cn(
+              "w-full text-left h-[48px] px-5 py-3 rounded-[8px] border-none text-base bg-[#f3f3f3] flex items-center justify-between",
+              !formData.deliveryDate && "text-[#8E9196]",
+            )}
+            onClick={() => {
+              setActiveDate("deliveryDate");
+              setDatePickerOpen(true);
+            }}
+          >
+            {formData.deliveryDate || "Select Delivery Date"}
+            <CalendarIcon className="h-4 w-4 text-[#09A0DC]" />
+          </Button>
+
           {formErrors.deliveryDate && (
             <p className="text-[#ea384c] text-sm mt-1">
               {formErrors.deliveryDate}
@@ -506,6 +488,7 @@ const PurchaseInformation = ({
               </button>
             </DrawerTrigger>
             <DrawerContent className="max-h-[90vh] pb-4 bg-[#fff]">
+              <DrawerTitle></DrawerTitle>
               <h3 className="text-lg text-[#222] font-semibold px-4 pt-4">
                 Place of Supply
               </h3>
@@ -575,6 +558,8 @@ const PurchaseInformation = ({
               </button>
             </DrawerTrigger>
             <DrawerContent className="max-h-[90vh] pb-4 bg-[#fff]">
+              <DrawerTitle></DrawerTitle>
+
               <h3 className="text-lg text-[#222] font-semibold px-4 pt-4">
                 Select Address Type
               </h3>
@@ -687,6 +672,7 @@ const PurchaseInformation = ({
               </button>
             </DrawerTrigger>
             <DrawerContent className="max-h-[90vh] pb-4 bg-[#fff]">
+              <DrawerTitle></DrawerTitle>
               <h3 className="text-lg text-[#222] font-semibold px-4 pt-4">
                 Select State
               </h3>
@@ -753,6 +739,7 @@ const PurchaseInformation = ({
             </DrawerTrigger>
 
             <DrawerContent className="max-h-[80vh] min-h-[80vh] pb-4 bg-[#fff]">
+              <DrawerTitle></DrawerTitle>
               <h3 className="text-lg font-semibold px-4 pt-4">Select City</h3>
 
               {/* 🔍 Search */}
@@ -841,6 +828,15 @@ const PurchaseInformation = ({
           />
         </div>
       </div>
+
+      {datePickerOpen && (
+        <SingleDatePicker
+          isModalOpen={datePickerOpen}
+          onClose={() => setDatePickerOpen(false)}
+          onDateSelect={handleSingleDateSelect}
+          minDate={new Date()}
+        />
+      )}
 
       {/* Buttons */}
       <div className="flex  fixed bottom-[45px] left-0 gap-4 px-5 py-4  bg-[#79D0B7] justify-center w-[100%]">

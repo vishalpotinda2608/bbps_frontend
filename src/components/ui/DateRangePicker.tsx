@@ -1,461 +1,10 @@
-// import React, { useState, useCallback } from "react";
-// import { ChevronLeft, ChevronRight, Calendar } from "lucide-react";
+import React, { useState, useCallback, useEffect } from "react";
+import { ChevronLeft, ChevronRight, Calendar, X } from "lucide-react";
 
 interface SelectedRange {
   start: string;
   end: string;
 }
-
-// const DateRangePicker = ({
-//   handleDateSelectionDone,
-//   handleCalanderClose,
-// }: {
-//   handleDateSelectionDone: (valu: SelectedRange) => void;
-//   handleCalanderClose: () => void;
-// }) => {
-//   const [currentMonth, setCurrentMonth] = useState(new Date(2025, 7)); // August 2025
-//   const [selectedRange, setSelectedRange] = useState({
-//     start: null,
-//     end: null,
-//   });
-//   const [hoverDate, setHoverDate] = useState(null);
-//   const [view, setView] = useState("days"); // 'days', 'months', 'years'
-
-//   const months = [
-//     "January",
-//     "February",
-//     "March",
-//     "April",
-//     "May",
-//     "June",
-//     "July",
-//     "August",
-//     "September",
-//     "October",
-//     "November",
-//     "December",
-//   ];
-
-//   const weekdays = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
-
-//   const getDaysInMonth = (date) => {
-//     return new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
-//   };
-
-//   const getFirstDayOfMonth = (date) => {
-//     const firstDay = new Date(date.getFullYear(), date.getMonth(), 1).getDay();
-//     return firstDay === 0 ? 6 : firstDay - 1;
-//   };
-
-//   const isSameDay = (date1, date2) => {
-//     return (
-//       date1 &&
-//       date2 &&
-//       date1.getDate() === date2.getDate() &&
-//       date1.getMonth() === date2.getMonth() &&
-//       date1.getFullYear() === date2.getFullYear()
-//     );
-//   };
-
-//   const isInRange = (date) => {
-//     if (!selectedRange.start || !selectedRange.end) return false;
-//     return date >= selectedRange.start && date <= selectedRange.end;
-//   };
-
-//   const isInHoverRange = (date) => {
-//     if (!selectedRange.start || !hoverDate || selectedRange.end) return false;
-//     const start = selectedRange.start;
-//     const end = hoverDate;
-//     return date >= Math.min(start, end) && date <= Math.max(start, end);
-//   };
-
-//   const handleDateClick = (date) => {
-//     if (!selectedRange.start || selectedRange.end) {
-//       setSelectedRange({ start: date, end: null });
-//     } else {
-//       const start = selectedRange.start;
-//       const end = date;
-//       setSelectedRange({
-//         start: start <= end ? start : end,
-//         end: start <= end ? end : start,
-//       });
-//     }
-//   };
-
-//   const handleDateHover = (date) => {
-//     if (selectedRange.start && !selectedRange.end) {
-//       setHoverDate(date);
-//     }
-//   };
-
-//   const navigateMonth = (direction) => {
-//     if (view === "days") {
-//       setCurrentMonth(
-//         (prev) => new Date(prev.getFullYear(), prev.getMonth() + direction, 1)
-//       );
-//     } else if (view === "months") {
-//       setCurrentMonth(
-//         (prev) => new Date(prev.getFullYear() + direction, prev.getMonth(), 1)
-//       );
-//     } else if (view === "years") {
-//       setCurrentMonth(
-//         (prev) =>
-//           new Date(prev.getFullYear() + direction * 10, prev.getMonth(), 1)
-//       );
-//     }
-//   };
-
-//   const clearSelection = () => {
-//     setSelectedRange({ start: null, end: null });
-//     setHoverDate(null);
-//   };
-
-//   const handleCancle = () => {};
-
-//   const formatDate = (date) => {
-//     if (!date) return "";
-//     return date.toLocaleDateString("en-US", {
-//       month: "short",
-//       day: "numeric",
-//       year: "numeric",
-//     });
-//   };
-
-//   const handleHeaderClick = () => {
-//     if (view === "days") {
-//       setView("months");
-//     } else if (view === "months") {
-//       setView("years");
-//     }
-//   };
-
-//   const handleMonthSelect = (monthIndex) => {
-//     setCurrentMonth(new Date(currentMonth.getFullYear(), monthIndex, 1));
-//     setView("days");
-//   };
-
-//   const handleYearSelect = (year) => {
-//     setCurrentMonth(new Date(year, currentMonth.getMonth(), 1));
-//     setView("months");
-//   };
-
-//   const getYearRange = () => {
-//     const currentYear = currentMonth.getFullYear();
-//     const startYear = Math.floor(currentYear / 10) * 10;
-//     return { start: startYear, end: startYear + 9 };
-//   };
-
-//   const renderDaysView = () => {
-//     const daysInMonth = getDaysInMonth(currentMonth);
-//     const firstDayIndex = getFirstDayOfMonth(currentMonth);
-//     const days = [];
-
-//     // Previous month's trailing days
-//     const prevMonth = new Date(
-//       currentMonth.getFullYear(),
-//       currentMonth.getMonth() - 1,
-//       1
-//     );
-//     const daysInPrevMonth = getDaysInMonth(prevMonth);
-
-//     for (let i = firstDayIndex - 1; i >= 0; i--) {
-//       const day = daysInPrevMonth - i;
-//       const date = new Date(prevMonth.getFullYear(), prevMonth.getMonth(), day);
-//       days.push(
-//         <div
-//           key={`prev-${day}`}
-//           className="h-10 flex items-center justify-center text-gray-300 cursor-pointer hover:bg-gray-100 rounded"
-//           onClick={() => handleDateClick(date)}
-//           onMouseEnter={() => handleDateHover(date)}
-//         >
-//           {day}
-//         </div>
-//       );
-//     }
-
-//     // Current month's days
-//     for (let day = 1; day <= daysInMonth; day++) {
-//       const date = new Date(
-//         currentMonth.getFullYear(),
-//         currentMonth.getMonth(),
-//         day
-//       );
-//       const isStart = isSameDay(date, selectedRange.start);
-//       const isEnd = isSameDay(date, selectedRange.end);
-//       const inRange = isInRange(date);
-//       const inHoverRange = isInHoverRange(date);
-//       const isToday = isSameDay(date, new Date());
-
-//       let className =
-//         "h-10 flex items-center justify-center cursor-pointer rounded text-sm font-medium ";
-
-//       if (isStart || isEnd) {
-//         className += "bg-blue-500 text-white ";
-//       } else if (inRange || inHoverRange) {
-//         className += "bg-blue-100 text-blue-700 ";
-//       } else if (isToday) {
-//         className += "bg-blue-50 text-blue-600 border border-blue-300 ";
-//       } else {
-//         className += "text-gray-700 hover:bg-gray-100 ";
-//       }
-
-//       days.push(
-//         <div
-//           key={day}
-//           className={className}
-//           onClick={() => handleDateClick(date)}
-//           onMouseEnter={() => handleDateHover(date)}
-//         >
-//           {day}
-//         </div>
-//       );
-//     }
-
-//     // Next month's leading days
-//     const remainingCells = 42 - days.length;
-//     const nextMonth = new Date(
-//       currentMonth.getFullYear(),
-//       currentMonth.getMonth() + 1,
-//       1
-//     );
-
-//     for (let day = 1; day <= remainingCells; day++) {
-//       const date = new Date(nextMonth.getFullYear(), nextMonth.getMonth(), day);
-//       days.push(
-//         <div
-//           key={`next-${day}`}
-//           className="h-10 flex items-center justify-center text-gray-300 cursor-pointer hover:bg-gray-100 rounded"
-//           onClick={() => handleDateClick(date)}
-//           onMouseEnter={() => handleDateHover(date)}
-//         >
-//           {day}
-//         </div>
-//       );
-//     }
-
-//     return (
-//       <>
-//         {/* Weekday headers */}
-//         <div className="grid grid-cols-7 gap-1 mb-2">
-//           {weekdays.map((day) => (
-//             <div
-//               key={day}
-//               className="h-8 flex items-center justify-center text-xs font-medium text-gray-500"
-//             >
-//               {day}
-//             </div>
-//           ))}
-//         </div>
-//         {/* Calendar grid */}
-//         <div
-//           className="grid grid-cols-7 gap-1"
-//           onMouseLeave={() => setHoverDate(null)}
-//         >
-//           {days}
-//         </div>
-//       </>
-//     );
-//   };
-
-//   const renderMonthsView = () => {
-//     const currentYear = currentMonth.getFullYear();
-//     const currentMonthIndex = currentMonth.getMonth();
-
-//     return (
-//       <div className="grid grid-cols-3 gap-3 p-2">
-//         {months.map((month, index) => (
-//           <div
-//             key={month}
-//             className={`h-12 flex items-center justify-center cursor-pointer rounded text-sm font-medium transition-colors ${
-//               index === currentMonthIndex
-//                 ? "bg-blue-500 text-white"
-//                 : "text-gray-700 hover:bg-gray-100"
-//             }`}
-//             onClick={() => handleMonthSelect(index)}
-//           >
-//             {month}
-//           </div>
-//         ))}
-//       </div>
-//     );
-//   };
-
-//   const renderYearsView = () => {
-//     const { start, end } = getYearRange();
-//     const currentYear = currentMonth.getFullYear();
-//     const years = [];
-
-//     for (let year = start; year <= end; year++) {
-//       years.push(
-//         <div
-//           key={year}
-//           className={`h-12 flex items-center justify-center cursor-pointer rounded text-sm font-medium transition-colors ${
-//             year === currentYear
-//               ? "bg-blue-500 text-white"
-//               : "text-gray-700 hover:bg-gray-100"
-//           }`}
-//           onClick={() => handleYearSelect(year)}
-//         >
-//           {year}
-//         </div>
-//       );
-//     }
-
-//     // Add the final year (2030 in the first decade)
-//     if (end < start + 9) {
-//       years.push(
-//         <div
-//           key={end + 1}
-//           className={`h-12 flex items-center justify-center cursor-pointer rounded text-sm font-medium transition-colors ${
-//             end + 1 === currentYear
-//               ? "bg-blue-500 text-white"
-//               : "text-gray-700 hover:bg-gray-100"
-//           }`}
-//           onClick={() => handleYearSelect(end + 1)}
-//         >
-//           {end + 1}
-//         </div>
-//       );
-//     }
-
-//     return <div className="grid grid-cols-3 gap-3 p-2">{years}</div>;
-//   };
-
-//   const getHeaderText = () => {
-//     if (view === "days") {
-//       return `${months[currentMonth.getMonth()]} ${currentMonth.getFullYear()}`;
-//     } else if (view === "months") {
-//       return currentMonth.getFullYear();
-//     } else {
-//       const { start, end } = getYearRange();
-//       return `${start} — ${end}`;
-//     }
-//   };
-
-//   // const handleOkClick = () => {
-//   //   setSelectedDateRange(selectedRange)
-//   //   handleCalanderClose()
-//   // }
-
-//   return (
-//     <div className="max-w-md mx-auto p-6 bg-[#fff]">
-//       <div className="bg-[#fff] rounded-lg shadow-lg border border-gray-200 p-4">
-//         {/* Header */}
-//         <div className="flex items-center justify-between mb-4">
-//           <button
-//             onClick={() => navigateMonth(-1)}
-//             className="p-2 hover:bg-gray-100 rounded-full"
-//           >
-//             <ChevronLeft className="w-4 h-4 text-gray-600" />
-//           </button>
-
-//           <button
-//             onClick={handleHeaderClick}
-//             className="text-lg font-semibold text-gray-800 hover:bg-gray-100 px-3 py-1 rounded transition-colors"
-//           >
-//             {getHeaderText()}
-//           </button>
-
-//           <button
-//             onClick={() => navigateMonth(1)}
-//             className="p-2 hover:bg-gray-100 rounded-full"
-//           >
-//             <ChevronRight className="w-4 h-4 text-gray-600" />
-//           </button>
-//         </div>
-
-//         {/* Dynamic content based on view */}
-//         <div className="min-h-[280px]">
-//           {view === "days" && renderDaysView()}
-//           {view === "months" && renderMonthsView()}
-//           {view === "years" && renderYearsView()}
-//         </div>
-
-//         {/* Selected range display - only show in days view */}
-//         {view === "days" && (
-//           <div className="mt-4 p-3 bg-gray-50 rounded-lg">
-//             <div className="flex items-center gap-2 text-sm">
-//               <Calendar className="w-4 h-4 text-gray-500" />
-//               <span className="font-medium text-gray-700">Selected Range:</span>
-//             </div>
-
-//             {selectedRange.start && selectedRange.end ? (
-//               <div className="mt-2 text-sm">
-//                 <span className="text-gray-600">
-//                   {formatDate(selectedRange.start)} -{" "}
-//                   {formatDate(selectedRange.end)}
-//                 </span>
-//                 <button
-//                   onClick={clearSelection}
-//                   className="ml-3 px-2 py-1 text-xs bg-red-100 text-red-600 rounded hover:bg-red-200"
-//                 >
-//                   Clear
-//                 </button>
-//               </div>
-//             ) : selectedRange.start ? (
-//               <div className="mt-2 text-sm text-gray-500">
-//                 Start: {formatDate(selectedRange.start)} (select end date)
-//               </div>
-//             ) : (
-//               <div className="mt-2 text-sm text-gray-500">
-//                 Click on a date to start selecting a range
-//               </div>
-//             )}
-//           </div>
-//         )}
-
-//         {/* Action Buttons */}
-//         <div className="flex justify-end gap-3 mt-4 pt-3 border-t border-gray-200">
-//           <button
-//             onClick={handleCalanderClose}
-//             className="px-4 py-2 text-sm font-medium text-gray-700 bg-[#fff] border border-gray-300 rounded-md hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 transition-colors"
-//           >
-//             Cancel
-//           </button>
-//           <button
-//             onClick={() => {
-//               if (selectedRange.start && selectedRange.end) {
-//                 alert(
-//                   `Selected range: ${formatDate(
-//                     selectedRange.start
-//                   )} to ${formatDate(selectedRange.end)}`
-//                 );
-//                 handleDateSelectionDone(selectedRange)
-//               } else {
-//                 alert("Please select a complete date range before confirming.");
-//               }
-//             }}
-//             disabled={!selectedRange.start || !selectedRange.end}
-//             className={`px-4 py-2 text-sm font-medium rounded-md transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 ${
-//               selectedRange.start && selectedRange.end
-//                 ? "text-white bg-blue-600 hover:bg-blue-700"
-//                 : "text-gray-400 bg-gray-200 cursor-not-allowed"
-//             }`}
-//           >
-//             OK
-//           </button>
-//         </div>
-//       </div>
-
-//       {/* Instructions */}
-//       <div className="mt-4 p-4 bg-blue-50 rounded-lg">
-//         <h3 className="font-medium text-blue-900 mb-2">How to use:</h3>
-//         <ul className="text-sm text-blue-700 space-y-1">
-//           <li>• Click the header to switch between day/month/year views</li>
-//           <li>• Use arrow buttons to navigate</li>
-//           <li>• Select dates to create a range (in day view)</li>
-//           <li>• Hover over dates to preview the range</li>
-//           <li>• Click "OK" to confirm or "Cancel" to reset</li>
-//         </ul>
-//       </div>
-//     </div>
-//   );
-// };
-
-// export default DateRangePicker;
-
-import React, { useState, useCallback, useEffect } from "react";
-import { ChevronLeft, ChevronRight, Calendar, X } from "lucide-react";
 
 const DateRangePicker = ({
   handleDateSelectionDone,
@@ -565,16 +114,16 @@ const DateRangePicker = ({
   const navigateMonth = (direction) => {
     if (view === "days") {
       setCurrentMonth(
-        (prev) => new Date(prev.getFullYear(), prev.getMonth() + direction, 1)
+        (prev) => new Date(prev.getFullYear(), prev.getMonth() + direction, 1),
       );
     } else if (view === "months") {
       setCurrentMonth(
-        (prev) => new Date(prev.getFullYear() + direction, prev.getMonth(), 1)
+        (prev) => new Date(prev.getFullYear() + direction, prev.getMonth(), 1),
       );
     } else if (view === "years") {
       setCurrentMonth(
         (prev) =>
-          new Date(prev.getFullYear() + direction * 10, prev.getMonth(), 1)
+          new Date(prev.getFullYear() + direction * 10, prev.getMonth(), 1),
       );
     }
   };
@@ -663,7 +212,7 @@ const DateRangePicker = ({
     const prevMonth = new Date(
       currentMonth.getFullYear(),
       currentMonth.getMonth() - 1,
-      1
+      1,
     );
     const daysInPrevMonth = getDaysInMonth(prevMonth);
 
@@ -678,7 +227,7 @@ const DateRangePicker = ({
           onMouseEnter={() => handleDateHover(date)}
         >
           {day}
-        </div>
+        </div>,
       );
     }
 
@@ -687,7 +236,7 @@ const DateRangePicker = ({
       const date = new Date(
         currentMonth.getFullYear(),
         currentMonth.getMonth(),
-        day
+        day,
       );
       const isStart = isSameDay(date, tempRange.start);
       const isEnd = isSameDay(date, tempRange.end);
@@ -716,7 +265,7 @@ const DateRangePicker = ({
           onMouseEnter={() => handleDateHover(date)}
         >
           {day}
-        </div>
+        </div>,
       );
     }
 
@@ -725,7 +274,7 @@ const DateRangePicker = ({
     const nextMonth = new Date(
       currentMonth.getFullYear(),
       currentMonth.getMonth() + 1,
-      1
+      1,
     );
 
     for (let day = 1; day <= remainingCells; day++) {
@@ -738,7 +287,7 @@ const DateRangePicker = ({
           onMouseEnter={() => handleDateHover(date)}
         >
           {day}
-        </div>
+        </div>,
       );
     }
 
@@ -806,7 +355,7 @@ const DateRangePicker = ({
           onClick={() => handleYearSelect(year)}
         >
           {year}
-        </div>
+        </div>,
       );
     }
 

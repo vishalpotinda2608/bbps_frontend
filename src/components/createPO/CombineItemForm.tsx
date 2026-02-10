@@ -7,6 +7,7 @@ import {
   Drawer,
   DrawerClose,
   DrawerContent,
+  DrawerTitle,
   DrawerTrigger,
 } from "@/components/ui/drawer";
 import {
@@ -36,6 +37,7 @@ import {
 } from "@/constants/regex";
 import { ValidateFieldParams } from "@/models/PurchaseOrder.model";
 import { isValid } from "date-fns";
+import SingleDatePicker from "../ui/SingleDatePicker";
 
 interface CombinedItemFormProps {
   activeStep: number;
@@ -104,6 +106,11 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
   const [selected, setSelected] = useState<"ASSEMBLE" | "DISCOUNT">("ASSEMBLE");
   const [assembleAmount, setAssembleAmount] = useState("");
   const [discount, setDiscount] = useState("");
+  const [datePickerOpen, setDatePickerOpen] = useState(false);
+  const [activeItemId, setActiveItemId] = useState<string | null>(null);
+  const [activeDateField, setActiveDateField] = useState<
+    "expiryDate" | "warrantyDate" | null
+  >(null);
 
   const units = [
     { label: "Kilogram", value: "Kilogram" },
@@ -111,6 +118,27 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
     { label: "Quintal", value: "Quintal" },
     { label: "Bundle", value: "Bundle" },
   ];
+
+  const handleSingleDateSelect = (date: Date) => {
+    if (!activeItemId || !activeDateField) return;
+
+    const formatted = [
+      String(date.getDate()).padStart(2, "0"),
+      String(date.getMonth() + 1).padStart(2, "0"),
+      date.getFullYear(),
+    ].join("/");
+
+    // ✅ update local item state
+    updateItem(activeItemId, activeDateField, formatted);
+
+    // ✅ update form context (THIS WAS MISSING)
+    setFieldValue(`${activeDateField}_${activeItemId}`, formatted);
+    clearFieldError(`${activeDateField}_${activeItemId}`);
+
+    setDatePickerOpen(false);
+    setActiveItemId(null);
+    setActiveDateField(null);
+  };
 
   useEffect(() => {
     const newItems: ItemData[] = [];
@@ -336,7 +364,6 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
     if (field === "units" && value.trim()) {
       clearFieldError(`units_${itemId}`);
     }
-
     if (field === "batchNumber" && value.trim()) {
       clearFieldError(`batchNumber_${itemId}`);
     }
@@ -388,7 +415,8 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
   };
 
   const handleNext = () => {
-    if (validateForm() || !isFormValid) {
+    console.log(validateForm(), items);
+    if (validateForm() && isFormValid) {
       dispatch(updateItemsDetails(items));
       setActiveStep(activeStep + 1);
     } else {
@@ -418,12 +446,15 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
       return;
     }
 
+    console.log(!regex.test(value));
     if (!regex.test(value)) {
+      console.log(value);
       setFieldError(fieldKey, errorMessage);
-      setIsFormValid(true);
-    } else {
-      clearFieldError(fieldKey);
       setIsFormValid(false);
+    } else {
+      console.log(value);
+      clearFieldError(fieldKey);
+      setIsFormValid(true);
     }
   };
 
@@ -650,7 +681,7 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                   <div className="space-y-4">
                     <div>
                       <label className="block text-base font-medium text-[#222] mb-2">
-                        Batch Number<span className="text-[#ea384c]">*</span>
+                        Batch Number <span className="text-[#ea384c]">*</span>
                       </label>
                       <InputWithValidation
                         placeholder="Enter Batch Number"
@@ -675,80 +706,42 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                       <label className="block text-base font-medium text-[#222] mb-2">
                         Expiry Date
                       </label>
-                      <Popover>
-                        <PopoverTrigger asChild>
-                          <Button
-                            variant={"outline"}
-                            className={cn(
-                              "w-full text-left h-[48px] px-5 py-3 rounded-[8px] border-none text-base hover-none text-[#222] bg-transparent bg-[#f3f3f3] hover:bg-[#f3f3f3] flex items-center justify-between",
-                              !item.expiryDate && "text-[#8E9196]",
-                            )}
-                          >
-                            {item.expiryDate || "Select Expiry Date"}
-                            <CalendarIcon className="ml-auto h-4 w-4 text-[#09A0DC]" />
-                          </Button>
-                        </PopoverTrigger>
-                        <PopoverContent
-                          className="w-auto p-0 border-none"
-                          align="start"
-                        >
-                          <Calendar
-                            mode="single"
-                            selected={
-                              item.expiryDate
-                                ? new Date(item.expiryDate)
-                                : undefined
-                            }
-                            onSelect={(date) => {
-                              const newDate = date
-                                ? new Date(date).toLocaleDateString()
-                                : undefined;
-                              updateItem(item.id, "expiryDate", newDate);
-                            }}
-                            initialFocus
-                          />
-                        </PopoverContent>
-                      </Popover>
+                      <Button
+                        variant="outline"
+                        className={cn(
+                          "w-full text-left h-[48px] px-5 py-3 rounded-[8px] border-none text-base bg-[#f3f3f3] flex items-center justify-between",
+                          !item.expiryDate && "text-[#8E9196]",
+                        )}
+                        onClick={() => {
+                          setActiveItemId(item.id);
+                          setActiveDateField("expiryDate");
+                          setDatePickerOpen(true);
+                        }}
+                      >
+                        {item.expiryDate || "Select Expiry Date"}
+                        <CalendarIcon className="h-4 w-4 text-[#09A0DC]" />
+                      </Button>
                     </div>
 
                     <div>
                       <label className="block text-base font-medium text-[#222] mb-2">
                         Batch Warranty Date
                       </label>
-                      <Popover>
-                        <PopoverTrigger asChild>
-                          <Button
-                            variant={"outline"}
-                            className={cn(
-                              "w-full text-left px-5 py-3 h-[48px] rounded-[8px] border-none text-base hover-none text-[#222] bg-transparent bg-[#f3f3f3] hover:bg-[#f3f3f3] flex items-center justify-between",
-                              !item.warrantyDate && "text-[#8E9196]",
-                            )}
-                          >
-                            {item.warrantyDate || "Select Warranty Date"}
-                            <CalendarIcon className="ml-auto h-4 w-4 text-[#09A0DC]" />
-                          </Button>
-                        </PopoverTrigger>
-                        <PopoverContent
-                          className="w-auto p-0 border-none"
-                          align="start"
-                        >
-                          <Calendar
-                            mode="single"
-                            selected={
-                              item.warrantyDate
-                                ? new Date(item.warrantyDate)
-                                : undefined
-                            }
-                            onSelect={(date) => {
-                              const newDate = date
-                                ? new Date(date).toLocaleDateString()
-                                : undefined;
-                              updateItem(item.id, "warrantyDate", newDate);
-                            }}
-                            initialFocus
-                          />
-                        </PopoverContent>
-                      </Popover>
+                      <Button
+                        variant="outline"
+                        className={cn(
+                          "w-full text-left h-[48px] px-5 py-3 rounded-[8px] border-none text-base bg-[#f3f3f3] flex items-center justify-between",
+                          !item.warrantyDate && "text-[#8E9196]",
+                        )}
+                        onClick={() => {
+                          setActiveItemId(item.id);
+                          setActiveDateField("warrantyDate");
+                          setDatePickerOpen(true);
+                        }}
+                      >
+                        {item.warrantyDate || "Select Warranty Date"}
+                        <CalendarIcon className="h-4 w-4 text-[#09A0DC]" />
+                      </Button>
                     </div>
                   </div>
                 </div>
@@ -829,6 +822,7 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                       </Button>
                     </DrawerTrigger>
                     <DrawerContent className="max-h-[90vh] pb-4 bg-[#fff]">
+                      <DrawerTitle></DrawerTitle>
                       <div className="pt-4 px-4">
                         <h3 className="text-lg text-[#222] font-semibold">
                           Units
@@ -980,6 +974,7 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                         onChange={(e) => {
                           const val = e.target.value;
                           if (/^\d*\.?\d*$/.test(val)) {
+                            updateItem(item.id, "discount", 0);
                             updateItem(
                               item.id,
                               "assessmentAmount",
@@ -1006,6 +1001,7 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
                       onChange={(e) => {
                         const val = e.target.value;
                         if (/^(100(\.0*)?|[0-9]{1,2}(\.\d*)?)?$/.test(val)) {
+                          updateItem(item.id, "assessmentAmount", 0);
                           updateItem(item.id, "discount", val);
                         }
                       }}
@@ -1351,6 +1347,14 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
             {!purchaseInfo.isEdit ? "Save" : "Update"} & Proceed
           </Button>
         </div>
+        {datePickerOpen && (
+          <SingleDatePicker
+            isModalOpen={datePickerOpen}
+            onClose={() => setDatePickerOpen(false)}
+            onDateSelect={handleSingleDateSelect}
+            minDate={new Date()} // optional
+          />
+        )}
         <BBPSNPSTFooter />
       </div>
     </div>

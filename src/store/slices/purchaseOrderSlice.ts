@@ -386,8 +386,8 @@ const purchaseOrderSlice = createSlice({
           ],
           batchDetails: {
             batchNumber: item.batchNumber,
-            expiryDate: item.expiryDate,
-            batchWarrantyDate: item.warrantyDate,
+            expiryDate: item.expiryDate || "",
+            batchWarrantyDate: item.warrantyDate || "",
           },
           attributeDetails: [
             {
@@ -754,9 +754,10 @@ export const setItemValueDetails = (item) => {
     const value = item[key];
     if (value !== "0" && value != "00" && value !== "") {
       itemDetails.push({ type: label, value: parseFloat(value) });
-    } else {
-      itemDetails.push({ type: label, value: 0 });
-    }
+    } 
+    // else {
+    //   itemDetails.push({ type: label, value: 0 });
+    // }
   });
 
   return itemDetails;
