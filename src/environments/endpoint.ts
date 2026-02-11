@@ -96,6 +96,7 @@ const DASHBOARD_ENDPOINTS = {
 const STATE_CITY_ENPOINTS = {
   getState: "https://countriesnow.space/api/v0.1/countries/states",
   getCity: "https://countriesnow.space/api/v0.1/countries/state/cities",
+  validatePincode:"https://api.postalpincode.in/pincode"
 };
 
 export {

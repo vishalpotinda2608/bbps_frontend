@@ -26,9 +26,10 @@ import {
 import { updateErrorDetails } from "@/store/slices/errorSlice";
 import { cn } from "@/lib/utils";
 import BBPSNPSTFooter from "@/utils/BBPSNPSTFooter";
-import stateCityService from "@/services/stateCityService";
+import stateCityService, { PincodeRes } from "@/services/stateCityService";
 import SingleDatePicker from "../ui/SingleDatePicker";
 import { Title } from "@radix-ui/react-toast";
+import { CIRCLE_CHECK } from "@/constants/images";
 
 const formatDateToISO = (dateStr) => {
   if (!dateStr) return null;
@@ -156,6 +157,7 @@ const PurchaseInformation = ({
   const [fetchCities, setFetchCities] = useState([]);
   const [cityDrawer, setCityDrawer] = useState(false);
   const [citySearch, setCitySearch] = useState("");
+  const [isValidPincode, setIsValidPincode] = useState(false);
 
   const [datePickerOpen, setDatePickerOpen] = useState(false);
   const [activeDate, setActiveDate] = useState<"orderDate" | "deliveryDate">(
@@ -289,8 +291,12 @@ const PurchaseInformation = ({
       isValid = false;
     }
 
-    if (!formData.pinCode.trim()) {
-      setFieldError("pinCode", "PIN Code is required");
+    if (!formData.pinCode.trim() || formData.pinCode.length < 6) {
+      console.log(formData.pinCode.length);
+      formData.pinCode == "" &&
+        setFieldError("pinCode", "PIN Code is required");
+      (formData.pinCode.length < 6 && formData.pinCode.length > 0) &&
+        setFieldError("pinCode", "PIN Code must be 6 digits");
       isValid = false;
     }
 
@@ -304,7 +310,7 @@ const PurchaseInformation = ({
       state: selectedState,
     };
 
-    if (validateForm()) {
+    if (validateForm() && isValidPincode) {
       dispatch(updatePurchaseInfo(payload));
       dispatch(
         updateErrorDetails({
@@ -318,7 +324,7 @@ const PurchaseInformation = ({
       dispatch(
         updateErrorDetails({
           title: "Validation Error",
-          displayError: "Please fill in all required fields.",
+          displayError: "Please enter all required and valid details.",
           success: false,
         }),
       );
@@ -360,7 +366,10 @@ const PurchaseInformation = ({
         city: "",
         pinCode: "",
       });
+      clearFieldError("city");
+      clearFieldError("pinCode");
       getBuyerDetails();
+
     }
   }, [selectedState]);
 
@@ -402,6 +411,33 @@ const PurchaseInformation = ({
   const filteredCities = fetchCities.filter((city) =>
     city.label.toLowerCase().includes(citySearch.toLowerCase()),
   );
+
+  const validatePincode = async (e) => {
+    const val: string = e.target.value;
+    if (/^\d*$/.test(val)) {
+      handleInputChange(e);
+
+      if (val.length === 6) {
+        try {
+          const isValid: boolean = await stateCityService.validatePincode(
+            val,
+            formData.city,
+          );
+          if (isValid) {
+            setIsValidPincode(true);
+          } else {
+            setFieldError("pinCode", `PIN Code does not match ${formData.city}.`);
+            setIsValidPincode(false);
+          }
+        } catch (err) {
+          setIsValidPincode(false);
+            setFieldError("pinCode", `PIN Code does not match ${formData.city}.`);
+        }
+      } else {
+        setIsValidPincode(false);
+      }
+    }
+  };
 
   return (
     <div className="flex flex-col gap-5 bg-[#fff] p-6 flex-1 mx-4  rounded-[10px]  mt-28 mb-[150px]  ">
@@ -453,7 +489,7 @@ const PurchaseInformation = ({
               setActiveDate("deliveryDate");
               setDatePickerOpen(true);
             }}
-          >
+          >222211
             {formData.deliveryDate || "Select Delivery Date"}
             <CalendarIcon className="h-4 w-4 text-[#09A0DC]" />
           </Button>
@@ -728,7 +764,7 @@ const PurchaseInformation = ({
             <DrawerTrigger asChild>
               <button
                 type="button"
-                className="bg-[#F3F3F3] w-full rounded-[9px] text-[#222] text-base border-none px-3 py-3 flex justify-between items-center"
+                className="bg222211-[#F3F3F3] w-full rounded-[9px] text-[#222] text-base border-none px-3 py-3 flex justify-between items-center"
                 onClick={() => setCityDrawer(true)}
               >
                 <span className={formData.city ? "" : "text-[#8E9196]"}>
@@ -765,6 +801,7 @@ const PurchaseInformation = ({
                           setFormData((prev) => ({
                             ...prev,
                             city: city.label,
+                            pinCode:''
                           }));
 
                           setFieldValue("city", city.label);
@@ -815,17 +852,19 @@ const PurchaseInformation = ({
             placeholder="Please Enter PIN Code"
             name="pinCode"
             value={formData.pinCode}
-            onChange={(e) => {
-              const val = e.target.value;
-              if (/^\d*\.?\d*$/.test(val)) {
-                handleInputChange(e);
-              }
-            }}
+            onChange={(e) => validatePincode(e)}
             error={formErrors.pinCode}
             minLength={6}
             maxLength={6}
             pattern="\d{6}"
           />
+          {/* ✅ Success Message */}
+          {formData.pinCode.length === 6 && isValidPincode && (
+            <p className="flex items-center justify-start text-green-600">
+              <img className="h-4 w-4 mr-1" src={CIRCLE_CHECK} alt="status" />
+              PIN Code is valid.
+            </p>
+          )}
         </div>
       </div>
 

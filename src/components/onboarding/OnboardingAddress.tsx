@@ -17,6 +17,7 @@ import { updateErrorDetails } from "@/store/slices/errorSlice";
 import { updateLoadingDetails } from "@/store/slices/LoadingSlice";
 import BBPSNPSTFooter from "@/utils/BBPSNPSTFooter";
 import stateCityService from "@/services/stateCityService";
+import { CIRCLE_CHECK } from "@/constants/images";
 
 const addressTypes = [
   { value: "REGISTERED_ADDRESS", label: "REGISTERED ADDRESS" },
@@ -123,6 +124,7 @@ const OnboardingAddress = ({
   const [cityDrawer, setCityDrawer] = useState(false);
   const [citySearch, setCitySearch] = useState("");
   const [city, setCity] = useState(address.city);
+  const [isValidPincode, setIsValidPincode] = useState(false);
 
   useEffect(() => {
     if (
@@ -182,6 +184,8 @@ const OnboardingAddress = ({
   const handleContinue = async (e: React.FormEvent) => {
     e.preventDefault();
 
+    console.log();
+
     try {
       dispatch(updateLoadingDetails({ isLoading: true }));
       updateErrorDetails({ title: null, displayError: null, success: null });
@@ -239,6 +243,7 @@ const OnboardingAddress = ({
 
   const handleUpdateContinue = async (e: React.FormEvent) => {
     e.preventDefault();
+
 
     try {
       dispatch(updateLoadingDetails({ isLoading: true }));
@@ -314,6 +319,7 @@ const OnboardingAddress = ({
       city: "",
       pincode: "",
     });
+    removError("pincode");
     if (selectedState != "") {
       getBuyerDetails();
     }
@@ -342,10 +348,11 @@ const OnboardingAddress = ({
 
       setFetchCities(cities);
 
-      console.log(address.city, cityIndex);
+      console.log(address.city, address.pincode);
 
       if (cityIndex !== -1) {
         setCity(address.city);
+        validatePincode({target:{value:address.pincode}})
         setFormVals({
           ...formVals,
           pincode: address.pincode,
@@ -361,6 +368,41 @@ const OnboardingAddress = ({
   const filteredCities = fetchCities.filter((city) =>
     city.label.toLowerCase().includes(citySearch.toLowerCase()),
   );
+
+  const validatePincode = async (e) => {
+    const val: string = e.target.value;
+    if (/^\d*$/.test(val)) {
+      handleInputChange(e);
+
+      if (val.length === 6) {
+        try {
+          dispatch(updateLoadingDetails({ isLoading: true }));
+          const isValid: boolean = await stateCityService.validatePincode(
+            val,
+            formVals.city,
+          );
+          console.log(isValid);
+          console.log(error);
+          if (isValid) {
+            setIsValidPincode(true);
+            removError("pincode");
+            dispatch(updateLoadingDetails({ isLoading: false }));
+          } else {
+            setIsValidPincode(false);
+            // isError("pincode");
+            setError((prev)=>[...prev,'pincode'])
+            dispatch(updateLoadingDetails({ isLoading: false }));
+          }
+          console.log(error)
+        } catch (err) {
+          setIsValidPincode(false);
+          dispatch(updateLoadingDetails({ isLoading: false }));
+        }
+      } else {
+        setIsValidPincode(false);
+      }
+    }
+  };
 
   return (
     <form
@@ -564,7 +606,7 @@ const OnboardingAddress = ({
           </DrawerTrigger>
 
           <DrawerContent className="max-h-[80vh] min-h-[80vh] pb-4 bg-[#fff]">
-             <DrawerTitle></DrawerTitle>
+            <DrawerTitle></DrawerTitle>
             <h3 className="text-lg font-semibold px-4 pt-4">Select City</h3>
 
             {/* 🔍 Search */}
@@ -590,9 +632,11 @@ const OnboardingAddress = ({
                         setFormVals((prev) => ({
                           ...prev,
                           city: city.value,
+                          pincode: "",
                         }));
                         setCity(city.value);
                         removError("city");
+                        removError("pincode");
                         setCityDrawer(false);
                         setCitySearch("");
                       }}
@@ -634,10 +678,12 @@ const OnboardingAddress = ({
           placeholder="Enter Pincode"
           value={formVals.pincode}
           name="pincode"
-          onChange={handleInputChange}
+          onChange={validatePincode}
           required
           inputMode="numeric"
           pattern={PIN_REGEX}
+          minLength={6}
+          maxLength={6}
           errorMessages={{
             required: "Pincode is required",
             pattern: "Please enter a valid pincode",
@@ -646,6 +692,19 @@ const OnboardingAddress = ({
           addError={isError}
           removErr={removError}
         />
+        {/* ✅ Success Message */}
+        {formVals.pincode.length === 6 && isValidPincode && (
+          <p className="flex items-center justify-start text-green-600">
+            <img className="h-4 w-4 mr-1" src={CIRCLE_CHECK} alt="status" />
+            PIN Code is valid.
+          </p>
+        )}
+        {/* ✅ Invalid Message */}
+        {formVals.pincode.length === 6 && !isValidPincode && (
+          <p className="flex items-center justify-start text-sm text-red-500">
+            PIN Code does not match {formVals.city}.
+          </p>
+        )}
       </div>
       {/* Actions */}
       {/* <div className="flex gap-4 mt-2 mb-3"> */}
