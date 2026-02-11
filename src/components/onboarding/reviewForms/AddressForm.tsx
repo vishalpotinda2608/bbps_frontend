@@ -163,6 +163,7 @@ const AddressForm = ({
       const cityIndex = cityList.findIndex((c) => c.value == value.city);
       if (cityIndex !== -1) {
         setCity(value.city);
+        validatePincode({target:{value:value.pincode}})
         onChange({ ...value, city: value.city, pincode: value.pincode });
         removeError("city");
       }
