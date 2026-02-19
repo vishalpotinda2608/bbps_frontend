@@ -187,32 +187,32 @@ const AddressForm = ({
     if (/^\d*$/.test(val)) {
       update("pincode", e.target.value);
 
-      if (val.length === 6) {
-        try {
-          dispatch(updateLoadingDetails({ isLoading: true }));
-          const isValid: boolean = await stateCityService.validatePincode(
-            val,
-            value.city,
-          );
-          console.log(isValid);
-          console.log(errors);
-          if (isValid) {
-            setIsValidPincode(true);
-            removeError("pincode");
-            dispatch(updateLoadingDetails({ isLoading: false }));
-          } else {
-            setIsValidPincode(false);
-            addError("pincode");
-            dispatch(updateLoadingDetails({ isLoading: false }));
-          }
-          console.log(errors);
-        } catch (err) {
-          setIsValidPincode(false);
-          dispatch(updateLoadingDetails({ isLoading: false }));
-        }
-      } else {
-        setIsValidPincode(false);
-      }
+      // if (val.length === 6) {
+      //   try {
+      //     dispatch(updateLoadingDetails({ isLoading: true }));
+      //     const isValid: boolean = await stateCityService.validatePincode(
+      //       val,
+      //       value.city,
+      //     );
+      //     console.log(isValid);
+      //     console.log(errors);
+      //     if (isValid) {
+      //       setIsValidPincode(true);
+      //       removeError("pincode");
+      //       dispatch(updateLoadingDetails({ isLoading: false }));
+      //     } else {
+      //       setIsValidPincode(false);
+      //       addError("pincode");
+      //       dispatch(updateLoadingDetails({ isLoading: false }));
+      //     }
+      //     console.log(errors);
+      //   } catch (err) {
+      //     setIsValidPincode(false);
+      //     dispatch(updateLoadingDetails({ isLoading: false }));
+      //   }
+      // } else {
+      //   setIsValidPincode(false);
+      // }
     }
   };
 

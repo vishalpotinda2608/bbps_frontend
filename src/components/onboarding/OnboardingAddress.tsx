@@ -374,33 +374,33 @@ const OnboardingAddress = ({
     if (/^\d*$/.test(val)) {
       handleInputChange(e);
 
-      if (val.length === 6) {
-        try {
-          dispatch(updateLoadingDetails({ isLoading: true }));
-          const isValid: boolean = await stateCityService.validatePincode(
-            val,
-            formVals.city,
-          );
-          console.log(isValid);
-          console.log(error);
-          if (isValid) {
-            setIsValidPincode(true);
-            removError("pincode");
-            dispatch(updateLoadingDetails({ isLoading: false }));
-          } else {
-            setIsValidPincode(false);
-            // isError("pincode");
-            setError((prev)=>[...prev,'pincode'])
-            dispatch(updateLoadingDetails({ isLoading: false }));
-          }
-          console.log(error)
-        } catch (err) {
-          setIsValidPincode(false);
-          dispatch(updateLoadingDetails({ isLoading: false }));
-        }
-      } else {
-        setIsValidPincode(false);
-      }
+      // if (val.length === 6) {
+      //   try {
+      //     dispatch(updateLoadingDetails({ isLoading: true }));
+      //     const isValid: boolean = await stateCityService.validatePincode(
+      //       val,
+      //       formVals.city,
+      //     );
+      //     console.log(isValid);
+      //     console.log(error);
+      //     if (isValid) {
+      //       setIsValidPincode(true);
+      //       removError("pincode");
+      //       dispatch(updateLoadingDetails({ isLoading: false }));
+      //     } else {
+      //       setIsValidPincode(false);
+      //       // isError("pincode");
+      //       setError((prev)=>[...prev,'pincode'])
+      //       dispatch(updateLoadingDetails({ isLoading: false }));
+      //     }
+      //     console.log(error)
+      //   } catch (err) {
+      //     setIsValidPincode(false);
+      //     dispatch(updateLoadingDetails({ isLoading: false }));
+      //   }
+      // } else {
+      //   setIsValidPincode(false);
+      // }
     }
   };
 

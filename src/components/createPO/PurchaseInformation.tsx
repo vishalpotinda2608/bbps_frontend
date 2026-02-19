@@ -417,25 +417,25 @@ const PurchaseInformation = ({
     if (/^\d*$/.test(val)) {
       handleInputChange(e);
 
-      if (val.length === 6) {
-        try {
-          const isValid: boolean = await stateCityService.validatePincode(
-            val,
-            formData.city,
-          );
-          if (isValid) {
-            setIsValidPincode(true);
-          } else {
-            setFieldError("pinCode", `PIN Code does not match ${formData.city}.`);
-            setIsValidPincode(false);
-          }
-        } catch (err) {
-          setIsValidPincode(false);
-            setFieldError("pinCode", `PIN Code does not match ${formData.city}.`);
-        }
-      } else {
-        setIsValidPincode(false);
-      }
+      // if (val.length === 6) {
+      //   try {
+      //     const isValid: boolean = await stateCityService.validatePincode(
+      //       val,
+      //       formData.city,
+      //     );
+      //     if (isValid) {
+      //       setIsValidPincode(true);
+      //     } else {
+      //       setFieldError("pinCode", `PIN Code does not match ${formData.city}.`);
+      //       setIsValidPincode(false);
+      //     }
+      //   } catch (err) {
+      //     setIsValidPincode(false);
+      //       setFieldError("pinCode", `PIN Code does not match ${formData.city}.`);
+      //   }
+      // } else {
+      //   setIsValidPincode(false);
+      // }
     }
   };
 
