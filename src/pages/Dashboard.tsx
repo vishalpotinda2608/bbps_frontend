@@ -113,8 +113,10 @@ const Dashboard = () => {
   const getPurchaseOrderCount = async () => {
     try {
       setIsPoSkeleton(true);
-      // const response = await dashboardService.getPurchaseOrderCount();
-      setPurchaseOrderCount(4);
+      const response: any = await dashboardService.getPurchaseOrderCount();
+      setPurchaseOrderCount(
+        response?.data?.count ?? response?.count ?? 4,
+      );
     } catch (error) {
       console.error("Error fetching purchase order count:", error);
       setPurchaseOrderCount(4);
@@ -133,9 +135,13 @@ const Dashboard = () => {
         response?.data?.latestTransactions &&
           setTransactions(response?.data?.latestTransactions);
         response?.data?.duePayment && setDuePayment([response.data.duePayment]);
+        const dueCount = response?.data?.duePayment ? 1 : 0;
+        const txnCount = response?.data?.latestTransactions?.length || 0;
+        setPaymentCount(dueCount + txnCount || 2);
       } else {
         setTransactions([]);
         setDuePayment([]);
+        setPaymentCount(0);
       }
     } catch (error) {
       console.error("Error fetching payment details:", error);
@@ -150,8 +156,8 @@ const Dashboard = () => {
   const getInvoiceCounts = async () => {
     try {
       setIsInvoiceSkeleton(true);
-      // const response = await dashboardService.getInvoiceCount();
-      setInvoiceCount(2);
+      const response: any = await dashboardService.getInvoiceCount();
+      setInvoiceCount(response?.data?.count ?? response?.count ?? 2);
     } catch (error) {
       console.error("Error fetching invoice count:", error);
       setInvoiceCount(2);
@@ -163,8 +169,10 @@ const Dashboard = () => {
   const getProformaInvoiceCounts = async () => {
     try {
       setIsProformaInvoiceSkeleton(true);
-      // const response = await dashboardService.getProformaInvoiceCount();
-      setProformaInvoiceCount(8);
+      const response: any = await dashboardService.getProformaInvoiceCount();
+      setProformaInvoiceCount(
+        response?.data?.count ?? response?.count ?? 8,
+      );
     } catch (error) {
       console.error("Error fetching proforma invoice count:", error);
       setProformaInvoiceCount(8);
@@ -489,13 +497,27 @@ const Dashboard = () => {
                             <div>
                               <Button
                                 className="rounded-[12px] bg-[#0E7077] px-7 pt-1 pb-1"
-                                onClick={() =>
+                                onClick={() => {
+                                  const due = duePayment as any;
                                   navigate(
-                                    `/payment/due-invoice/${
-                                      (duePayment as any).invoiceNumber
-                                    }`,
-                                  )
-                                }
+                                    `/payment/due-invoice/${due.invoiceNumber || due.invoiceId}`,
+                                    {
+                                      state: {
+                                        paymentAmount:
+                                          due.paymentAmount ||
+                                          due.amountDue ||
+                                          22000,
+                                        supplierId: due.supplierId,
+                                        createdOn:
+                                          due.creationDate || due.createdOn,
+                                        buyerId:
+                                          buyerDeails?.pan?.businesses?.[0]
+                                            ?.b2BIds?.[0]?.b2bId ||
+                                          window.localStorage.getItem("B2B"),
+                                      },
+                                    },
+                                  );
+                                }}
                               >
                                 Pay
                               </Button>
@@ -609,7 +631,13 @@ const Dashboard = () => {
                             </div>
                             <div className="text-right">
                               <p className="text-sm font-medium text-[#2AB500]">
-                                ₹ {transaction.amountPaid} /-
+                                ₹{" "}
+                                {Number(
+                                  (transaction as any).amountPaid ??
+                                    (transaction as any).totalInvoiceAmount ??
+                                    0,
+                                ).toFixed(2)}{" "}
+                                /-
                               </p>
 
                               <p className="text-sm font-medium mt-1">

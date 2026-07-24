@@ -39,6 +39,7 @@ import { Stage } from "./services/onBoardingService";
 import { updatePanValidation } from "./store/slices/onboardingSlice";
 import SupplierDetails from "./pages/SupplierDetails";
 import { setBuyerDetails } from "./store/slices/dashboardSlice";
+import { isMockMode, MOCK_MOBILE } from "./mock";
 Modal.setAppElement("#root");
 export const queryClient = new QueryClient();
 
@@ -56,10 +57,17 @@ const App = () => {
     const latitude = params.get("latitude");
     const localMobileNumber = localStorage.getItem("mobile_number");
 
-    const mobileNo = name ? name : "91" + localMobileNumber;
+    const fallbackMobile = isMockMode ? MOCK_MOBILE : localMobileNumber;
+    const mobileNo = name
+      ? name
+      : fallbackMobile
+        ? "91" + fallbackMobile
+        : "";
     const mobileNumber = mobileNo
       ? mobileNo.replace(/^(\+91|91)/, "").replace(/\D/g, "")
-      : "";
+      : isMockMode
+        ? MOCK_MOBILE
+        : "";
 
     setMobile_number(mobileNumber);
     let location = {
@@ -76,36 +84,47 @@ const App = () => {
 
   useEffect(() => {
     const getToken = async () => {
-      const response = await authService.login(mobile_number);
-      window.localStorage.setItem("auth_token", response.data.data.accessToken);
+      try {
+        const response = await authService.login(mobile_number);
+        const accessToken =
+          response?.data?.data?.accessToken || "mock-access-token-bbps";
+        window.localStorage.setItem("auth_token", accessToken);
 
-      mobile_number &&
-        window.localStorage.setItem("mobile_number", mobile_number);
-      const userExistResponse = await onBoardingService.checkUser();
-      const fetchUser: any = await onBoardingService.getReviewDetails();
+        mobile_number &&
+          window.localStorage.setItem("mobile_number", mobile_number);
+        const userExistResponse = await onBoardingService.checkUser();
+        const fetchUser: any = await onBoardingService.getReviewDetails();
 
-      dispatch(setNewUser({ isNewUser: !userExistResponse.data.userExists }));
-      dispatch(setStage({ stage: fetchUser.data?.stage ?? null }));
-      dispatch(
-        setDetails({
-          previousDetails: fetchUser ?? null,
-          mobileNumber: mobile_number,
-        }),
-      );
-      dispatch(updatePanValidation({ mobileNumber: fetchUser?.data?.mobile }));
-      if (fetchUser?.data?.pan?.businesses[0].b2BIds[0].b2bId) {
-        window.localStorage.setItem(
-          "B2B",
-          fetchUser?.data?.pan?.businesses[0].b2BIds[0].b2bId,
+        dispatch(
+          setNewUser({ isNewUser: !userExistResponse.data.userExists }),
         );
+        dispatch(setStage({ stage: fetchUser.data?.stage ?? null }));
+        dispatch(
+          setDetails({
+            previousDetails: fetchUser ?? null,
+            mobileNumber: mobile_number,
+          }),
+        );
+        dispatch(
+          updatePanValidation({ mobileNumber: fetchUser?.data?.mobile }),
+        );
+        if (fetchUser?.data?.pan?.businesses[0].b2BIds[0].b2bId) {
+          window.localStorage.setItem(
+            "B2B",
+            fetchUser?.data?.pan?.businesses[0].b2BIds[0].b2bId,
+          );
+        }
+        dispatch(setBuyerDetails(fetchUser.data));
+      } catch (error) {
+        console.error("Bootstrap auth failed:", error);
+        if (isMockMode) {
+          dispatch(setNewUser({ isNewUser: false }));
+          dispatch(setStage({ stage: Stage.STAGE_NEW }));
+        }
       }
-      dispatch(setBuyerDetails(fetchUser.data));
-
-      console.log(userExistResponse);
-      console.log(fetchUser?.data);
     };
 
-    if (mobile_number != null) {
+    if (mobile_number != null && mobile_number !== "") {
       getToken();
     }
   }, [mobile_number]);

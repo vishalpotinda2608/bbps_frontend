@@ -131,11 +131,58 @@ const Notifications = () => {
   }, [notifications, searchTerm]);
 
   return (
-    <PageLayout isHeader={true} isBottom={false} title='Notification' onBack={()=>navigate(-1)}>
-    <div className="min-h-screen mt-12 p-4 sm:p-6 flex items-center justify-center">
-        <div className="text-center">
-          <h1 className="text-3xl font-bold text-[#fff] mb-2">Coming Soon 🚀</h1>
-        </div>
+    <PageLayout
+      isHeader={true}
+      isBottom={false}
+      title="Notification"
+      onBack={() => navigate(-1)}
+    >
+      <div className="min-h-screen mt-14 p-4 pb-8 bg-[#f5f7f8]">
+        <input
+          type="search"
+          placeholder="Search notifications..."
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+          className="w-full mb-4 px-3 py-2 rounded-lg border border-gray-200 text-sm"
+        />
+
+        {isLoading ? (
+          Array.from({ length: 5 }).map((_, i) => (
+            <NotificationSkeleton key={i} />
+          ))
+        ) : filteredNotifications.length === 0 ? (
+          <p className="text-center text-gray-500 mt-10">No notifications</p>
+        ) : (
+          filteredNotifications.map((notification) => (
+            <div key={notification.id} className="mb-3">
+              <div className="bg-white rounded-lg shadow-sm p-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-start gap-3">
+                    <div
+                      className={`mt-1.5 h-2.5 w-2.5 rounded-full shrink-0 ${
+                        notification.isRead ? "bg-gray-300" : "bg-[#13666B]"
+                      }`}
+                    />
+                    <div>
+                      <p className="text-sm text-gray-900">
+                        {notification.message}
+                      </p>
+                      <p className="text-xs text-gray-500 mt-1">
+                        {notification.timestamp}
+                      </p>
+                    </div>
+                  </div>
+                  <span className="text-xs text-gray-400 shrink-0">
+                    {notification.id}
+                  </span>
+                </div>
+              </div>
+            </div>
+          ))
+        )}
+
+        {isLoadingMore && <NotificationSkeleton />}
+        <div ref={loaderRef} className="h-4" />
       </div>
     </PageLayout>
   );

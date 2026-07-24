@@ -23,6 +23,8 @@ import { updateLoadingDetails } from "@/store/slices/LoadingSlice";
 import EditProfileV2 from "@/components/Profile/EditProfileV2";
 import ProfileStatusChange from "@/components/Profile/ProfileStatusChange";
 import BBPSNPSTFooter from "@/utils/BBPSNPSTFooter";
+import { isMockMode } from "@/mock";
+import { setMockStage } from "@/mock/session";
 
 const Profile = () => {
   const dispatch = useAppDispatch();
@@ -108,58 +110,92 @@ const Profile = () => {
     dispatch(updateLoadingDetails({ isLoading: true }));
 
     try {
+      // Demo: ensure mock session has a completed buyer so Profile has full data
+      if (isMockMode) {
+        setMockStage("COMPLETED");
+      }
+
       const previousDetails = await onBoardingService.getReviewDetails();
 
-      const biz = previousDetails?.data?.pan?.businesses[0];
-      const b2b = biz?.b2BIds[0];
-      const bank = biz?.bankAccounts[0];
-      const addr = biz?.address;
-      const others = biz?.otherDetails[0];
+      const biz = previousDetails?.data?.pan?.businesses?.[0];
+      if (!biz) {
+        throw new Error("Business details not found");
+      }
+
+      const b2b = biz?.b2BIds?.[0] || {};
+      const bank = biz?.bankAccounts?.[0] || {};
+      const addr = biz?.address || {};
+      const others = biz?.otherDetails?.[0] || {};
+      const identifiers = biz?.identifiers || [];
+      const primaryFromList = identifiers.find(
+        (i: any) => i.primaryBusinessIdentifier,
+      );
+      const otherFromList = identifiers.find(
+        (i: any) => !i.primaryBusinessIdentifier,
+      );
 
       dispatch(
         updateBusinessDetails({
-          legalBusinessName: biz?.legalBusinessName,
-          brandName: biz?.brandName,
-          contactNumber: biz?.contactNumber,
-          businessType: biz?.businessType,
-          lineOfBusiness: biz?.lineOfBusiness,
-          b2bId: biz?.b2BIds,
-          businessId: biz?.businessId,
-        })
+          legalBusinessName: biz?.legalBusinessName || "",
+          brandName: biz?.brandName || "",
+          contactNumber: biz?.contactNumber || "",
+          businessType: biz?.businessType || "",
+          lineOfBusiness: biz?.lineOfBusiness || "",
+          b2bId: biz?.b2BIds || [],
+          businessId: biz?.businessId || "",
+        }),
       );
 
       dispatch(
         updateBusinessIdentifier({
-          priDocumentType: b2b.primaryIdentifier?.documentName,
-          priDocumentId: b2b.primaryIdentifier?.documentId,
+          priDocumentType:
+            b2b.primaryIdentifier?.documentName ||
+            primaryFromList?.documentName ||
+            "",
+          priDocumentId:
+            b2b.primaryIdentifier?.documentId ||
+            primaryFromList?.documentId ||
+            "",
           priRegisteredName:
-            b2b.primaryIdentifier?.registeredName || biz?.legalBusinessName,
-          othDocumentType: b2b.otherIdentifier?.documentName || "-",
-          othDocumentId: b2b.otherIdentifier?.documentId || "-",
-          othRegisteredName: b2b.otherIdentifier?.registeredName || "-",
-        })
+            b2b.primaryIdentifier?.registeredName ||
+            primaryFromList?.registeredName ||
+            biz?.legalBusinessName ||
+            "",
+          othDocumentType:
+            b2b.otherIdentifier?.documentName ||
+            otherFromList?.documentName ||
+            "-",
+          othDocumentId:
+            b2b.otherIdentifier?.documentId ||
+            otherFromList?.documentId ||
+            "-",
+          othRegisteredName:
+            b2b.otherIdentifier?.registeredName ||
+            otherFromList?.registeredName ||
+            "-",
+        }),
       );
 
       dispatch(
         updateAddress({
-          addressType: addr.addressType,
-          addressLine1: addr.addressLine1,
+          addressType: addr.addressType || "",
+          addressLine1: addr.addressLine1 || "",
           addressLine2: addr.addressLine2 || "-",
-          city: addr.city,
-          state: addr.state,
-          country: addr.country,
-          pincode: addr.pincode,
-        })
+          city: addr.city || "",
+          state: addr.state || "",
+          country: addr.country || "",
+          pincode: addr.pincode || "",
+        }),
       );
 
       dispatch(
         updateBankAccountDetails({
           businessVpa: bank.businessVpa || "-",
-          typeOfAccount: bank.accountType,
-          ifsc: bank.ifsc,
-          accountNumber: bank.accountNumber,
-          beneficiaryName: bank.beneficiaryName,
-        })
+          typeOfAccount: bank.accountType || "",
+          ifsc: bank.ifsc || "",
+          accountNumber: bank.accountNumber || "",
+          beneficiaryName: bank.beneficiaryName || "",
+        }),
       );
 
       dispatch(
@@ -168,22 +204,29 @@ const Profile = () => {
           secondaryEmail: others.alternateEmail || "-",
           cin: others.cin || "-",
           din: others.din || "-",
-        })
+        }),
       );
 
       dispatch(
         updatePanValidation({
-          buyerMobileNum: previousDetails.data.mobile,
-          panNumber: previousDetails.data.pan.panNumber,
-          nameOnCard: previousDetails.data.pan.registeredName,
-          mobileNumber: previousDetails.data.mobile,
+          buyerMobileNum: previousDetails.data?.mobile || "",
+          panNumber: previousDetails.data?.pan?.panNumber || "",
+          nameOnCard: previousDetails.data?.pan?.registeredName || "",
+          mobileNumber: previousDetails.data?.mobile || "",
           doesUserExist: false,
-        })
+        }),
       );
 
-      dispatch(updateDocument(biz.documents));
+      dispatch(updateDocument(biz.documents || []));
     } catch (err) {
       console.error("Failed to load profile details", err);
+      dispatch(
+        updateErrorDetails({
+          title: "Error",
+          displayError: "Unable to load profile details",
+          success: false,
+        }),
+      );
     } finally {
       dispatch(updateLoadingDetails({ isLoading: false }));
     }

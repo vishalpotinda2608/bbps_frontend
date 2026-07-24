@@ -3,13 +3,10 @@ import { Button } from "@/components/ui/button";
 import { InputWithValidation } from "@/components/ui/InputWithValidation";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import {
-  setError,
   updatePurchaseInfo,
 } from "@/store/slices/purchaseOrderSlice";
 import { CalendarIcon } from "lucide-react";
 import { useFormContext } from "@/hooks/formContext";
-import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
-import { Calendar } from "@/components/ui/calendar";
 import {
   Drawer,
   DrawerClose,
@@ -26,10 +23,8 @@ import {
 import { updateErrorDetails } from "@/store/slices/errorSlice";
 import { cn } from "@/lib/utils";
 import BBPSNPSTFooter from "@/utils/BBPSNPSTFooter";
-import stateCityService, { PincodeRes } from "@/services/stateCityService";
+import stateCityService from "@/services/stateCityService";
 import SingleDatePicker from "../ui/SingleDatePicker";
-import { Title } from "@radix-ui/react-toast";
-import { CIRCLE_CHECK } from "@/constants/images";
 
 const formatDateToISO = (dateStr) => {
   if (!dateStr) return null;
@@ -157,7 +152,6 @@ const PurchaseInformation = ({
   const [fetchCities, setFetchCities] = useState([]);
   const [cityDrawer, setCityDrawer] = useState(false);
   const [citySearch, setCitySearch] = useState("");
-  const [isValidPincode, setIsValidPincode] = useState(false);
 
   const [datePickerOpen, setDatePickerOpen] = useState(false);
   const [activeDate, setActiveDate] = useState<"orderDate" | "deliveryDate">(
@@ -249,12 +243,9 @@ const PurchaseInformation = ({
   const validateForm = () => {
     let isValid = true;
 
-    // if (!formData.poNumber.trim()) {
-    //   setFieldError("poNumber", "PO Number is required");
-    //   isValid = false;
-    // }
-
-    console.log(formData);
+    const placeOfSupply = formData.placeOfSupply || selectedPlaceOfSupply;
+    const addressType = formData.addressType || selectedAddressType;
+    const state = formData.state || selectedState;
 
     if (!formData.orderDate) {
       setFieldError("orderDate", "Order date is required");
@@ -266,12 +257,12 @@ const PurchaseInformation = ({
       isValid = false;
     }
 
-    if (!formData.placeOfSupply) {
+    if (!placeOfSupply) {
       setFieldError("placeOfSupply", "Place of Supply is required");
       isValid = false;
     }
 
-    if (!formData.addressType) {
+    if (!addressType) {
       setFieldError("addressType", "Address Type is required");
       isValid = false;
     }
@@ -286,17 +277,13 @@ const PurchaseInformation = ({
       isValid = false;
     }
 
-    if (!selectedState) {
+    if (!state) {
       setFieldError("state", "State is required");
       isValid = false;
     }
 
-    if (!formData.pinCode.trim() || formData.pinCode.length < 6) {
-      console.log(formData.pinCode.length);
-      formData.pinCode == "" &&
-        setFieldError("pinCode", "PIN Code is required");
-      (formData.pinCode.length < 6 && formData.pinCode.length > 0) &&
-        setFieldError("pinCode", "PIN Code must be 6 digits");
+    if (!formData.pinCode.trim()) {
+      setFieldError("pinCode", "PIN Code is required");
       isValid = false;
     }
 
@@ -304,13 +291,14 @@ const PurchaseInformation = ({
   };
 
   const handleNext = () => {
-    console.log(formData);
     const payload = {
       ...formData,
-      state: selectedState,
+      placeOfSupply: formData.placeOfSupply || selectedPlaceOfSupply,
+      addressType: formData.addressType || selectedAddressType,
+      state: selectedState || formData.state,
     };
 
-    if (validateForm() && isValidPincode) {
+    if (validateForm()) {
       dispatch(updatePurchaseInfo(payload));
       dispatch(
         updateErrorDetails({
@@ -412,30 +400,10 @@ const PurchaseInformation = ({
     city.label.toLowerCase().includes(citySearch.toLowerCase()),
   );
 
-  const validatePincode = async (e) => {
+  const handlePincodeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val: string = e.target.value;
     if (/^\d*$/.test(val)) {
       handleInputChange(e);
-
-      // if (val.length === 6) {
-      //   try {
-      //     const isValid: boolean = await stateCityService.validatePincode(
-      //       val,
-      //       formData.city,
-      //     );
-      //     if (isValid) {
-      //       setIsValidPincode(true);
-      //     } else {
-      //       setFieldError("pinCode", `PIN Code does not match ${formData.city}.`);
-      //       setIsValidPincode(false);
-      //     }
-      //   } catch (err) {
-      //     setIsValidPincode(false);
-      //       setFieldError("pinCode", `PIN Code does not match ${formData.city}.`);
-      //   }
-      // } else {
-      //   setIsValidPincode(false);
-      // }
     }
   };
 
@@ -489,7 +457,7 @@ const PurchaseInformation = ({
               setActiveDate("deliveryDate");
               setDatePickerOpen(true);
             }}
-          >222211
+          >
             {formData.deliveryDate || "Select Delivery Date"}
             <CalendarIcon className="h-4 w-4 text-[#09A0DC]" />
           </Button>
@@ -764,7 +732,7 @@ const PurchaseInformation = ({
             <DrawerTrigger asChild>
               <button
                 type="button"
-                className="bg222211-[#F3F3F3] w-full rounded-[9px] text-[#222] text-base border-none px-3 py-3 flex justify-between items-center"
+                className="bg-[#F3F3F3] w-full rounded-[9px] text-[#222] text-base border-none px-3 py-3 flex justify-between items-center"
                 onClick={() => setCityDrawer(true)}
               >
                 <span className={formData.city ? "" : "text-[#8E9196]"}>
@@ -852,19 +820,10 @@ const PurchaseInformation = ({
             placeholder="Please Enter PIN Code"
             name="pinCode"
             value={formData.pinCode}
-            onChange={(e) => validatePincode(e)}
+            onChange={handlePincodeChange}
             error={formErrors.pinCode}
-            minLength={6}
             maxLength={6}
-            pattern="\d{6}"
           />
-          {/* ✅ Success Message */}
-          {formData.pinCode.length === 6 && isValidPincode && (
-            <p className="flex items-center justify-start text-green-600">
-              <img className="h-4 w-4 mr-1" src={CIRCLE_CHECK} alt="status" />
-              PIN Code is valid.
-            </p>
-          )}
         </div>
       </div>
 

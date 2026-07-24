@@ -5,7 +5,7 @@ import axios, {
   AxiosResponse,
 } from "axios";
 import { BASE_URL } from "../environments/endpoint";
-
+import { isMockMode, mockAdapter } from "../mock";
 
 const httpClient: AxiosInstance = axios.create({
   baseURL: BASE_URL,
@@ -13,7 +13,12 @@ const httpClient: AxiosInstance = axios.create({
     "Content-Type": "application/json",
   },
   timeout: 60000,
+  ...(isMockMode ? { adapter: mockAdapter } : {}),
 });
+
+if (isMockMode) {
+  console.info("[BBPS] Mock mode enabled — all API calls use local mock data");
+}
 
 // =======================
 // REQUEST INTERCEPTOR

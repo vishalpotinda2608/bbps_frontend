@@ -232,13 +232,35 @@ const PODetails = () => {
   }, []);
 
   const getPurchaseDetails = async () => {
-    dispatch(updateLoadingDetails({ isLoading: true }));
-    const response =
-      await purchaseOrderService.getPurchaseOrderByPONumber(purchaseOrderId);
-    console.log(response);
-    setPurchaseInfo(response.data.purchaseOrder);
-    setStatus(response.data.status);
-    dispatch(updateLoadingDetails({ isLoading: false }));
+    try {
+      dispatch(updateLoadingDetails({ isLoading: true }));
+      const response =
+        await purchaseOrderService.getPurchaseOrderByPONumber(purchaseOrderId);
+      console.log(response);
+      if (response?.data?.purchaseOrder) {
+        setPurchaseInfo(response.data.purchaseOrder);
+        setStatus(response.data.status || "");
+      } else {
+        dispatch(
+          updateErrorDetails({
+            title: "Failed",
+            displayError: "Unable to load purchase order details",
+            success: false,
+          }),
+        );
+      }
+    } catch (error) {
+      console.error(error);
+      dispatch(
+        updateErrorDetails({
+          title: "Error",
+          displayError: "Unable to load purchase order details",
+          success: false,
+        }),
+      );
+    } finally {
+      dispatch(updateLoadingDetails({ isLoading: false }));
+    }
   };
 
   return (
@@ -801,7 +823,14 @@ const PODetails = () => {
           <div className="mt-4 p-4 absolute flex justify-between items-center bottom-[-40px] rounded-[18px] left-0 bg-[#515151] w-full">
             <p className=" text-md text-[#fff]">Total Purchase Order Value</p>
             <p className=" text-lg text-[#2CD1D5]">
-              ₹ {purchaseInfo.poValueDetails.totalPOValue.toFixed(2)}
+              ₹{" "}
+              {Number(
+                purchaseInfo?.poValueDetails?.totalPOValue ??
+                  purchaseInfo?.valueDetails?.find(
+                    (v) => v.type === "TOTAL_PO_VALUE",
+                  )?.value ??
+                  0,
+              ).toFixed(2)}
             </p>
           </div>
           <BBPSNPSTFooter />

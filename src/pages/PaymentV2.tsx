@@ -203,11 +203,15 @@ const Payment = () => {
         },
       });
     } else {
-      navigate("/payment/due-invoice/" + "invoice1", {
+      const b2bId =
+        buyerDeails?.pan?.businesses?.[0]?.b2BIds?.[0]?.b2bId ||
+        window.localStorage.getItem("B2B");
+      navigate(`/payment/due-invoice/${invoiceNumber}`, {
         state: {
           paymentAmount: paymentAmount,
           supplierId: supplierId,
           createdOn: createdOn,
+          buyerId: b2bId,
         },
       });
     }

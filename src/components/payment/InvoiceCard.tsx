@@ -63,7 +63,8 @@ const InvoiceCard = ({
   return (
     <div
       key={invoiceNumber}
-      className="bg-[#fff] rounded-2xl p-5 mb-4 shadow-sm"
+      className="bg-[#fff] rounded-2xl p-5 mb-4 shadow-sm cursor-pointer"
+      onClick={() => onClick?.(invoiceNumber)}
     >
       <h3 className="font-semibold text-[#042A2F] text-base mb-1">
         {supplierName}

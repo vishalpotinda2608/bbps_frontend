@@ -181,7 +181,7 @@ const ReviewDetails = ({
     console.log(businessObj);
     setUpdatedBusinessForm(businessObj);
 
-    const identifiers = details[0].identifiers;
+    const identifiers = details[0].identifiers || [];
     console.log(identifiers);
 
     setBusinessIdentifier({
@@ -191,6 +191,7 @@ const ReviewDetails = ({
       priDocumentId:
         identifiers.find((i) => i.primaryBusinessIdentifier)?.documentId || "",
       priRegisteredName:
+        identifiers.find((i) => i.primaryBusinessIdentifier)?.registeredName ||
         identifiers.find((i) => i.primaryBusinessIdentifier)?.documentName ||
         "",
       othDocumentType:
@@ -199,6 +200,7 @@ const ReviewDetails = ({
       othDocumentId:
         identifiers.find((i) => !i.primaryBusinessIdentifier)?.documentId || "",
       othRegisteredName:
+        identifiers.find((i) => !i.primaryBusinessIdentifier)?.registeredName ||
         identifiers.find((i) => !i.primaryBusinessIdentifier)?.documentName ||
         "",
     });
@@ -206,16 +208,17 @@ const ReviewDetails = ({
     const addr = details[0].address;
     console.log(addr);
 
-    setAddressForm({
-      addressType: addr.addressType,
-      addressLine1: addr.addressLine1,
-      addressLine2: addr.addressLine2,
-      city: addr.city,
-      state: addr.state,
-      country: addr.country,
-      pincode: addr.pincode,
-    });
-
+    if (addr) {
+      setAddressForm({
+        addressType: addr.addressType || "",
+        addressLine1: addr.addressLine1 || "",
+        addressLine2: addr.addressLine2 || "",
+        city: addr.city || "",
+        state: addr.state || "",
+        country: addr.country || "INDIA",
+        pincode: addr.pincode || "",
+      });
+    }
     const bank = details[0].bankAccounts[0];
 
     setBankAccountForm({

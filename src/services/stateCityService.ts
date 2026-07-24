@@ -1,6 +1,8 @@
-import httpClient from "../interceptor/httpClient";
 import { STATE_CITY_ENPOINTS } from "../environments/endpoint";
+import httpClient from "../interceptor/httpClient";
 import stringSimilarity from "string-similarity";
+import { isMockMode } from "@/mock";
+import { citiesForState, mockCities } from "@/mock/data";
 
 function normalizeText(text: string): string {
   return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -22,26 +24,45 @@ export interface PincodeRes {
 }
 
 const stateCityService = {
+  /**
+   * countriesnow redirects POST /countries/states → GET /countries/states/q?country=
+   * Use GET to avoid redirect issues.
+   */
   getStateByCountry: async (country: string = "India") => {
-    const response = await httpClient.post(STATE_CITY_ENPOINTS.getState, {
-      country,
-    });
+    const response = await httpClient.get(
+      `${STATE_CITY_ENPOINTS.getState}/q?country=${encodeURIComponent(country)}`,
+    );
     return response.data;
   },
 
   getCityByState: async (country: string = "India", state: string) => {
     const response = await httpClient.get(
-      STATE_CITY_ENPOINTS.getCity + `/q?country=${country}&state=${state}`,
+      `${STATE_CITY_ENPOINTS.getCity}/q?country=${encodeURIComponent(country)}&state=${encodeURIComponent(state)}`,
     );
-    console.log(response.data.data);
-    const uniqueNormalizedPlaces = [
-      ...new Set(response.data.data.map(normalizeText)),
-    ];
+    const list = Array.isArray(response.data?.data) ? response.data.data : [];
+    const uniqueNormalizedPlaces = [...new Set(list.map(normalizeText))];
     return { ...response.data, data: uniqueNormalizedPlaces };
   },
 
   validatePincode: async (pincode: string, selectedCity: string) => {
     try {
+      if (isMockMode) {
+        const allCities = [
+          ...new Set([
+            ...Object.values(mockCities).flat(),
+            ...citiesForState(""),
+          ]),
+        ];
+        const cityOk = allCities.some(
+          (c) =>
+            stringSimilarity.compareTwoStrings(
+              c.toLowerCase(),
+              selectedCity.toLowerCase(),
+            ) >= 0.7,
+        );
+        return cityOk && /^\d{6}$/.test(pincode);
+      }
+
       const response = await fetch(
         STATE_CITY_ENPOINTS.validatePincode + `/${pincode}`,
       );
@@ -67,15 +88,10 @@ const stateCityService = {
             selectedCity.toLowerCase(),
           );
 
-          console.log("Block Similarity:", blockMatch);
-          console.log("District Similarity:", districtMatch);
-          console.log("Name Similarity:", districtMatch);
-
-          // ✅ 70% match condition
           return blockMatch >= 0.7 || districtMatch >= 0.7 || nameMatch >= 0.7;
         });
 
-        return !!isFindCity; // true if found, false if not
+        return !!isFindCity;
       }
 
       return false;

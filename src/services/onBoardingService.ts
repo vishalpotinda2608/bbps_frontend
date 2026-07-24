@@ -1,6 +1,7 @@
 import httpClient from "../interceptor/httpClient";
 import {  ONBOARDING_END_POINTS } from "../environments/endpoint";
 import { BusinessDetails } from "@/models/Onboarding.model";
+import { isMockMode } from "@/mock";
 
 export interface OnBoarding {
   id?: string;
@@ -128,7 +129,9 @@ export interface ReviewDetailsPayload {
 
 
 const someDelay = async () => {
-  return new Promise((resolve) => setTimeout(resolve, 5000));
+  return new Promise((resolve) =>
+    setTimeout(resolve, isMockMode ? 200 : 5000),
+  );
 };
 
 const onBoardingService = {

@@ -36,22 +36,37 @@ const REQUIRED_FIELDS_OFF_PAYMENT_NO_CASH = [
 const REQUIRED_FIELDS_OFF_PAYMENT_CASH = ["dueDate", "paymentMethod"];
 
 const PaymentMethodSelection = () => {
+  const locationState = useLocation().state || {};
   const {
-    paymentAmount,
+    paymentAmount: statePaymentAmount,
     assessmentValue,
-    supplierId,
-    createdOn,
-    buyerId,
-    invoiceStatus,
-  } = useLocation().state;
+    supplierId: stateSupplierId,
+    createdOn: stateCreatedOn,
+    buyerId: stateBuyerId,
+    invoiceStatus: stateInvoiceStatus,
+  } = locationState;
 
   const navigate = useNavigate();
   const { invoiceNumber } = useParams();
+  const buyerIdFromStorage =
+    typeof window !== "undefined" ? window.localStorage.getItem("B2B") : null;
+  const buyerId = stateBuyerId || buyerIdFromStorage || "";
+
   const { data, isPending } = useQuery({
-    queryKey: ["payment" + invoiceNumber],
+    queryKey: ["payment" + invoiceNumber, buyerId],
     queryFn: ({ signal }) =>
       paymentService.getInvoiceDetails(invoiceNumber, buyerId),
+    enabled: !!invoiceNumber,
   });
+
+  const detail = data?.data || {};
+  const paymentAmount =
+    statePaymentAmount ?? detail.paymentAmount ?? detail.assessmentValue ?? 0;
+  const createdOn =
+    stateCreatedOn || detail.createdOn || detail.creationDate || "";
+  const supplierId = stateSupplierId || detail.supplierId || "";
+  const invoiceStatus =
+    stateInvoiceStatus || detail.invoiceStatus || "Accepted";
   const [payNowDrawerState, setPayNowDrawerState] = useState(false);
   const [isNextClicked, setIsNextClicked] = useState(false);
   // const [paymentMethod, setPaymentMethod] = useState(null);
@@ -203,10 +218,10 @@ const PaymentMethodSelection = () => {
         );
         navigate("/payment/confirmation", {
           state: {
-            supplierName: data.data.supplierName,
-            amountPaid: Number(paymentAmount).toFixed(2),
+            supplierName: detail.supplierName,
+            amountPaid: Number(paymentAmount || 0).toFixed(2),
             transactionId: response.requestId,
-            invoiceNumber: data.data.invoiceNumber,
+            invoiceNumber: detail.invoiceNumber || invoiceNumber,
             utrNumber: response.data.utr,
             paymentMethod: formValu.paymentMethod,
             paymentResponse: response.message,
@@ -293,7 +308,7 @@ const PaymentMethodSelection = () => {
           {/* Company Name */}
           <div className="text-center mb-2">
             <h2 className="text-lg font-medium text-gray-900">
-              {data.data.supplierName}
+              {detail.supplierName || "Supplier"}
             </h2>
           </div>
 
@@ -301,17 +316,9 @@ const PaymentMethodSelection = () => {
           <div className="text-center mb-2">
             <p className="text-gray-600 text-sm mb-2">Total Amount</p>
             <div className="text-3xl font-bold text-black">
-              ₹ {Number(paymentAmount).toFixed(2)} /-
+              ₹ {Number(paymentAmount || 0).toFixed(2)} /-
             </div>
           </div>
-
-          {/* Creation Date */}
-          {/* <div className="text-center mb-2">
-            <p className="text-gray-500 text-sm">
-              Creation Date:{" "}
-              <span className="text-black font-bold">{createdOn}</span>
-            </p>
-          </div> */}
 
           {/* Details Section */}
           <h2 className="mb-2">Details</h2>
@@ -321,7 +328,7 @@ const PaymentMethodSelection = () => {
               <div className="flex items-center">
                 <CheckCircle className="w-5 h-5 text-green-500 mr-2" />
                 <span className="text-green-500 font-medium">
-                  {data.data.invoiceStatus}
+                  {invoiceStatus || detail.invoiceStatus || "-"}
                 </span>
               </div>
             </div>
@@ -329,33 +336,35 @@ const PaymentMethodSelection = () => {
             <div className="flex justify-between items-center">
               <span className="text-gray-600">PO Number</span>
               <span className="text-black font-medium">
-                {data.data.poNumber}
+                {detail.poNumber || "-"}
               </span>
             </div>
 
             <div className="flex justify-between items-center">
               <span className="text-gray-600"> Creation Date</span>
               <span className="text-black font-medium">
-                {new Date(createdOn).toISOString().slice(0, 10)}
+                {createdOn
+                  ? (() => {
+                      const d = new Date(createdOn);
+                      return Number.isNaN(d.getTime())
+                        ? createdOn
+                        : d.toISOString().slice(0, 10);
+                    })()
+                  : "-"}
               </span>
             </div>
 
-            {/* <div className="flex justify-between items-center">
-              <span className="text-gray-600">Invoice Number</span>
-              <span className="text-black font-medium">
-                {data.data.invoiceNumber}
-              </span>
-            </div> */}
-
             <div className="flex justify-between items-center">
               <span className="text-gray-600">PO Date</span>
-              <span className="text-black font-medium">{data.data.poDate}</span>
+              <span className="text-black font-medium">
+                {detail.poDate || "-"}
+              </span>
             </div>
 
             <div className="flex justify-between items-center">
               <span className="text-gray-600">Payment Due Date</span>
               <span className="text-black font-medium">
-                {data.data.dueDate || "-"}
+                {detail.dueDate || detail.paymentDueDate || "-"}
               </span>
             </div>
           </div>
@@ -534,7 +543,7 @@ const PaymentMethodSelection = () => {
                 className="flex-1 bg-[#0E7077] hover:bg-[#0E7077] text-white font-semibold"
                 onClick={payNowHandler}
               >
-                Pay Now: {isPending ? "" : Number(paymentAmount).toFixed(2)}
+                Pay Now: {isPending ? "" : Number(paymentAmount || 0).toFixed(2)}
               </Button>
             </div>
             // null

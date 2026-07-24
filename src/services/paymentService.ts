@@ -1,7 +1,6 @@
-import { resolve } from "path";
 import { PAYMENT_ENDPOINTS } from "../environments/endpoint";
 import httpClient from "../interceptor/httpClient";
-import { delay } from "rxjs";
+import { isMockMode } from "@/mock";
 
 export interface searchInvoice {
   invoiceNumber: string;
@@ -23,7 +22,9 @@ export interface recordInvoiceData {
 }
 
 const someDelay = async () => {
-  return new Promise((resolve) => setTimeout(resolve, 5000));
+  return new Promise((resolve) =>
+    setTimeout(resolve, isMockMode ? 200 : 5000),
+  );
 };
 
 const paymentService = {

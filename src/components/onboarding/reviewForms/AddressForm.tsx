@@ -8,11 +8,7 @@ import {
 } from "@/components/ui/drawer";
 import DownCaretIcon from "@/components/ui/down-caret";
 import { ValidatedInput } from "@/components/ui/validated-input";
-import { PIN_REGEX } from "@/constants/regex";
 import stateCityService from "@/services/stateCityService";
-import { useAppDispatch } from "@/store/hooks";
-import { updateLoadingDetails } from "@/store/slices/LoadingSlice";
-import { CIRCLE_CHECK } from "@/constants/images";
 
 /* ---------- TYPES ---------- */
 export interface AddressFormData {
@@ -109,9 +105,6 @@ const AddressForm = ({
   const [citySearch, setCitySearch] = useState("");
   const [errors, setErrors] = useState<string[]>([]);
   const [city, setCity] = useState(value.city);
-  const [isValidPincode, setIsValidPincode] = useState(false);
-
-  const dispatch = useAppDispatch();
 
   console.log(errors);
 
@@ -163,7 +156,6 @@ const AddressForm = ({
       const cityIndex = cityList.findIndex((c) => c.value == value.city);
       if (cityIndex !== -1) {
         setCity(value.city);
-        validatePincode({target:{value:value.pincode}})
         onChange({ ...value, city: value.city, pincode: value.pincode });
         removeError("city");
       }
@@ -180,39 +172,10 @@ const AddressForm = ({
     c.label.toLowerCase().includes(citySearch.toLowerCase()),
   );
 
-  const validatePincode = async (e) => {
+  const handlePincodeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val: string = e.target.value;
-
-    console.log(val)
     if (/^\d*$/.test(val)) {
-      update("pincode", e.target.value);
-
-      // if (val.length === 6) {
-      //   try {
-      //     dispatch(updateLoadingDetails({ isLoading: true }));
-      //     const isValid: boolean = await stateCityService.validatePincode(
-      //       val,
-      //       value.city,
-      //     );
-      //     console.log(isValid);
-      //     console.log(errors);
-      //     if (isValid) {
-      //       setIsValidPincode(true);
-      //       removeError("pincode");
-      //       dispatch(updateLoadingDetails({ isLoading: false }));
-      //     } else {
-      //       setIsValidPincode(false);
-      //       addError("pincode");
-      //       dispatch(updateLoadingDetails({ isLoading: false }));
-      //     }
-      //     console.log(errors);
-      //   } catch (err) {
-      //     setIsValidPincode(false);
-      //     dispatch(updateLoadingDetails({ isLoading: false }));
-      //   }
-      // } else {
-      //   setIsValidPincode(false);
-      // }
+      update("pincode", val);
     }
   };
 
@@ -402,25 +365,14 @@ const AddressForm = ({
         className={inputClass}
         name="pincode"
         value={value.pincode}
-        onChange={(e) => validatePincode(e)}
+        onChange={handlePincodeChange}
         disabled={isEdit}
         required
+        inputMode="numeric"
+        maxLength={6}
         addError={() => addError("pincode")}
         removErr={() => removeError("pincode")}
       />
-      {/* ✅ Success Message */}
-      {value.pincode.length === 6 && isValidPincode && (
-        <p className="flex items-center justify-start text-green-600">
-          <img className="h-4 w-4 mr-1" src={CIRCLE_CHECK} alt="status" />
-          PIN Code is valid.
-        </p>
-      )}
-      {/* ✅ Invalid Message */}
-      {value.pincode.length === 6 && !isValidPincode && (
-        <p className="flex items-center justify-start text-sm text-red-500">
-          PIN Code does not match {value.city}.
-        </p>
-      )}
     </div>
   );
 };
