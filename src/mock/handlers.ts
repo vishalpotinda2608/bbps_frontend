@@ -390,7 +390,7 @@ export function handleMockRequest(
   }
 
   if (method === "post" && lower.includes("/invoice/confirm-invoice")) {
-    return { status: 200, data: ok({ confirmed: true }) };
+    return { status: 201, data: asyncAccepted({ confirmed: true }) };
   }
 
   // ---- Proforma ----
@@ -419,7 +419,7 @@ export function handleMockRequest(
     method === "post" &&
     lower.includes("/proforma_invoice/confirm-invoice")
   ) {
-    return { status: 200, data: ok({ confirmed: true }) };
+    return { status: 201, data: asyncAccepted({ confirmed: true }) };
   }
 
   // ---- Payments ----

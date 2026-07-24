@@ -122,7 +122,7 @@ const InvoiceDetails = () => {
     };
     const response = await invoiceService.confirmInvoice(payload);
 
-    if (response.statusCode == 201) {
+    if (response?.statusCode === 201 || response?.success) {
       dispatch(
         updateErrorDetails({
           title: "Success",
