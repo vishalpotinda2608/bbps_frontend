@@ -1,8 +1,10 @@
 import PageLayout from '@/components/PageLayout';
+import { Card } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { SEARCH_ICON } from '@/constants/images';
 import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-// Mock data generation
 const generateRandomTimestamp = () => {
   const times = [
     '1 hour ago',
@@ -17,11 +19,11 @@ const generateRandomTimestamp = () => {
 };
 
 const messages = [
-  (id) => `Invoice INV-${String(id).padStart(3, '0')} approved`,
-  (id) => `Invoice INV-${String(id).padStart(3, '0')} overdue`,
-  (id) => `Payment received for INV-${String(id).padStart(3, '0')}`,
-  (id) => `Invoice INV-${String(id).padStart(3, '0')} sent to buyer`,
-  (id) => `Invoice INV-${String(id).padStart(3, '0')} under review`,
+  (id: number) => `Invoice INV-${String(id).padStart(3, '0')} approved`,
+  (id: number) => `Invoice INV-${String(id).padStart(3, '0')} overdue`,
+  (id: number) => `Payment received for INV-${String(id).padStart(3, '0')}`,
+  (id: number) => `Invoice INV-${String(id).padStart(3, '0')} sent to buyer`,
+  (id: number) => `Invoice INV-${String(id).padStart(3, '0')} under review`,
 ];
 
 const allNotifications = Array.from({ length: 500 }, (_, index) => ({
@@ -32,37 +34,36 @@ const allNotifications = Array.from({ length: 500 }, (_, index) => ({
 }));
 
 const NotificationSkeleton = () => (
-  <div className="mb-4">
-    <div className="bg-[#fff] rounded-lg shadow-md p-4 animate-pulse">
+  <div className="mb-3">
+    <Card className="p-4 rounded-[9px] w-full animate-pulse">
       <div className="flex items-center justify-between">
-        <div className="flex items-center space-x-3">
-          <div className="h-3 w-3 bg-gray-200 rounded-full"></div>
+        <div className="flex items-center gap-3">
+          <div className="h-2.5 w-2.5 bg-gray-200 rounded-full" />
           <div>
-            <div className="h-4 bg-gray-200 rounded w-48 mb-2"></div>
-            <div className="h-3 bg-gray-200 rounded w-24"></div>
+            <div className="h-4 bg-gray-200 rounded w-48 mb-2" />
+            <div className="h-3 bg-gray-200 rounded w-24" />
           </div>
         </div>
-        <div className="h-4 bg-gray-200 rounded w-16"></div>
+        <div className="h-4 bg-gray-200 rounded w-12" />
       </div>
-    </div>
+    </Card>
   </div>
 );
 
 const Notifications = () => {
-  const [notifications, setNotifications] = useState([]);
-  const [filteredNotifications, setFilteredNotifications] = useState([]);
+  const [notifications, setNotifications] = useState<typeof allNotifications>([]);
+  const [filteredNotifications, setFilteredNotifications] = useState<typeof allNotifications>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [page, setPage] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(true);
-  const loaderRef = useRef(null);
-  const navigate=useNavigate();
+  const loaderRef = useRef<HTMLDivElement>(null);
+  const navigate = useNavigate();
 
-  const fetchNotifications = async (pageNum) => {
+  const fetchNotifications = async (pageNum: number) => {
     try {
-      console.log(`Fetching notifications page ${pageNum}`);
-      await new Promise((resolve) => setTimeout(resolve, 1000)); // Simulate API delay
+      await new Promise((resolve) => setTimeout(resolve, 1000));
       const start = (pageNum - 1) * 10;
       const end = start + 10;
       return allNotifications.slice(start, end);
@@ -78,6 +79,7 @@ const Notifications = () => {
     setNotifications([]);
     setFilteredNotifications([]);
     setHasMore(true);
+
     const fetchInitialData = async () => {
       const data = await fetchNotifications(1);
       setNotifications(data);
@@ -85,6 +87,7 @@ const Notifications = () => {
       setHasMore(data.length === 10);
       setIsLoading(false);
     };
+
     const timer = setTimeout(fetchInitialData, 1000);
     return () => clearTimeout(timer);
   }, []);
@@ -93,19 +96,21 @@ const Notifications = () => {
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries[0].isIntersecting && hasMore && !isLoading && !isLoadingMore) {
-          console.log('IntersectionObserver triggered, loading more...');
           setIsLoadingMore(true);
           setPage((prevPage) => prevPage + 1);
         }
       },
       { threshold: 0.5, rootMargin: '100px' }
     );
-    if (loaderRef.current) {
-      observer.observe(loaderRef.current);
+
+    const loader = loaderRef.current;
+    if (loader) {
+      observer.observe(loader);
     }
+
     return () => {
-      if (loaderRef.current) {
-        observer.unobserve(loaderRef.current);
+      if (loader) {
+        observer.unobserve(loader);
       }
     };
   }, [hasMore, isLoading, isLoadingMore]);
@@ -137,52 +142,81 @@ const Notifications = () => {
       title="Notification"
       onBack={() => navigate(-1)}
     >
-      <div className="min-h-screen mt-14 p-4 pb-8 bg-[#f5f7f8]">
-        <input
-          type="search"
-          placeholder="Search notifications..."
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          className="w-full mb-4 px-3 py-2 rounded-lg border border-gray-200 text-sm"
-        />
+      <div className="min-h-[calc(100vh-120px)] p-4 pt-4">
+        <div className="relative mb-4">
+          <div className="relative flex items-center bg-gray-50 border border-[#9A9CB2] rounded-[10px] overflow-hidden">
+            <Input
+              type="search"
+              className="pl-4 pr-10 bg-transparent border-none focus:ring-0 focus:outline-none shadow-none"
+              placeholder="Search notifications..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              style={{ boxShadow: 'none' }}
+            />
+            <img
+              src={SEARCH_ICON}
+              className="absolute right-3 top-1/2 -translate-y-1/2 w-6 h-6 pointer-events-none"
+              alt="search"
+            />
+          </div>
+        </div>
 
-        {isLoading ? (
-          Array.from({ length: 5 }).map((_, i) => (
-            <NotificationSkeleton key={i} />
-          ))
-        ) : filteredNotifications.length === 0 ? (
-          <p className="text-center text-gray-500 mt-10">No notifications</p>
-        ) : (
-          filteredNotifications.map((notification) => (
-            <div key={notification.id} className="mb-3">
-              <div className="bg-white rounded-lg shadow-sm p-4">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-start gap-3">
-                    <div
-                      className={`mt-1.5 h-2.5 w-2.5 rounded-full shrink-0 ${
-                        notification.isRead ? "bg-gray-300" : "bg-[#13666B]"
-                      }`}
-                    />
-                    <div>
-                      <p className="text-sm text-gray-900">
-                        {notification.message}
-                      </p>
-                      <p className="text-xs text-gray-500 mt-1">
-                        {notification.timestamp}
-                      </p>
-                    </div>
-                  </div>
-                  <span className="text-xs text-gray-400 shrink-0">
-                    {notification.id}
-                  </span>
-                </div>
-              </div>
+        <div
+          className="overflow-y-auto"
+          style={{ maxHeight: 'calc(100vh - 200px)' }}
+        >
+          {isLoading ? (
+            Array.from({ length: 5 }).map((_, i) => (
+              <NotificationSkeleton key={i} />
+            ))
+          ) : filteredNotifications.length === 0 ? (
+            <div className="flex justify-center items-center h-[40vh]">
+              <p className="text-gray-500">No notifications found</p>
             </div>
-          ))
-        )}
+          ) : (
+            filteredNotifications.map((notification) => (
+              <div key={notification.id} className="mb-3">
+                <Card className="p-4 rounded-[9px] w-full">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-start gap-3">
+                      {!notification.isRead && (
+                        <div className="mt-1.5 h-2.5 w-2.5 rounded-full shrink-0 bg-[#13666B]" />
+                      )}
+                      {notification.isRead && (
+                        <div className="mt-1.5 h-2.5 w-2.5 shrink-0" />
+                      )}
+                      <div>
+                        <p className="text-sm font-medium text-[#042A2F]">
+                          {notification.message}
+                        </p>
+                        <p className="text-xs text-gray-500 mt-1">
+                          {notification.timestamp}
+                        </p>
+                      </div>
+                    </div>
+                    <span
+                      className={`text-xs font-medium shrink-0 ${
+                        notification.isRead ? 'text-gray-500' : 'text-[#13666B]'
+                      }`}
+                    >
+                      {notification.isRead ? 'Read' : 'Unread'}
+                    </span>
+                  </div>
+                </Card>
+              </div>
+            ))
+          )}
 
-        {isLoadingMore && <NotificationSkeleton />}
-        <div ref={loaderRef} className="h-4" />
+          {isLoadingMore && (
+            <div className="mt-3">
+              {Array.from({ length: 2 }).map((_, i) => (
+                <NotificationSkeleton key={`more-${i}`} />
+              ))}
+            </div>
+          )}
+
+          {hasMore && !isLoading && <div ref={loaderRef} className="h-10" />}
+        </div>
       </div>
     </PageLayout>
   );
