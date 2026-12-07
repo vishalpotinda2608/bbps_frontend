@@ -254,51 +254,43 @@ const PanValidaionScreen = ({
             Permanant Account Number
             <span className="text-[#ea384c] ml-1">*</span>
           </label>
-          {panValidation.panNumber != "" ? (
-            <p>{formValu.panNumber}</p>
-          ) : (
-            <ValidatedInput
-              className="bg-[#F3F3F3] text-[#222]  placeholder:text"
-              placeholder="Enter Permanant Account Number"
-              name="panNumber"
-              value={formValu.panNumber}
-              onChange={(event) => handleInputChange(event, "panNumber")}
-              required
-              pattern={PAN_REGEX.source}
-              errorMessages={{
-                required: "PAN is required",
-                pattern: "Please enter a valid PAN (e.g., AAAAA9999A)",
-              }}
-              errorClassName="border-red-500"
-              addError={isError}
-              removErr={removError}
-            />
-          )}
+          <ValidatedInput
+            className="bg-[#F3F3F3] text-[#222]  placeholder:text"
+            placeholder="Enter Permanant Account Number"
+            name="panNumber"
+            value={formValu.panNumber}
+            onChange={(event) => handleInputChange(event, "panNumber")}
+            required
+            pattern={PAN_REGEX.source}
+            errorMessages={{
+              required: "PAN is required",
+              pattern: "Please enter a valid PAN (e.g., AAAAA9999A)",
+            }}
+            errorClassName="border-red-500"
+            addError={isError}
+            removErr={removError}
+          />
         </div>
         <div>
           <label className="block mb-1 text-[15px] font-semibold text">
             Name on Card<span className="text-[#ea384c] ml-1">*</span>
           </label>
-          {panValidation.nameOnCard != "" ? (
-            <p>{formValu.nameOnCard}</p>
-          ) : (
-            <ValidatedInput
-              className="bg-[#F3F3F3] text-[#222]  placeholder:text"
-              placeholder="Enter Name on Card"
-              name="nameOnCard"
-              value={formValu.nameOnCard}
-              onChange={(event) => handleInputChange(event, "nameOnCard")}
-              required
-              pattern={ALPHABET_REGEX}
-              errorMessages={{
-                required: "Name is required",
-                pattern: "Only alphabets and spaces are allowed",
-              }}
-              errorClassName="border-red-500"
-              addError={isError}
-              removErr={removError}
-            />
-          )}
+          <ValidatedInput
+            className="bg-[#F3F3F3] text-[#222]  placeholder:text"
+            placeholder="Enter Name on Card"
+            name="nameOnCard"
+            value={formValu.nameOnCard}
+            onChange={(event) => handleInputChange(event, "nameOnCard")}
+            required
+            pattern={ALPHABET_REGEX}
+            errorMessages={{
+              required: "Name is required",
+              pattern: "Only alphabets and spaces are allowed",
+            }}
+            errorClassName="border-red-500"
+            addError={isError}
+            removErr={removError}
+          />
         </div>
         <hr />
         {isPanVerified && (
