@@ -7,70 +7,35 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import DashboardHeader from "@/components/dashboard/DashboardHeader";
 import {
-  INVOICE,
   INVOICE_LOGO1,
-  PAYMENT,
   PAYMENT_ICON,
   PI_LOGO,
-  PO_ICON,
   PO_LOGO,
-  PROFORMA_INVOICE,
-  PURCHASE_ORDER,
   RIGHT_CHEVRON,
 } from "@/constants/images";
-import dashboardService from "@/services/dashboardService";
-import PoDashboardSkeleton from "@/components/ui/skeleton/PoDashboardSkeleton";
 import { CheckCircle } from "lucide-react";
-import { onBoardingService } from "@/services";
-import { setBuyerDetails } from "@/store/slices/dashboardSlice";
+import { loadDashboard } from "@/store/slices/dashboardSlice";
 import { debounce } from "lodash";
 import { Link } from "react-router-dom";
 import { format } from "date-fns";
 import { setIsSupplier } from "@/store/slices/supplierSlice";
-const cardData = [
-  {
-    title: "Proforma Invoice",
-    image: "/path/to/proforma-icon.png", // Replace with actual image path
-    bgColor: "bg-[#4CAF50]", // Green
-    borderColor: "border-[#43A047]", // Slightly darker green
-  },
-  {
-    title: "Invoice",
-    image: "/path/to/invoice-icon.png", // Replace with actual image path
-    bgColor: "bg-[#FF9800]", // Orange
-    borderColor: "border-[#F57C00]", // Slightly darker orange
-  },
-  {
-    title: "Payments",
-    image: "/path/to/payments-icon.png", // Replace with actual image path
-    bgColor: "bg-[#2196F3]", // Blue
-    borderColor: "border-[#1976D2]", // Slightly darker blue
-  },
-  {
-    title: "Purchase Orders",
-    image: "/path/to/purchase-icon.png", // Replace with actual image path
-    bgColor: "bg-[#FFEB3B]", // Yellow
-    borderColor: "border-[#FBC02D]", // Slightly darker yellow
-  },
-];
+
 const Dashboard = () => {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
-  const { mobileNumber } = useAppSelector((state) => state.auth);
-  const { buyerDeails } = useAppSelector((state) => state.dashboard);
-  const [purchaseOrderCount, setPurchaseOrderCount] = useState(0);
-  const [paymentCount, setPaymentCount] = useState(0);
-  const [invoiceCount, setInvoiceCount] = useState(0);
-  const [proformaInvoiceCount, setProformaInvoiceCount] = useState(0);
-  const [isPoSkeleton, setIsPoSkeleton] = useState(false);
-  const [isPaymentSkeleton, setIsPaymentSkeleton] = useState(false);
-  const [isInvoiceSkeleton, setIsInvoiceSkeleton] = useState(false);
-  const [isProformaInvoiceSkeleton, setIsProformaInvoiceSkeleton] =
-    useState(false);
+  const {
+    buyerDeails,
+    purchaseOrderCount,
+    paymentsCount,
+    invoiceCount,
+    proformaInvoiceCount,
+    transactions,
+    duePayments,
+    loading,
+  } = useAppSelector((state) => state.dashboard);
+  const isPaymentSkeleton = loading.payment;
   const [activeDuePaymentIndex, setActiveDuePaymentIndex] = useState(0);
   const [activeTransactionIndex, setActiveTransactionIndex] = useState(0);
-  const [transactions, setTransactions] = useState([]);
-  const [duePayments, setDuePayment] = useState([]);
   const duePaymentCarouselRef = useRef(null);
   const transactionCarouselRef = useRef(null);
   const hasFetchedRef = useRef(false);
@@ -93,7 +58,7 @@ const Dashboard = () => {
       onClick: () => navigate("/invoice"),
     },
     {
-      count: paymentCount,
+      count: paymentsCount,
       title: "Payments",
       bgColor: "bg-[#55ACEE]",
       borderColor: "border-[#55ACEE]",
@@ -110,99 +75,13 @@ const Dashboard = () => {
     },
   ];
 
-  const getPurchaseOrderCount = async () => {
-    try {
-      setIsPoSkeleton(true);
-      const response: any = await dashboardService.getPurchaseOrderCount();
-      setPurchaseOrderCount(
-        response?.data?.count ?? response?.count ?? 4,
-      );
-    } catch (error) {
-      console.error("Error fetching purchase order count:", error);
-      setPurchaseOrderCount(4);
-    } finally {
-      setIsPoSkeleton(false);
-    }
-  };
-
-  const getPaymentDetails = async () => {
-    try {
-      setIsPaymentSkeleton(true);
-      const b2bId = buyerDeails?.pan?.businesses[0]?.b2BIds[0].b2bId;
-      console.log(b2bId);
-      const response: any = await dashboardService.getPaymentDetails(b2bId);
-      if (response.statusCode == 200) {
-        response?.data?.latestTransactions &&
-          setTransactions(response?.data?.latestTransactions);
-        response?.data?.duePayment && setDuePayment([response.data.duePayment]);
-        const dueCount = response?.data?.duePayment ? 1 : 0;
-        const txnCount = response?.data?.latestTransactions?.length || 0;
-        setPaymentCount(dueCount + txnCount || 2);
-      } else {
-        setTransactions([]);
-        setDuePayment([]);
-        setPaymentCount(0);
-      }
-    } catch (error) {
-      console.error("Error fetching payment details:", error);
-      setPaymentCount(0);
-      setTransactions([]);
-      setDuePayment([]);
-    } finally {
-      setIsPaymentSkeleton(false);
-    }
-  };
-
-  const getInvoiceCounts = async () => {
-    try {
-      setIsInvoiceSkeleton(true);
-      const response: any = await dashboardService.getInvoiceCount();
-      setInvoiceCount(response?.data?.count ?? response?.count ?? 2);
-    } catch (error) {
-      console.error("Error fetching invoice count:", error);
-      setInvoiceCount(2);
-    } finally {
-      setIsInvoiceSkeleton(false);
-    }
-  };
-
-  const getProformaInvoiceCounts = async () => {
-    try {
-      setIsProformaInvoiceSkeleton(true);
-      const response: any = await dashboardService.getProformaInvoiceCount();
-      setProformaInvoiceCount(
-        response?.data?.count ?? response?.count ?? 8,
-      );
-    } catch (error) {
-      console.error("Error fetching proforma invoice count:", error);
-      setProformaInvoiceCount(8);
-    } finally {
-      setIsProformaInvoiceSkeleton(false);
-    }
-  };
-
-  const getBuyerDetails = async () => {
-    try {
-      const response: any = await onBoardingService.getReviewDetails();
-      if (response.statusCode === 200) {
-        dispatch(setBuyerDetails(response.data));
-      }
-    } catch (error) {
-      console.error("Error fetching buyer details:", error);
-    }
-  };
-
   useEffect(() => {
     if (hasFetchedRef.current) return;
     hasFetchedRef.current = true;
 
     dispatch(setIsSupplier(false));
-    getPurchaseOrderCount();
-    getPaymentDetails();
-    getInvoiceCounts();
-    getProformaInvoiceCounts();
-    getBuyerDetails();
-  }, []);
+    dispatch(loadDashboard());
+  }, [dispatch]);
 
   // Handle scroll for Due Payment carousel
   const handleDuePaymentScroll = debounce(() => {

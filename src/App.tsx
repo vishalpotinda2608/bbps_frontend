@@ -38,7 +38,7 @@ import Support from "./pages/Support";
 import { Stage } from "./services/onBoardingService";
 import { updatePanValidation } from "./store/slices/onboardingSlice";
 import SupplierDetails from "./pages/SupplierDetails";
-import { setBuyerDetails } from "./store/slices/dashboardSlice";
+import { fetchBuyerDetails } from "./store/slices/dashboardSlice";
 import { isMockMode, MOCK_MOBILE } from "./mock";
 Modal.setAppElement("#root");
 export const queryClient = new QueryClient();
@@ -93,28 +93,30 @@ const App = () => {
         mobile_number &&
           window.localStorage.setItem("mobile_number", mobile_number);
         const userExistResponse = await onBoardingService.checkUser();
-        const fetchUser: any = await onBoardingService.getReviewDetails();
+        const buyerResult = await dispatch(fetchBuyerDetails());
+        const buyerData = fetchBuyerDetails.fulfilled.match(buyerResult)
+          ? buyerResult.payload
+          : null;
 
         dispatch(
           setNewUser({ isNewUser: !userExistResponse.data.userExists }),
         );
-        dispatch(setStage({ stage: fetchUser.data?.stage ?? null }));
+        dispatch(setStage({ stage: buyerData?.stage ?? null }));
         dispatch(
           setDetails({
-            previousDetails: fetchUser ?? null,
+            previousDetails: buyerData ? { data: buyerData } : null,
             mobileNumber: mobile_number,
           }),
         );
         dispatch(
-          updatePanValidation({ mobileNumber: fetchUser?.data?.mobile }),
+          updatePanValidation({ mobileNumber: buyerData?.mobile }),
         );
-        if (fetchUser?.data?.pan?.businesses[0].b2BIds[0].b2bId) {
+        if (buyerData?.pan?.businesses?.[0]?.b2BIds?.[0]?.b2bId) {
           window.localStorage.setItem(
             "B2B",
-            fetchUser?.data?.pan?.businesses[0].b2BIds[0].b2bId,
+            buyerData.pan.businesses[0].b2BIds[0].b2bId,
           );
         }
-        dispatch(setBuyerDetails(fetchUser.data));
       } catch (error) {
         console.error("Bootstrap auth failed:", error);
         if (isMockMode) {
