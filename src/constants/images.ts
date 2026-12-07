@@ -71,6 +71,13 @@ import PO_DETAILS_BAG from '../assets/po_details_bag.svg'
 import LOADER from '../assets/loaderr.svg'
 import DOCUMENT from '../assets/word.svg'
 import ITEMS_ICON from '../assets/price-tag 1.svg'
+import ICON_TIMEPAY from '../assets/payment-icons/timepay.svg'
+import ICON_AMAZON_PAY from '../assets/payment-icons/amazon-pay.svg'
+import ICON_ICICI from '../assets/payment-icons/icici.svg'
+import ICON_PHONEPE from '../assets/payment-icons/phonepe.svg'
+import ICON_PAYTM from '../assets/payment-icons/paytm.svg'
+import ICON_GPAY from '../assets/payment-icons/google-pay.svg'
+import ICON_SBI from '../assets/payment-icons/sbi.svg'
 export {
 BHARAT_CONNECT,
 BHARAT_CONNECT_1,
@@ -143,5 +150,12 @@ PLUS_ICON,
 PO_DETAILS_BAG,
 LOADER,
 DOCUMENT,
-ITEMS_ICON
+ITEMS_ICON,
+ICON_TIMEPAY,
+ICON_AMAZON_PAY,
+ICON_ICICI,
+ICON_PHONEPE,
+ICON_PAYTM,
+ICON_GPAY,
+ICON_SBI,
 }

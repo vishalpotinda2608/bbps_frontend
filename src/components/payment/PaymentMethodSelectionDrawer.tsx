@@ -44,7 +44,7 @@ const PaymentMethodSelectionDrawer = ({
               />
               <label
                 htmlFor="onPayment"
-                className="text-base text-gray-500 font-medium cursor-pointer"
+                className="text-base text-gray-900 font-medium cursor-pointer"
               >
                 Online Payment
               </label>

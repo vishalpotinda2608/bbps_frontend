@@ -264,7 +264,7 @@ const Search = () => {
       onBack={() => navigate("/dashboard")}
       title="Search Supplier"
     >
-      <div className="flex flex-col h-full min-h-[calc(100vh-120px)]">
+      <div className="flex flex-col h-full min-h-0 overflow-y-auto">
         <SearchForm
           onSearch={(identifier, supplierId) =>
             handleSearch(identifier, supplierId)

@@ -2,9 +2,13 @@ import PageLayout from "@/components/PageLayout";
 import paymentService from "@/services/paymentService";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, CheckCircle, FileSearch, RefreshCw } from "lucide-react";
+import { ArrowLeft, CheckCircle, FileSearch } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import PaymentHistorySkeleton from "@/components/payment/PaymentHistorySkeleton";
+import {
+  BHARAT_CONNECT_1,
+  POWERDBY_NPST_BLACK,
+} from "@/constants/images";
 
 const PaymentHistory = () => {
   const { invoiceNumber } = useParams();
@@ -23,7 +27,7 @@ const PaymentHistory = () => {
   if (data?.statusCode == 404) {
     return (
       <PageLayout
-      title="Payment"
+      title="Transaction Summary"
       isBottom={false}
       onBack={() => navigate("/payment")}
     >
@@ -79,7 +83,7 @@ const PaymentHistory = () => {
   return (
     <div className="h-screen">
       <PageLayout
-        title="Payment"
+        title="Transaction Summary"
         isBottom={false}
         onBack={() => navigate("/payment")}
       >
@@ -87,7 +91,7 @@ const PaymentHistory = () => {
           <PaymentHistorySkeleton />
         ) : (
           <div className="">
-            <div className="p-6 py-4  bg-[#fff] rounded-[10px] m-3 mb-10 ">
+            <div className="p-6 py-4 bg-[#fff] rounded-[10px] m-3 mb-28">
               {/* Company Name */}
               <div className="text-center ">
                 <h2 className="text-xl font-medium text-gray-900 mb-2">
@@ -225,25 +229,38 @@ const PaymentHistory = () => {
                 <hr></hr>
               </div>
             </div>
-            <div className="flex z-4 fixed bottom-0 gap-4 px-5 py-2 self-center bg-[#98EFCE] justify-center w-full">
-              <Button
-                type="button"
-                variant="outline"
-                size="lg"
-                className="flex-1 text-[#0E7077] border-[#0E7077] bg-transparent"
-                onClick={handleShare}
-              >
-                Share
-              </Button>
-              <Button
-                type="button"
-                size="lg"
-                className="flex-1 bg-[#0E7077] hover:bg-[#0E7077] text-white font-semibold"
-                //   disabled={error.length > 0}
-                //   onClick={recordPayment}
-              >
-                Raise a Complaint
-              </Button>
+            <div className="flex z-50 flex-col fixed bottom-0 left-0 right-0 px-5 py-2 bg-transparent">
+              <div className="flex gap-4 w-full justify-center">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="lg"
+                  className="flex-1 text-[#0E7077] border-[#0E7077] bg-transparent"
+                  onClick={handleShare}
+                >
+                  Share
+                </Button>
+                <Button
+                  type="button"
+                  size="lg"
+                  className="flex-1 bg-[#0E7077] hover:bg-[#0E7077] text-white font-semibold"
+                  onClick={() => navigate("/support")}
+                >
+                  Raise a Complaint
+                </Button>
+              </div>
+              <div className="flex items-center justify-center gap-6 mt-2">
+                <img
+                  src={BHARAT_CONNECT_1}
+                  alt="Bharat Connect"
+                  className="h-7 w-auto"
+                />
+                <img
+                  src={POWERDBY_NPST_BLACK}
+                  alt="NPST"
+                  className="h-7 w-auto"
+                />
+              </div>
             </div>
           </div>
         )}

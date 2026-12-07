@@ -116,7 +116,7 @@ const SearchForm: React.FC<SearchFormProps> = ({
 
   return (
     <form
-      className="flex flex-col justify-start px-4 pt-4 pb-4"
+      className="flex flex-col justify-start px-4 pt-4 pb-40 overflow-y-auto"
       autoComplete="off"
     >
       <div className="w-full mb-4">
@@ -191,7 +191,7 @@ const SearchForm: React.FC<SearchFormProps> = ({
 
       {isSearch && (
         <>
-          <Card className="rounded-[10px]">
+          <Card className="rounded-[10px] bg-[#fff] mb-4">
             <div className="w-full bg-[#0E7077] rounded-[10px] p-3">
               <h1 className="text-[#fff] font-bold">Supplier Details</h1>
             </div>
@@ -239,25 +239,27 @@ const SearchForm: React.FC<SearchFormProps> = ({
         </>
       )}
 
-      <div className="flex z-4 fixed bottom-[45px] gap-4 px-5 py-2 self-center bg-[#79D0B7] justify-center w-full">
-        <Button
-          type="button"
-          variant="outline"
-          className="flex-1 text-[#0E7077] border-[#0E7077] bg-transparent hover:bg-[#98EFCE]"
-          onClick={handleClear}
-        >
-          Clear
-        </Button>
-        <Button
-          type="button"
-          onClick={handleSubmit}
-          className="flex-1 h-10 rounded-[12px] bg-[#0E7077] hover:bg-[#0E7077] text-white font-semibold"
-          disabled={!identifier || !supplierId}
-        >
-          {!isSearch ? "Search" : "Save & Continue"}
-        </Button>
+      <div className="flex z-50 flex-col fixed bottom-0 left-0 right-0 px-5 pt-3 pb-2 bg-[#79D0B7]">
+        <div className="flex gap-4 w-full justify-center">
+          <Button
+            type="button"
+            variant="outline"
+            className="flex-1 text-[#0E7077] border-[#0E7077] bg-transparent hover:bg-[#98EFCE]"
+            onClick={handleClear}
+          >
+            Clear
+          </Button>
+          <Button
+            type="button"
+            onClick={handleSubmit}
+            className="flex-1 h-10 rounded-[12px] bg-[#0E7077] hover:bg-[#0E7077] text-white font-semibold"
+            disabled={!identifier || !supplierId}
+          >
+            {!isSearch ? "Search" : "Save & Continue"}
+          </Button>
+        </div>
+        <BBPSNPSTFooter fixed={false} />
       </div>
-      <BBPSNPSTFooter />
     </form>
   );
 };

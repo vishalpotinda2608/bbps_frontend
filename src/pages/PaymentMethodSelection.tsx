@@ -99,7 +99,22 @@ const PaymentMethodSelection = () => {
   const handleNext = () => {
     if (selectedPaymentMethod === "On Payment") {
       setPayNowDrawerState(false);
-      navigate("/payment/online");
+      navigate("/payment/online", {
+        state: {
+          paymentAmount,
+          invoiceNumber: detail.invoiceNumber || invoiceNumber,
+          supplierName: detail.supplierName || "Supplier",
+          supplierId,
+          supplierVpa:
+            detail.supplierVpa ||
+            detail.businessVpa ||
+            detail.vpa ||
+            "",
+          buyerId,
+          createdOn,
+          invoiceStatus,
+        },
+      });
       return;
     }
 
@@ -273,19 +288,7 @@ const PaymentMethodSelection = () => {
   };
 
   const handlerPaymentMode = (mode: string) => {
-    console.log(mode);
-    if (mode === "On Payment") {
-      setPayNowDrawerState(false);
-      dispatch(
-        updateErrorDetails({
-          title: "Coming Soon",
-          displayError: "Online payment coming soon.",
-          success: false,
-        }),
-      );
-    } else {
-      setSelectedPaymentMethod(mode);
-    }
+    setSelectedPaymentMethod(mode);
   };
 
   return (
@@ -518,7 +521,7 @@ const PaymentMethodSelection = () => {
                     />
                   </div>
                 ) : null}
-                <div className="flex z-50 fixed bottom-0 left-0 right-0 gap-4 px-5 py-3 bg-[#98EFCE] justify-center w-full shadow-[0_-4px_12px_rgba(0,0,0,0.08)]">
+                <div className="flex z-50 fixed bottom-0 left-0 right-0 gap-4 px-5 py-3 bg-transparent justify-center w-full">
                   <Button
                     type="button"
                     variant="outline"
@@ -542,7 +545,7 @@ const PaymentMethodSelection = () => {
             ) : null
           ) : null}
           {(!isNextClicked || selectedPaymentMethod !== "Off Payment") && (
-            <div className="flex z-50 fixed bottom-0 left-0 right-0 gap-4 px-5 py-3 bg-[#fff] justify-center w-full shadow-[0_-4px_12px_rgba(0,0,0,0.08)]">
+            <div className="flex z-50 fixed bottom-0 left-0 right-0 gap-4 px-5 py-3 bg-transparent justify-center w-full">
               <Button
                 type="button"
                 className="flex-1 bg-[#0E7077] hover:bg-[#0E7077] text-white font-semibold"
