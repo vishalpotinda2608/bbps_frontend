@@ -73,7 +73,7 @@ const PaymentMethodSelection = () => {
   // const [paymentMethod, setPaymentMethod] = useState(null);
   const [paymentMethodDrawer, setPaymentMethodDrawer] = useState(false);
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState(
-    isMockMode ? "Bank Transfer" : null,
+    isMockMode ? "Off Payment" : null,
   );
   const [error, setError] = useState(
     isMockMode ? [] : REQUIRED_FIELDS_OFF_PAYMENT_NO_CASH,
@@ -97,25 +97,26 @@ const PaymentMethodSelection = () => {
   };
 
   const handleNext = () => {
-    if (selectedPaymentMethod != null) {
-      if (selectedPaymentMethod == "On Payment") {
-        setIsNextClicked(true);
-        setPayNowDrawerState(false);
-        navigate("/payment/online");
-      } else {
-        setIsNextClicked(true);
-        setPayNowDrawerState(false);
-      }
-    } else {
-      dispatch(
-        updateErrorDetails({
-          title: "Error",
-          displayError: "Please select a payment method to proceed",
-          success: false,
-        }),
-      );
+    if (selectedPaymentMethod === "On Payment") {
       setPayNowDrawerState(false);
+      navigate("/payment/online");
+      return;
     }
+
+    if (selectedPaymentMethod === "Off Payment") {
+      setIsNextClicked(true);
+      setPayNowDrawerState(false);
+      return;
+    }
+
+    dispatch(
+      updateErrorDetails({
+        title: "Error",
+        displayError: "Please select a payment method to proceed",
+        success: false,
+      }),
+    );
+    setPayNowDrawerState(false);
   };
 
   const handleDateSelect = (date: Date) => {
@@ -517,7 +518,7 @@ const PaymentMethodSelection = () => {
                     />
                   </div>
                 ) : null}
-                <div className="flex z-4 fixed bottom-0 left-0 gap-4 px-5 py-2 self-center bg-[#98EFCE] justify-center w-full">
+                <div className="flex z-50 fixed bottom-0 left-0 right-0 gap-4 px-5 py-3 bg-[#98EFCE] justify-center w-full shadow-[0_-4px_12px_rgba(0,0,0,0.08)]">
                   <Button
                     type="button"
                     variant="outline"
@@ -538,20 +539,18 @@ const PaymentMethodSelection = () => {
                   </Button>
                 </div>
               </div>
-            ) : (
-              <div></div>
-            )
-          ) : (
-            <div className="flex z-4 fixed bottom-0 left-0 gap-4 px-5 py-2 self-center  justify-center w-full">
+            ) : null
+          ) : null}
+          {(!isNextClicked || selectedPaymentMethod !== "Off Payment") && (
+            <div className="flex z-50 fixed bottom-0 left-0 right-0 gap-4 px-5 py-3 bg-[#fff] justify-center w-full shadow-[0_-4px_12px_rgba(0,0,0,0.08)]">
               <Button
-                type="submit"
+                type="button"
                 className="flex-1 bg-[#0E7077] hover:bg-[#0E7077] text-white font-semibold"
                 onClick={payNowHandler}
               >
-                Pay Now: {isPending ? "" : Number(paymentAmount || 0).toFixed(2)}
+                Pay Now: {Number(paymentAmount || 0).toFixed(2)}
               </Button>
             </div>
-            // null
           )}
         </div>
       )}
