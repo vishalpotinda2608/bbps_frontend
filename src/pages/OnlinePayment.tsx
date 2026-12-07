@@ -12,7 +12,6 @@ import {
   ICON_GPAY,
   ICON_SBI,
 } from "@/constants/images";
-import paymentService from "@/services/paymentService";
 import { useAppDispatch } from "@/store/hooks";
 import { updateErrorDetails } from "@/store/slices/errorSlice";
 import {
@@ -23,8 +22,6 @@ import { useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
 const DEFAULT_MERCHANT_VPA = "bbps.merchant@upi";
-
-type PaymentPhase = "idle" | "processing" | "done";
 
 type SavedMethod = {
   id: string;
@@ -111,20 +108,11 @@ export default function OnlinePayment() {
     paymentAmount = 0,
     invoiceNumber = "",
     supplierName = "Supplier",
-    supplierId = "",
     supplierVpa: stateSupplierVpa = "",
-    buyerId: stateBuyerId = "",
-    createdOn = "",
   } = location.state || {};
-
-  const buyerId =
-    stateBuyerId ||
-    (typeof window !== "undefined" ? window.localStorage.getItem("B2B") : "") ||
-    "";
 
   const [selectedMethodId, setSelectedMethodId] = useState(SAVED_METHODS[0].id);
   const [selectedUpiApp, setSelectedUpiApp] = useState<string | null>(null);
-  const [phase, setPhase] = useState<PaymentPhase>("idle");
 
   const selectedMethod = useMemo(
     () =>
@@ -135,18 +123,14 @@ export default function OnlinePayment() {
 
   const amountLabel = Number(paymentAmount || 0).toFixed(2);
 
-  const resolvePayeeVpa = () =>
-    extractVpa(stateSupplierVpa) ||
-    extractVpa(selectedMethod.subtitle) ||
-    DEFAULT_MERCHANT_VPA;
-
-  const resolveAppId = () => selectedUpiApp || selectedMethodId;
-
   const launchUpiLink = (appOverride?: string | null) => {
-    const payeeVpa = resolvePayeeVpa();
-    const appId = appOverride || resolveAppId();
+    const payeeVpa =
+      extractVpa(stateSupplierVpa) ||
+      extractVpa(selectedMethod.subtitle) ||
+      DEFAULT_MERCHANT_VPA;
+    const appId = appOverride || selectedUpiApp || selectedMethodId;
 
-    return openUpiPaymentLink({
+    openUpiPaymentLink({
       payeeVpa,
       payeeName: supplierName || "Supplier",
       amount: paymentAmount,
@@ -156,12 +140,7 @@ export default function OnlinePayment() {
     });
   };
 
-  const handleUpiAppClick = (appId: string) => {
-    setSelectedUpiApp(appId);
-    launchUpiLink(appId);
-  };
-
-  const handlePayNow = async () => {
+  const handlePayNow = () => {
     if (!invoiceNumber) {
       dispatch(
         updateErrorDetails({
@@ -173,83 +152,8 @@ export default function OnlinePayment() {
       return;
     }
 
-    // Open selected UPI app / system UPI chooser with payment details
+    // Open UPI only — no API call, loader, or navigation after this
     launchUpiLink();
-    setPhase("processing");
-
-    try {
-      const today = new Date();
-      const paymentDate = `${today.getFullYear()}-${String(
-        today.getMonth() + 1,
-      ).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
-
-      const paymentOptionLabel = selectedUpiApp
-        ? UPI_APPS.find((app) => app.id === selectedUpiApp)?.label ||
-          selectedMethod.paymentMethod
-        : selectedMethod.paymentMethod;
-
-      const response = await paymentService.recordPayment({
-        invoiceId: invoiceNumber,
-        buyerId,
-        supplierId,
-        paymentMethod: "ONLINE",
-        utr: `ONLINE-${Date.now()}`,
-        paymentDate,
-        amount: {
-          netPaidAmount: Number(paymentAmount || 0),
-          netAdjustmentAmount: Number(paymentAmount || 0),
-          totalAmount: Number(paymentAmount || 0),
-          currency: "INR",
-        },
-      });
-
-      if (response.statusCode == 201 || response.statusCode == 200) {
-        setPhase("done");
-        setTimeout(() => {
-          navigate("/payment/confirmation", {
-            state: {
-              supplierName,
-              amountPaid: amountLabel,
-              transactionId: response.requestId || `TXN-${Date.now()}`,
-              invoiceNumber,
-              utrNumber: response.data?.utr || `UTR-${Date.now()}`,
-              paymentMethod: paymentOptionLabel,
-              paymentOption: `${paymentOptionLabel} : ${selectedMethod.subtitle}`,
-              paymentResponse: response.message,
-              creationDate: createdOn,
-              milestoneReferenceId:
-                response.data?.milestoneReferenceId ||
-                `POS${Date.now().toString(36).toUpperCase()}`,
-              isSuccess: true,
-              isOnline: true,
-            },
-            replace: true,
-          });
-        }, 1200);
-        return;
-      }
-
-      setPhase("idle");
-      dispatch(
-        updateErrorDetails({
-          title: "Failed",
-          displayError: response.message || "Unable to complete online payment",
-          success: false,
-        }),
-      );
-    } catch (error: any) {
-      setPhase("idle");
-      dispatch(
-        updateErrorDetails({
-          title: "Failed",
-          displayError:
-            typeof error === "string"
-              ? error
-              : error?.message || "Unable to complete online payment",
-          success: false,
-        }),
-      );
-    }
   };
 
   return (
@@ -259,7 +163,7 @@ export default function OnlinePayment() {
       isLogo={false}
       onBack={() => navigate(-1)}
     >
-      <div className="relative flex flex-col min-h-[calc(100vh-60px)] pb-36 px-4 pt-3">
+      <div className="relative flex flex-col min-h-[calc(100vh-60px)] pb-40 px-4 pt-3">
         <div className="bg-[#fff] rounded-[16px] shadow-sm p-4 mb-4">
           <h2 className="text-base font-semibold text-gray-900 mb-3">
             Saved Payment Option
@@ -308,7 +212,7 @@ export default function OnlinePayment() {
                 <button
                   key={app.id}
                   type="button"
-                  onClick={() => handleUpiAppClick(app.id)}
+                  onClick={() => setSelectedUpiApp(app.id)}
                   className="flex flex-col items-center gap-2 min-w-[64px]"
                 >
                   <div
@@ -333,16 +237,17 @@ export default function OnlinePayment() {
           </div>
         </div>
 
-        <div className="fixed bottom-0 left-0 right-0 z-50 bg-transparent px-5 pt-2 pb-3">
-          <Button
-            type="button"
-            className="w-full bg-[#0E7077] hover:bg-[#0E7077] text-white font-semibold py-6 rounded-[10px]"
-            onClick={handlePayNow}
-            disabled={phase !== "idle"}
-          >
-            Pay Now : ₹ {amountLabel}/-
-          </Button>
-          <div className="flex items-center justify-center gap-6 mt-3">
+        <div className="flex z-50 flex-col fixed bottom-0 left-0 right-0">
+          <div className="flex pb-2 fixed bottom-[45px] left-0 right-0 self-center bg-[#79D0B7] justify-center w-full">
+            <Button
+              type="button"
+              className="bg-[#0E7077] hover:bg-[#0E7077] text-white w-[90%] mt-4 py-6 rounded-[8px] font-semibold"
+              onClick={handlePayNow}
+            >
+              Pay Now : ₹ {amountLabel}/-
+            </Button>
+          </div>
+          <div className="flex p-3 fixed bottom-0 left-0 right-0 w-full items-center justify-center space-x-6 bg-[#79D0B7]">
             <img
               src={BHARAT_CONNECT_1}
               alt="Bharat Connect"
@@ -351,23 +256,6 @@ export default function OnlinePayment() {
             <img src={POWERDBY_NPST_BLACK} alt="NPST" className="h-7 w-auto" />
           </div>
         </div>
-
-        {phase !== "idle" && (
-          <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/30 backdrop-blur-[2px]">
-            {phase === "processing" ? (
-              <div className="flex flex-col items-center gap-3">
-                <div className="relative w-16 h-16">
-                  <div className="absolute inset-0 rounded-full border-4 border-[#0E7077]/30 border-t-[#0E7077] animate-spin" />
-                  <div className="absolute inset-2 rounded-full border-4 border-[#09A0DC]/30 border-b-[#09A0DC] animate-spin [animation-direction:reverse]" />
-                </div>
-              </div>
-            ) : (
-              <h2 className="text-3xl font-bold text-white drop-shadow-md">
-                Payment Done!
-              </h2>
-            )}
-          </div>
-        )}
       </div>
     </PageLayout>
   );

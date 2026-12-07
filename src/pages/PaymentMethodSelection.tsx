@@ -27,6 +27,7 @@ import { useAppDispatch } from "@/store/hooks";
 import { updateErrorDetails } from "@/store/slices/errorSlice";
 import { updateLoadingDetails } from "@/store/slices/LoadingSlice";
 import { isMockMode } from "@/mock";
+import BBPSNPSTFooter from "@/utils/BBPSNPSTFooter";
 
 const REQUIRED_FIELDS_OFF_PAYMENT_NO_CASH = [
   "dueDate",
@@ -313,7 +314,7 @@ const PaymentMethodSelection = () => {
       {isPending ? (
         <PaymentMethodSelectionSkeleton />
       ) : (
-        <div className="px-6 py-4 bg-[#fff] m-4 mb-20 rounded-[12px]">
+        <div className="px-6 py-4 bg-[#fff] m-4 mb-32 rounded-[12px]">
           {/* Company Name */}
           <div className="text-center mb-2">
             <h2 className="text-lg font-medium text-gray-900">
@@ -521,12 +522,12 @@ const PaymentMethodSelection = () => {
                     />
                   </div>
                 ) : null}
-                <div className="flex z-50 fixed bottom-0 left-0 right-0 gap-4 px-5 py-3 bg-transparent justify-center w-full">
+                <div className="flex z-50 fixed bottom-[45px] left-0 right-0 gap-4 px-5 py-2 self-center bg-[#79D0B7] justify-center w-full">
                   <Button
                     type="button"
                     variant="outline"
                     size="lg"
-                    className="flex-1 text-[#0E7077] border-[#0E7077] bg-transparent"
+                    className="flex-1 text-[#0E7077] border-[#0E7077] bg-transparent hover:bg-transparent"
                     onClick={handleClear}
                   >
                     Clear Form
@@ -541,19 +542,23 @@ const PaymentMethodSelection = () => {
                     Record Payment
                   </Button>
                 </div>
+                <BBPSNPSTFooter />
               </div>
             ) : null
           ) : null}
           {(!isNextClicked || selectedPaymentMethod !== "Off Payment") && (
-            <div className="flex z-50 fixed bottom-0 left-0 right-0 gap-4 px-5 py-3 bg-transparent justify-center w-full">
-              <Button
-                type="button"
-                className="flex-1 bg-[#0E7077] hover:bg-[#0E7077] text-white font-semibold"
-                onClick={payNowHandler}
-              >
-                Pay Now: {Number(paymentAmount || 0).toFixed(2)}
-              </Button>
-            </div>
+            <>
+              <div className="flex z-50 pb-2 fixed bottom-[45px] left-0 right-0 self-center bg-[#79D0B7] justify-center w-full">
+                <Button
+                  type="button"
+                  className="bg-[#0E7077] hover:bg-[#0E7077] text-white w-[90%] mt-4 py-6 rounded-[8px] font-semibold"
+                  onClick={payNowHandler}
+                >
+                  Pay Now: {Number(paymentAmount || 0).toFixed(2)}
+                </Button>
+              </div>
+              <BBPSNPSTFooter />
+            </>
           )}
         </div>
       )}
