@@ -98,17 +98,7 @@ export default function PaymentStatusPage() {
       onBack={() => navigate("/payment")}
     >
       <div className="min-h-[calc(100vh-60px)] relative pb-36">
-        {isSuccess && (
-          <div className="mx-4 mt-3 mb-2 rounded-[12px] bg-[#1B3A3F]/85 text-white px-4 py-3 flex items-start gap-3">
-            <CheckCircle className="w-5 h-5 text-green-400 shrink-0 mt-0.5" />
-            <div>
-              <p className="font-semibold text-sm leading-tight">Done</p>
-              <p className="text-xs text-white/90">Payment Successful.</p>
-            </div>
-          </div>
-        )}
-
-        <div className="px-4 pt-2">
+        <div className="px-4 pt-4">
           <div className="bg-[#fff] rounded-[16px] shadow-lg overflow-hidden mb-4">
             <div className="p-5">
               <div className="flex items-center gap-3 mb-4">
