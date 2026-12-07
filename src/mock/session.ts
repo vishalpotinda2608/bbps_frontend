@@ -1,4 +1,4 @@
-import { MOCK_BUYER_B2B_ID, MOCK_BUSINESS_ID, MOCK_MOBILE } from "./config";
+import { MOCK_MOBILE } from "./config";
 import { mockBuyerUser } from "./data";
 
 /** In-memory onboarding session for mock mode (persists in sessionStorage). */
@@ -96,98 +96,18 @@ export function getMockFetchUser() {
     return { ...mockBuyerUser, stage: "COMPLETED", profileStatus: "COMPLETED" };
   }
 
-  const emptyBusiness = {
-    businessId: MOCK_BUSINESS_ID,
-    legalBusinessName: "",
-    brandName: "",
-    contactNumber: MOCK_MOBILE,
-    businessType: "",
-    lineOfBusiness: "",
-    b2BIds: [
-      {
-        b2bId: MOCK_BUYER_B2B_ID,
-        b2bIdType: "PUBLIC",
-        defaultB2bId: true,
-        status: "ACTIVE",
-        primaryIdentifier: {
-          documentName: "GSTIN",
-          documentId: "29AAAAA0000A1Z5",
-          registeredName: "Acme Traders Pvt Ltd",
-        },
-        otherIdentifier: {
-          documentName: "TAN",
-          documentId: "BLRA12345B",
-          registeredName: "Acme Traders Pvt Ltd",
-        },
-      },
-    ],
-    address: null as typeof mockBuyerUser.pan.businesses[0]["address"] | null,
-    bankAccounts: [] as typeof mockBuyerUser.pan.businesses[0]["bankAccounts"],
-    otherDetails: [] as typeof mockBuyerUser.pan.businesses[0]["otherDetails"],
-    identifiers: [] as typeof mockBuyerUser.pan.businesses[0]["identifiers"],
-    documents: [] as typeof mockBuyerUser.pan.businesses[0]["documents"],
-  };
-
-  if (stage === "STAGE_NEW" || stage === "STAGE_PAN") {
-    return {
-      stage,
-      mobile: MOCK_MOBILE,
-      profileStatus: stage,
-      pan: panVerified
-        ? {
-            panNumber: "ABCDE1234F",
-            registeredName: "Acme Traders Pvt Ltd",
-            businesses: [emptyBusiness],
-          }
-        : {
-            panNumber: "",
-            registeredName: "",
-            businesses: [emptyBusiness],
-          },
-    };
-  }
-
-  // Mid-onboarding: return progressive profile so review forms hydrate
+  // Demo: every incomplete stage still carries the full Acme profile so
+  // onboarding forms open prefilled. Stage itself is unchanged.
   const completed = mockBuyerUser.pan.businesses[0];
-  const stageIdx = STAGE_ORDER.indexOf(stage);
   return {
     stage,
     mobile: MOCK_MOBILE,
     profileStatus: stage,
     pan: {
-      panNumber: "ABCDE1234F",
+      panNumber: "ABCCE1234F",
       registeredName: "Acme Traders Pvt Ltd",
-      businesses: [
-        {
-          businessId: MOCK_BUSINESS_ID,
-          legalBusinessName: completed.legalBusinessName,
-          brandName: completed.brandName,
-          contactNumber: completed.contactNumber,
-          businessType: completed.businessType,
-          lineOfBusiness: completed.lineOfBusiness,
-          b2BIds: completed.b2BIds,
-          address:
-            stageIdx >= STAGE_ORDER.indexOf("STAGE_BUSINESS_ADDRESS")
-              ? completed.address
-              : null,
-          bankAccounts:
-            stageIdx >= STAGE_ORDER.indexOf("STAGE_BANK_ACCOUNT")
-              ? completed.bankAccounts
-              : [],
-          otherDetails:
-            stageIdx >= STAGE_ORDER.indexOf("STAGE_OTHER_DETAILS")
-              ? completed.otherDetails
-              : [],
-          identifiers:
-            stageIdx >= STAGE_ORDER.indexOf("STAGE_BUSINESS_IDENTIFIER")
-              ? completed.identifiers
-              : [],
-          documents:
-            stageIdx >= STAGE_ORDER.indexOf("STAGE_DOCUMENTS")
-              ? completed.documents
-              : [],
-        },
-      ],
+      panVerified: true,
+      businesses: [completed],
     },
   };
 }

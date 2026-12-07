@@ -1,4 +1,5 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+import { isMockMode, MOCK_BUYER_B2B_ID, MOCK_BUSINESS_ID, MOCK_MOBILE } from "@/mock/config";
 
 interface Location {
   isLocationSet: boolean;
@@ -85,8 +86,69 @@ interface OnboardingState {
   documents: Document[];
 }
 
-const initialState: OnboardingState = {
+const demoOnboarding = {
   businessDetails: {
+    legalBusinessName: "Acme Traders Pvt Ltd",
+    brandName: "Acme",
+    contactNumber: MOCK_MOBILE,
+    primaryEmail: "ops@acme.com",
+    businessType: "SMALL",
+    lineOfBusiness: "Electronics",
+    b2bId: MOCK_BUYER_B2B_ID,
+    businessId: MOCK_BUSINESS_ID,
+    isEdit: false,
+  },
+  businessIdentifier: {
+    priDocumentType: "GSTIN",
+    priDocumentId: "29AAAAA0000A1Z5",
+    priRegisteredName: "Acme Traders Pvt Ltd",
+    othDocumentType: "TAN",
+    othDocumentId: "BLRA12345B",
+    othRegisteredName: "Acme Traders Pvt Ltd",
+    isEdit: false,
+  },
+  address: {
+    addressType: "REGISTERED_ADDRESS",
+    addressLine1: "123 MG Road",
+    addressLine2: "Near Metro Station",
+    city: "Bengaluru",
+    state: "KARNATAKA",
+    country: "INDIA",
+    pincode: "560001",
+    isEdit: false,
+  },
+  bankAccountDetails: {
+    businessVpa: "acme@upi",
+    typeOfAccount: "CURRENT",
+    ifsc: "HDFC0001234",
+    accountNumber: "123456789012",
+    beneficiaryName: "Acme Traders",
+    isEdit: false,
+  },
+  otherDetails: {
+    alternateContNum: "9123456780",
+    secondaryEmail: "ops@acme.com",
+    cin: "U12345KA2020PTC000001",
+    din: "01234567",
+    isEdit: false,
+  },
+  panValidation: {
+    buyerMobileNum: MOCK_MOBILE,
+    panNumber: "ABCCE1234F",
+    nameOnCard: "Acme Traders Pvt Ltd",
+    mobileNumber: MOCK_MOBILE,
+    doesUserExist: false,
+  },
+  documents: [
+    { documentName: "PAN", value: "doc-pan-001" },
+    { documentName: "GSTIN", value: "doc-gstin-001" },
+  ],
+};
+
+const initialState: OnboardingState = {
+  businessDetails: isMockMode
+    ? demoOnboarding.businessDetails
+    : {
     legalBusinessName: "",
     brandName: "",
     contactNumber: "",
@@ -98,7 +160,9 @@ const initialState: OnboardingState = {
     isEdit:false
    
   },
-  businessIdentifier: {
+  businessIdentifier: isMockMode
+    ? demoOnboarding.businessIdentifier
+    : {
     priDocumentType: "",
     priDocumentId: "",
     priRegisteredName: "",
@@ -107,7 +171,9 @@ const initialState: OnboardingState = {
     othRegisteredName: "",
     isEdit:false
   },
-  address: {
+  address: isMockMode
+    ? demoOnboarding.address
+    : {
     addressType: "",
     addressLine1: "",
     addressLine2: "",
@@ -117,7 +183,9 @@ const initialState: OnboardingState = {
     pincode: "",
     isEdit:false
   },
-  bankAccountDetails: {
+  bankAccountDetails: isMockMode
+    ? demoOnboarding.bankAccountDetails
+    : {
     businessVpa: "",
     typeOfAccount: "",
     ifsc: "",
@@ -125,7 +193,9 @@ const initialState: OnboardingState = {
     beneficiaryName: "",
     isEdit:false
   },
-  otherDetails: {
+  otherDetails: isMockMode
+    ? demoOnboarding.otherDetails
+    : {
     alternateContNum: "",
     // priEmail: "",
     secondaryEmail: "",
@@ -133,7 +203,9 @@ const initialState: OnboardingState = {
     din: "",
     isEdit:false
   },
-  panValidation: {
+  panValidation: isMockMode
+    ? demoOnboarding.panValidation
+    : {
     buyerMobileNum: "",
     panNumber: "",
     nameOnCard: "",
@@ -144,7 +216,7 @@ const initialState: OnboardingState = {
   location: {
     isLocationSet: false,
   },
-  documents: [],
+  documents: isMockMode ? demoOnboarding.documents : [],
   isPanVerified: false,
   currentStep: null,
   panNumber: "",

@@ -13,6 +13,7 @@ import { toast } from "@/hooks/use-toast";
 import { useAppDispatch } from "@/store/hooks";
 // import { updateQualityDetails } from "@/store/slices/purchaseOrderSlice";
 import { updateErrorDetails } from "@/store/slices/errorSlice";
+import { isMockMode } from "@/mock";
 
 const QualityDetails = ({
   activeStep,
@@ -76,6 +77,7 @@ const QualityDetails = ({
   };
 
   const validateForm = () => {
+    if (isMockMode) return true;
     let isValid = true;
 
     if (!formData.quantity.trim()) {

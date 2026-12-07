@@ -1,11 +1,11 @@
-/** Global mock-mode flag. Set VITE_MOCK_MODE=true in .env to run without UAT. */
+/** Demo mock mode is on unless live mode is requested with VITE_MOCK_MODE=false. */
 const env =
   typeof import.meta !== "undefined" && (import.meta as ImportMeta).env
     ? (import.meta as ImportMeta).env
     : ({} as ImportMetaEnv);
 
 export const isMockMode =
-  env.VITE_MOCK_MODE === "true" || env.VITE_MOCK_MODE === "1";
+  env.VITE_MOCK_MODE !== "false" && env.VITE_MOCK_MODE !== "0";
 
 export const MOCK_MOBILE = "9876543210";
 export const MOCK_BUYER_B2B_ID = "ACME-REG12345-RETAIL";

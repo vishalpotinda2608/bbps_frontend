@@ -1,4 +1,5 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+import { isMockMode } from "@/mock/config";
 import { act } from "react";
 import { identity } from "rxjs";
 // Define types for our state
@@ -323,6 +324,78 @@ const initialState: PurchaseOrderState = {
   isEdit: false,
   error: null,
 };
+
+if (isMockMode) {
+  const po = initialState.purchaseOrder;
+  po.buyerPONumber = "PO-DEMO-1001";
+  po.orderDate = "2026-12-01";
+  po.deliveryDate = "2026-12-20";
+  po.subject = "LED panel supply";
+  po.buyerDetails.placeOfSupply = "03";
+  po.buyerDetails.legalName = "Acme Traders Pvt Ltd";
+  po.buyerDetails.tradeName = "Acme";
+  po.buyerDetails.email = "ops@acme.com";
+  po.addressDetails[0].addressType = "REGISTERED ADDRESS";
+  po.addressDetails[0].address = {
+    type: "REGISTERED ADDRESS",
+    addressLine1: "123 MG Road",
+    addressLine2: "Near Metro Station",
+    city: "Bengaluru",
+    state: "KARNATAKA",
+    country: "INDIA",
+    pincode: "560001",
+  };
+  po.poInfos[0] = {
+    detailType: "Net 30",
+    detailValue: "GST extra as applicable",
+  };
+  po.shippingTermsDetails = {
+    terms: "Door delivery",
+    bearingParty: "Supplier",
+    charges: 150,
+  };
+  po.paymentMilestones = [
+    { milestoneDate: "2026-12-20", dueAmount: 5310 },
+  ];
+  po.contractReferenceDetails[0] = {
+    receiptAdviceNo: "RA-1001",
+    receiptAdviceDate: "2026-12-05",
+    batchReferenceNo: "BATCH2026A",
+    contractReferenceNo: "CTR-ACME-18",
+    extraReferenceNo: "REF-DEMO",
+    projectReferenceNo: "PRJ-LED-01",
+  };
+  po.itemLists = [
+    {
+      serialno: "1",
+      isService: "NO",
+      orderLineReference: "OL-1",
+      productSerialNumber: "SNACME18",
+      itemCode: "ITEM-ACME-01",
+      productDescription: "LED Panel 18W",
+      hsnCode: "9405",
+      barCode: "ACMELED18",
+      quantity: 10,
+      freeQuantity: 0,
+      unit: "Kilogram",
+      unitPrice: 450,
+      totalAmt: 4500,
+      assessmentAmount: 4500,
+      gstRate: 18,
+      totalItemValue: 5310,
+      originCountry: "IN",
+      itemValueDetails: [{ type: "DISCOUNT", value: 0 }],
+      rates: [{ type: "GST", value: 18 }],
+      batchDetails: {
+        batchNumber: "BATCH2026A",
+        expiryDate: "",
+        batchWarrantyDate: "",
+      },
+      attributeDetails: [{ name: "", value: "" }],
+      otherTaxes: [{ name: "GST", rate: 18, amount: 810 }],
+    },
+  ];
+}
 
 // Create slice
 const purchaseOrderSlice = createSlice({

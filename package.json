@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "VITE_MOCK_MODE=true vite",
     "dev:mock": "VITE_MOCK_MODE=true vite",
     "dev:live": "VITE_MOCK_MODE=false vite",
     "build": "vite build",

@@ -16,6 +16,7 @@ import { updateErrorDetails } from "@/store/slices/errorSlice";
 import { updateLoadingDetails } from "@/store/slices/LoadingSlice";
 import BBPSNPSTFooter from "@/utils/BBPSNPSTFooter";
 import stateCityService from "@/services/stateCityService";
+import { isMockMode } from "@/mock";
 
 const addressTypes = [
   { value: "REGISTERED_ADDRESS", label: "REGISTERED ADDRESS" },
@@ -124,6 +125,10 @@ const OnboardingAddress = ({
   const [city, setCity] = useState(address.city);
 
   useEffect(() => {
+    if (isMockMode) {
+      setError([]);
+      return;
+    }
     if (
       formVals.addressLine1 == "" ||
       formVals.city == "" ||

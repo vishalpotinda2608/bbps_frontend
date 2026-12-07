@@ -53,6 +53,7 @@ const BUSINESS_TYPE_OPTIONS = [
 ];
 
 const LINE_OF_BUSINESS_OPTIONS = [
+  { label: "Electronics", value: "Electronics" },
   { label: "GSTIN", value: "GSTIN" },
   { label: "UDYAM", value: "UDYAM" },
   {

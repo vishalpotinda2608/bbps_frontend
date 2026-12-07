@@ -18,6 +18,7 @@ import { updateErrorDetails } from "@/store/slices/errorSlice";
 import { setIsSearch } from "@/store/slices/searchSlice";
 import { Button } from "../ui/button";
 import BBPSNPSTFooter from "@/utils/BBPSNPSTFooter";
+import { isMockMode, MOCK_SUPPLIER_B2B_ID } from "@/mock/config";
 
 const IDENTIFIER_OPTIONS = [
   { label: "PAN", value: "PAN", regex: PAN_REGEX },
@@ -70,9 +71,13 @@ const SearchForm: React.FC<SearchFormProps> = ({
   onSearch,
   onSearchResult,
 }) => {
-  const [identifier, setIdentifier] = useState<string | null>(null);
-  const [regex, setRegex] = useState("");
-  const [supplierId, setSupplierId] = useState("");
+  const [identifier, setIdentifier] = useState<string | null>(
+    isMockMode ? "B2BID" : null,
+  );
+  const [regex, setRegex] = useState(isMockMode ? B2BID_REGEX : "");
+  const [supplierId, setSupplierId] = useState(
+    isMockMode ? MOCK_SUPPLIER_B2B_ID : "",
+  );
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   const navigate = useNavigate();

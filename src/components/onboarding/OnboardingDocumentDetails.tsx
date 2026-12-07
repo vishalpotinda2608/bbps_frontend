@@ -8,6 +8,7 @@ import { updateLoadingDetails } from "@/store/slices/LoadingSlice";
 import BBPSNPSTFooter from "@/utils/BBPSNPSTFooter";
 import { ADD_LOGO, DOCUMENT } from "@/constants/images";
 import OtherDetails from "./OtherDetails";
+import { isMockMode } from "@/mock";
 
 /* ---------- helpers ---------- */
 const isImage = (type?: string) =>
@@ -239,7 +240,7 @@ const OnboardingDocumentDetails = ({
       (doc) => doc.documentName == "PAN",
     );
     console.log(findPanIndex);
-    if (findPanIndex == -1) {
+    if (!isMockMode && findPanIndex == -1) {
       dispatch(
         updateErrorDetails({
           title: "Error",

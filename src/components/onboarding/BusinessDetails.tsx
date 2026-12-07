@@ -25,6 +25,7 @@ import React from "react";
 import { updateErrorDetails } from "@/store/slices/errorSlice";
 import { updateLoadingDetails } from "@/store/slices/LoadingSlice";
 import BBPSNPSTFooter from "@/utils/BBPSNPSTFooter";
+import { isMockMode } from "@/mock";
 const requiredVals = ["legalBusinessName", "businessType"];
 
 const BusinessDetails = ({
@@ -79,6 +80,10 @@ const BusinessDetails = ({
   };
 
   useEffect(() => {
+    if (isMockMode) {
+      setError([]);
+      return;
+    }
     if (formValues.legalBusinessName == "" || businessType == "") {
       setError(() =>
         requiredVals.filter(

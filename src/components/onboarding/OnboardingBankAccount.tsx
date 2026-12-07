@@ -19,6 +19,7 @@ import {
 import { updateErrorDetails } from "@/store/slices/errorSlice";
 import { updateLoadingDetails } from "@/store/slices/LoadingSlice";
 import BBPSNPSTFooter from "@/utils/BBPSNPSTFooter";
+import { isMockMode } from "@/mock";
 
 const accountTypeOptions = [
   { label: "SAVINGS", value: "SAVINGS" },
@@ -98,6 +99,10 @@ const OnboardingBankAccount = ({
   };
 
   useEffect(() => {
+    if (isMockMode) {
+      setError([]);
+      return;
+    }
     if (
       formVals.accNumber == "" ||
       formVals.ifsc == "" ||

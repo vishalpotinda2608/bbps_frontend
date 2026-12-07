@@ -38,6 +38,7 @@ import {
 import { ValidateFieldParams } from "@/models/PurchaseOrder.model";
 import { isValid } from "date-fns";
 import SingleDatePicker from "../ui/SingleDatePicker";
+import { isMockMode } from "@/mock";
 
 interface CombinedItemFormProps {
   activeStep: number;
@@ -306,6 +307,7 @@ const CombinedItemForm: React.FC<CombinedItemFormProps> = ({
   };
 
   const validateForm = () => {
+    if (isMockMode) return true;
     let isValid = true;
 
     items.forEach((item) => {

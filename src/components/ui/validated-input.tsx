@@ -1,5 +1,6 @@
 import * as React from "react";
 import { InputWithValidation } from "./InputWithValidation";
+import { isMockMode } from "@/mock";
 
 type ValidatedInputProps = React.ComponentProps<typeof InputWithValidation> & {
   required?: boolean;
@@ -41,6 +42,12 @@ const ValidatedInput = React.forwardRef<HTMLInputElement, ValidatedInputProps>(
     };
 
     const validate = (val: string) => {
+      if (isMockMode) {
+        setError(null);
+        removErr?.(props.name);
+        return true;
+      }
+
       if (required && !val) {
         setError(defaultErrorMessages.required);
         addError(props.name);

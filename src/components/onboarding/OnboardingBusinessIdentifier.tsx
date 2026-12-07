@@ -21,6 +21,7 @@ import { updateErrorDetails } from "@/store/slices/errorSlice";
 import { updateLoadingDetails } from "@/store/slices/LoadingSlice";
 import BBPSNPSTFooter from "@/utils/BBPSNPSTFooter";
 import { Underline } from "lucide-react";
+import { isMockMode } from "@/mock";
 
 // Business Identifier Options
 const businessIdentifierOptions = [
@@ -148,6 +149,10 @@ const OnboardingBusinessIdentifier = ({
 
   // Initial error setup for required fields
   useEffect(() => {
+    if (isMockMode) {
+      setError([]);
+      return;
+    }
     const requiredFields = [
       "priDocumentType",
       "othDocumentType",
@@ -161,6 +166,10 @@ const OnboardingBusinessIdentifier = ({
   }, []);
 
   useEffect(() => {
+    if (isMockMode) {
+      setError([]);
+      return;
+    }
     const newErrors: string[] = [];
 
     if (!identifierValue.priDocumentType) newErrors.push("priDocumentType");
@@ -246,17 +255,18 @@ const OnboardingBusinessIdentifier = ({
   const handleContinue = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    // Final validation before submit
-    const requiredErrors = [
-      !identifierValue.priDocumentType && "priDocumentType",
-      !identifierValue.othDocumentType && "othDocumentType",
-      !identifierValue.priDocumentId && "priDocumentId",
-      !identifierValue.othDocumentId && "othDocumentId",
-    ].filter(Boolean) as string[];
+    if (!isMockMode) {
+      const requiredErrors = [
+        !identifierValue.priDocumentType && "priDocumentType",
+        !identifierValue.othDocumentType && "othDocumentType",
+        !identifierValue.priDocumentId && "priDocumentId",
+        !identifierValue.othDocumentId && "othDocumentId",
+      ].filter(Boolean) as string[];
 
-    if (requiredErrors.length > 0) {
-      setError((prev) => [...new Set([...prev, ...requiredErrors])]);
-      return;
+      if (requiredErrors.length > 0) {
+        setError((prev) => [...new Set([...prev, ...requiredErrors])]);
+        return;
+      }
     }
 
     try {
@@ -319,17 +329,18 @@ const OnboardingBusinessIdentifier = ({
   const handleUpdateContinue = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    // Final validation before submit
-    const requiredErrors = [
-      !identifierValue.priDocumentType && "priDocumentType",
-      !identifierValue.othDocumentType && "othDocumentType",
-      !identifierValue.priDocumentId && "priDocumentId",
-      !identifierValue.othDocumentId && "othDocumentId",
-    ].filter(Boolean) as string[];
+    if (!isMockMode) {
+      const requiredErrors = [
+        !identifierValue.priDocumentType && "priDocumentType",
+        !identifierValue.othDocumentType && "othDocumentType",
+        !identifierValue.priDocumentId && "priDocumentId",
+        !identifierValue.othDocumentId && "othDocumentId",
+      ].filter(Boolean) as string[];
 
-    if (requiredErrors.length > 0) {
-      setError((prev) => [...new Set([...prev, ...requiredErrors])]);
-      return;
+      if (requiredErrors.length > 0) {
+        setError((prev) => [...new Set([...prev, ...requiredErrors])]);
+        return;
+      }
     }
 
     try {

@@ -11,6 +11,7 @@ import { toast } from "@/hooks/use-toast";
 import { useAppDispatch } from "@/store/hooks";
 import { updateItemsDetails } from "@/store/slices/purchaseOrderSlice";
 import { updateErrorDetails } from "@/store/slices/errorSlice";
+import { isMockMode } from "@/mock";
 
 const ItemDetails = ({
   activeStep,
@@ -98,6 +99,7 @@ const ItemDetails = ({
   };
 
   const validateForm = () => {
+    if (isMockMode) return true;
     let isValid = true;
 
     // Minimal validation - we're only requiring item code in this example

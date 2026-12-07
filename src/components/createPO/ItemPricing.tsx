@@ -7,6 +7,7 @@ import { toast } from "@/hooks/use-toast";
 import { useAppDispatch } from "@/store/hooks";
 import { updateItemPricing } from "@/store/slices/purchaseOrderSlice";
 import { updateErrorDetails } from "@/store/slices/errorSlice";
+import { isMockMode } from "@/mock";
 
 interface ItemPricingProps {
   activeStep: number;
@@ -65,6 +66,7 @@ const ItemPricing: React.FC<ItemPricingProps> = ({
   };
 
   const validateForm = () => {
+    if (isMockMode) return true;
     let isValid = true;
 
     if (!formData.pricePerUnit.trim()) {

@@ -25,6 +25,7 @@ import { cn } from "@/lib/utils";
 import BBPSNPSTFooter from "@/utils/BBPSNPSTFooter";
 import stateCityService from "@/services/stateCityService";
 import SingleDatePicker from "../ui/SingleDatePicker";
+import { isMockMode } from "@/mock";
 
 const formatDateToISO = (dateStr) => {
   if (!dateStr) return null;
@@ -241,6 +242,7 @@ const PurchaseInformation = ({
   };
 
   const validateForm = () => {
+    if (isMockMode) return true;
     let isValid = true;
 
     const placeOfSupply = formData.placeOfSupply || selectedPlaceOfSupply;

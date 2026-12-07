@@ -23,6 +23,7 @@ import PanValidaionScreen from "@/components/onboarding/PanValidationScreen";
 import { useNavigate } from "react-router-dom";
 import OnboardingStepper3 from "@/components/onboarding/OnboardingStepper3";
 import LoadingScreen from "@/utils/LoadingHome";
+import { isMockMode } from "@/mock";
 
 enum STAGE {
   STAGE_BUSINESS_DETAILS = "STAGE_BUSINESS_DETAILS",
@@ -167,22 +168,22 @@ const Onboarding = () => {
               priRegisteredName:
                 previousDetails.data.pan.businesses[0].b2BIds.length > 0
                   ? previousDetails.data.pan.businesses[0].b2BIds[0]
-                      .primaryIdentifier?.documentName
+                      .primaryIdentifier?.registeredName
                   : "",
               othDocumentType:
                 previousDetails.data.pan.businesses[0].b2BIds.length > 0
                   ? previousDetails.data.pan.businesses[0].b2BIds[0]
-                      .primaryIdentifier?.documentName
+                      .otherIdentifier?.documentName
                   : "",
               othDocumentId:
                 previousDetails.data.pan.businesses[0].b2BIds.length > 0
                   ? previousDetails.data.pan.businesses[0].b2BIds[0]
-                      .primaryIdentifier?.documentId
+                      .otherIdentifier?.documentId
                   : "",
               othRegisteredName:
                 previousDetails.data.pan.businesses[0].b2BIds.length > 0
                   ? previousDetails.data.pan.businesses[0].b2BIds[0]
-                      .primaryIdentifier?.documentName
+                      .otherIdentifier?.registeredName
                   : "",
               isEdit: true,
             }),
@@ -275,8 +276,8 @@ const Onboarding = () => {
       dispatch(
         updatePanValidation({
           buyerMobileNum: mobileNumber,
-          panNumber: "",
-          nameOnCard: "",
+          panNumber: isMockMode ? "ABCCE1234F" : "",
+          nameOnCard: isMockMode ? "Acme Traders Pvt Ltd" : "",
           mobileNumber: mobileNumber,
           doesUserExist: false,
         }),

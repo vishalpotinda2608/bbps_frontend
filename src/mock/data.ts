@@ -9,7 +9,7 @@ export const mockBuyerUser = {
   stage: "COMPLETED",
   mobile: MOCK_MOBILE,
   pan: {
-    panNumber: "ABCDE1234F",
+    panNumber: "ABCCE1234F",
     registeredName: "Acme Traders Pvt Ltd",
     businesses: [
       {

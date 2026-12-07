@@ -10,6 +10,7 @@ import { updateErrorDetails } from "@/store/slices/errorSlice";
 import { updateLoadingDetails } from "@/store/slices/LoadingSlice";
 import { BHARAT_CONNECT_1, POWERDBY_NPST_BLACK } from "@/constants/images";
 import commonService from "@/services/commonService";
+import { isMockMode } from "@/mock";
 
 const requiredVals = ["panNumber", "nameOnCard", "b2bId"];
 const fourthCharToPanPropTypes = {
@@ -59,6 +60,10 @@ const PanValidaionScreen = ({
   }, [panValidation]);
 
   useEffect(() => {
+    if (isMockMode) {
+      setError([]);
+      return;
+    }
     setError(requiredVals.filter((valu) => panValidation[valu] == ""));
   }, []);
 
@@ -92,10 +97,13 @@ const PanValidaionScreen = ({
 
     dispatch(updateLoadingDetails({ isLoading: true }));
 
+    const panType =
+      fourthCharToPanPropTypes[formValu.panNumber?.charAt(3)]?.[0] || "COMPANY";
+
     const response = await onBoardingService.panVerify({
       pan: formValu.panNumber,
       registeredName: formValu.nameOnCard,
-      type: fourthCharToPanPropTypes[formValu.panNumber.charAt(3)][0],
+      type: panType,
     });
 
     if (!response?.requestId) {

@@ -6,7 +6,7 @@ COPY package*.json ./
 RUN npm install
  
 COPY . .
-RUN npm run build  # Vite builds to /dist
+RUN VITE_MOCK_MODE=true npm run build
  
 # Stage 2: Serve with http-server
 FROM node:22-alpine

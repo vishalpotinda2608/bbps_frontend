@@ -26,6 +26,7 @@ import CalendarModal from "@/components/ui/CalenderModel";
 import { useAppDispatch } from "@/store/hooks";
 import { updateErrorDetails } from "@/store/slices/errorSlice";
 import { updateLoadingDetails } from "@/store/slices/LoadingSlice";
+import { isMockMode } from "@/mock";
 
 const REQUIRED_FIELDS_OFF_PAYMENT_NO_CASH = [
   "dueDate",
@@ -71,12 +72,16 @@ const PaymentMethodSelection = () => {
   const [isNextClicked, setIsNextClicked] = useState(false);
   // const [paymentMethod, setPaymentMethod] = useState(null);
   const [paymentMethodDrawer, setPaymentMethodDrawer] = useState(false);
-  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState(null);
-  const [error, setError] = useState(REQUIRED_FIELDS_OFF_PAYMENT_NO_CASH);
+  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState(
+    isMockMode ? "Bank Transfer" : null,
+  );
+  const [error, setError] = useState(
+    isMockMode ? [] : REQUIRED_FIELDS_OFF_PAYMENT_NO_CASH,
+  );
   const [formValu, setFormValu] = useState({
-    dueDate: null,
-    paymentMethod: null,
-    paymentReferenceNumber: null,
+    dueDate: isMockMode ? "07-12-2026" : null,
+    paymentMethod: isMockMode ? "Bank Transfer" : null,
+    paymentReferenceNumber: isMockMode ? "UTRDEMO1001" : null,
   });
   const [showCalander, setShowCalander] = useState(false);
   const dispatch = useAppDispatch();

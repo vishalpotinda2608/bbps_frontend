@@ -24,6 +24,7 @@ import { Label } from "@/components/ui/label";
 import { updateErrorDetails } from "@/store/slices/errorSlice";
 import { updateLoadingDetails } from "@/store/slices/LoadingSlice";
 import { onBoardingService } from "@/services";
+import { isMockMode } from "@/mock";
 
 const Search = () => {
   const dispatch = useAppDispatch();
@@ -37,10 +38,10 @@ const Search = () => {
     value: "",
   });
   const [inviteForm, setInviteForm] = useState({
-    registeredName: "",
+    registeredName: isMockMode ? "Anil Travels Pvt Ltd" : "",
     countryCode: "+91",
-    phoneNumber: "",
-    primaryEmail: "",
+    phoneNumber: isMockMode ? "9988776655" : "",
+    primaryEmail: isMockMode ? "sales@aniltravels.com" : "",
   });
   const [formErrors, setFormErrors] = useState({
     registeredName: false,
@@ -171,6 +172,7 @@ const Search = () => {
 
   // Validate form
   const validateForm = () => {
+    if (isMockMode) return true;
     const errors = {
       registeredName: !inviteForm.registeredName.trim(),
       countryCode: !inviteForm.countryCode.trim(),
