@@ -104,22 +104,22 @@ export const buildGenericUpiUrl = (params: UpiPaymentParams): string =>
   `upi://pay?${buildQuery(params)}`;
 
 /**
- * Android Intent URL — WebViews that intercept non-http schemes
- * (shouldOverrideUrlLoading) open this via ACTION_VIEW reliably.
+ * Android Intent URL with browser_fallback_url so WebView/Chrome
+ * returns to the current page instead of a blank screen when no app opens.
  */
 export const buildAndroidIntentUrl = (params: UpiPaymentParams): string => {
   const query = buildQuery(params);
   const appId = (params.appId || "").toLowerCase();
   const pkg = UPI_APP_PACKAGES[appId];
+  const fallback = encodeURIComponent(window.location.href);
 
-  // Prefer generic upi scheme so any installed PSP can handle it
   let intent = `intent://pay?${query}#Intent;scheme=upi;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE`;
 
   if (pkg) {
     intent += `;package=${pkg}`;
   }
 
-  intent += ";end";
+  intent += `;S.browser_fallback_url=${fallback};end`;
   return intent;
 };
 
@@ -129,7 +129,8 @@ export const isLikelyWebView = (): boolean => {
   return (
     /\bwv\b/i.test(ua) ||
     /; wv\)/i.test(ua) ||
-    (!/Chrome\/[.0-9]* Mobile/i.test(ua) && /Version\/[.0-9]* Chrome/i.test(ua)) ||
+    (!/Chrome\/[.0-9]* Mobile/i.test(ua) &&
+      /Version\/[.0-9]* Chrome/i.test(ua)) ||
     !!window.ReactNativeWebView ||
     !!window.Android ||
     !!window.BBPSNative ||
@@ -141,31 +142,31 @@ export const isLikelyWebView = (): boolean => {
 /** Ask native host (if present) to open the UPI intent outside the WebView. */
 const openViaNativeBridge = (url: string): boolean => {
   try {
-    if (window.Android?.openUpiApp?.(url) !== undefined) {
+    if (typeof window.Android?.openUpiApp === "function") {
       window.Android.openUpiApp(url);
       return true;
     }
-    if (window.Android?.openUpi?.(url) !== undefined) {
+    if (typeof window.Android?.openUpi === "function") {
       window.Android.openUpi(url);
       return true;
     }
-    if (window.Android?.openExternalUrl?.(url) !== undefined) {
+    if (typeof window.Android?.openExternalUrl === "function") {
       window.Android.openExternalUrl(url);
       return true;
     }
-    if (window.Android?.openUrl?.(url) !== undefined) {
+    if (typeof window.Android?.openUrl === "function") {
       window.Android.openUrl(url);
       return true;
     }
-    if (window.BBPSNative?.openUpiApp?.(url) !== undefined) {
+    if (typeof window.BBPSNative?.openUpiApp === "function") {
       window.BBPSNative.openUpiApp(url);
       return true;
     }
-    if (window.BBPSNative?.openExternalUrl?.(url) !== undefined) {
+    if (typeof window.BBPSNative?.openExternalUrl === "function") {
       window.BBPSNative.openExternalUrl(url);
       return true;
     }
-    if (window.checkoutUpiIntent?.openUpiApp?.(url) !== undefined) {
+    if (typeof window.checkoutUpiIntent?.openUpiApp === "function") {
       window.checkoutUpiIntent.openUpiApp(url);
       return true;
     }
@@ -189,27 +190,35 @@ const openViaNativeBridge = (url: string): boolean => {
   return false;
 };
 
-const navigateWebViewToUrl = (url: string) => {
-  // 1) Hidden iframe — some Android WebViews only intercept iframe navigations
+/** Open UPI without unloading the current SPA page (avoids blank white screen). */
+const openWithoutLeavingPage = (url: string) => {
+  // 1) Hidden iframe — does not navigate the top-level document
   try {
     const iframe = document.createElement("iframe");
-    iframe.style.display = "none";
-    iframe.src = url;
+    iframe.style.cssText =
+      "display:none;width:0;height:0;border:0;position:absolute";
+    iframe.setAttribute("src", url);
     document.body.appendChild(iframe);
     window.setTimeout(() => {
       try {
-        document.body.removeChild(iframe);
+        iframe.remove();
       } catch {
         // ignore
       }
-    }, 2000);
+    }, 2500);
   } catch {
     // ignore
   }
 
-  // 2) Top-level navigation — triggers shouldOverrideUrlLoading in native WebView
+  // 2) Programmatic <a> click — many WebViews intercept this via shouldOverrideUrlLoading
   try {
-    window.location.href = url;
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.rel = "noreferrer";
+    anchor.style.display = "none";
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
   } catch {
     // ignore
   }
@@ -217,48 +226,42 @@ const navigateWebViewToUrl = (url: string) => {
 
 /**
  * Opens a UPI payment link from browser or embedded WebView.
- * Order: native JS bridge → Android intent:// → app scheme → generic upi://
+ * Keeps the Payment Option page mounted — never leaves a blank white screen.
  */
 export const openUpiPaymentLink = (params: UpiPaymentParams): string => {
   const primaryUrl = buildUpiPaymentUrl(params);
   const genericUrl = buildGenericUpiUrl(params);
   const intentUrl = buildAndroidIntentUrl(params);
 
-  // Prefer native bridge when running inside host WebView app
+  // 1) Native bridge — host app opens UPI externally; page stays
   if (openViaNativeBridge(primaryUrl)) {
     return primaryUrl;
   }
-  if (openViaNativeBridge(genericUrl)) {
+  if (primaryUrl !== genericUrl && openViaNativeBridge(genericUrl)) {
     return genericUrl;
   }
 
-  // WebView / Android: intent URL is the most reliable for ACTION_VIEW
-  if (isLikelyWebView() || /Android/i.test(navigator.userAgent || "")) {
-    navigateWebViewToUrl(intentUrl);
+  // 2) Safe in-page open only (iframe + anchor).
+  // Never use window.location.href — that unloads the SPA into a blank white screen
+  // when the WebView does not intercept upi:// / intent:// schemes.
+  openWithoutLeavingPage(primaryUrl);
 
-    window.setTimeout(() => {
-      if (document.visibilityState === "visible") {
-        navigateWebViewToUrl(primaryUrl !== genericUrl ? primaryUrl : genericUrl);
-      }
-    }, 800);
-
-    window.setTimeout(() => {
-      if (document.visibilityState === "visible") {
-        navigateWebViewToUrl(genericUrl);
-      }
-    }, 1600);
-
-    return intentUrl;
-  }
-
-  // Mobile browser fallback
-  navigateWebViewToUrl(primaryUrl);
   if (primaryUrl !== genericUrl) {
     window.setTimeout(() => {
       if (document.visibilityState === "visible") {
-        navigateWebViewToUrl(genericUrl);
+        openWithoutLeavingPage(genericUrl);
       }
-    }, 1500);
+    }, 500);
+  }
+
+  // Also try intent:// via iframe/anchor for Android WebViews that intercept it
+  if (/Android/i.test(navigator.userAgent || "") || isLikelyWebView()) {
+    window.setTimeout(() => {
+      if (document.visibilityState === "visible") {
+        openWithoutLeavingPage(intentUrl);
+      }
+    }, 900);
+    return intentUrl;
   }
 
   return primaryUrl;
