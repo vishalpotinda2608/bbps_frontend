@@ -54,6 +54,9 @@ const UPI_APP_PACKAGES: Record<string, string> = {
   icici: "com.csam.icici.bank.imobile",
 };
 
+const encodeUpiValue = (value: string) =>
+  encodeURIComponent(value).replace(/%40/g, "@");
+
 const buildQuery = ({
   payeeVpa,
   payeeName,
@@ -61,17 +64,22 @@ const buildQuery = ({
   transactionNote,
   transactionRef,
 }: UpiPaymentParams) => {
-  const params = new URLSearchParams({
-    pa: payeeVpa,
-    pn: payeeName,
-    am: Number(amount || 0).toFixed(2),
-    cu: "INR",
-  });
+  const fields: Array<[string, string]> = [
+    ["pa", payeeVpa.trim()],
+    ["pn", (payeeName || "Merchant").trim()],
+    ["am", Number(amount || 0).toFixed(2)],
+    ["cu", "INR"],
+    // NPCI mode 04 = UPI Intent. Without it several apps ignore the link.
+    ["mode", "04"],
+  ];
 
-  if (transactionNote) params.set("tn", transactionNote.slice(0, 50));
-  if (transactionRef) params.set("tr", transactionRef.slice(0, 35));
+  if (transactionNote) fields.push(["tn", transactionNote.slice(0, 50)]);
+  if (transactionRef) fields.push(["tr", transactionRef.slice(0, 35)]);
 
-  return params.toString();
+  return fields
+    .filter(([, value]) => value !== "")
+    .map(([key, value]) => `${key}=${encodeUpiValue(value)}`)
+    .join("&");
 };
 
 /** Build app-specific or generic UPI deep link. */
@@ -232,8 +240,15 @@ export const openUpiPaymentLink = (params: UpiPaymentParams): string => {
   const primaryUrl = buildUpiPaymentUrl(params);
   const genericUrl = buildGenericUpiUrl(params);
   const intentUrl = buildAndroidIntentUrl(params);
+  const android =
+    typeof navigator !== "undefined" &&
+    /Android/i.test(navigator.userAgent || "");
 
-  // 1) Native bridge — host app opens UPI externally; page stays
+  // Android WebView cannot follow upi:// or intent:// itself. The host app
+  // parses the intent URI and starts the UPI app.
+  if (android && openViaNativeBridge(intentUrl)) {
+    return intentUrl;
+  }
   if (openViaNativeBridge(primaryUrl)) {
     return primaryUrl;
   }
@@ -241,30 +256,21 @@ export const openUpiPaymentLink = (params: UpiPaymentParams): string => {
     return genericUrl;
   }
 
-  // 2) Safe in-page open only (iframe + anchor).
+  // Safe in-page open only (iframe + anchor).
   // Never use window.location.href — that unloads the SPA into a blank white screen
   // when the WebView does not intercept upi:// / intent:// schemes.
-  openWithoutLeavingPage(primaryUrl);
+  const firstUrl = android ? intentUrl : primaryUrl;
+  openWithoutLeavingPage(firstUrl);
 
-  if (primaryUrl !== genericUrl) {
+  if (genericUrl !== firstUrl) {
     window.setTimeout(() => {
       if (document.visibilityState === "visible") {
         openWithoutLeavingPage(genericUrl);
       }
-    }, 500);
+    }, 700);
   }
 
-  // Also try intent:// via iframe/anchor for Android WebViews that intercept it
-  if (/Android/i.test(navigator.userAgent || "") || isLikelyWebView()) {
-    window.setTimeout(() => {
-      if (document.visibilityState === "visible") {
-        openWithoutLeavingPage(intentUrl);
-      }
-    }, 900);
-    return intentUrl;
-  }
-
-  return primaryUrl;
+  return firstUrl;
 };
 
 export const extractVpa = (value?: string | null): string | null => {
