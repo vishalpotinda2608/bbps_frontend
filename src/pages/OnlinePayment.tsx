@@ -2,8 +2,6 @@ import PageLayout from "@/components/PageLayout";
 import { Button } from "@/components/ui/button";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import {
-  BHARAT_CONNECT_1,
-  POWERDBY_NPST_BLACK,
   ICON_TIMEPAY,
   ICON_AMAZON_PAY,
   ICON_ICICI,
@@ -238,7 +236,7 @@ export default function OnlinePayment() {
         </div>
 
         <div className="flex z-50 flex-col fixed bottom-0 left-0 right-0">
-          <div className="flex pb-2 fixed bottom-[45px] left-0 right-0 self-center bg-[#79D0B7] justify-center w-full">
+          <div className="flex pb-2 fixed bottom-0 left-0 right-0 self-center bg-[#79D0B7] justify-center w-full">
             <Button
               type="button"
               className="bg-[#0E7077] hover:bg-[#0E7077] text-white w-[90%] mt-4 py-6 rounded-[8px] font-semibold"
@@ -246,14 +244,6 @@ export default function OnlinePayment() {
             >
               Pay Now : ₹ {amountLabel}/-
             </Button>
-          </div>
-          <div className="flex p-3 fixed bottom-0 left-0 right-0 w-full items-center justify-center space-x-6 bg-[#79D0B7]">
-            <img
-              src={BHARAT_CONNECT_1}
-              alt="Bharat Connect"
-              className="h-7 w-auto"
-            />
-            <img src={POWERDBY_NPST_BLACK} alt="NPST" className="h-7 w-auto" />
           </div>
         </div>
       </div>
